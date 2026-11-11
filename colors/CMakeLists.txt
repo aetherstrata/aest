@@ -17,7 +17,7 @@ aest_add_library(colors
         src/Space.cppm
         src/Tonemap.cppm
         src/Transfer.cppm
-    DEPENDS aest::blas
+    DEPENDS aest::math
 )
 
 add_subdirectory(tests)

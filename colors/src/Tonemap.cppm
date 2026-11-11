@@ -9,7 +9,7 @@ module;
 #include <array>
 export module aest.colors:tonemap;
 
-import aest.blas;
+import aest.math;
 import :color;
 import :converter;
 import :gamut;
@@ -111,10 +111,10 @@ export template <LinearRGBSpace Color>
 constexpr Color aces_fitted(const Color& color)
 {
     const LinSRGB linear = convert<LinSRGB>(color);
-    const Vector3 input = blas::multiply(ACES_INPUT, {linear.red(), linear.green(), linear.blue()});
+    const Vector3 input = math::multiply(ACES_INPUT, {linear.red(), linear.green(), linear.blue()});
     const Vector3 fit   = {rrt_and_odt_fit(input[0]), rrt_and_odt_fit(input[1]),
                            rrt_and_odt_fit(input[2])};
-    const Vector3 output = blas::multiply(ACES_OUTPUT, fit);
+    const Vector3 output = math::multiply(ACES_OUTPUT, fit);
 
     return convert<Color>(LinSRGB{clamp(static_cast<float>(output[0])),
                                   clamp(static_cast<float>(output[1])),

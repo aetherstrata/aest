@@ -1,19 +1,19 @@
-# aest.blas
+# aest.math
 
 Fixed-size vectors, matrices and compile-time linear algebra, under the
-`aest::blas` namespace.
+`aest::math` namespace.
 
 ```cpp
 #include <array>
 
-import aest.blas;
+import aest.math;
 
-using aest::blas::Matrix;
-using aest::blas::Vector;
+using aest::math::Matrix;
+using aest::math::Vector;
 
 constexpr Matrix<double, 3, 3> scale = {{{2, 0, 0}, {0, 4, 0}, {0, 0, 8}}};
-constexpr Vector<double, 3> point    = aest::blas::multiply(scale, {1, 1, 1}); // {2, 4, 8}
-constexpr auto unscale               = aest::blas::inverse(scale);
+constexpr Vector<double, 3> point    = aest::math::multiply(scale, {1, 1, 1}); // {2, 4, 8}
+constexpr auto unscale               = aest::math::inverse(scale);
 ```
 
 ## Usage
@@ -21,12 +21,12 @@ constexpr auto unscale               = aest::blas::inverse(scale);
 With vcpkg (see the [root README](../README.md) for registry setup):
 
 ```json
-{ "dependencies": ["aest-blas"] }
+{ "dependencies": ["aest-math"] }
 ```
 
 ```cmake
-find_package(aest-blas CONFIG REQUIRED)
-target_link_libraries(app PRIVATE aest::blas)
+find_package(aest-math CONFIG REQUIRED)
+target_link_libraries(app PRIVATE aest::math)
 ```
 
 ## Layout

@@ -11,7 +11,7 @@ module;
 #include <string_view>
 export module aest.colors:oklab;
 
-import aest.blas;
+import aest.math;
 import :color;
 import :converter;
 import :gamut;
@@ -36,10 +36,10 @@ constexpr Matrix3 LMS_TO_OKLAB = {{
 }};
 
 /** @brief Matrix from LMS back to XYZ, D65. */
-constexpr Matrix3 LMS_TO_XYZ = blas::inverse(XYZ_TO_LMS);
+constexpr Matrix3 LMS_TO_XYZ = math::inverse(XYZ_TO_LMS);
 
 /** @brief Matrix from OKLab back to the cube roots of LMS. */
-constexpr Matrix3 OKLAB_TO_LMS = blas::inverse(LMS_TO_OKLAB);
+constexpr Matrix3 OKLAB_TO_LMS = math::inverse(LMS_TO_OKLAB);
 
 /**
  * @brief A color in OKLab, the perceptual space by Björn Ottosson.
@@ -180,9 +180,9 @@ struct Converter<OKLab, XYZ>
      */
     static OKLab convert(const XYZ& color)
     {
-        const Vector3 lms = blas::multiply(XYZ_TO_LMS, {color.x(), color.y(), color.z()});
+        const Vector3 lms = math::multiply(XYZ_TO_LMS, {color.x(), color.y(), color.z()});
         const Vector3 lab =
-            blas::multiply(LMS_TO_OKLAB, {std::cbrt(lms[0]), std::cbrt(lms[1]), std::cbrt(lms[2])});
+            math::multiply(LMS_TO_OKLAB, {std::cbrt(lms[0]), std::cbrt(lms[1]), std::cbrt(lms[2])});
         return OKLab{static_cast<float>(lab[0]), static_cast<float>(lab[1]),
                      static_cast<float>(lab[2]), color.alpha()};
     }
@@ -200,8 +200,8 @@ struct Converter<XYZ, OKLab>
     static constexpr XYZ convert(const OKLab& color)
     {
         const Vector3 roots =
-            blas::multiply(OKLAB_TO_LMS, {color.lightness(), color.a(), color.b()});
-        const Vector3 xyz = blas::multiply(LMS_TO_XYZ, {roots[0] * roots[0] * roots[0],
+            math::multiply(OKLAB_TO_LMS, {color.lightness(), color.a(), color.b()});
+        const Vector3 xyz = math::multiply(LMS_TO_XYZ, {roots[0] * roots[0] * roots[0],
                                                         roots[1] * roots[1] * roots[1],
                                                         roots[2] * roots[2] * roots[2]});
         return XYZ{static_cast<float>(xyz[0]), static_cast<float>(xyz[1]),

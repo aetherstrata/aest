@@ -2,16 +2,16 @@
  * @copyright Copyright (c) 2026 Davide Pierotti, MIT License (see LICENSE.md)
  * @author Davide Pierotti
  * @file Matrix.cppm
- * @brief Partition `aest.blas:matrix`: fixed-size vectors and matrices and
+ * @brief Partition `aest.math:matrix`: fixed-size vectors and matrices and
  *        their compile-time operations.
  */
 module;
 #include <array>
 #include <concepts>
 #include <cstddef>
-export module aest.blas:matrix;
+export module aest.math:matrix;
 
-namespace aest::blas
+namespace aest::math
 {
 /**
  * @brief Cofactor of one element of a 3x3 matrix, sign included.
@@ -35,9 +35,9 @@ constexpr T cofactor(const std::array<std::array<T, 3>, 3>& matrix,
     return matrix[row1][column1] * matrix[row2][column2]
          - matrix[row1][column2] * matrix[row2][column1];
 }
-} // namespace aest::blas
+} // namespace aest::math
 
-export namespace aest::blas
+export namespace aest::math
 {
 /**
  * @brief A column vector of fixed size.
@@ -165,4 +165,4 @@ constexpr Matrix<T, 3, 3> inverse(const Matrix<T, 3, 3>& matrix)
             result[row][column] = cofactor(matrix, column, row) / matrixDeterminant;
     return result;
 }
-} // namespace aest::blas
+} // namespace aest::math

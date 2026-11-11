@@ -10,7 +10,7 @@ module;
 #include <string_view>
 export module aest.colors:cie_lab;
 
-import aest.blas;
+import aest.math;
 import :color;
 import :converter;
 import :gamut;
@@ -21,7 +21,7 @@ namespace aest::colors
 constexpr Matrix3 D50_TO_D65 = bradford_to_d65(D50);
 
 /** @brief Matrix adapting XYZ, D65, to XYZ, D50, with the Bradford transform. */
-constexpr Matrix3 D65_TO_D50 = blas::inverse(D50_TO_D65);
+constexpr Matrix3 D65_TO_D50 = math::inverse(D50_TO_D65);
 
 /** @brief XYZ of the D50 white at luminance Y = 1, the reference white of CIELab. */
 constexpr Vector3 D50_WHITE = xyz_of(D50);
@@ -195,7 +195,7 @@ struct Converter<CIELab, XYZ>
      */
     static CIELab convert(const XYZ& color)
     {
-        const Vector3 xyz = blas::multiply(D65_TO_D50, {color.x(), color.y(), color.z()});
+        const Vector3 xyz = math::multiply(D65_TO_D50, {color.x(), color.y(), color.z()});
         const double fx   = lab_compress(xyz[0] / D50_WHITE[0]);
         const double fy   = lab_compress(xyz[1] / D50_WHITE[1]);
         const double fz   = lab_compress(xyz[2] / D50_WHITE[2]);
@@ -224,7 +224,7 @@ struct Converter<XYZ, CIELab>
         // Y is expanded from the lightness, so the line and the cube meet at κε
         const double y = lightness > LAB_KAPPA * LAB_EPSILON ? fy * fy * fy : lightness / LAB_KAPPA;
         const Vector3 xyz =
-            blas::multiply(D50_TO_D65, {lab_expand(fx) * D50_WHITE[0], y * D50_WHITE[1],
+            math::multiply(D50_TO_D65, {lab_expand(fx) * D50_WHITE[0], y * D50_WHITE[1],
                                         lab_expand(fz) * D50_WHITE[2]});
         return XYZ{static_cast<float>(xyz[0]), static_cast<float>(xyz[1]),
                    static_cast<float>(xyz[2]), color.alpha()};

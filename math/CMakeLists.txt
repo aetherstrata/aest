@@ -1,8 +1,8 @@
-aest_add_library(blas
+aest_add_library(math
     MODULES src/lib.ixx
         src/Matrix.cppm
 )
 
 add_subdirectory(tests)
 
-aest_add_examples(blas SOURCES examples/basic.cpp)
+aest_add_examples(math SOURCES examples/basic.cpp)

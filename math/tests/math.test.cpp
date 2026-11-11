@@ -1,8 +1,8 @@
 /**
  * @copyright Copyright (c) 2026 Davide Pierotti, MIT License (see LICENSE.md)
  * @author Davide Pierotti
- * @file blas.test.cpp
- * @brief Unit tests for `aest.blas`.
+ * @file math.test.cpp
+ * @brief Unit tests for `aest.math`.
  */
 
 #include <array>
@@ -11,15 +11,15 @@
 #include <cstddef>
 #include <cstdint>
 
-import aest.blas;
+import aest.math;
 
-using aest::blas::Matrix;
-using aest::blas::Vector;
+using aest::math::Matrix;
+using aest::math::Vector;
 using Catch::Matchers::WithinAbs;
 
-TEST_CASE("multiply takes a matrix times a column vector", "[blas]")
+TEST_CASE("multiply takes a matrix times a column vector", "[math]")
 {
-    using aest::blas::multiply;
+    using aest::math::multiply;
 
     constexpr Matrix<double, 3, 3> identity = {{{1, 0, 0}, {0, 1, 0}, {0, 0, 1}}};
     constexpr Vector<double, 3> vector      = {1, 2, 3};
@@ -31,9 +31,9 @@ TEST_CASE("multiply takes a matrix times a column vector", "[blas]")
     STATIC_REQUIRE(multiply(wide, ones) == Vector<std::int32_t, 2>{6, 15});
 }
 
-TEST_CASE("multiply takes the product of two matrices", "[blas]")
+TEST_CASE("multiply takes the product of two matrices", "[math]")
 {
-    using aest::blas::multiply;
+    using aest::math::multiply;
 
     constexpr Matrix<std::int32_t, 2, 3> lhs = {{{1, 2, 3}, {4, 5, 6}}};
     constexpr Matrix<std::int32_t, 3, 2> rhs = {{{7, 8}, {9, 10}, {11, 12}}};
@@ -47,27 +47,27 @@ TEST_CASE("multiply takes the product of two matrices", "[blas]")
                    == multiply(swap, multiply(twice, vector)));
 }
 
-TEST_CASE("transpose swaps rows and columns", "[blas]")
+TEST_CASE("transpose swaps rows and columns", "[math]")
 {
-    using aest::blas::transpose;
+    using aest::math::transpose;
 
     constexpr Matrix<std::int32_t, 2, 3> matrix = {{{1, 2, 3}, {4, 5, 6}}};
     STATIC_REQUIRE(transpose(matrix) == Matrix<std::int32_t, 3, 2>{{{1, 4}, {2, 5}, {3, 6}}});
     STATIC_REQUIRE(transpose(transpose(matrix)) == matrix);
 }
 
-TEST_CASE("diagonal puts a vector on the diagonal", "[blas]")
+TEST_CASE("diagonal puts a vector on the diagonal", "[math]")
 {
-    using aest::blas::diagonal;
+    using aest::math::diagonal;
 
     constexpr Vector<double, 3> scale = {2, 3, 4};
     STATIC_REQUIRE(diagonal(scale) == Matrix<double, 3, 3>{{{2, 0, 0}, {0, 3, 0}, {0, 0, 4}}});
-    STATIC_REQUIRE(aest::blas::multiply(diagonal(scale), Vector<double, 3>{1, 1, 1}) == scale);
+    STATIC_REQUIRE(aest::math::multiply(diagonal(scale), Vector<double, 3>{1, 1, 1}) == scale);
 }
 
-TEST_CASE("determinant of a 3x3 matrix", "[blas]")
+TEST_CASE("determinant of a 3x3 matrix", "[math]")
 {
-    using aest::blas::determinant;
+    using aest::math::determinant;
 
     STATIC_REQUIRE(determinant(Matrix<std::int32_t, 3, 3>{{{2, 0, 0}, {0, 3, 0}, {0, 0, 4}}})
                    == 24);
@@ -76,10 +76,10 @@ TEST_CASE("determinant of a 3x3 matrix", "[blas]")
     STATIC_REQUIRE(determinant(Matrix<std::int32_t, 3, 3>{{{1, 2, 3}, {4, 5, 6}, {7, 8, 9}}}) == 0);
 }
 
-TEST_CASE("inverse of a 3x3 matrix", "[blas]")
+TEST_CASE("inverse of a 3x3 matrix", "[math]")
 {
-    using aest::blas::inverse;
-    using aest::blas::multiply;
+    using aest::math::inverse;
+    using aest::math::multiply;
 
     constexpr Matrix<double, 3, 3> diagonal = {{{2, 0, 0}, {0, 4, 0}, {0, 0, 8}}};
     STATIC_REQUIRE(inverse(diagonal)
