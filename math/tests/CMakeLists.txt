@@ -2,6 +2,7 @@ aest_add_tests(math
     SOURCES Glm.test.cpp
         Matrix.test.cpp
         MatrixFunctions.test.cpp
+        Swizzle.test.cpp
         Vector.test.cpp
 )
 

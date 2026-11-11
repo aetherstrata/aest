@@ -5,6 +5,11 @@
   "description": "GLSL-style vectors, matrices and graphics math, GLM-like (C++20 module aest.math).",
   "homepage": "https://github.com/aetherstrata/aest",
   "license": "MIT",
+  "features": {
+    "swizzle-letters": {
+      "description": "Name the swizzle indices X..W, R..A and S..Q (AEST_MATH_SWIZZLE_LETTERS)."
+    }
+  },
   "dependencies": [
     {
       "name": "vcpkg-cmake",

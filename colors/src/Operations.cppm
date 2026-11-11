@@ -184,7 +184,7 @@ concept InterpolationSpace = ColorType<T> && requires(const T& color, const floa
  * physically without clipping wide-gamut colors to sRGB, and linear
  * blending gives the same result in every linear gamut otherwise.
  * `mix<SRGB>(from, to, amount)` blends the encoded values instead, like CSS
- * `color-mix(in srgb, …)`, which gives darker midpoints.
+ * `color-mix(in srgb, ...)`, which gives darker midpoints.
  *
  * Both colors have the same type. To blend colors of two spaces, convert
  * one into the other's first, into the wider gamut so nothing clips:
@@ -254,7 +254,7 @@ concept HueInterpolationSpace =
  * Like mix(), but the working space must have a hue, so it is named
  * explicitly: `mix<OKLCH>(from, to, amount, HueMode::longer)` blends
  * through the hues on the long way around, as CSS
- * `color-mix(in oklch longer hue, …)` does. Gray colors take the hue of the
+ * `color-mix(in oklch longer hue, ...)` does. Gray colors take the hue of the
  * other color. The default space, linear light, has no hue, so the call
  * fails its constraint without one.
  *
@@ -761,7 +761,7 @@ struct Interpolation<XYZ>
 
 /**
  * @brief Interpolation of OKLab, channel by channel: gradients with even
- *        perceived steps, like CSS `color-mix(in oklab, …)`.
+ *        perceived steps, like CSS `color-mix(in oklab, ...)`.
  */
 template <>
 struct Interpolation<OKLab>
@@ -874,7 +874,7 @@ struct Interpolation<BasicHSV<RGB>>
 /**
  * @brief Interpolation of OKLCH: the hue along an arc of the hue circle,
  *        lightness, chroma and alpha linearly, like CSS
- *        `color-mix(in oklch, …)`.
+ *        `color-mix(in oklch, ...)`.
  */
 template <>
 struct Interpolation<OKLCH>

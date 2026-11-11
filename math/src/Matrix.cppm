@@ -13,6 +13,7 @@ module;
 export module aest.math:matrix;
 
 import :vector;
+import :vector_traits;
 
 export namespace aest::math
 {
@@ -511,18 +512,19 @@ constexpr Matrix<T, Rows, Columns> operator-(const Matrix<T, Rows, Columns>& mat
  * @tparam T The element type
  * @tparam Rows The number of rows of @p matrix and components of the result
  * @tparam Columns The number of columns of @p matrix and components of @p vector
+ * @tparam V The type of @p vector, vector-like
  * @param[in] matrix The matrix
  * @param[in] vector The column vector
  * @return The product `matrix * vector`: the columns of @p matrix weighted
  *         by the components of @p vector.
  */
-template <Arithmetic T, std::size_t Rows, std::size_t Columns>
-constexpr Vector<T, Rows> operator*(const Matrix<T, Rows, Columns>& matrix,
-                                    const Vector<T, Columns>& vector)
+template <Arithmetic T, std::size_t Rows, std::size_t Columns, VectorLike V>
+    requires SameShape<V, Vector<T, Columns>>
+constexpr Vector<T, Rows> operator*(const Matrix<T, Rows, Columns>& matrix, const V& vector)
 {
     Vector<T, Rows> product;
     for (std::size_t column = 0; column < Columns; ++column)
-        product += matrix[column] * vector[column];
+        product += matrix[column] * element(vector, column);
     return product;
 }
 
@@ -531,18 +533,19 @@ constexpr Vector<T, Rows> operator*(const Matrix<T, Rows, Columns>& matrix,
  * @tparam T The element type
  * @tparam Rows The number of rows of @p matrix and components of @p vector
  * @tparam Columns The number of columns of @p matrix and components of the result
+ * @tparam V The type of @p vector, vector-like
  * @param[in] vector The row vector
  * @param[in] matrix The matrix
  * @return The product `vector * matrix`, equal to `transpose(matrix) * vector`.
  */
-template <Arithmetic T, std::size_t Rows, std::size_t Columns>
-constexpr Vector<T, Columns> operator*(const Vector<T, Rows>& vector,
-                                       const Matrix<T, Rows, Columns>& matrix)
+template <Arithmetic T, std::size_t Rows, std::size_t Columns, VectorLike V>
+    requires SameShape<V, Vector<T, Rows>>
+constexpr Vector<T, Columns> operator*(const V& vector, const Matrix<T, Rows, Columns>& matrix)
 {
     Vector<T, Columns> product;
     for (std::size_t column = 0; column < Columns; ++column)
         for (std::size_t row = 0; row < Rows; ++row)
-            product[column] += vector[row] * matrix(row, column);
+            product[column] += element(vector, row) * matrix(row, column);
     return product;
 }
 

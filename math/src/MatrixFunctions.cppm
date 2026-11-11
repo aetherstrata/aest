@@ -12,6 +12,7 @@ export module aest.math:matrix_functions;
 
 import :matrix;
 import :vector;
+import :vector_traits;
 
 namespace aest::math
 {
@@ -61,18 +62,17 @@ constexpr Matrix<T, Columns, Rows> transpose(const Matrix<T, Rows, Columns>& mat
 
 /**
  * @brief Builds a square matrix with a vector on its diagonal and 0 elsewhere.
- * @tparam T The element type
- * @tparam Size The number of components of @p vector, and of rows and columns
+ * @tparam V The type of @p vector, vector-like with 2 to 4 components
  * @param[in] vector The diagonal
  * @return The matrix that scales each component of a vector by the matching
  *         component of @p vector.
  */
-template <typename T, std::size_t Size>
-constexpr Matrix<T, Size, Size> diagonal(const Vector<T, Size>& vector)
+template <VectorLike V>
+constexpr Matrix<ValueTypeOf<V>, SIZE_OF<V>, SIZE_OF<V>> diagonal(const V& vector)
 {
-    Matrix<T, Size, Size> result;
-    for (std::size_t index = 0; index < Size; ++index)
-        result(index, index) = vector[index];
+    Matrix<ValueTypeOf<V>, SIZE_OF<V>, SIZE_OF<V>> result;
+    for (std::size_t index = 0; index < SIZE_OF<V>; ++index)
+        result(index, index) = element(vector, index);
     return result;
 }
 

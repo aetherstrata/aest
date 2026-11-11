@@ -28,7 +28,7 @@ The umbrella is named plain `aest` at every layer and only re-exports.
   `include/aest/<lib>/*.hpp` so include paths stay unique; `aest_add_library`
   picks it up automatically. `src/` stays flat: module names come from the
   `export module` declaration, not the file path.
-- Standard headers go in the global module fragment (`module;` … `export
+- Standard headers go in the global module fragment (`module;` ... `export
   module aest.<lib>;`); `import std;` is not used (C++20 baseline).
   Importers include the std headers they use themselves: GMF declarations are
   not reliably visible through `import` (e.g. `std::string` `operator==`

@@ -15,6 +15,9 @@ endif()
 # Modules export no dllexport annotations: static only for now.
 vcpkg_check_linkage(ONLY_STATIC_LIBRARY)
 
+vcpkg_check_features(OUT_FEATURE_OPTIONS FEATURE_OPTIONS
+    FEATURES swizzle-letters AEST_MATH_SWIZZLE_LETTERS)
+
 vcpkg_cmake_configure(
     SOURCE_PATH "${SOURCE_PATH}"
     OPTIONS
@@ -22,7 +25,8 @@ vcpkg_cmake_configure(
         -DAEST_BUILD_META=OFF
         -DAEST_BUILD_TESTS=OFF
         -DAEST_BUILD_EXAMPLES=OFF
-        -DAEST_BUILD_DOCS=OFF)
+        -DAEST_BUILD_DOCS=OFF
+        ${FEATURE_OPTIONS})
 vcpkg_cmake_install()
 vcpkg_cmake_config_fixup(PACKAGE_NAME aest-math)
 
