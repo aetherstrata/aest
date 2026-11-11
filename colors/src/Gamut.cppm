@@ -110,17 +110,14 @@ struct AP1
 } // namespace gamut
 
 /** @brief A column of three values, such as XYZ or linear RGB channels. */
-using Vector3 = math::Vector<double, 3>;
+using Vector3 = math::Vec3d;
 
-/** @brief A 3x3 matrix, stored as three rows. */
-using Matrix3 = math::Matrix<double, 3, 3>;
+/** @brief A 3x3 matrix, stored column-major. */
+using Matrix3 = math::Mat3d;
 
 /** @brief The Bradford cone response matrix, used to adapt a white point. */
-constexpr Matrix3 BRADFORD = {{
-    {0.8951, 0.2664, -0.1614},
-    {-0.7502, 1.7135, 0.0367},
-    {0.0389, -0.0685, 1.0296},
-}};
+constexpr Matrix3 BRADFORD = Matrix3::from_rows(
+    {0.8951, 0.2664, -0.1614}, {-0.7502, 1.7135, 0.0367}, {0.0389, -0.0685, 1.0296});
 
 /**
  * @brief The XYZ of a chromaticity at luminance Y = 1.
@@ -152,9 +149,9 @@ constexpr Matrix3 rgb_to_xyz(const Chromaticity& red,
                              const Chromaticity& white)
 {
     // The primaries as columns, each weighted so that together they add up to white
-    const Matrix3 primaries = math::transpose(Matrix3{xyz_of(red), xyz_of(green), xyz_of(blue)});
-    const Vector3 weights   = math::multiply(math::inverse(primaries), xyz_of(white));
-    return math::multiply(primaries, math::diagonal(weights));
+    const Matrix3 primaries{xyz_of(red), xyz_of(green), xyz_of(blue)};
+    const Vector3 weights = math::inverse(primaries) * xyz_of(white);
+    return primaries * math::diagonal(weights);
 }
 
 /**
@@ -166,11 +163,9 @@ constexpr Matrix3 rgb_to_xyz(const Chromaticity& red,
 constexpr Matrix3 bradford_to_d65(const Chromaticity& white)
 {
     // Scale each cone response by the ratio of the two whites
-    const Vector3 source = math::multiply(BRADFORD, xyz_of(white));
-    const Vector3 target = math::multiply(BRADFORD, xyz_of(D65));
-    const Vector3 ratios = {target[0] / source[0], target[1] / source[1], target[2] / source[2]};
-    return math::multiply(math::inverse(BRADFORD),
-                          math::multiply(math::diagonal(ratios), BRADFORD));
+    const Vector3 source = BRADFORD * xyz_of(white);
+    const Vector3 target = BRADFORD * xyz_of(D65);
+    return math::inverse(BRADFORD) * (math::diagonal(target / source) * BRADFORD);
 }
 
 /**
@@ -183,7 +178,7 @@ constexpr Matrix3 gamut_to_xyz()
 {
     const Matrix3 native = rgb_to_xyz(Gamut::RED, Gamut::GREEN, Gamut::BLUE, Gamut::WHITE);
     const bool isD65     = Gamut::WHITE[0] == D65[0] && Gamut::WHITE[1] == D65[1];
-    return isD65 ? native : math::multiply(bradford_to_d65(Gamut::WHITE), native);
+    return isD65 ? native : bradford_to_d65(Gamut::WHITE) * native;
 }
 
 /**

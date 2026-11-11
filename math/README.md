@@ -1,19 +1,17 @@
 # aest.math
 
-Fixed-size vectors, matrices and compile-time linear algebra, under the
-`aest::math` namespace.
+GLSL-style vectors and matrices, column-major like GLM, under the
+`aest::math` namespace. Everything that needs no `<cmath>` is `constexpr`.
 
 ```cpp
-#include <array>
-
 import aest.math;
 
-using aest::math::Matrix;
-using aest::math::Vector;
+using aest::math::Mat4f;
+using aest::math::Vec3f;
+using aest::math::Vec4f;
 
-constexpr Matrix<double, 3, 3> scale = {{{2, 0, 0}, {0, 4, 0}, {0, 0, 8}}};
-constexpr Vector<double, 3> point    = aest::math::multiply(scale, {1, 1, 1}); // {2, 4, 8}
-constexpr auto unscale               = aest::math::inverse(scale);
+constexpr Mat4f translate = Mat4f::from_rows({1, 0, 0, 5}, {0, 1, 0, 6}, {0, 0, 1, 7}, {0, 0, 0, 1});
+constexpr Vec4f point     = translate * Vec4f{Vec3f{1, 2, 3}, 1}; // {6, 8, 10, 1}
 ```
 
 ## Usage

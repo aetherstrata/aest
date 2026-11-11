@@ -5,21 +5,29 @@
  * @brief Minimal usage example of `aest.math`.
  */
 
-#include <array>
 #include <cstdio>
 
 import aest.math;
 
 int main()
 {
-    using aest::math::Matrix;
-    using aest::math::Vector;
+    using aest::math::Mat3f;
+    using aest::math::Mat4f;
+    using aest::math::Vec3f;
+    using aest::math::Vec4f;
 
-    constexpr Matrix<double, 3, 3> scale = {{{2, 0, 0}, {0, 4, 0}, {0, 0, 8}}};
-    constexpr Vector<double, 3> point    = {1, 1, 1};
+    // Matrices are column-major; from_rows() writes them as on paper
+    constexpr Mat4f translate =
+        Mat4f::from_rows({1, 0, 0, 5}, {0, 1, 0, 6}, {0, 0, 1, 7}, {0, 0, 0, 1});
+    constexpr Mat4f scale{Vec4f{2, 0, 0, 0}, Vec4f{0, 4, 0, 0}, Vec4f{0, 0, 8, 0},
+                          Vec4f{0, 0, 0, 1}};
+
+    // Column vectors: scale first, then translate
+    constexpr Vec4f point = translate * scale * Vec4f{Vec3f{1}, 1};
+    std::printf("%g %g %g\n", point.x, point.y, point.z); // 7 10 15
 
     // Undo the scaling: inverse(scale) * (scale * point) == point
-    constexpr auto back =
-        aest::math::multiply(aest::math::inverse(scale), aest::math::multiply(scale, point));
-    std::printf("%g %g %g\n", back[0], back[1], back[2]);
+    constexpr Mat3f scale3{scale};
+    constexpr Vec3f back = aest::math::inverse(scale3) * (scale3 * Vec3f{1, 2, 3});
+    std::printf("%g %g %g\n", back.x, back.y, back.z); // 1 2 3
 }

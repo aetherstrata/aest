@@ -6,4 +6,6 @@
  */
 export module aest.math;
 
+export import :vector;
 export import :matrix;
+export import :matrix_functions;

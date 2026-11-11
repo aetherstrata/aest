@@ -536,8 +536,7 @@ struct Converter<XYZ, BasicRGB<Gamut, tf::Linear>>
      */
     static constexpr XYZ convert(const BasicRGB<Gamut, tf::Linear>& color)
     {
-        const Vector3 xyz =
-            math::multiply(RGB_TO_XYZ<Gamut>, {color.red(), color.green(), color.blue()});
+        const Vector3 xyz = RGB_TO_XYZ<Gamut> * Vector3{color.red(), color.green(), color.blue()};
         return XYZ{static_cast<float>(xyz[0]), static_cast<float>(xyz[1]),
                    static_cast<float>(xyz[2]), color.alpha()};
     }
@@ -558,7 +557,7 @@ struct Converter<BasicRGB<Gamut, tf::Linear>, XYZ>
      */
     static constexpr BasicRGB<Gamut, tf::Linear> convert(const XYZ& color)
     {
-        const Vector3 rgb = math::multiply(XYZ_TO_RGB<Gamut>, {color.x(), color.y(), color.z()});
+        const Vector3 rgb = XYZ_TO_RGB<Gamut> * Vector3{color.x(), color.y(), color.z()};
         return {static_cast<float>(rgb[0]), static_cast<float>(rgb[1]), static_cast<float>(rgb[2]),
                 color.alpha()};
     }

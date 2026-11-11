@@ -22,18 +22,16 @@ namespace aest::colors
  * @brief Matrix from XYZ, D65, to the LMS cone responses of OKLab, as
  *        recomputed by CSS Color 4 so that D65 white has no chroma.
  */
-constexpr Matrix3 XYZ_TO_LMS = {{
-    {0.8190224379967030, 0.3619062600528904, -0.1288737815209879},
-    {0.0329836539323885, 0.9292868615863434, 0.0361446663506424},
-    {0.0481771893596242, 0.2642395317527308, 0.6335478284694309},
-}};
+constexpr Matrix3 XYZ_TO_LMS =
+    Matrix3::from_rows({0.8190224379967030, 0.3619062600528904, -0.1288737815209879},
+                       {0.0329836539323885, 0.9292868615863434, 0.0361446663506424},
+                       {0.0481771893596242, 0.2642395317527308, 0.6335478284694309});
 
 /** @brief Matrix from the cube roots of LMS to OKLab, from CSS Color 4. */
-constexpr Matrix3 LMS_TO_OKLAB = {{
-    {0.2104542683093140, 0.7936177747023054, -0.0040720430116193},
-    {1.9779985324311684, -2.4285922420485799, 0.4505937096174110},
-    {0.0259040424655478, 0.7827717124575296, -0.8086757549230774},
-}};
+constexpr Matrix3 LMS_TO_OKLAB =
+    Matrix3::from_rows({0.2104542683093140, 0.7936177747023054, -0.0040720430116193},
+                       {1.9779985324311684, -2.4285922420485799, 0.4505937096174110},
+                       {0.0259040424655478, 0.7827717124575296, -0.8086757549230774});
 
 /** @brief Matrix from LMS back to XYZ, D65. */
 constexpr Matrix3 LMS_TO_XYZ = math::inverse(XYZ_TO_LMS);
@@ -180,9 +178,9 @@ struct Converter<OKLab, XYZ>
      */
     static OKLab convert(const XYZ& color)
     {
-        const Vector3 lms = math::multiply(XYZ_TO_LMS, {color.x(), color.y(), color.z()});
+        const Vector3 lms = XYZ_TO_LMS * Vector3{color.x(), color.y(), color.z()};
         const Vector3 lab =
-            math::multiply(LMS_TO_OKLAB, {std::cbrt(lms[0]), std::cbrt(lms[1]), std::cbrt(lms[2])});
+            LMS_TO_OKLAB * Vector3{std::cbrt(lms.x), std::cbrt(lms.y), std::cbrt(lms.z)};
         return OKLab{static_cast<float>(lab[0]), static_cast<float>(lab[1]),
                      static_cast<float>(lab[2]), color.alpha()};
     }
@@ -199,11 +197,8 @@ struct Converter<XYZ, OKLab>
      */
     static constexpr XYZ convert(const OKLab& color)
     {
-        const Vector3 roots =
-            math::multiply(OKLAB_TO_LMS, {color.lightness(), color.a(), color.b()});
-        const Vector3 xyz = math::multiply(LMS_TO_XYZ, {roots[0] * roots[0] * roots[0],
-                                                        roots[1] * roots[1] * roots[1],
-                                                        roots[2] * roots[2] * roots[2]});
+        const Vector3 roots = OKLAB_TO_LMS * Vector3{color.lightness(), color.a(), color.b()};
+        const Vector3 xyz   = LMS_TO_XYZ * (roots * roots * roots);
         return XYZ{static_cast<float>(xyz[0]), static_cast<float>(xyz[1]),
                    static_cast<float>(xyz[2]), color.alpha()};
     }

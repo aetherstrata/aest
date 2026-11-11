@@ -9,7 +9,8 @@
     "tests": {
       "description": "Build the unit tests",
       "dependencies": [
-        "catch2"
+        "catch2",
+        "glm"
       ]
     }
   }

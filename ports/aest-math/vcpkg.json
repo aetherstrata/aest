@@ -2,7 +2,7 @@
   "$schema": "https://raw.githubusercontent.com/microsoft/vcpkg-tool/main/docs/vcpkg.schema.json",
   "name": "aest-math",
   "version": "0.1.0",
-  "description": "Fixed-size vectors, matrices and compile-time linear algebra (C++20 module aest.math).",
+  "description": "GLSL-style vectors, matrices and graphics math, GLM-like (C++20 module aest.math).",
   "homepage": "https://github.com/aetherstrata/aest",
   "license": "MIT",
   "dependencies": [

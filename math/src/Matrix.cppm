@@ -2,77 +2,547 @@
  * @copyright Copyright (c) 2026 Davide Pierotti, MIT License (see LICENSE.md)
  * @author Davide Pierotti
  * @file Matrix.cppm
- * @brief Partition `aest.math:matrix`: fixed-size vectors and matrices and
- *        their compile-time operations.
+ * @brief Partition `aest.math:matrix`: column-major matrices of 2 to 4 rows
+ *        and columns, GLSL style, and their operators.
  */
 module;
-#include <array>
+#include <algorithm>
 #include <concepts>
 #include <cstddef>
+#include <type_traits>
 export module aest.math:matrix;
 
-namespace aest::math
-{
-/**
- * @brief Cofactor of one element of a 3x3 matrix, sign included.
- * @tparam T The element type
- * @param[in] matrix The matrix, a `Matrix<T, 3, 3>`
- * @param[in] row Row of the element
- * @param[in] column Column of the element
- * @return The determinant of the minor without @p row and @p column, with
- *         the sign of the element's position.
- */
-template <typename T>
-constexpr T cofactor(const std::array<std::array<T, 3>, 3>& matrix,
-                     const std::size_t row,
-                     const std::size_t column)
-{
-    // Taking the other rows and columns in cyclic order folds the sign in
-    const std::size_t row1    = (row + 1) % 3;
-    const std::size_t row2    = (row + 2) % 3;
-    const std::size_t column1 = (column + 1) % 3;
-    const std::size_t column2 = (column + 2) % 3;
-    return matrix[row1][column1] * matrix[row2][column2]
-         - matrix[row1][column2] * matrix[row2][column1];
-}
-} // namespace aest::math
+import :vector;
 
 export namespace aest::math
 {
 /**
- * @brief A column vector of fixed size.
+ * @brief A matrix of @p Rows by @p Columns, stored column-major as in GLSL:
+ *        `m[c]` is column `c` and `m[c][r]`, or `m(r, c)`, is the element at
+ *        row `r` of it.
+ *
+ * Its bytes are the columns one after the other, the layout GLSL, SPIR-V and
+ * HLSL buffers use by default, so a matrix copies to the GPU as is.
+ * Vectors are columns: `m * v` transforms @p v, and `a * b` applies `b` first.
+ *
  * @tparam T The element type
- * @tparam Size The number of elements
+ * @tparam Rows The number of rows, 2 to 4
+ * @tparam Columns The number of columns, 2 to 4
  */
-template <typename T, std::size_t Size>
-using Vector = std::array<T, Size>;
+template <typename T, std::size_t Rows, std::size_t Columns>
+    requires(Rows >= 2 && Rows <= 4 && Columns >= 2 && Columns <= 4)
+class Matrix
+{
+public:
+    /** @brief The type of a column. */
+    using ColumnType = Vector<T, Rows>;
 
+    /** @brief The type of a row. */
+    using RowType = Vector<T, Columns>;
+
+    /** @brief Builds the zero matrix. */
+    constexpr Matrix() = default;
+
+    /**
+     * @brief Builds a matrix with @p diagonal on its main diagonal and 0
+     *        elsewhere, so `Mat4<>(1)` is the identity.
+     * @param[in] diagonal The value of each diagonal element
+     */
+    explicit constexpr Matrix(const T diagonal)
+    {
+        for (std::size_t index = 0; index < std::min(Rows, Columns); ++index)
+            _columns[index][index] = diagonal;
+    }
+
+    /**
+     * @brief Builds a 2-column matrix from its columns.
+     * @param[in] column0 The first column
+     * @param[in] column1 The second column
+     */
+    constexpr Matrix(const ColumnType& column0, const ColumnType& column1)
+        requires(Columns == 2)
+        : _columns{column0, column1}
+    {}
+
+    /**
+     * @brief Builds a 3-column matrix from its columns.
+     * @param[in] column0 The first column
+     * @param[in] column1 The second column
+     * @param[in] column2 The third column
+     */
+    constexpr Matrix(const ColumnType& column0,
+                     const ColumnType& column1,
+                     const ColumnType& column2)
+        requires(Columns == 3)
+        : _columns{column0, column1, column2}
+    {}
+
+    /**
+     * @brief Builds a 4-column matrix from its columns.
+     * @param[in] column0 The first column
+     * @param[in] column1 The second column
+     * @param[in] column2 The third column
+     * @param[in] column3 The fourth column
+     */
+    constexpr Matrix(const ColumnType& column0,
+                     const ColumnType& column1,
+                     const ColumnType& column2,
+                     const ColumnType& column3)
+        requires(Columns == 4)
+        : _columns{column0, column1, column2, column3}
+    {}
+
+    /**
+     * @brief Builds a matrix from all its elements, listed column after
+     *        column as in GLSL.
+     * @tparam Scalars The types of the elements, each convertible to @p T
+     * @param[in] scalars The `Rows * Columns` elements, column-major
+     */
+    template <typename... Scalars>
+        requires(sizeof...(Scalars) == Rows * Columns && (std::convertible_to<Scalars, T> && ...))
+    constexpr Matrix(const Scalars... scalars)
+    {
+        const T values[] = {static_cast<T>(scalars)...};
+        for (std::size_t column = 0; column < Columns; ++column)
+            for (std::size_t row = 0; row < Rows; ++row)
+                _columns[column][row] = values[column * Rows + row];
+    }
+
+    /**
+     * @brief Converts a matrix of another element type or size, as in GLSL:
+     *        the elements both sizes share are copied, the others come from
+     *        the identity.
+     * @tparam U The element type of @p other
+     * @tparam OtherRows The number of rows of @p other
+     * @tparam OtherColumns The number of columns of @p other
+     * @param[in] other The matrix to convert
+     */
+    template <typename U, std::size_t OtherRows, std::size_t OtherColumns>
+    explicit constexpr Matrix(const Matrix<U, OtherRows, OtherColumns>& other)
+        : Matrix(T{1})
+    {
+        for (std::size_t column = 0; column < std::min(Columns, OtherColumns); ++column)
+            for (std::size_t row = 0; row < std::min(Rows, OtherRows); ++row)
+                _columns[column][row] = static_cast<T>(other(row, column));
+    }
+
+    /**
+     * @brief Builds a 2-row matrix from its rows, the order matrices are
+     *        written in on paper.
+     * @param[in] row0 The first row
+     * @param[in] row1 The second row
+     * @return The matrix with rows @p row0 and @p row1.
+     */
+    static constexpr Matrix from_rows(const RowType& row0, const RowType& row1)
+        requires(Rows == 2)
+    {
+        return from_row_array({row0, row1});
+    }
+
+    /**
+     * @brief Builds a 3-row matrix from its rows, the order matrices are
+     *        written in on paper.
+     * @param[in] row0 The first row
+     * @param[in] row1 The second row
+     * @param[in] row2 The third row
+     * @return The matrix with rows @p row0, @p row1 and @p row2.
+     */
+    static constexpr Matrix from_rows(const RowType& row0, const RowType& row1, const RowType& row2)
+        requires(Rows == 3)
+    {
+        return from_row_array({row0, row1, row2});
+    }
+
+    /**
+     * @brief Builds a 4-row matrix from its rows, the order matrices are
+     *        written in on paper.
+     * @param[in] row0 The first row
+     * @param[in] row1 The second row
+     * @param[in] row2 The third row
+     * @param[in] row3 The fourth row
+     * @return The matrix with rows @p row0 to @p row3.
+     */
+    static constexpr Matrix from_rows(const RowType& row0,
+                                      const RowType& row1,
+                                      const RowType& row2,
+                                      const RowType& row3)
+        requires(Rows == 4)
+    {
+        return from_row_array({row0, row1, row2, row3});
+    }
+
+    /**
+     * @brief Accesses a column.
+     * @param[in] column The index of the column, 0 to `Columns - 1`
+     * @return The column.
+     */
+    constexpr ColumnType& operator[](const std::size_t column) { return _columns[column]; }
+
+    /**
+     * @brief Reads a column.
+     * @param[in] column The index of the column, 0 to `Columns - 1`
+     * @return The column.
+     */
+    constexpr const ColumnType& operator[](const std::size_t column) const
+    {
+        return _columns[column];
+    }
+
+    /**
+     * @brief Accesses an element by row and column, in the order of
+     *        mathematical notation.
+     * @param[in] row The index of the row, 0 to `Rows - 1`
+     * @param[in] column The index of the column, 0 to `Columns - 1`
+     * @return The element, `(*this)[column][row]`.
+     */
+    constexpr T& operator()(const std::size_t row, const std::size_t column)
+    {
+        return _columns[column][row];
+    }
+
+    /**
+     * @brief Reads an element by row and column, in the order of
+     *        mathematical notation.
+     * @param[in] row The index of the row, 0 to `Rows - 1`
+     * @param[in] column The index of the column, 0 to `Columns - 1`
+     * @return The element, `(*this)[column][row]`.
+     */
+    constexpr const T& operator()(const std::size_t row, const std::size_t column) const
+    {
+        return _columns[column][row];
+    }
+
+private:
+    /**
+     * @brief Builds a matrix from an array of its rows.
+     * @param[in] rows The rows, top to bottom
+     * @return The matrix with these rows.
+     */
+    static constexpr Matrix from_row_array(const RowType (&rows)[Rows])
+    {
+        Matrix result;
+        for (std::size_t row = 0; row < Rows; ++row)
+            for (std::size_t column = 0; column < Columns; ++column)
+                result._columns[column][row] = rows[row][column];
+        return result;
+    }
+
+    ColumnType _columns[Columns]{}; ///< The columns, left to right.
+};
+} // namespace aest::math
+
+namespace aest::math::detail
+{
 /**
- * @brief A matrix of fixed size, stored as an array of rows.
+ * @brief Applies an operation to each pair of columns of two matrices.
  * @tparam T The element type
  * @tparam Rows The number of rows
  * @tparam Columns The number of columns
+ * @tparam Operation A callable taking two columns and returning a column
+ * @param[in] lhs The left-hand matrix
+ * @param[in] rhs The right-hand matrix
+ * @param[in] operation The operation
+ * @return The matrix whose column `c` is `operation(lhs[c], rhs[c])`.
  */
-template <typename T, std::size_t Rows, std::size_t Columns>
-using Matrix = std::array<Vector<T, Columns>, Rows>;
+template <typename T, std::size_t Rows, std::size_t Columns, typename Operation>
+constexpr Matrix<T, Rows, Columns> zip_columns(const Matrix<T, Rows, Columns>& lhs,
+                                               const Matrix<T, Rows, Columns>& rhs,
+                                               const Operation operation)
+{
+    Matrix<T, Rows, Columns> result;
+    for (std::size_t column = 0; column < Columns; ++column)
+        result[column] = operation(lhs[column], rhs[column]);
+    return result;
+}
 
 /**
- * @brief Multiplies a matrix by a column vector.
+ * @brief Applies an operation to each column of a matrix.
  * @tparam T The element type
- * @tparam Rows The number of rows of @p matrix and elements of the result
- * @tparam Columns The number of columns of @p matrix and elements of @p vector
+ * @tparam Rows The number of rows
+ * @tparam Columns The number of columns
+ * @tparam Operation A callable taking a column and returning a column
  * @param[in] matrix The matrix
- * @param[in] vector The column vector
- * @return The product `matrix * vector`.
+ * @param[in] operation The operation
+ * @return The matrix whose column `c` is `operation(matrix[c])`.
+ */
+template <typename T, std::size_t Rows, std::size_t Columns, typename Operation>
+constexpr Matrix<T, Rows, Columns> map_columns(const Matrix<T, Rows, Columns>& matrix,
+                                               const Operation operation)
+{
+    Matrix<T, Rows, Columns> result;
+    for (std::size_t column = 0; column < Columns; ++column)
+        result[column] = operation(matrix[column]);
+    return result;
+}
+} // namespace aest::math::detail
+
+export namespace aest::math
+{
+/**
+ * @brief Compares two matrices element by element.
+ * @tparam T The element type
+ * @tparam Rows The number of rows
+ * @tparam Columns The number of columns
+ * @param[in] lhs The left-hand matrix
+ * @param[in] rhs The right-hand matrix
+ * @return Whether every element of @p lhs equals the one of @p rhs.
  */
 template <typename T, std::size_t Rows, std::size_t Columns>
-constexpr Vector<T, Rows> multiply(const Matrix<T, Rows, Columns>& matrix,
-                                   const Vector<T, Columns>& vector)
+constexpr bool operator==(const Matrix<T, Rows, Columns>& lhs, const Matrix<T, Rows, Columns>& rhs)
 {
-    Vector<T, Rows> product{};
-    for (std::size_t row = 0; row < Rows; ++row)
-        for (std::size_t column = 0; column < Columns; ++column)
-            product[row] += matrix[row][column] * vector[column];
+    for (std::size_t column = 0; column < Columns; ++column)
+        if (!(lhs[column] == rhs[column]))
+            return false;
+    return true;
+}
+
+/**
+ * @brief Adds two matrices element-wise.
+ * @tparam T The element type
+ * @tparam Rows The number of rows
+ * @tparam Columns The number of columns
+ * @param[in] lhs The left-hand matrix
+ * @param[in] rhs The right-hand matrix
+ * @return The matrix of `lhs(r, c) + rhs(r, c)`.
+ */
+template <Arithmetic T, std::size_t Rows, std::size_t Columns>
+constexpr Matrix<T, Rows, Columns> operator+(const Matrix<T, Rows, Columns>& lhs,
+                                             const Matrix<T, Rows, Columns>& rhs)
+{
+    return detail::zip_columns(lhs, rhs, [](const auto& a, const auto& b) {
+        return a + b;
+    });
+}
+
+/**
+ * @brief Subtracts two matrices element-wise.
+ * @tparam T The element type
+ * @tparam Rows The number of rows
+ * @tparam Columns The number of columns
+ * @param[in] lhs The left-hand matrix
+ * @param[in] rhs The right-hand matrix
+ * @return The matrix of `lhs(r, c) - rhs(r, c)`.
+ */
+template <Arithmetic T, std::size_t Rows, std::size_t Columns>
+constexpr Matrix<T, Rows, Columns> operator-(const Matrix<T, Rows, Columns>& lhs,
+                                             const Matrix<T, Rows, Columns>& rhs)
+{
+    return detail::zip_columns(lhs, rhs, [](const auto& a, const auto& b) {
+        return a - b;
+    });
+}
+
+/**
+ * @brief Adds a scalar to each element.
+ * @tparam T The element type
+ * @tparam Rows The number of rows
+ * @tparam Columns The number of columns
+ * @param[in] lhs The matrix
+ * @param[in] rhs The scalar
+ * @return The matrix of `lhs(r, c) + rhs`.
+ */
+template <Arithmetic T, std::size_t Rows, std::size_t Columns>
+constexpr Matrix<T, Rows, Columns> operator+(const Matrix<T, Rows, Columns>& lhs,
+                                             const std::type_identity_t<T> rhs)
+{
+    return detail::map_columns(lhs, [rhs](const auto& column) {
+        return column + rhs;
+    });
+}
+
+/**
+ * @brief Subtracts a scalar from each element.
+ * @tparam T The element type
+ * @tparam Rows The number of rows
+ * @tparam Columns The number of columns
+ * @param[in] lhs The matrix
+ * @param[in] rhs The scalar
+ * @return The matrix of `lhs(r, c) - rhs`.
+ */
+template <Arithmetic T, std::size_t Rows, std::size_t Columns>
+constexpr Matrix<T, Rows, Columns> operator-(const Matrix<T, Rows, Columns>& lhs,
+                                             const std::type_identity_t<T> rhs)
+{
+    return detail::map_columns(lhs, [rhs](const auto& column) {
+        return column - rhs;
+    });
+}
+
+/**
+ * @brief Multiplies each element by a scalar.
+ * @tparam T The element type
+ * @tparam Rows The number of rows
+ * @tparam Columns The number of columns
+ * @param[in] lhs The matrix
+ * @param[in] rhs The scalar
+ * @return The matrix of `lhs(r, c) * rhs`.
+ */
+template <Arithmetic T, std::size_t Rows, std::size_t Columns>
+constexpr Matrix<T, Rows, Columns> operator*(const Matrix<T, Rows, Columns>& lhs,
+                                             const std::type_identity_t<T> rhs)
+{
+    return detail::map_columns(lhs, [rhs](const auto& column) {
+        return column * rhs;
+    });
+}
+
+/**
+ * @brief Divides each element by a scalar.
+ * @tparam T The element type
+ * @tparam Rows The number of rows
+ * @tparam Columns The number of columns
+ * @param[in] lhs The matrix
+ * @param[in] rhs The scalar
+ * @return The matrix of `lhs(r, c) / rhs`.
+ */
+template <Arithmetic T, std::size_t Rows, std::size_t Columns>
+constexpr Matrix<T, Rows, Columns> operator/(const Matrix<T, Rows, Columns>& lhs,
+                                             const std::type_identity_t<T> rhs)
+{
+    return detail::map_columns(lhs, [rhs](const auto& column) {
+        return column / rhs;
+    });
+}
+
+/**
+ * @brief Adds each element to a scalar.
+ * @tparam T The element type
+ * @tparam Rows The number of rows
+ * @tparam Columns The number of columns
+ * @param[in] lhs The scalar
+ * @param[in] rhs The matrix
+ * @return The matrix of `lhs + rhs(r, c)`.
+ */
+template <Arithmetic T, std::size_t Rows, std::size_t Columns>
+constexpr Matrix<T, Rows, Columns> operator+(const std::type_identity_t<T> lhs,
+                                             const Matrix<T, Rows, Columns>& rhs)
+{
+    return detail::map_columns(rhs, [lhs](const auto& column) {
+        return lhs + column;
+    });
+}
+
+/**
+ * @brief Subtracts each element from a scalar.
+ * @tparam T The element type
+ * @tparam Rows The number of rows
+ * @tparam Columns The number of columns
+ * @param[in] lhs The scalar
+ * @param[in] rhs The matrix
+ * @return The matrix of `lhs - rhs(r, c)`.
+ */
+template <Arithmetic T, std::size_t Rows, std::size_t Columns>
+constexpr Matrix<T, Rows, Columns> operator-(const std::type_identity_t<T> lhs,
+                                             const Matrix<T, Rows, Columns>& rhs)
+{
+    return detail::map_columns(rhs, [lhs](const auto& column) {
+        return lhs - column;
+    });
+}
+
+/**
+ * @brief Multiplies a scalar by each element.
+ * @tparam T The element type
+ * @tparam Rows The number of rows
+ * @tparam Columns The number of columns
+ * @param[in] lhs The scalar
+ * @param[in] rhs The matrix
+ * @return The matrix of `lhs * rhs(r, c)`.
+ */
+template <Arithmetic T, std::size_t Rows, std::size_t Columns>
+constexpr Matrix<T, Rows, Columns> operator*(const std::type_identity_t<T> lhs,
+                                             const Matrix<T, Rows, Columns>& rhs)
+{
+    return detail::map_columns(rhs, [lhs](const auto& column) {
+        return lhs * column;
+    });
+}
+
+/**
+ * @brief Divides a scalar by each element.
+ * @tparam T The element type
+ * @tparam Rows The number of rows
+ * @tparam Columns The number of columns
+ * @param[in] lhs The scalar
+ * @param[in] rhs The matrix
+ * @return The matrix of `lhs / rhs(r, c)`.
+ */
+template <Arithmetic T, std::size_t Rows, std::size_t Columns>
+constexpr Matrix<T, Rows, Columns> operator/(const std::type_identity_t<T> lhs,
+                                             const Matrix<T, Rows, Columns>& rhs)
+{
+    return detail::map_columns(rhs, [lhs](const auto& column) {
+        return lhs / column;
+    });
+}
+
+/**
+ * @brief Returns a copy of a matrix.
+ * @tparam T The element type
+ * @tparam Rows The number of rows
+ * @tparam Columns The number of columns
+ * @param[in] matrix The matrix
+ * @return @p matrix.
+ */
+template <Arithmetic T, std::size_t Rows, std::size_t Columns>
+constexpr Matrix<T, Rows, Columns> operator+(const Matrix<T, Rows, Columns>& matrix)
+{
+    return matrix;
+}
+
+/**
+ * @brief Negates each element.
+ * @tparam T The element type
+ * @tparam Rows The number of rows
+ * @tparam Columns The number of columns
+ * @param[in] matrix The matrix
+ * @return The matrix of `-matrix(r, c)`.
+ */
+template <Arithmetic T, std::size_t Rows, std::size_t Columns>
+constexpr Matrix<T, Rows, Columns> operator-(const Matrix<T, Rows, Columns>& matrix)
+{
+    return detail::map_columns(matrix, [](const auto& column) {
+        return -column;
+    });
+}
+
+/**
+ * @brief Transforms a column vector by a matrix.
+ * @tparam T The element type
+ * @tparam Rows The number of rows of @p matrix and components of the result
+ * @tparam Columns The number of columns of @p matrix and components of @p vector
+ * @param[in] matrix The matrix
+ * @param[in] vector The column vector
+ * @return The product `matrix * vector`: the columns of @p matrix weighted
+ *         by the components of @p vector.
+ */
+template <Arithmetic T, std::size_t Rows, std::size_t Columns>
+constexpr Vector<T, Rows> operator*(const Matrix<T, Rows, Columns>& matrix,
+                                    const Vector<T, Columns>& vector)
+{
+    Vector<T, Rows> product;
+    for (std::size_t column = 0; column < Columns; ++column)
+        product += matrix[column] * vector[column];
+    return product;
+}
+
+/**
+ * @brief Multiplies a row vector by a matrix, as in GLSL `v * m`.
+ * @tparam T The element type
+ * @tparam Rows The number of rows of @p matrix and components of @p vector
+ * @tparam Columns The number of columns of @p matrix and components of the result
+ * @param[in] vector The row vector
+ * @param[in] matrix The matrix
+ * @return The product `vector * matrix`, equal to `transpose(matrix) * vector`.
+ */
+template <Arithmetic T, std::size_t Rows, std::size_t Columns>
+constexpr Vector<T, Columns> operator*(const Vector<T, Rows>& vector,
+                                       const Matrix<T, Rows, Columns>& matrix)
+{
+    Vector<T, Columns> product;
+    for (std::size_t column = 0; column < Columns; ++column)
+        for (std::size_t row = 0; row < Rows; ++row)
+            product[column] += vector[row] * matrix(row, column);
     return product;
 }
 
@@ -86,83 +556,261 @@ constexpr Vector<T, Rows> multiply(const Matrix<T, Rows, Columns>& matrix,
  * @param[in] rhs The right-hand matrix
  * @return The product `lhs * rhs`, which applies @p rhs first when used on a vector.
  */
-template <typename T, std::size_t Rows, std::size_t Inner, std::size_t Columns>
-constexpr Matrix<T, Rows, Columns> multiply(const Matrix<T, Rows, Inner>& lhs,
-                                            const Matrix<T, Inner, Columns>& rhs)
+template <Arithmetic T, std::size_t Rows, std::size_t Inner, std::size_t Columns>
+constexpr Matrix<T, Rows, Columns> operator*(const Matrix<T, Rows, Inner>& lhs,
+                                             const Matrix<T, Inner, Columns>& rhs)
 {
-    Matrix<T, Rows, Columns> product{};
-    for (std::size_t row = 0; row < Rows; ++row)
-        for (std::size_t column = 0; column < Columns; ++column)
-            for (std::size_t inner = 0; inner < Inner; ++inner)
-                product[row][column] += lhs[row][inner] * rhs[inner][column];
+    Matrix<T, Rows, Columns> product;
+    for (std::size_t column = 0; column < Columns; ++column)
+        product[column] = lhs * rhs[column];
     return product;
 }
 
 /**
- * @brief Swaps the rows and columns of a matrix.
+ * @brief Adds @p rhs to @p lhs element-wise.
  * @tparam T The element type
- * @tparam Rows The number of rows of @p matrix
- * @tparam Columns The number of columns of @p matrix
- * @param[in] matrix The matrix to transpose
- * @return The matrix whose rows are the columns of @p matrix.
+ * @tparam Rows The number of rows
+ * @tparam Columns The number of columns
+ * @param[in,out] lhs The matrix to update
+ * @param[in] rhs The matrix to add
+ * @return @p lhs.
  */
-template <typename T, std::size_t Rows, std::size_t Columns>
-constexpr Matrix<T, Columns, Rows> transpose(const Matrix<T, Rows, Columns>& matrix)
+template <Arithmetic T, std::size_t Rows, std::size_t Columns>
+constexpr Matrix<T, Rows, Columns>& operator+=(Matrix<T, Rows, Columns>& lhs,
+                                               const Matrix<T, Rows, Columns>& rhs)
 {
-    Matrix<T, Columns, Rows> result{};
-    for (std::size_t row = 0; row < Rows; ++row)
-        for (std::size_t column = 0; column < Columns; ++column)
-            result[column][row] = matrix[row][column];
-    return result;
+    return lhs = lhs + rhs;
 }
 
 /**
- * @brief Builds a square matrix with a vector on its diagonal and 0 elsewhere.
+ * @brief Subtracts @p rhs from @p lhs element-wise.
  * @tparam T The element type
- * @tparam Size The number of elements of @p vector, and of rows and columns
- * @param[in] vector The diagonal
- * @return The matrix that scales each element of a vector by the matching
- *         element of @p vector.
+ * @tparam Rows The number of rows
+ * @tparam Columns The number of columns
+ * @param[in,out] lhs The matrix to update
+ * @param[in] rhs The matrix to subtract
+ * @return @p lhs.
  */
-template <typename T, std::size_t Size>
-constexpr Matrix<T, Size, Size> diagonal(const Vector<T, Size>& vector)
+template <Arithmetic T, std::size_t Rows, std::size_t Columns>
+constexpr Matrix<T, Rows, Columns>& operator-=(Matrix<T, Rows, Columns>& lhs,
+                                               const Matrix<T, Rows, Columns>& rhs)
 {
-    Matrix<T, Size, Size> result{};
-    for (std::size_t index = 0; index < Size; ++index)
-        result[index][index] = vector[index];
-    return result;
-}
-/**
- * @brief Determinant of a 3x3 matrix, by cofactor expansion along the first row.
- * @tparam T The element type
- * @param[in] matrix The matrix
- * @return The determinant of @p matrix.
- */
-template <typename T>
-constexpr T determinant(const Matrix<T, 3, 3>& matrix)
-{
-    T result{};
-    for (std::size_t column = 0; column < 3; ++column)
-        result += matrix[0][column] * cofactor(matrix, 0, column);
-    return result;
+    return lhs = lhs - rhs;
 }
 
 /**
- * @brief Inverts a 3x3 matrix through its adjugate.
- * @tparam T The element type, a floating-point type
- * @param[in] matrix The matrix to invert
- * @return The inverse of @p matrix.
- * @pre @p matrix is invertible: its determinant is not 0.
+ * @brief Multiplies @p lhs by @p rhs on the right, so the result applies
+ *        @p rhs first.
+ * @tparam T The element type
+ * @tparam Size The number of rows and columns
+ * @param[in,out] lhs The matrix to update
+ * @param[in] rhs The matrix to multiply by
+ * @return @p lhs.
  */
-template <std::floating_point T>
-constexpr Matrix<T, 3, 3> inverse(const Matrix<T, 3, 3>& matrix)
+template <Arithmetic T, std::size_t Size>
+constexpr Matrix<T, Size, Size>& operator*=(Matrix<T, Size, Size>& lhs,
+                                            const Matrix<T, Size, Size>& rhs)
 {
-    const T matrixDeterminant = determinant(matrix);
-
-    Matrix<T, 3, 3> result{};
-    for (std::size_t row = 0; row < 3; ++row)
-        for (std::size_t column = 0; column < 3; ++column)
-            result[row][column] = cofactor(matrix, column, row) / matrixDeterminant;
-    return result;
+    return lhs = lhs * rhs;
 }
+
+/**
+ * @brief Adds a scalar to each element of @p lhs.
+ * @tparam T The element type
+ * @tparam Rows The number of rows
+ * @tparam Columns The number of columns
+ * @param[in,out] lhs The matrix to update
+ * @param[in] rhs The scalar
+ * @return @p lhs.
+ */
+template <Arithmetic T, std::size_t Rows, std::size_t Columns>
+constexpr Matrix<T, Rows, Columns>& operator+=(Matrix<T, Rows, Columns>& lhs,
+                                               const std::type_identity_t<T> rhs)
+{
+    return lhs = lhs + rhs;
+}
+
+/**
+ * @brief Subtracts a scalar from each element of @p lhs.
+ * @tparam T The element type
+ * @tparam Rows The number of rows
+ * @tparam Columns The number of columns
+ * @param[in,out] lhs The matrix to update
+ * @param[in] rhs The scalar
+ * @return @p lhs.
+ */
+template <Arithmetic T, std::size_t Rows, std::size_t Columns>
+constexpr Matrix<T, Rows, Columns>& operator-=(Matrix<T, Rows, Columns>& lhs,
+                                               const std::type_identity_t<T> rhs)
+{
+    return lhs = lhs - rhs;
+}
+
+/**
+ * @brief Multiplies each element of @p lhs by a scalar.
+ * @tparam T The element type
+ * @tparam Rows The number of rows
+ * @tparam Columns The number of columns
+ * @param[in,out] lhs The matrix to update
+ * @param[in] rhs The scalar
+ * @return @p lhs.
+ */
+template <Arithmetic T, std::size_t Rows, std::size_t Columns>
+constexpr Matrix<T, Rows, Columns>& operator*=(Matrix<T, Rows, Columns>& lhs,
+                                               const std::type_identity_t<T> rhs)
+{
+    return lhs = lhs * rhs;
+}
+
+/**
+ * @brief Divides each element of @p lhs by a scalar.
+ * @tparam T The element type
+ * @tparam Rows The number of rows
+ * @tparam Columns The number of columns
+ * @param[in,out] lhs The matrix to update
+ * @param[in] rhs The scalar
+ * @return @p lhs.
+ */
+template <Arithmetic T, std::size_t Rows, std::size_t Columns>
+constexpr Matrix<T, Rows, Columns>& operator/=(Matrix<T, Rows, Columns>& lhs,
+                                               const std::type_identity_t<T> rhs)
+{
+    return lhs = lhs / rhs;
+}
+
+// Aliases. GLM names a matrix columns first: MatCxR has C columns and R rows.
+
+/**
+ * @brief A 2x2 matrix, GLM `mat2`.
+ * @tparam T The element type, `float` by default
+ */
+template <typename T = float>
+using Mat2 = Matrix<T, 2, 2>;
+
+/**
+ * @brief A 3x3 matrix, GLM `mat3`.
+ * @tparam T The element type, `float` by default
+ */
+template <typename T = float>
+using Mat3 = Matrix<T, 3, 3>;
+
+/**
+ * @brief A 4x4 matrix, GLM `mat4`.
+ * @tparam T The element type, `float` by default
+ */
+template <typename T = float>
+using Mat4 = Matrix<T, 4, 4>;
+
+/**
+ * @brief A matrix of 2 columns and 2 rows, GLM `mat2x2`.
+ * @tparam T The element type, `float` by default
+ */
+template <typename T = float>
+using Mat2x2 = Matrix<T, 2, 2>;
+
+/**
+ * @brief A matrix of 2 columns and 3 rows, GLM `mat2x3`.
+ * @tparam T The element type, `float` by default
+ */
+template <typename T = float>
+using Mat2x3 = Matrix<T, 3, 2>;
+
+/**
+ * @brief A matrix of 2 columns and 4 rows, GLM `mat2x4`.
+ * @tparam T The element type, `float` by default
+ */
+template <typename T = float>
+using Mat2x4 = Matrix<T, 4, 2>;
+
+/**
+ * @brief A matrix of 3 columns and 2 rows, GLM `mat3x2`.
+ * @tparam T The element type, `float` by default
+ */
+template <typename T = float>
+using Mat3x2 = Matrix<T, 2, 3>;
+
+/**
+ * @brief A matrix of 3 columns and 3 rows, GLM `mat3x3`.
+ * @tparam T The element type, `float` by default
+ */
+template <typename T = float>
+using Mat3x3 = Matrix<T, 3, 3>;
+
+/**
+ * @brief A matrix of 3 columns and 4 rows, GLM `mat3x4`.
+ * @tparam T The element type, `float` by default
+ */
+template <typename T = float>
+using Mat3x4 = Matrix<T, 4, 3>;
+
+/**
+ * @brief A matrix of 4 columns and 2 rows, GLM `mat4x2`.
+ * @tparam T The element type, `float` by default
+ */
+template <typename T = float>
+using Mat4x2 = Matrix<T, 2, 4>;
+
+/**
+ * @brief A matrix of 4 columns and 3 rows, GLM `mat4x3`.
+ * @tparam T The element type, `float` by default
+ */
+template <typename T = float>
+using Mat4x3 = Matrix<T, 3, 4>;
+
+/**
+ * @brief A matrix of 4 columns and 4 rows, GLM `mat4x4`.
+ * @tparam T The element type, `float` by default
+ */
+template <typename T = float>
+using Mat4x4 = Matrix<T, 4, 4>;
+
+/** @brief A `float` 2x2 matrix. */
+using Mat2f = Mat2<float>;
+/** @brief A `float` 3x3 matrix. */
+using Mat3f = Mat3<float>;
+/** @brief A `float` 4x4 matrix. */
+using Mat4f = Mat4<float>;
+/** @brief A `float` matrix of 2 columns and 2 rows. */
+using Mat2x2f = Mat2x2<float>;
+/** @brief A `float` matrix of 2 columns and 3 rows. */
+using Mat2x3f = Mat2x3<float>;
+/** @brief A `float` matrix of 2 columns and 4 rows. */
+using Mat2x4f = Mat2x4<float>;
+/** @brief A `float` matrix of 3 columns and 2 rows. */
+using Mat3x2f = Mat3x2<float>;
+/** @brief A `float` matrix of 3 columns and 3 rows. */
+using Mat3x3f = Mat3x3<float>;
+/** @brief A `float` matrix of 3 columns and 4 rows. */
+using Mat3x4f = Mat3x4<float>;
+/** @brief A `float` matrix of 4 columns and 2 rows. */
+using Mat4x2f = Mat4x2<float>;
+/** @brief A `float` matrix of 4 columns and 3 rows. */
+using Mat4x3f = Mat4x3<float>;
+/** @brief A `float` matrix of 4 columns and 4 rows. */
+using Mat4x4f = Mat4x4<float>;
+
+/** @brief A `double` 2x2 matrix. */
+using Mat2d = Mat2<double>;
+/** @brief A `double` 3x3 matrix. */
+using Mat3d = Mat3<double>;
+/** @brief A `double` 4x4 matrix. */
+using Mat4d = Mat4<double>;
+/** @brief A `double` matrix of 2 columns and 2 rows. */
+using Mat2x2d = Mat2x2<double>;
+/** @brief A `double` matrix of 2 columns and 3 rows. */
+using Mat2x3d = Mat2x3<double>;
+/** @brief A `double` matrix of 2 columns and 4 rows. */
+using Mat2x4d = Mat2x4<double>;
+/** @brief A `double` matrix of 3 columns and 2 rows. */
+using Mat3x2d = Mat3x2<double>;
+/** @brief A `double` matrix of 3 columns and 3 rows. */
+using Mat3x3d = Mat3x3<double>;
+/** @brief A `double` matrix of 3 columns and 4 rows. */
+using Mat3x4d = Mat3x4<double>;
+/** @brief A `double` matrix of 4 columns and 2 rows. */
+using Mat4x2d = Mat4x2<double>;
+/** @brief A `double` matrix of 4 columns and 3 rows. */
+using Mat4x3d = Mat4x3<double>;
+/** @brief A `double` matrix of 4 columns and 4 rows. */
+using Mat4x4d = Mat4x4<double>;
 } // namespace aest::math

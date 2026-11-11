@@ -1,0 +1,67 @@
+/**
+ * @copyright Copyright (c) 2026 Davide Pierotti, MIT License (see LICENSE.md)
+ * @author Davide Pierotti
+ * @file MatrixFunctions.test.cpp
+ * @brief Unit tests for `aest.math:matrix_functions`.
+ */
+
+#include <catch2/catch_test_macros.hpp>
+#include <catch2/matchers/catch_matchers_floating_point.hpp>
+#include <cstddef>
+#include <cstdint>
+
+import aest.math;
+
+using aest::math::Mat3;
+using aest::math::Matrix;
+using aest::math::Vec3;
+using Catch::Matchers::WithinAbs;
+
+TEST_CASE("transpose swaps rows and columns", "[math][matrix_functions]")
+{
+    using aest::math::transpose;
+
+    constexpr auto matrix = Matrix<std::int32_t, 2, 3>::from_rows({1, 2, 3}, {4, 5, 6});
+    STATIC_REQUIRE(transpose(matrix)
+                   == Matrix<std::int32_t, 3, 2>::from_rows({1, 4}, {2, 5}, {3, 6}));
+    STATIC_REQUIRE(transpose(transpose(matrix)) == matrix);
+}
+
+TEST_CASE("diagonal puts a vector on the diagonal", "[math][matrix_functions]")
+{
+    using aest::math::diagonal;
+
+    constexpr Vec3<double> scale{2, 3, 4};
+    STATIC_REQUIRE(diagonal(scale) == Mat3<double>::from_rows({2, 0, 0}, {0, 3, 0}, {0, 0, 4}));
+    STATIC_REQUIRE(diagonal(scale) * Vec3<double>{1} == scale);
+}
+
+TEST_CASE("determinant of a 3x3 matrix", "[math][matrix_functions]")
+{
+    using aest::math::determinant;
+    using IMat3 = Mat3<std::int32_t>;
+
+    STATIC_REQUIRE(determinant(IMat3::from_rows({2, 0, 0}, {0, 3, 0}, {0, 0, 4})) == 24);
+    STATIC_REQUIRE(determinant(IMat3::from_rows({1, 2, 3}, {4, 5, 6}, {7, 8, 10})) == -3);
+    STATIC_REQUIRE(determinant(IMat3::from_rows({1, 2, 3}, {4, 5, 6}, {7, 8, 9})) == 0);
+}
+
+TEST_CASE("inverse of a 3x3 matrix", "[math][matrix_functions]")
+{
+    using aest::math::inverse;
+    using DMat3 = Mat3<double>;
+
+    constexpr DMat3 scale = DMat3::from_rows({2, 0, 0}, {0, 4, 0}, {0, 0, 8});
+    STATIC_REQUIRE(inverse(scale) == DMat3::from_rows({0.5, 0, 0}, {0, 0.25, 0}, {0, 0, 0.125}));
+
+    constexpr DMat3 matrix = DMat3::from_rows({1, 2, 3}, {0, 1, 4}, {5, 6, 0});
+    constexpr DMat3 known  = DMat3::from_rows({-24, 18, 5}, {20, -15, -4}, {-5, 4, 1});
+    STATIC_REQUIRE(inverse(matrix) == known);
+
+    // The product with the inverse is the identity
+    constexpr DMat3 skewed = DMat3::from_rows({0.4, 0.35, 0.2}, {0.2, 0.7, 0.1}, {0.02, 0.1, 0.95});
+    constexpr DMat3 identity = skewed * inverse(skewed);
+    for (std::size_t row = 0; row < 3; ++row)
+        for (std::size_t column = 0; column < 3; ++column)
+            CHECK_THAT(identity(row, column), WithinAbs(row == column ? 1. : 0., 1e-12));
+}

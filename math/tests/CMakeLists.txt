@@ -1,1 +1,12 @@
-aest_add_tests(math SOURCES math.test.cpp)
+aest_add_tests(math
+    SOURCES Glm.test.cpp
+        Matrix.test.cpp
+        MatrixFunctions.test.cpp
+        Vector.test.cpp
+)
+
+# GLM is the reference implementation the parity tests compare against
+if(AEST_BUILD_TESTS)
+    find_package(glm CONFIG REQUIRED)
+    target_link_libraries(aest_math_tests PRIVATE glm::glm)
+endif()
