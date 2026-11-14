@@ -12,6 +12,13 @@
         "catch2",
         "glm"
       ]
+    },
+    "benchmarks": {
+      "description": "Build the performance benchmarks",
+      "dependencies": [
+        "benchmark",
+        "glm"
+      ]
     }
   }
 }

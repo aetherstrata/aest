@@ -3,7 +3,7 @@
 Monorepo of C++20 utility libraries shipped as C++ modules. Each top-level
 folder other than `aest/`, `cmake/`, `ports/`, `versions/`, `scripts/`, `vcpkg/`,
 `tests/` is one library, laid out per pitchfork (`src/`, `tests/`,
-`examples/`, `docs/`). `aest/` is the umbrella library.
+`examples/`, `docs/`, optionally `benchmarks/`). `aest/` is the umbrella library.
 
 ## Library naming
 
@@ -77,7 +77,9 @@ then build/test `<preset>-debug` or `<preset>-release`.
 Work is done when all of these hold, as CI checks them:
 
 - Each preset you can run configures with `-DAEST_WARNINGS_AS_ERRORS=ON
-  -DAEST_BUILD_EXAMPLES=ON`, builds, and passes its tests.
+  -DAEST_BUILD_EXAMPLES=ON -DAEST_BUILD_BENCHMARKS=ON`, builds, and passes
+  its tests. CI only builds the benchmarks; run them by hand in Release,
+  e.g. `build/linux-gcc/math/benchmarks/Release/aest_math_benchmarks`.
 - `scripts/format.sh --check` is clean (clang-format 23+; run
   `scripts/format.sh` to fix).
 - `scripts/build-docs.sh --strict` reports no Doxygen warnings, whenever doc

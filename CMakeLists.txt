@@ -17,6 +17,7 @@ endif()
 
 option(AEST_BUILD_TESTS "Build the unit tests" ${aest_is_top_level})
 option(AEST_BUILD_EXAMPLES "Build the examples" OFF)
+option(AEST_BUILD_BENCHMARKS "Build the performance benchmarks" OFF)
 option(AEST_BUILD_DOCS "Build the Doxygen documentation" OFF)
 option(AEST_WARNINGS_AS_ERRORS "Treat compiler warnings as errors" OFF)
 option(AEST_USE_VCPKG "Use vcpkg (VCPKG_ROOT or the vcpkg submodule) for dependencies" ON)
@@ -27,6 +28,9 @@ endif()
 
 if(AEST_BUILD_TESTS)
     list(APPEND VCPKG_MANIFEST_FEATURES "tests")
+endif()
+if(AEST_BUILD_BENCHMARKS)
+    list(APPEND VCPKG_MANIFEST_FEATURES "benchmarks")
 endif()
 
 project(aest
@@ -42,6 +46,10 @@ if(AEST_BUILD_TESTS)
     enable_testing()
     find_package(Catch2 3 CONFIG REQUIRED)
     include(Catch)
+endif()
+
+if(AEST_BUILD_BENCHMARKS)
+    find_package(benchmark CONFIG REQUIRED)
 endif()
 
 foreach(lib IN LISTS AEST_LIBS)

@@ -194,6 +194,30 @@ function(aest_add_examples name)
     endforeach()
 endfunction()
 
+#[=======================================================================[.rst:
+.. command:: aest_add_benchmarks
+
+  ::
+
+    aest_add_benchmarks(<name> SOURCES <file>...)
+
+  Builds the Google Benchmark executable ``aest_<name>_benchmarks`` linked
+  against ``aest::<name>``. It is not registered with CTest: timings only
+  mean something in a Release build on a quiet machine, so run it by hand.
+  Does nothing unless ``AEST_BUILD_BENCHMARKS`` is enabled.
+#]=======================================================================]
+function(aest_add_benchmarks name)
+    if(NOT AEST_BUILD_BENCHMARKS)
+        return()
+    endif()
+    cmake_parse_arguments(PARSE_ARGV 1 arg "" "" "SOURCES")
+
+    set(target "aest_${name}_benchmarks")
+    add_executable(${target} ${arg_SOURCES})
+    target_link_libraries(${target} PRIVATE aest::${name} benchmark::benchmark_main)
+    _aest_set_warnings(${target})
+endfunction()
+
 function(_aest_set_warnings target)
     if(MSVC)
         target_compile_options(${target} PRIVATE /W4 /permissive- $<$<BOOL:${AEST_WARNINGS_AS_ERRORS}>:/WX>)

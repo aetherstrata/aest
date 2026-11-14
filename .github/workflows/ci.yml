@@ -55,7 +55,7 @@ jobs:
       # The presets are multi-config: one configure serves both configurations.
       - name: Configure
         id: configure
-        run: cmake --preset ${{ matrix.preset }} -DAEST_BUILD_EXAMPLES=ON -DAEST_WARNINGS_AS_ERRORS=ON ${{ matrix.cmake-args }}
+        run: cmake --preset ${{ matrix.preset }} -DAEST_BUILD_EXAMPLES=ON -DAEST_BUILD_BENCHMARKS=ON -DAEST_WARNINGS_AS_ERRORS=ON ${{ matrix.cmake-args }}
 
       - name: Build (Debug)
         run: cmake --build --preset ${{ matrix.preset }}-debug

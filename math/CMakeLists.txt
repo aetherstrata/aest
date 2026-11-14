@@ -12,5 +12,6 @@ aest_add_library(math
 )
 
 add_subdirectory(tests)
+add_subdirectory(benchmarks)
 
 aest_add_examples(math SOURCES examples/basic.cpp)

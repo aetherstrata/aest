@@ -29,9 +29,10 @@ target_link_libraries(app PRIVATE aest::math)
 
 ## Layout
 
-| Path        | Content                                              |
-|-------------|------------------------------------------------------|
-| `src/`      | Primary interface `lib.ixx` and partitions (`.cppm`) |
-| `tests/`    | Catch2 unit tests                                    |
-| `examples/` | Usage examples (`-DAEST_BUILD_EXAMPLES=ON`)          |
-| `docs/`     | Additional Doxygen pages                             |
+| Path          | Content                                               |
+|---------------|-------------------------------------------------------|
+| `src/`        | Primary interface `lib.ixx` and partitions (`.cppm`)  |
+| `tests/`      | Catch2 unit tests                                     |
+| `examples/`   | Usage examples (`-DAEST_BUILD_EXAMPLES=ON`)           |
+| `benchmarks/` | Benchmarks against GLM (`-DAEST_BUILD_BENCHMARKS=ON`) |
+| `docs/`       | Additional Doxygen pages                              |
