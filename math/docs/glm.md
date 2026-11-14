@@ -26,7 +26,7 @@ the rest carries over unchanged.
 | `glm::mat4(1.0f)` | `Mat4f{1}` | The identity |
 | `m[c][r]` | `m[c][r]` or `m(r, c)` | `m(r, c)` reads in mathematical order |
 | - | `Mat3f::from_rows(r0, r1, r2)` | Writes a matrix as on paper |
-| `v.length()` | - | The component count is the template argument `N` |
+| `v.length()` | - | The component count is the template argument `N`; aest's `v.length()` is the Euclidean length |
 | `v.xy`, `v.bgr` | `swizzle<0, 1>(v)`, `v.swizzle<2, 1, 0>()` | Writable on non-const vectors; `swizzle<X, Y>(v)`, `swizzle<B, G, R>(v)` with `aest::math::letters` |
 | `v.r`, `v.s` | `v.x`, `v[0]` | `x`, `y`, `z`, `w` are data members |
 
@@ -47,7 +47,19 @@ described by aest::math::VectorTraits, as Boost.QVM does.
 | `glm::roundEven`, `glm::inversesqrt` | aest::math::round_even(), aest::math::inverse_sqrt() |
 | `glm::floatBitsToInt`, `glm::floatBitsToUint` | aest::math::float_bits_to_int(), aest::math::float_bits_to_uint() |
 | `glm::intBitsToFloat`, `glm::uintBitsToFloat` | aest::math::int_bits_to_float(), aest::math::uint_bits_to_float() |
-| Other GLSL common, exponential and trigonometric functions | Same name in aest::math; `constexpr` where they need no `<cmath>` |
+| Other GLSL common, exponential, trigonometric, geometric and relational functions | Same name in aest::math; `constexpr` where they need no `<cmath>` |
+| `glm::faceforward` | aest::math::face_forward() |
+| `glm::length2`, `glm::distance2` (GTX) | aest::math::length2(), aest::math::distance2(); also `v.length2()` |
+| `glm::length(v)`, `glm::normalize(v)` | Also the members `v.length()`, `v.normalize()` |
+| `glm::lessThan`, `glm::lessThanEqual` | aest::math::less_than(), aest::math::less_than_equal() |
+| `glm::greaterThan`, `glm::greaterThanEqual` | aest::math::greater_than(), aest::math::greater_than_equal() |
+| `glm::notEqual` | aest::math::not_equal() |
+| `glm::not_` | aest::math::logical_not() |
+| `glm::equal(x, y, epsilon)`, `glm::equal(x, y, ulps)` (EXT) | Same overloads of aest::math::equal(); the ULP form counts across zero |
+| `glm::epsilonEqual`, `glm::epsilonNotEqual` (GTC) | aest::math::epsilon_equal(), aest::math::epsilon_not_equal() |
+| `glm::nextFloat`, `glm::prevFloat` | aest::math::next_float(), aest::math::prev_float(): they step toward ±infinity, as `std::nextafter`, and on to it; GLM stops at the largest finite number, and its prevFloat moves negative numbers toward 0 |
+| `glm::floatDistance` | aest::math::float_distance(): unsigned and as wide as the numbers, so every distance fits, counted across zero |
+| - | aest::math::map(), `v.map(f)`: apply a function to each component |
 | `glm::pi<float>()`, `glm::two_pi<double>()` ... | `PI<>`, `TWO_PI<double>` ...: variable templates, not functions |
 | `glm::epsilon<float>()` | `EPSILON<>` |
 | `glm::transpose` | aest::math::transpose() |

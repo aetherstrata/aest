@@ -216,6 +216,33 @@ TEST_CASE("boolean vectors have logical operators", "[math][vector]")
     STATIC_REQUIRE(Vec3<bool>{} == Vec3<bool>{false});
 }
 
+TEST_CASE("map applies a function to each component", "[math][vector]")
+{
+    constexpr auto twice = [](const float component) {
+        return component * 2;
+    };
+    STATIC_REQUIRE(aest::math::map(Vec3<>{1, 2, 3}, twice) == Vec3<>{2, 4, 6});
+    STATIC_REQUIRE(Vec3<>{1, 2, 3}.map(twice) == Vec3<>{2, 4, 6});
+
+    // The element type of the result is what the function returns
+    constexpr auto positive = [](const float component) {
+        return component > 0;
+    };
+    STATIC_REQUIRE(Vec2<>{-1, 1}.map(positive) == Vec2<bool>{false, true});
+    STATIC_REQUIRE(std::is_same_v<decltype(Vec2<>{}.map(positive)), Vec2<bool>>);
+
+    // A mutable function object keeps its state across the components
+    std::int32_t calls = 0;
+    const auto counted = Vec4<std::int32_t>{}.map([&calls](std::int32_t) {
+        return ++calls;
+    });
+    CHECK(counted == Vec4<std::int32_t>{1, 2, 3, 4});
+
+    // Views take the free function
+    Vec4<> vector{1, 2, 3, 4};
+    CHECK(map(vector.swizzle<3, 0>(), twice) == Vec2<>{8, 2});
+}
+
 TEST_CASE("vectors of other fixed-width integers", "[math][vector]")
 {
     constexpr Vec4<std::uint8_t> color{200, 100, 50, 255};

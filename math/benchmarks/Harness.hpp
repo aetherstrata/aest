@@ -109,6 +109,8 @@ template <typename Backend>
 struct Samples
 {
     std::vector<typename Backend::Vec3> vec3s = pool<typename Backend::Vec3, 3>(1); ///< Vectors
+    std::vector<typename Backend::Vec3> otherVec3s =
+        pool<typename Backend::Vec3, 3>(7);                                         ///< Vectors
     std::vector<typename Backend::Vec4> vec4s = pool<typename Backend::Vec4, 4>(2); ///< Vectors
     std::vector<typename Backend::Vec4> otherVec4s =
         pool<typename Backend::Vec4, 4>(3);                                          ///< Vectors

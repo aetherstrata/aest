@@ -7,8 +7,12 @@
 
 #include <catch2/catch_test_macros.hpp>
 #include <catch2/matchers/catch_matchers_floating_point.hpp>
+#include <glm/ext/scalar_relational.hpp>
+#include <glm/ext/scalar_ulp.hpp>
+#include <glm/ext/vector_relational.hpp>
 #include <glm/glm.hpp>
 #include <glm/gtc/constants.hpp>
+#include <glm/gtc/epsilon.hpp>
 #include <glm/gtc/type_ptr.hpp>
 
 import std;
@@ -332,4 +336,97 @@ TEST_CASE("constants match GLM", "[math][glm]")
     CHECK(same(math::GOLDEN_RATIO<double>, glm::golden_ratio<double>()));
     CHECK(same(math::COS_ONE_OVER_TWO<double>, glm::cos_one_over_two<double>()));
     CHECK(math::EPSILON<float> == glm::epsilon<float>());
+}
+
+namespace
+{
+/**
+ * @brief Checks an aest bool vector against a GLM one, component by component.
+ * @param[in] value The aest vector
+ * @param[in] reference The GLM vector
+ */
+void check_same(const math::Vec4<bool>& value, const glm::bvec4& reference)
+{
+    for (std::size_t index = 0; index < 4; ++index)
+        CHECK(value[index] == reference[static_cast<glm::length_t>(index)]);
+}
+} // namespace
+
+TEST_CASE("geometric functions match GLM", "[math][glm]")
+{
+    std::mt19937 generator(1618);
+    for (std::int32_t trial = 0; trial < 100; ++trial)
+    {
+        glm::vec4 x;
+        glm::vec4 y;
+        const math::Vec4f vx = draw(generator, -4, 4, x);
+        const math::Vec4f vy = draw(generator, -4, 4, y);
+
+        CHECK_THAT(math::dot(vx, vy), WithinRel(glm::dot(x, y), 1e-6F) || WithinAbs(0, 1e-5F));
+        CHECK_THAT(math::length(vx), WithinRel(glm::length(x), 1e-6F));
+        CHECK_THAT(math::distance(vx, vy), WithinRel(glm::distance(x, y), 1e-6F));
+        check_near(math::normalize(vx), glm::normalize(x), 1e-6F);
+
+        const math::Vec3f vx3{vx};
+        const math::Vec3f vy3{vy};
+        const glm::vec3 x3{x};
+        const glm::vec3 y3{y};
+        check_near(math::Vec4f{math::cross(vx3, vy3), 0}, glm::vec4{glm::cross(x3, y3), 0}, 0);
+
+        const math::Vec4f normal  = math::normalize(vy);
+        const glm::vec4 glmNormal = glm::normalize(y);
+        const math::Vec4f unit    = math::normalize(vx);
+        const glm::vec4 glmUnit   = glm::normalize(x);
+        check_near(math::face_forward(vx, vy, normal), glm::faceforward(x, y, glmNormal), 0);
+        check_near(math::reflect(vx, normal), glm::reflect(x, glmNormal), 1e-5F);
+        check_near(math::refract(unit, normal, 0.75F), glm::refract(glmUnit, glmNormal, 0.75F),
+                   1e-5F);
+        check_near(math::refract(unit, normal, 1.5F), glm::refract(glmUnit, glmNormal, 1.5F),
+                   1e-5F);
+    }
+}
+
+TEST_CASE("relational and epsilon functions match GLM", "[math][glm]")
+{
+    std::mt19937 generator(2718);
+    for (std::int32_t trial = 0; trial < 100; ++trial)
+    {
+        glm::vec4 x;
+        glm::vec4 y;
+        const math::Vec4f vx = draw(generator, -2, 2, x);
+        const math::Vec4f vy = draw(generator, -2, 2, y);
+
+        check_same(math::less_than(vx, vy), glm::lessThan(x, y));
+        check_same(math::less_than_equal(vx, vy), glm::lessThanEqual(x, y));
+        check_same(math::greater_than(vx, vy), glm::greaterThan(x, y));
+        check_same(math::greater_than_equal(vx, vy), glm::greaterThanEqual(x, y));
+        check_same(math::equal(vx, vx), glm::equal(x, x));
+        check_same(math::not_equal(vx, vy), glm::notEqual(x, y));
+        check_same(math::equal(vx, vy, 1.F), glm::equal(x, y, 1.F));
+        check_same(math::not_equal(vx, vy, 1.F), glm::notEqual(x, y, 1.F));
+        check_same(math::epsilon_equal(vx, vy, 1.F), glm::epsilonEqual(x, y, 1.F));
+        check_same(math::epsilon_not_equal(vx, vy, 1.F), glm::epsilonNotEqual(x, y, 1.F));
+        CHECK(math::any(math::less_than(vx, vy)) == glm::any(glm::lessThan(x, y)));
+        CHECK(math::all(math::less_than(vx, vy)) == glm::all(glm::lessThan(x, y)));
+        check_same(math::logical_not(math::less_than(vx, vy)), glm::not_(glm::lessThan(x, y)));
+
+        // ULPs agree away from zero and the largest numbers, where aest differs on purpose
+        for (std::size_t index = 0; index < 4; ++index)
+        {
+            const float value = vx[index];
+            const float other = value * (1 + 1e-6F);
+            CHECK(math::next_float(value) == glm::nextFloat(value));
+            CHECK(math::next_float(value, 7) == glm::nextFloat(value, 7));
+            // GLM's prevFloat steps toward the smallest positive normal, so
+            // it only goes down from numbers above it
+            if (value > std::numeric_limits<float>::min())
+            {
+                CHECK(math::prev_float(value) == glm::prevFloat(value));
+                CHECK(math::prev_float(value, 7) == glm::prevFloat(value, 7));
+            }
+            CHECK(std::cmp_equal(math::float_distance(value, other),
+                                 glm::floatDistance(value, other)));
+            CHECK(math::equal(value, other, 8) == glm::equal(value, other, 8));
+        }
+    }
 }

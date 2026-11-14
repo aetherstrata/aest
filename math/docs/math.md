@@ -166,6 +166,10 @@ never stands in for a scalar.
 | `:exponential` | pow, exp, log, exp2, log2, sqrt, inverse_sqrt | No |
 | `:trigonometric` | radians, degrees | Yes |
 | `:trigonometric` | sin, cos, tan, asin, acos, atan (also atan(y, x)), sinh, cosh, tanh, asinh, acosh, atanh | No |
+| `:geometric` | dot, cross, length2, distance2, face_forward, reflect | Yes |
+| `:geometric` | length, distance, normalize, refract | No |
+| `:relational` | less_than(_equal), greater_than(_equal), equal, not_equal, any, all, logical_not | Yes |
+| `:epsilon` | epsilon_equal, epsilon_not_equal, next_float, prev_float, float_distance | Yes |
 
 The functions without `constexpr` call `<cmath>`, which is constexpr in
 C++26 but not yet on every supported compiler. `mix` with a `bool` selector picks components, for any
@@ -174,6 +178,52 @@ element type: `mix(a, b, Vec3<bool>{true, false, true})`.
 Calls on vectors find the functions by argument-dependent lookup. Calls
 on scalars need the namespace, `aest::math::abs(-1.f)`: scalars have no
 associated namespace, so a bare `abs(-1.f)` calls the C function.
+
+### Vector members
+
+For chaining, aest::math::Vector also has the members `length()`,
+`length2()`, `normalize()` and `map(f)`, each calling the free function of
+the same name:
+
+```cpp
+const Vec3f unit = (target - eye).normalize();
+const Vec3<bool> lit = normal.map([](float c) { return c > 0; });
+```
+
+aest::math::map() applies a function to each component; the element type
+of the result is what the function returns. Swizzle views and foreign
+vector-like types have no members: call the free functions on them,
+`length(swizzle<X, Y>(v))`.
+
+@note GLM's `v.length()` counts the components; here it is the Euclidean
+length, as `length(v)`.
+
+### Comparisons
+
+The C++ `==` and `!=` compare whole vectors and give one `bool`. The GLSL
+comparisons work component by component and give a `bool` vector, which
+any(), all() and logical_not() (GLSL `not`, a C++ keyword) take:
+
+```cpp
+constexpr Vec3<bool> below = less_than(Vec3f{1, 5, 2}, Vec3f{3}); // (true, false, true)
+static_assert(any(below) && !all(below));
+```
+
+The plain comparisons take vectors only, as in GLSL. equal() and
+not_equal() also take a tolerance, `|x - y| <= epsilon`, or a number of
+ULPs, as `std::int32_t`, and then also scalars. epsilon_equal() is GLM's
+older form with a strict `<`. A scalar tolerance or ULP count applies to
+every component; a vector gives one per component:
+
+```cpp
+static_assert(all(equal(Vec2f{1, 2}, Vec2f{1.1f, 2}, 0.25f)));  // tolerance
+static_assert(aest::math::equal(1.f, aest::math::next_float(1.f, 2), 4)); // ULPs
+```
+
+next_float() and prev_float() step through the representable numbers, and
+float_distance() counts the steps between two of them, across zero too.
+Everything here is `constexpr`: the ULP functions read the bits through
+`std::bit_cast`.
 
 ## Constants
 

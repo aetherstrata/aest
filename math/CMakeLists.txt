@@ -2,12 +2,16 @@ aest_add_library(math
     MODULES src/lib.ixx
         src/Common.cppm
         src/Constants.cppm
+        src/Epsilon.cppm
         src/Exponential.cppm
+        src/Geometric.cppm
         src/Matrix.cppm
         src/MatrixFunctions.cppm
+        src/Relational.cppm
         src/Swizzle.cppm
         src/Trigonometric.cppm
         src/Vector.cppm
+        src/VectorMembers.cppm
         src/VectorTraits.cppm
 )
 

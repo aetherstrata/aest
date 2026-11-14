@@ -8,6 +8,7 @@ export module aest.math;
 
 export import :vector_traits;
 export import :swizzle;
+export import :vector_members;
 export import :vector;
 export import :matrix;
 export import :matrix_functions;
@@ -15,3 +16,6 @@ export import :constants;
 export import :common;
 export import :exponential;
 export import :trigonometric;
+export import :geometric;
+export import :epsilon;
+export import :relational;

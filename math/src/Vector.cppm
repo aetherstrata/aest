@@ -9,6 +9,7 @@ export module aest.math:vector;
 
 import std;
 import :swizzle;
+import :vector_members;
 import :vector_traits;
 
 export namespace aest::math
@@ -32,7 +33,8 @@ concept Integer = std::integral<T> && !std::same_as<T, bool>;
 /**
  * @brief A vector of @p Size components, GLSL style. Defined for sizes 1 to
  *        4, whose components are the members `x`, `y`, `z` and `w`, with
- *        GLSL swizzles through aest::math::SwizzleBase::swizzle().
+ *        GLSL swizzles through aest::math::SwizzleBase::swizzle() and the
+ *        chaining members of aest::math::VectorMembers.
  * @tparam T The element type: arithmetic, or `bool` for the results of
  *           comparisons
  * @tparam Size The number of components, 1 to 4
@@ -45,7 +47,7 @@ struct Vector;
  * @tparam T The element type
  */
 template <typename T>
-struct Vector<T, 1> : SwizzleBase<Vector<T, 1>>
+struct Vector<T, 1> : VectorMembers<Vector<T, 1>>
 {
     T x{}; ///< The first component.
 
@@ -92,7 +94,7 @@ struct Vector<T, 1> : SwizzleBase<Vector<T, 1>>
  * @tparam T The element type
  */
 template <typename T>
-struct Vector<T, 2> : SwizzleBase<Vector<T, 2>>
+struct Vector<T, 2> : VectorMembers<Vector<T, 2>>
 {
     T x{}; ///< The first component.
     T y{}; ///< The second component.
@@ -153,7 +155,7 @@ struct Vector<T, 2> : SwizzleBase<Vector<T, 2>>
  * @tparam T The element type
  */
 template <typename T>
-struct Vector<T, 3> : SwizzleBase<Vector<T, 3>>
+struct Vector<T, 3> : VectorMembers<Vector<T, 3>>
 {
     T x{}; ///< The first component.
     T y{}; ///< The second component.
@@ -263,7 +265,7 @@ struct Vector<T, 3> : SwizzleBase<Vector<T, 3>>
  * @tparam T The element type
  */
 template <typename T>
-struct Vector<T, 4> : SwizzleBase<Vector<T, 4>>
+struct Vector<T, 4> : VectorMembers<Vector<T, 4>>
 {
     T x{}; ///< The first component.
     T y{}; ///< The second component.
@@ -1460,6 +1462,30 @@ constexpr Vector<T, Size> operator--(Vector<T, Size>& vector, int)
 }
 
 /// @}
+
+/**
+ * @brief Applies a function to each component of a vector-like value.
+ *
+ * The element type of the result is what @p function returns, so a
+ * predicate gives a `bool` vector: `map(v, [](float c) { return c > 0; })`.
+ *
+ * @tparam V The vector-like type
+ * @tparam F The function type
+ * @param[in] vector The value
+ * @param[in] function The function, called with each component in order
+ * @return The vector of `function(vector[i])`.
+ */
+template <VectorLike V, typename F>
+    requires std::invocable<F&, const ValueTypeOf<V>&>
+constexpr Vector<std::remove_cvref_t<std::invoke_result_t<F&, const ValueTypeOf<V>&>>, SIZE_OF<V>>
+map(const V& vector, F function)
+{
+    Vector<std::remove_cvref_t<std::invoke_result_t<F&, const ValueTypeOf<V>&>>, SIZE_OF<V>> result;
+    for (std::size_t index = 0; index < SIZE_OF<V>; ++index)
+        result[index] = std::invoke(function, element(vector, index));
+    return result;
+}
+
 /// @name Vector aliases
 /// @{
 
