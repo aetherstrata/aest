@@ -177,7 +177,7 @@ constexpr GenTypeOf<G> sign(const G& x)
  * @return The largest integer not greater than @p x, per component.
  */
 template <GenFloat G>
-GenTypeOf<G> floor(const G& x)
+inline GenTypeOf<G> floor(const G& x)
 {
     using T = ElementTypeOf<G>;
     return detail::componentwise<T>(
@@ -194,7 +194,7 @@ GenTypeOf<G> floor(const G& x)
  * @return The integer part of @p x, per component.
  */
 template <GenFloat G>
-GenTypeOf<G> trunc(const G& x)
+inline GenTypeOf<G> trunc(const G& x)
 {
     using T = ElementTypeOf<G>;
     return detail::componentwise<T>(
@@ -211,7 +211,7 @@ GenTypeOf<G> trunc(const G& x)
  * @return The integer nearest to @p x, per component.
  */
 template <GenFloat G>
-GenTypeOf<G> round(const G& x)
+inline GenTypeOf<G> round(const G& x)
 {
     using T = ElementTypeOf<G>;
     return detail::componentwise<T>(
@@ -230,7 +230,7 @@ GenTypeOf<G> round(const G& x)
  *         gives 4.
  */
 template <GenFloat G>
-GenTypeOf<G> round_even(const G& x)
+inline GenTypeOf<G> round_even(const G& x)
 {
     using T = ElementTypeOf<G>;
     return detail::componentwise<T>(
@@ -250,7 +250,7 @@ GenTypeOf<G> round_even(const G& x)
  * @return The smallest integer not less than @p x, per component.
  */
 template <GenFloat G>
-GenTypeOf<G> ceil(const G& x)
+inline GenTypeOf<G> ceil(const G& x)
 {
     using T = ElementTypeOf<G>;
     return detail::componentwise<T>(
@@ -267,7 +267,7 @@ GenTypeOf<G> ceil(const G& x)
  * @return `x - floor(x)`, in [0, 1), per component.
  */
 template <GenFloat G>
-GenTypeOf<G> fract(const G& x)
+inline GenTypeOf<G> fract(const G& x)
 {
     using T = ElementTypeOf<G>;
     return detail::componentwise<T>(
@@ -286,7 +286,7 @@ GenTypeOf<G> fract(const G& x)
  * @return `x - y * floor(x / y)`, per component.
  */
 template <GenFloat G, OperandOf<G> Y>
-GenTypeOf<G> mod(const G& x, const Y& y)
+inline GenTypeOf<G> mod(const G& x, const Y& y)
 {
     using T = ElementTypeOf<G>;
     return detail::componentwise<T>(
@@ -304,7 +304,7 @@ GenTypeOf<G> mod(const G& x, const Y& y)
  * @return The fractional part of @p x, with its sign, per component.
  */
 template <GenFloat G>
-GenTypeOf<G> modf(const G& x, GenTypeOf<G>& whole)
+inline GenTypeOf<G> modf(const G& x, GenTypeOf<G>& whole)
 {
     if constexpr (VectorLike<G>)
     {
@@ -589,7 +589,7 @@ constexpr GenTypeOf<G, float> uint_bits_to_float(const G& x)
  * @return `a * b + c` with a single rounding, per component.
  */
 template <GenFloat G, SameGenType<G> B, SameGenType<G> C>
-GenTypeOf<G> fma(const G& a, const B& b, const C& c)
+inline GenTypeOf<G> fma(const G& a, const B& b, const C& c)
 {
     using T = ElementTypeOf<G>;
     return detail::componentwise<T>(
@@ -608,7 +608,7 @@ GenTypeOf<G> fma(const G& a, const B& b, const C& c)
  *         `x = significand * 2^exponent`.
  */
 template <GenFloat G>
-GenTypeOf<G> frexp(const G& x, GenTypeOf<G, std::int32_t>& exponent)
+inline GenTypeOf<G> frexp(const G& x, GenTypeOf<G, std::int32_t>& exponent)
 {
     if constexpr (VectorLike<G>)
     {
@@ -629,7 +629,7 @@ GenTypeOf<G> frexp(const G& x, GenTypeOf<G, std::int32_t>& exponent)
  * @return `x * 2^exponent`, per component.
  */
 template <GenFloat G>
-GenTypeOf<G> ldexp(const G& x, const GenTypeOf<G, std::int32_t>& exponent)
+inline GenTypeOf<G> ldexp(const G& x, const GenTypeOf<G, std::int32_t>& exponent)
 {
     using T = ElementTypeOf<G>;
     return detail::componentwise<T>(

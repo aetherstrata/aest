@@ -24,7 +24,7 @@ export namespace aest::math
  * @return @p x raised to @p y, per component.
  */
 template <GenFloat G, SameGenType<G> Y>
-GenTypeOf<G> pow(const G& x, const Y& y)
+inline GenTypeOf<G> pow(const G& x, const Y& y)
 {
     using T = ElementTypeOf<G>;
     return detail::componentwise<T>(
@@ -41,7 +41,7 @@ GenTypeOf<G> pow(const G& x, const Y& y)
  * @return e raised to @p x, per component.
  */
 template <GenFloat G>
-GenTypeOf<G> exp(const G& x)
+inline GenTypeOf<G> exp(const G& x)
 {
     using T = ElementTypeOf<G>;
     return detail::componentwise<T>(
@@ -58,7 +58,7 @@ GenTypeOf<G> exp(const G& x)
  * @return The power of e that gives @p x, per component.
  */
 template <GenFloat G>
-GenTypeOf<G> log(const G& x)
+inline GenTypeOf<G> log(const G& x)
 {
     using T = ElementTypeOf<G>;
     return detail::componentwise<T>(
@@ -75,7 +75,7 @@ GenTypeOf<G> log(const G& x)
  * @return 2 raised to @p x, per component.
  */
 template <GenFloat G>
-GenTypeOf<G> exp2(const G& x)
+inline GenTypeOf<G> exp2(const G& x)
 {
     using T = ElementTypeOf<G>;
     return detail::componentwise<T>(
@@ -92,7 +92,7 @@ GenTypeOf<G> exp2(const G& x)
  * @return The power of 2 that gives @p x, per component.
  */
 template <GenFloat G>
-GenTypeOf<G> log2(const G& x)
+inline GenTypeOf<G> log2(const G& x)
 {
     using T = ElementTypeOf<G>;
     return detail::componentwise<T>(
@@ -109,7 +109,7 @@ GenTypeOf<G> log2(const G& x)
  * @return The non-negative square root of @p x, per component.
  */
 template <GenFloat G>
-GenTypeOf<G> sqrt(const G& x)
+inline GenTypeOf<G> sqrt(const G& x)
 {
     using T = ElementTypeOf<G>;
     return detail::componentwise<T>(
@@ -126,7 +126,7 @@ GenTypeOf<G> sqrt(const G& x)
  * @return `1 / sqrt(x)`, per component.
  */
 template <GenFloat G>
-GenTypeOf<G> inverse_sqrt(const G& x)
+inline GenTypeOf<G> inverse_sqrt(const G& x)
 {
     using T = ElementTypeOf<G>;
     return detail::componentwise<T>(

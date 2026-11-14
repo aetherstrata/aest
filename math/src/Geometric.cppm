@@ -87,7 +87,7 @@ constexpr ElementTypeOf<G> length2(const G& x)
  * @return The Euclidean length of @p x; the absolute value of a scalar.
  */
 template <GenFloat G>
-ElementTypeOf<G> length(const G& x)
+inline ElementTypeOf<G> length(const G& x)
 {
     return std::sqrt(dot(x, x));
 }
@@ -116,7 +116,7 @@ constexpr ElementTypeOf<G> distance2(const G& p0, const Y& p1)
  * @return `length(p0 - p1)`.
  */
 template <GenFloat G, SameGenType<G> Y>
-ElementTypeOf<G> distance(const G& p0, const Y& p1)
+inline ElementTypeOf<G> distance(const G& p0, const Y& p1)
 {
     return std::sqrt(distance2(p0, p1));
 }
@@ -132,7 +132,7 @@ ElementTypeOf<G> distance(const G& p0, const Y& p1)
  * @return @p x divided by its length; the sign of a scalar.
  */
 template <GenFloat G>
-GenTypeOf<G> normalize(const G& x)
+inline GenTypeOf<G> normalize(const G& x)
 {
     using T         = ElementTypeOf<G>;
     const T inverse = T{1} / length(x);
@@ -196,9 +196,9 @@ constexpr GenTypeOf<G> reflect(const G& incident, const N& normal)
  * @return The refracted vector; zero on total internal reflection.
  */
 template <GenFloat G, SameGenType<G> N>
-GenTypeOf<G> refract(const G& incident,
-                     const N& normal,
-                     const std::type_identity_t<ElementTypeOf<G>> eta)
+inline GenTypeOf<G> refract(const G& incident,
+                            const N& normal,
+                            const std::type_identity_t<ElementTypeOf<G>> eta)
 {
     using T            = ElementTypeOf<G>;
     const T projection = dot(normal, incident);
@@ -235,14 +235,14 @@ struct VectorMemberFunctions
      * @param[in] vector The vector
      * @return Its length.
      */
-    static auto length(const V& vector) { return math::length(vector); }
+    static inline auto length(const V& vector) { return math::length(vector); }
 
     /**
      * @brief Calls aest::math::normalize().
      * @param[in] vector The vector
      * @return The unit vector in its direction.
      */
-    static auto normalize(const V& vector) { return math::normalize(vector); }
+    static inline auto normalize(const V& vector) { return math::normalize(vector); }
 
     /**
      * @brief Calls aest::math::map().

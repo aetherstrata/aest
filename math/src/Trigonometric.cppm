@@ -58,7 +58,7 @@ constexpr GenTypeOf<G> degrees(const G& radians)
  * @return The sine of @p x, per component.
  */
 template <GenFloat G>
-GenTypeOf<G> sin(const G& x)
+inline GenTypeOf<G> sin(const G& x)
 {
     using T = ElementTypeOf<G>;
     return detail::componentwise<T>(
@@ -75,7 +75,7 @@ GenTypeOf<G> sin(const G& x)
  * @return The cosine of @p x, per component.
  */
 template <GenFloat G>
-GenTypeOf<G> cos(const G& x)
+inline GenTypeOf<G> cos(const G& x)
 {
     using T = ElementTypeOf<G>;
     return detail::componentwise<T>(
@@ -92,7 +92,7 @@ GenTypeOf<G> cos(const G& x)
  * @return The tangent of @p x, per component.
  */
 template <GenFloat G>
-GenTypeOf<G> tan(const G& x)
+inline GenTypeOf<G> tan(const G& x)
 {
     using T = ElementTypeOf<G>;
     return detail::componentwise<T>(
@@ -109,7 +109,7 @@ GenTypeOf<G> tan(const G& x)
  * @return The angle in [-π/2, π/2] whose sine is @p x, per component.
  */
 template <GenFloat G>
-GenTypeOf<G> asin(const G& x)
+inline GenTypeOf<G> asin(const G& x)
 {
     using T = ElementTypeOf<G>;
     return detail::componentwise<T>(
@@ -126,7 +126,7 @@ GenTypeOf<G> asin(const G& x)
  * @return The angle in [0, π] whose cosine is @p x, per component.
  */
 template <GenFloat G>
-GenTypeOf<G> acos(const G& x)
+inline GenTypeOf<G> acos(const G& x)
 {
     using T = ElementTypeOf<G>;
     return detail::componentwise<T>(
@@ -143,7 +143,7 @@ GenTypeOf<G> acos(const G& x)
  * @return The angle in [-π/2, π/2] whose tangent is @p x, per component.
  */
 template <GenFloat G>
-GenTypeOf<G> atan(const G& x)
+inline GenTypeOf<G> atan(const G& x)
 {
     using T = ElementTypeOf<G>;
     return detail::componentwise<T>(
@@ -163,7 +163,7 @@ GenTypeOf<G> atan(const G& x)
  * @return The angle in [-π, π] of the point (@p x, @p y), per component.
  */
 template <GenFloat G, SameGenType<G> X>
-GenTypeOf<G> atan(const G& y, const X& x)
+inline GenTypeOf<G> atan(const G& y, const X& x)
 {
     using T = ElementTypeOf<G>;
     return detail::componentwise<T>(
@@ -180,7 +180,7 @@ GenTypeOf<G> atan(const G& y, const X& x)
  * @return `(e^x - e^-x) / 2`, per component.
  */
 template <GenFloat G>
-GenTypeOf<G> sinh(const G& x)
+inline GenTypeOf<G> sinh(const G& x)
 {
     using T = ElementTypeOf<G>;
     return detail::componentwise<T>(
@@ -197,7 +197,7 @@ GenTypeOf<G> sinh(const G& x)
  * @return `(e^x + e^-x) / 2`, per component.
  */
 template <GenFloat G>
-GenTypeOf<G> cosh(const G& x)
+inline GenTypeOf<G> cosh(const G& x)
 {
     using T = ElementTypeOf<G>;
     return detail::componentwise<T>(
@@ -214,7 +214,7 @@ GenTypeOf<G> cosh(const G& x)
  * @return `sinh(x) / cosh(x)`, per component.
  */
 template <GenFloat G>
-GenTypeOf<G> tanh(const G& x)
+inline GenTypeOf<G> tanh(const G& x)
 {
     using T = ElementTypeOf<G>;
     return detail::componentwise<T>(
@@ -231,7 +231,7 @@ GenTypeOf<G> tanh(const G& x)
  * @return The value whose hyperbolic sine is @p x, per component.
  */
 template <GenFloat G>
-GenTypeOf<G> asinh(const G& x)
+inline GenTypeOf<G> asinh(const G& x)
 {
     using T = ElementTypeOf<G>;
     return detail::componentwise<T>(
@@ -248,7 +248,7 @@ GenTypeOf<G> asinh(const G& x)
  * @return The non-negative value whose hyperbolic cosine is @p x, per component.
  */
 template <GenFloat G>
-GenTypeOf<G> acosh(const G& x)
+inline GenTypeOf<G> acosh(const G& x)
 {
     using T = ElementTypeOf<G>;
     return detail::componentwise<T>(
@@ -265,7 +265,7 @@ GenTypeOf<G> acosh(const G& x)
  * @return The value whose hyperbolic tangent is @p x, per component.
  */
 template <GenFloat G>
-GenTypeOf<G> atanh(const G& x)
+inline GenTypeOf<G> atanh(const G& x)
 {
     using T = ElementTypeOf<G>;
     return detail::componentwise<T>(

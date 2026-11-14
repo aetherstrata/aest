@@ -60,7 +60,7 @@ struct VectorMembers : SwizzleBase<Derived>
      * @brief Length, as aest::math::length().
      * @return The Euclidean length of the vector.
      */
-    auto length() const
+    inline auto length() const
         requires std::floating_point<ValueTypeOf<Derived>>
     {
         return detail::VectorMemberFunctions<Derived>::length(self());
@@ -70,7 +70,7 @@ struct VectorMembers : SwizzleBase<Derived>
      * @brief Unit vector, as aest::math::normalize().
      * @return The vector divided by its length.
      */
-    auto normalize() const
+    inline auto normalize() const
         requires std::floating_point<ValueTypeOf<Derived>>
     {
         return detail::VectorMemberFunctions<Derived>::normalize(self());

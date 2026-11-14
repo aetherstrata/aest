@@ -43,6 +43,10 @@ The umbrella is named plain `aest` at every layer and only re-exports.
   where compile time matters, and leave functions that call `<cmath>` at
   run time. Each function has one code path, without
   `std::is_constant_evaluated()` branches.
+- Functions that are not `constexpr` are `inline`, member functions
+  defined in a class included: a module interface makes neither inline
+  implicitly, and GCC then calls them out of line, at up to twice the
+  time of the same code inlined.
 - Libraries are static: `export` does not imply `dllexport`, so a shared
   Windows build would need an export-macro header.
 - Doxygen with `/**` comments: every entity, private and static members
