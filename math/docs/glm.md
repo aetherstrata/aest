@@ -27,7 +27,7 @@ the rest carries over unchanged.
 | `m[c][r]` | `m[c][r]` or `m(r, c)` | `m(r, c)` reads in mathematical order |
 | - | `Mat3f::from_rows(r0, r1, r2)` | Writes a matrix as on paper |
 | `v.length()` | - | The component count is the template argument `N` |
-| `v.xy`, `v.bgr` | `swizzle<0, 1>(v)`, `v.swizzle<2, 1, 0>()` | Writable on non-const vectors; `swizzle<X, Y>(v)`, `swizzle<B, G, R>(v)` with `AEST_MATH_SWIZZLE_LETTERS` |
+| `v.xy`, `v.bgr` | `swizzle<0, 1>(v)`, `v.swizzle<2, 1, 0>()` | Writable on non-const vectors; `swizzle<X, Y>(v)`, `swizzle<B, G, R>(v)` with `aest::math::letters` |
 | `v.r`, `v.s` | `v.x`, `v[0]` | `x`, `y`, `z`, `w` are data members |
 
 ## Operators
@@ -44,6 +44,12 @@ described by aest::math::VectorTraits, as Boost.QVM does.
 
 | GLM | aest |
 |-----|------|
+| `glm::roundEven`, `glm::inversesqrt` | aest::math::round_even(), aest::math::inverse_sqrt() |
+| `glm::floatBitsToInt`, `glm::floatBitsToUint` | aest::math::float_bits_to_int(), aest::math::float_bits_to_uint() |
+| `glm::intBitsToFloat`, `glm::uintBitsToFloat` | aest::math::int_bits_to_float(), aest::math::uint_bits_to_float() |
+| Other GLSL common, exponential and trigonometric functions | Same name in aest::math; `constexpr` where they need no `<cmath>` |
+| `glm::pi<float>()`, `glm::two_pi<double>()` ... | `PI<>`, `TWO_PI<double>` ...: variable templates, not functions |
+| `glm::epsilon<float>()` | `EPSILON<>` |
 | `glm::transpose` | aest::math::transpose() |
 | `glm::determinant` (3×3) | aest::math::determinant() |
 | `glm::inverse` (3×3) | aest::math::inverse() |

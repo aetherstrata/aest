@@ -11,12 +11,15 @@
 #include <cstdint>
 #include <cstring>
 #include <glm/glm.hpp>
+#include <glm/gtc/constants.hpp>
 #include <glm/gtc/type_ptr.hpp>
+#include <limits>
 #include <random>
 
 import aest.math;
 
 namespace math = aest::math;
+using Catch::Matchers::WithinAbs;
 using Catch::Matchers::WithinRel;
 
 namespace
@@ -155,4 +158,182 @@ TEST_CASE("3x3 determinant and inverse match GLM", "[math][glm]")
                                                       [static_cast<glm::length_t>(row)],
                                      1e-3F));
     }
+}
+
+namespace
+{
+/**
+ * @brief Checks an aest vector against a GLM one, component by component.
+ * @param[in] value The aest vector
+ * @param[in] reference The GLM vector
+ * @param[in] tolerance The largest relative difference allowed, absolute
+ *            near 0
+ */
+void check_near(const math::Vec4f& value, const glm::vec4& reference, const float tolerance)
+{
+    for (std::size_t index = 0; index < 4; ++index)
+    {
+        const float expected = reference[static_cast<glm::length_t>(index)];
+        CHECK_THAT(value[index], WithinRel(expected, tolerance) || WithinAbs(expected, tolerance));
+    }
+}
+
+/**
+ * @brief Draws a vector of 4 uniform random components for aest and GLM.
+ * @param[in,out] generator The random generator
+ * @param[in] low The smallest component
+ * @param[in] high The largest component
+ * @param[out] reference The same vector for GLM
+ * @return The vector for aest.
+ */
+math::Vec4f draw(std::mt19937& generator, const float low, const float high, glm::vec4& reference)
+{
+    std::uniform_real_distribution<float> distribution(low, high);
+    math::Vec4f value;
+    for (std::size_t index = 0; index < 4; ++index)
+    {
+        value[index]                                 = distribution(generator);
+        reference[static_cast<glm::length_t>(index)] = value[index];
+    }
+    return value;
+}
+} // namespace
+
+TEST_CASE("common functions match GLM", "[math][glm]")
+{
+    std::mt19937 generator(2024);
+    for (std::int32_t trial = 0; trial < 100; ++trial)
+    {
+        glm::vec4 x;
+        glm::vec4 y;
+        glm::vec4 a;
+        const math::Vec4f vx = draw(generator, -8, 8, x);
+        const math::Vec4f vy = draw(generator, 0.5F, 4, y);
+        const math::Vec4f va = draw(generator, 0, 1, a);
+
+        check_near(math::abs(vx), glm::abs(x), 0);
+        check_near(math::sign(vx), glm::sign(x), 0);
+        check_near(math::floor(vx), glm::floor(x), 0);
+        check_near(math::trunc(vx), glm::trunc(x), 0);
+        check_near(math::round(vx), glm::round(x), 0);
+        check_near(math::round_even(vx * 2), glm::roundEven(x * 2.F), 0);
+        check_near(math::ceil(vx), glm::ceil(x), 0);
+        check_near(math::fract(vx), glm::fract(x), 1e-6F);
+        check_near(math::mod(vx, vy), glm::mod(x, y), 1e-5F);
+        check_near(math::mod(vx, 1.5F), glm::mod(x, 1.5F), 1e-5F);
+        check_near(math::min(vx, vy), glm::min(x, y), 0);
+        check_near(math::max(vx, 1.F), glm::max(x, 1.F), 0);
+        check_near(math::clamp(vx, -1.F, 2.F), glm::clamp(x, -1.F, 2.F), 0);
+        check_near(math::mix(vx, vy, va), glm::mix(x, y, a), 1e-6F);
+        check_near(math::mix(vx, vy, 0.25F), glm::mix(x, y, 0.25F), 1e-6F);
+        check_near(math::step(vy, vx), glm::step(y, x), 0);
+        check_near(math::smoothstep(-2.F, 2.F, vx), glm::smoothstep(-2.F, 2.F, x), 1e-6F);
+        check_near(math::fma(vx, vy, va), glm::fma(x, y, a), 1e-6F);
+
+        math::Vec4f whole;
+        glm::vec4 referenceWhole;
+        check_near(math::modf(vx, whole), glm::modf(x, referenceWhole), 0);
+        check_near(whole, referenceWhole, 0);
+
+        math::Vec4<std::int32_t> exponent;
+        glm::ivec4 referenceExponent;
+        check_near(math::frexp(vx, exponent), glm::frexp(x, referenceExponent), 0);
+        check_near(math::ldexp(vy, exponent), glm::ldexp(y, referenceExponent), 0);
+        for (std::size_t index = 0; index < 4; ++index)
+        {
+            const auto glmIndex = static_cast<glm::length_t>(index);
+            CHECK(exponent[index] == referenceExponent[glmIndex]);
+            CHECK(math::float_bits_to_int(vx)[index] == glm::floatBitsToInt(x)[glmIndex]);
+            CHECK(math::float_bits_to_uint(vx)[index] == glm::floatBitsToUint(x)[glmIndex]);
+        }
+    }
+}
+
+TEST_CASE("exponential functions match GLM", "[math][glm]")
+{
+    std::mt19937 generator(77);
+    for (std::int32_t trial = 0; trial < 100; ++trial)
+    {
+        glm::vec4 x;
+        glm::vec4 y;
+        const math::Vec4f vx = draw(generator, 0.01F, 10, x);
+        const math::Vec4f vy = draw(generator, -3, 3, y);
+
+        check_near(math::pow(vx, vy), glm::pow(x, y), 1e-6F);
+        check_near(math::exp(vy), glm::exp(y), 1e-6F);
+        check_near(math::log(vx), glm::log(x), 1e-6F);
+        check_near(math::exp2(vy), glm::exp2(y), 1e-6F);
+        check_near(math::log2(vx), glm::log2(x), 1e-6F);
+        check_near(math::sqrt(vx), glm::sqrt(x), 1e-6F);
+        check_near(math::inverse_sqrt(vx), glm::inversesqrt(x), 1e-6F);
+    }
+}
+
+TEST_CASE("trigonometric functions match GLM", "[math][glm]")
+{
+    std::mt19937 generator(31415);
+    for (std::int32_t trial = 0; trial < 100; ++trial)
+    {
+        glm::vec4 angle;
+        glm::vec4 unit;
+        glm::vec4 large;
+        const math::Vec4f vangle = draw(generator, -6, 6, angle);
+        const math::Vec4f vunit  = draw(generator, -0.99F, 0.99F, unit);
+        const math::Vec4f vlarge = draw(generator, 1, 8, large);
+
+        check_near(math::radians(vangle * 30), glm::radians(angle * 30.F), 1e-6F);
+        check_near(math::degrees(vangle), glm::degrees(angle), 1e-6F);
+        check_near(math::sin(vangle), glm::sin(angle), 1e-6F);
+        check_near(math::cos(vangle), glm::cos(angle), 1e-6F);
+        check_near(math::tan(vangle), glm::tan(angle), 1e-6F);
+        check_near(math::asin(vunit), glm::asin(unit), 1e-6F);
+        check_near(math::acos(vunit), glm::acos(unit), 1e-6F);
+        check_near(math::atan(vangle), glm::atan(angle), 1e-6F);
+        check_near(math::atan(vangle, vunit), glm::atan(angle, unit), 1e-6F);
+        check_near(math::sinh(vangle), glm::sinh(angle), 1e-6F);
+        check_near(math::cosh(vangle), glm::cosh(angle), 1e-6F);
+        check_near(math::tanh(vangle), glm::tanh(angle), 1e-6F);
+        check_near(math::asinh(vangle), glm::asinh(angle), 1e-6F);
+        check_near(math::acosh(vlarge), glm::acosh(large), 1e-6F);
+        check_near(math::atanh(vunit), glm::atanh(unit), 1e-6F);
+    }
+}
+
+TEST_CASE("constants match GLM", "[math][glm]")
+{
+    const auto same = [](const double value, const double reference) {
+        // GLM rounds its literals through double; allow one step of float
+        return value == reference
+            || (value - reference < 0 ? reference - value : value - reference)
+                   <= 2 * std::numeric_limits<double>::epsilon()
+                          * (reference < 0 ? -reference : reference);
+    };
+    CHECK(same(math::PI<double>, glm::pi<double>()));
+    CHECK(same(math::TWO_PI<double>, glm::two_pi<double>()));
+    CHECK(same(math::ROOT_PI<double>, glm::root_pi<double>()));
+    CHECK(same(math::HALF_PI<double>, glm::half_pi<double>()));
+    CHECK(same(math::THREE_OVER_TWO_PI<double>, glm::three_over_two_pi<double>()));
+    CHECK(same(math::QUARTER_PI<double>, glm::quarter_pi<double>()));
+    CHECK(same(math::ONE_OVER_PI<double>, glm::one_over_pi<double>()));
+    CHECK(same(math::ONE_OVER_TWO_PI<double>, glm::one_over_two_pi<double>()));
+    CHECK(same(math::TWO_OVER_PI<double>, glm::two_over_pi<double>()));
+    CHECK(same(math::FOUR_OVER_PI<double>, glm::four_over_pi<double>()));
+    CHECK(same(math::TWO_OVER_ROOT_PI<double>, glm::two_over_root_pi<double>()));
+    CHECK(same(math::ONE_OVER_ROOT_TWO<double>, glm::one_over_root_two<double>()));
+    CHECK(same(math::ROOT_HALF_PI<double>, glm::root_half_pi<double>()));
+    CHECK(same(math::ROOT_TWO_PI<double>, glm::root_two_pi<double>()));
+    CHECK(same(math::ROOT_LN_FOUR<double>, glm::root_ln_four<double>()));
+    CHECK(same(math::E<double>, glm::e<double>()));
+    CHECK(same(math::EULER<double>, glm::euler<double>()));
+    CHECK(same(math::ROOT_TWO<double>, glm::root_two<double>()));
+    CHECK(same(math::ROOT_THREE<double>, glm::root_three<double>()));
+    CHECK(same(math::ROOT_FIVE<double>, glm::root_five<double>()));
+    CHECK(same(math::LN_TWO<double>, glm::ln_two<double>()));
+    CHECK(same(math::LN_TEN<double>, glm::ln_ten<double>()));
+    CHECK(same(math::LN_LN_TWO<double>, glm::ln_ln_two<double>()));
+    CHECK(same(math::THIRD<double>, glm::third<double>()));
+    CHECK(same(math::TWO_THIRDS<double>, glm::two_thirds<double>()));
+    CHECK(same(math::GOLDEN_RATIO<double>, glm::golden_ratio<double>()));
+    CHECK(same(math::COS_ONE_OVER_TWO<double>, glm::cos_one_over_two<double>()));
+    CHECK(math::EPSILON<float> == glm::epsilon<float>());
 }

@@ -6,6 +6,7 @@
  *        style, and their component-wise operators.
  */
 module;
+#include <algorithm>
 #include <concepts>
 #include <cstddef>
 #include <functional>
@@ -437,40 +438,64 @@ struct Vector<T, 4> : SwizzleBase<Vector<T, 4>>
 namespace aest::math::detail
 {
 /**
- * @brief Applies an operation to each pair of components of two vector-like values.
- * @tparam L The type of @p lhs
- * @tparam R The type of @p rhs, of the same shape
- * @tparam Operation A callable taking two components
- * @param[in] lhs The left-hand value
- * @param[in] rhs The right-hand value
- * @param[in] operation The operation
- * @return The vector of `operation(lhs[i], rhs[i])`, converted to the element type.
+ * @brief The number of components of an argument, 0 for a scalar.
+ * @tparam A The argument type
+ * @return SIZE_OF<A> for a vector-like type, otherwise 0.
  */
-template <typename L, typename R, typename Operation>
-constexpr VectorOf<L> zip(const L& lhs, const R& rhs, const Operation operation)
+template <typename A>
+consteval std::size_t size_or_zero()
 {
-    VectorOf<L> result;
-    for (std::size_t index = 0; index < SIZE_OF<L>; ++index)
-        result[index] =
-            static_cast<ValueTypeOf<L>>(operation(element(lhs, index), element(rhs, index)));
-    return result;
+    if constexpr (VectorLike<A>)
+        return SIZE_OF<A>;
+    else
+        return 0;
 }
 
 /**
- * @brief Applies an operation to each component of a vector-like value.
- * @tparam V The type of @p vector
- * @tparam Operation A callable taking one component
- * @param[in] vector The value
- * @param[in] operation The operation
- * @return The vector of `operation(vector[i])`, converted to the element type.
+ * @brief A component of an argument: the element of a vector-like value,
+ *        or a scalar itself, which applies to every component.
+ * @tparam A The argument type
+ * @param[in] argument The argument
+ * @param[in] index The index of the component
+ * @return The component.
  */
-template <typename V, typename Operation>
-constexpr VectorOf<V> map(const V& vector, const Operation operation)
+template <typename A>
+constexpr auto component(const A& argument, const std::size_t index)
 {
-    VectorOf<V> result;
-    for (std::size_t index = 0; index < SIZE_OF<V>; ++index)
-        result[index] = static_cast<ValueTypeOf<V>>(operation(element(vector, index)));
-    return result;
+    if constexpr (VectorLike<A>)
+        return element(argument, index);
+    else
+        return argument;
+}
+
+/**
+ * @brief Applies a scalar operation component by component, as the
+ *        operators and GLSL functions do; a scalar argument applies to every
+ *        component, and on scalars alone it is just the operation.
+ * @tparam R The element type of the result
+ * @tparam Operation A callable taking one component of each argument
+ * @tparam A The argument types: scalars and vector-like types of one size
+ * @param[in] operation The operation
+ * @param[in] arguments The arguments
+ * @return `operation(arguments...)` as an @p R when all are scalars,
+ *         otherwise the aest::math::Vector of it for each component.
+ */
+template <typename R, typename Operation, typename... A>
+constexpr auto componentwise(const Operation operation, const A&... arguments)
+{
+    constexpr std::size_t size = std::max({std::size_t{0}, size_or_zero<A>()...});
+
+    if constexpr (size == 0)
+    {
+        return static_cast<R>(operation(arguments...));
+    }
+    else
+    {
+        Vector<R, size> result;
+        for (std::size_t index = 0; index < size; ++index)
+            result[index] = static_cast<R>(operation(component(arguments, index)...));
+        return result;
+    }
 }
 
 /** @brief Function object for `lhs << rhs`, which `<functional>` lacks. */
@@ -564,7 +589,9 @@ constexpr bool operator==(const L& lhs, const R& rhs)
             return false;
     return true;
 }
-// Arithmetic, component-wise
+
+/// @name Arithmetic, component-wise operators
+/// @{
 
 /**
  * @brief Adds two vector-like values component-wise.
@@ -578,7 +605,7 @@ template <VectorLike L, VectorLike R>
     requires(SameShape<L, R> && Arithmetic<ValueTypeOf<L>>)
 constexpr VectorOf<L> operator+(const L& lhs, const R& rhs)
 {
-    return detail::zip(lhs, rhs, std::plus<>{});
+    return detail::componentwise<ValueTypeOf<L>>(std::plus{}, lhs, rhs);
 }
 
 /**
@@ -592,7 +619,7 @@ template <VectorLike V>
     requires Arithmetic<ValueTypeOf<V>>
 constexpr VectorOf<V> operator+(const V& lhs, const ValueTypeOf<V> rhs)
 {
-    return detail::zip(lhs, VectorOf<V>(rhs), std::plus<>{});
+    return detail::componentwise<ValueTypeOf<V>>(std::plus{}, lhs, rhs);
 }
 
 /**
@@ -606,7 +633,7 @@ template <VectorLike V>
     requires Arithmetic<ValueTypeOf<V>>
 constexpr VectorOf<V> operator+(const ValueTypeOf<V> lhs, const V& rhs)
 {
-    return detail::zip(VectorOf<V>(lhs), rhs, std::plus<>{});
+    return detail::componentwise<ValueTypeOf<V>>(std::plus{}, lhs, rhs);
 }
 
 /**
@@ -621,7 +648,7 @@ template <VectorLike L, VectorLike R>
     requires(SameShape<L, R> && Arithmetic<ValueTypeOf<L>>)
 constexpr VectorOf<L> operator-(const L& lhs, const R& rhs)
 {
-    return detail::zip(lhs, rhs, std::minus<>{});
+    return detail::componentwise<ValueTypeOf<L>>(std::minus{}, lhs, rhs);
 }
 
 /**
@@ -635,7 +662,7 @@ template <VectorLike V>
     requires Arithmetic<ValueTypeOf<V>>
 constexpr VectorOf<V> operator-(const V& lhs, const ValueTypeOf<V> rhs)
 {
-    return detail::zip(lhs, VectorOf<V>(rhs), std::minus<>{});
+    return detail::componentwise<ValueTypeOf<V>>(std::minus{}, lhs, rhs);
 }
 
 /**
@@ -649,7 +676,7 @@ template <VectorLike V>
     requires Arithmetic<ValueTypeOf<V>>
 constexpr VectorOf<V> operator-(const ValueTypeOf<V> lhs, const V& rhs)
 {
-    return detail::zip(VectorOf<V>(lhs), rhs, std::minus<>{});
+    return detail::componentwise<ValueTypeOf<V>>(std::minus{}, lhs, rhs);
 }
 
 /**
@@ -664,7 +691,7 @@ template <VectorLike L, VectorLike R>
     requires(SameShape<L, R> && Arithmetic<ValueTypeOf<L>>)
 constexpr VectorOf<L> operator*(const L& lhs, const R& rhs)
 {
-    return detail::zip(lhs, rhs, std::multiplies<>{});
+    return detail::componentwise<ValueTypeOf<L>>(std::multiplies{}, lhs, rhs);
 }
 
 /**
@@ -678,7 +705,7 @@ template <VectorLike V>
     requires Arithmetic<ValueTypeOf<V>>
 constexpr VectorOf<V> operator*(const V& lhs, const ValueTypeOf<V> rhs)
 {
-    return detail::zip(lhs, VectorOf<V>(rhs), std::multiplies<>{});
+    return detail::componentwise<ValueTypeOf<V>>(std::multiplies{}, lhs, rhs);
 }
 
 /**
@@ -692,7 +719,7 @@ template <VectorLike V>
     requires Arithmetic<ValueTypeOf<V>>
 constexpr VectorOf<V> operator*(const ValueTypeOf<V> lhs, const V& rhs)
 {
-    return detail::zip(VectorOf<V>(lhs), rhs, std::multiplies<>{});
+    return detail::componentwise<ValueTypeOf<V>>(std::multiplies{}, lhs, rhs);
 }
 
 /**
@@ -707,7 +734,7 @@ template <VectorLike L, VectorLike R>
     requires(SameShape<L, R> && Arithmetic<ValueTypeOf<L>>)
 constexpr VectorOf<L> operator/(const L& lhs, const R& rhs)
 {
-    return detail::zip(lhs, rhs, std::divides<>{});
+    return detail::componentwise<ValueTypeOf<L>>(std::divides{}, lhs, rhs);
 }
 
 /**
@@ -721,7 +748,7 @@ template <VectorLike V>
     requires Arithmetic<ValueTypeOf<V>>
 constexpr VectorOf<V> operator/(const V& lhs, const ValueTypeOf<V> rhs)
 {
-    return detail::zip(lhs, VectorOf<V>(rhs), std::divides<>{});
+    return detail::componentwise<ValueTypeOf<V>>(std::divides{}, lhs, rhs);
 }
 
 /**
@@ -735,7 +762,7 @@ template <VectorLike V>
     requires Arithmetic<ValueTypeOf<V>>
 constexpr VectorOf<V> operator/(const ValueTypeOf<V> lhs, const V& rhs)
 {
-    return detail::zip(VectorOf<V>(lhs), rhs, std::divides<>{});
+    return detail::componentwise<ValueTypeOf<V>>(std::divides{}, lhs, rhs);
 }
 
 /**
@@ -748,7 +775,7 @@ template <VectorLike V>
     requires Arithmetic<ValueTypeOf<V>>
 constexpr VectorOf<V> operator+(const V& vector)
 {
-    return detail::map(vector, std::identity{});
+    return detail::componentwise<ValueTypeOf<V>>(std::identity{}, vector);
 }
 
 /**
@@ -761,7 +788,7 @@ template <VectorLike V>
     requires Arithmetic<ValueTypeOf<V>>
 constexpr VectorOf<V> operator-(const V& vector)
 {
-    return detail::map(vector, std::negate<>{});
+    return detail::componentwise<ValueTypeOf<V>>(std::negate{}, vector);
 }
 
 // Integer: remainder and bitwise
@@ -778,7 +805,7 @@ template <VectorLike L, VectorLike R>
     requires(SameShape<L, R> && Integer<ValueTypeOf<L>>)
 constexpr VectorOf<L> operator%(const L& lhs, const R& rhs)
 {
-    return detail::zip(lhs, rhs, std::modulus<>{});
+    return detail::componentwise<ValueTypeOf<L>>(std::modulus{}, lhs, rhs);
 }
 
 /**
@@ -792,7 +819,7 @@ template <VectorLike V>
     requires Integer<ValueTypeOf<V>>
 constexpr VectorOf<V> operator%(const V& lhs, const ValueTypeOf<V> rhs)
 {
-    return detail::zip(lhs, VectorOf<V>(rhs), std::modulus<>{});
+    return detail::componentwise<ValueTypeOf<V>>(std::modulus{}, lhs, rhs);
 }
 
 /**
@@ -806,7 +833,7 @@ template <VectorLike V>
     requires Integer<ValueTypeOf<V>>
 constexpr VectorOf<V> operator%(const ValueTypeOf<V> lhs, const V& rhs)
 {
-    return detail::zip(VectorOf<V>(lhs), rhs, std::modulus<>{});
+    return detail::componentwise<ValueTypeOf<V>>(std::modulus{}, lhs, rhs);
 }
 
 /**
@@ -821,7 +848,7 @@ template <VectorLike L, VectorLike R>
     requires(SameShape<L, R> && Integer<ValueTypeOf<L>>)
 constexpr VectorOf<L> operator&(const L& lhs, const R& rhs)
 {
-    return detail::zip(lhs, rhs, std::bit_and<>{});
+    return detail::componentwise<ValueTypeOf<L>>(std::bit_and{}, lhs, rhs);
 }
 
 /**
@@ -835,7 +862,7 @@ template <VectorLike V>
     requires Integer<ValueTypeOf<V>>
 constexpr VectorOf<V> operator&(const V& lhs, const ValueTypeOf<V> rhs)
 {
-    return detail::zip(lhs, VectorOf<V>(rhs), std::bit_and<>{});
+    return detail::componentwise<ValueTypeOf<V>>(std::bit_and{}, lhs, rhs);
 }
 
 /**
@@ -849,7 +876,7 @@ template <VectorLike V>
     requires Integer<ValueTypeOf<V>>
 constexpr VectorOf<V> operator&(const ValueTypeOf<V> lhs, const V& rhs)
 {
-    return detail::zip(VectorOf<V>(lhs), rhs, std::bit_and<>{});
+    return detail::componentwise<ValueTypeOf<V>>(std::bit_and{}, lhs, rhs);
 }
 
 /**
@@ -864,7 +891,7 @@ template <VectorLike L, VectorLike R>
     requires(SameShape<L, R> && Integer<ValueTypeOf<L>>)
 constexpr VectorOf<L> operator|(const L& lhs, const R& rhs)
 {
-    return detail::zip(lhs, rhs, std::bit_or<>{});
+    return detail::componentwise<ValueTypeOf<L>>(std::bit_or{}, lhs, rhs);
 }
 
 /**
@@ -878,7 +905,7 @@ template <VectorLike V>
     requires Integer<ValueTypeOf<V>>
 constexpr VectorOf<V> operator|(const V& lhs, const ValueTypeOf<V> rhs)
 {
-    return detail::zip(lhs, VectorOf<V>(rhs), std::bit_or<>{});
+    return detail::componentwise<ValueTypeOf<V>>(std::bit_or{}, lhs, rhs);
 }
 
 /**
@@ -892,7 +919,7 @@ template <VectorLike V>
     requires Integer<ValueTypeOf<V>>
 constexpr VectorOf<V> operator|(const ValueTypeOf<V> lhs, const V& rhs)
 {
-    return detail::zip(VectorOf<V>(lhs), rhs, std::bit_or<>{});
+    return detail::componentwise<ValueTypeOf<V>>(std::bit_or{}, lhs, rhs);
 }
 
 /**
@@ -907,7 +934,7 @@ template <VectorLike L, VectorLike R>
     requires(SameShape<L, R> && Integer<ValueTypeOf<L>>)
 constexpr VectorOf<L> operator^(const L& lhs, const R& rhs)
 {
-    return detail::zip(lhs, rhs, std::bit_xor<>{});
+    return detail::componentwise<ValueTypeOf<L>>(std::bit_xor{}, lhs, rhs);
 }
 
 /**
@@ -921,7 +948,7 @@ template <VectorLike V>
     requires Integer<ValueTypeOf<V>>
 constexpr VectorOf<V> operator^(const V& lhs, const ValueTypeOf<V> rhs)
 {
-    return detail::zip(lhs, VectorOf<V>(rhs), std::bit_xor<>{});
+    return detail::componentwise<ValueTypeOf<V>>(std::bit_xor{}, lhs, rhs);
 }
 
 /**
@@ -935,7 +962,7 @@ template <VectorLike V>
     requires Integer<ValueTypeOf<V>>
 constexpr VectorOf<V> operator^(const ValueTypeOf<V> lhs, const V& rhs)
 {
-    return detail::zip(VectorOf<V>(lhs), rhs, std::bit_xor<>{});
+    return detail::componentwise<ValueTypeOf<V>>(std::bit_xor{}, lhs, rhs);
 }
 
 /**
@@ -950,7 +977,7 @@ template <VectorLike L, VectorLike R>
     requires(SameShape<L, R> && Integer<ValueTypeOf<L>>)
 constexpr VectorOf<L> operator<<(const L& lhs, const R& rhs)
 {
-    return detail::zip(lhs, rhs, detail::ShiftLeft{});
+    return detail::componentwise<ValueTypeOf<L>>(detail::ShiftLeft{}, lhs, rhs);
 }
 
 /**
@@ -964,7 +991,7 @@ template <VectorLike V>
     requires Integer<ValueTypeOf<V>>
 constexpr VectorOf<V> operator<<(const V& lhs, const ValueTypeOf<V> rhs)
 {
-    return detail::zip(lhs, VectorOf<V>(rhs), detail::ShiftLeft{});
+    return detail::componentwise<ValueTypeOf<V>>(detail::ShiftLeft{}, lhs, rhs);
 }
 
 /**
@@ -978,7 +1005,7 @@ template <VectorLike V>
     requires Integer<ValueTypeOf<V>>
 constexpr VectorOf<V> operator<<(const ValueTypeOf<V> lhs, const V& rhs)
 {
-    return detail::zip(VectorOf<V>(lhs), rhs, detail::ShiftLeft{});
+    return detail::componentwise<ValueTypeOf<V>>(detail::ShiftLeft{}, lhs, rhs);
 }
 
 /**
@@ -993,7 +1020,7 @@ template <VectorLike L, VectorLike R>
     requires(SameShape<L, R> && Integer<ValueTypeOf<L>>)
 constexpr VectorOf<L> operator>>(const L& lhs, const R& rhs)
 {
-    return detail::zip(lhs, rhs, detail::ShiftRight{});
+    return detail::componentwise<ValueTypeOf<L>>(detail::ShiftRight{}, lhs, rhs);
 }
 
 /**
@@ -1007,7 +1034,7 @@ template <VectorLike V>
     requires Integer<ValueTypeOf<V>>
 constexpr VectorOf<V> operator>>(const V& lhs, const ValueTypeOf<V> rhs)
 {
-    return detail::zip(lhs, VectorOf<V>(rhs), detail::ShiftRight{});
+    return detail::componentwise<ValueTypeOf<V>>(detail::ShiftRight{}, lhs, rhs);
 }
 
 /**
@@ -1021,7 +1048,7 @@ template <VectorLike V>
     requires Integer<ValueTypeOf<V>>
 constexpr VectorOf<V> operator>>(const ValueTypeOf<V> lhs, const V& rhs)
 {
-    return detail::zip(VectorOf<V>(lhs), rhs, detail::ShiftRight{});
+    return detail::componentwise<ValueTypeOf<V>>(detail::ShiftRight{}, lhs, rhs);
 }
 
 /**
@@ -1034,10 +1061,12 @@ template <VectorLike V>
     requires Integer<ValueTypeOf<V>>
 constexpr VectorOf<V> operator~(const V& vector)
 {
-    return detail::map(vector, std::bit_not<>{});
+    return detail::componentwise<ValueTypeOf<V>>(std::bit_not{}, vector);
 }
 
-// Boolean
+/// @}
+/// @name Boolean operators
+/// @{
 
 /**
  * @brief Takes the logical and of two boolean vector-like values
@@ -1052,7 +1081,7 @@ template <VectorLike L, VectorLike R>
     requires(SameShape<L, R> && std::same_as<ValueTypeOf<L>, bool>)
 constexpr VectorOf<L> operator&&(const L& lhs, const R& rhs)
 {
-    return detail::zip(lhs, rhs, std::logical_and<>{});
+    return detail::componentwise<ValueTypeOf<L>>(std::logical_and{}, lhs, rhs);
 }
 
 /**
@@ -1068,10 +1097,12 @@ template <VectorLike L, VectorLike R>
     requires(SameShape<L, R> && std::same_as<ValueTypeOf<L>, bool>)
 constexpr VectorOf<L> operator||(const L& lhs, const R& rhs)
 {
-    return detail::zip(lhs, rhs, std::logical_or<>{});
+    return detail::componentwise<ValueTypeOf<L>>(std::logical_or{}, lhs, rhs);
 }
 
-// Compound assignment
+/// @}
+/// @name Compound assignment operators
+/// @{
 
 /**
  * @brief Adds @p rhs to @p lhs, component-wise.
@@ -1373,7 +1404,9 @@ constexpr Vector<T, Size>& operator>>=(Vector<T, Size>& lhs, const std::type_ide
     return lhs = lhs >> rhs;
 }
 
-// Increment and decrement
+/// @}
+/// @name Increment and decrement operators
+/// @{
 
 /**
  * @brief Adds 1 to each component.
@@ -1431,7 +1464,9 @@ constexpr Vector<T, Size> operator--(Vector<T, Size>& vector, int)
     return previous;
 }
 
-// Aliases
+/// @}
+/// @name Vector aliases
+/// @{
 
 /**
  * @brief A vector of 1 component, GLM `vec1`.
@@ -1478,4 +1513,5 @@ using Vec2d = Vec2<double>;
 using Vec3d = Vec3<double>;
 /** @brief A `double` vector of 4 components. */
 using Vec4d = Vec4<double>;
+/// @}
 } // namespace aest::math

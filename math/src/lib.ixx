@@ -11,3 +11,7 @@ export import :swizzle;
 export import :vector;
 export import :matrix;
 export import :matrix_functions;
+export import :constants;
+export import :common;
+export import :exponential;
+export import :trigonometric;

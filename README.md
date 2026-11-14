@@ -80,7 +80,6 @@ ctest --preset linux-gcc-debug
 | `AEST_BUILD_DOCS`         | `OFF`      | Add the `aest_docs` Doxygen target     |
 | `AEST_WARNINGS_AS_ERRORS` | `OFF`      | Treat warnings as errors (on in CI)    |
 | `AEST_USE_VCPKG`          | `ON`       | Use vcpkg for dependencies             |
-| `AEST_MATH_SWIZZLE_LETTERS` | `OFF`    | Name the `aest.math` swizzle indices `X`..`W`, `R`..`A`, `S`..`Q` |
 
 ---
 

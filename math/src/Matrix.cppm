@@ -681,7 +681,9 @@ constexpr Matrix<T, Rows, Columns>& operator/=(Matrix<T, Rows, Columns>& lhs,
     return lhs = lhs / rhs;
 }
 
-// Aliases. GLM names a matrix columns first: MatCxR has C columns and R rows.
+/// @name Matrix aliases
+/// MatCxR has C columns and R rows.
+/// @{
 
 /**
  * @brief A 2x2 matrix, GLM `mat2`.
@@ -816,4 +818,5 @@ using Mat4x2d = Mat4x2<double>;
 using Mat4x3d = Mat4x3<double>;
 /** @brief A `double` matrix of 4 columns and 4 rows. */
 using Mat4x4d = Mat4x4<double>;
+/// @}
 } // namespace aest::math

@@ -21,22 +21,15 @@ using aest::math::Vec4f;
 
 namespace
 {
-#ifdef AEST_MATH_SWIZZLE_LETTERS
-using aest::math::W;
-using aest::math::X;
-using aest::math::Y;
-using aest::math::Z;
-#else
-constexpr std::size_t X = 0; ///< Index of x, as the opt-in aest::math::X.
-constexpr std::size_t Y = 1; ///< Index of y, as the opt-in aest::math::Y.
-constexpr std::size_t Z = 2; ///< Index of z, as the opt-in aest::math::Z.
-constexpr std::size_t W = 3; ///< Index of w, as the opt-in aest::math::W.
-#endif
+using aest::math::letters::W;
+using aest::math::letters::X;
+using aest::math::letters::Y;
+using aest::math::letters::Z;
 
 /** @brief A read-only vector type of another library, described through VectorTraits. */
 struct Float3
 {
-    std::array<float,3> values; ///< The components.
+    std::array<float, 3> values; ///< The components.
 };
 
 /** @brief A writable vector type of another library, described through VectorTraits. */
@@ -159,10 +152,10 @@ TEST_CASE("swizzles of const vectors read copies in any order", "[math][swizzle]
     STATIC_REQUIRE(vector.swizzle<X, Y>().swizzle<X, Y, X, Y>() == Vec4f{1, 2, 1, 2});
 }
 
-#ifdef AEST_MATH_SWIZZLE_LETTERS
 TEST_CASE("swizzle letters name the indices of xyzw, rgba and stpq", "[math][swizzle]")
 {
     using namespace aest::math;
+    using namespace aest::math::letters;
     STATIC_REQUIRE(X == 0 && Y == 1 && Z == 2 && W == 3);
     STATIC_REQUIRE(R == 0 && G == 1 && B == 2 && A == 3);
     STATIC_REQUIRE(S == 0 && T == 1 && P == 2 && Q == 3);
@@ -171,7 +164,6 @@ TEST_CASE("swizzle letters name the indices of xyzw, rgba and stpq", "[math][swi
     STATIC_REQUIRE(swizzle<B, G, R, A>(color) == Vec4f{3, 2, 1, 4});
     STATIC_REQUIRE(color.swizzle<Q, S>() == Vec2f{4, 1});
 }
-#endif
 
 TEST_CASE("swizzles pick a copy or a view", "[math][swizzle]")
 {

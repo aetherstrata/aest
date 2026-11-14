@@ -58,13 +58,11 @@ A swizzle reads 2 to 4 components in any order, repeated or not, as GLSL's
 a vector. The free function works on any vector-like type, and in generic
 code it needs no `.template`.
 
-The CMake option `AEST_MATH_SWIZZLE_LETTERS` (vcpkg feature
-`aest-math[swizzle-letters]`) also names the indices as in GLSL:
-aest::math::X to aest::math::W, aest::math::R to aest::math::A and
-aest::math::S to aest::math::Q, so `swizzle<B, G, R>(color)`. They are
-opt-in because single-letter names in aest::math would clash with your own
-under `using namespace aest::math;`. The option sets a compile definition
-on the module. The examples below use the letters:
+The namespace aest::math::letters also names the indices as in GLSL:
+`X` to `W`, `R` to `A` and `S` to `Q`, so `swizzle<B, G, R>(color)`. They
+live apart so that `using namespace aest::math;` brings no single-letter
+names along; opt in with `using namespace aest::math::letters;`. The
+examples below use the letters:
 
 ```cpp
 constexpr Vec4f color{1, 2, 3, 4};
@@ -142,7 +140,50 @@ Vectors are columns: `m * v` transforms `v`, and `a * b` applies `b` first.
 `v * m` multiplies a row vector, as in GLSL. Matrices add, subtract and
 negate element-wise, and take a scalar on either side of `+ - * /`.
 
-## Functions
+## GLSL functions
+
+The common, exponential and trigonometric functions of GLSL take a scalar
+or any vector-like value, and apply component by component. A vector
+result is always an aest::math::Vector:
+
+```cpp
+constexpr Vec3f c = clamp(Vec3f{-1, 0.5f, 2}, 0, 1);   // (0, 0.5, 1)
+constexpr float m = aest::math::mix(0.f, 10.f, 0.25f); // 2.5
+const Vec2f s     = sin(radians(Vec2f{90, 180}));     // (1, 0)
+```
+
+Arguments follow GLSL's genType: floor() and the other floating-point
+functions take `float` and `double` scalars and vectors, abs(), min() and
+the like also integers. Where GLSL takes a scalar for a vector argument,
+such as the bounds of `clamp(v, 0, 1)` or the edge of `step(0.5f, v)`, any
+arithmetic scalar but `bool` works, converted to the element type; a vector
+never stands in for a scalar.
+
+| Partition | Functions | `constexpr` |
+|-----------|-----------|-------------|
+| `:common` | abs, sign, min, max, clamp, mix, step, smoothstep, isnan, isinf, float_bits_to_int/uint, int/uint_bits_to_float | Yes |
+| `:common` | floor, trunc, round, round_even, ceil, fract, mod, modf, fma, frexp, ldexp | No |
+| `:exponential` | pow, exp, log, exp2, log2, sqrt, inverse_sqrt | No |
+| `:trigonometric` | radians, degrees | Yes |
+| `:trigonometric` | sin, cos, tan, asin, acos, atan (also atan(y, x)), sinh, cosh, tanh, asinh, acosh, atanh | No |
+
+The functions without `constexpr` call `<cmath>`, which is constexpr only
+from C++23 or C++26. `mix` with a `bool` selector picks components, for any
+element type: `mix(a, b, Vec3<bool>{true, false, true})`.
+
+Calls on vectors find the functions by argument-dependent lookup. Calls
+on scalars need the namespace, `aest::math::abs(-1.f)`: scalars have no
+associated namespace, so a bare `abs(-1.f)` calls the C function.
+
+## Constants
+
+The constants of GLM's `gtc/constants` are variable templates, `float` by
+default: `PI<>`, `PI<double>`, `TWO_PI<>`, `HALF_PI<>`, `E<>`,
+`GOLDEN_RATIO<>`, `EPSILON<>` (the machine epsilon) and the others listed
+in `:constants`. They are correctly rounded wherever `<numbers>` provides
+the value or a power-of-2 multiple of it.
+
+## Matrix functions
 
 | Function | Does | Sizes |
 |----------|------|-------|

@@ -1,8 +1,12 @@
 aest_add_tests(math
-    SOURCES Glm.test.cpp
+    SOURCES Common.test.cpp
+        Constants.test.cpp
+        Exponential.test.cpp
+        Glm.test.cpp
         Matrix.test.cpp
         MatrixFunctions.test.cpp
         Swizzle.test.cpp
+        Trigonometric.test.cpp
         Vector.test.cpp
 )
 

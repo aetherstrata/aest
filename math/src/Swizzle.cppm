@@ -6,8 +6,8 @@
  *        and `v.swizzle<2, 1, 0>()`, and the Swizzle view that writes through
  *        to a vector.
  *
- * With AEST_MATH_SWIZZLE_LETTERS defined, the indices also have the member
- * names `X` to `W`, `R` to `A` and `S` to `Q`: `swizzle<B, G, R>(color)`.
+ * aest::math::letters names the indices `X` to `W`, `R` to `A` and `S` to
+ * `Q`: `swizzle<B, G, R>(color)`.
  */
 module;
 #include <algorithm>
@@ -18,10 +18,15 @@ export module aest.math:swizzle;
 
 import :vector_traits;
 
-#ifdef AEST_MATH_SWIZZLE_LETTERS
-// Opt-in (CMake option AEST_MATH_SWIZZLE_LETTERS): single-letter names
-// would clash with `using namespace aest::math;` in user code.
-export namespace aest::math
+/**
+ * @brief The swizzle indices by their GLSL letters, as positions (`X` to
+ *        `W`), colors (`R` to `A`) and texture coordinates (`S` to `Q`).
+ *
+ * In a namespace of their own, so that `using namespace aest::math;` does
+ * not bring single-letter names along: opt in with
+ * `using namespace aest::math::letters;`.
+ */
+export namespace aest::math::letters
 {
 /** @brief The index of the first component, `x` as a position. */
 inline constexpr std::size_t X = 0;
@@ -47,8 +52,7 @@ inline constexpr std::size_t T = 1;
 inline constexpr std::size_t P = 2;
 /** @brief The index of the fourth component, `q` as a texture coordinate. */
 inline constexpr std::size_t Q = 3;
-} // namespace aest::math
-#endif
+} // namespace aest::math::letters
 
 namespace aest::math::detail
 {
