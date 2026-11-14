@@ -101,6 +101,21 @@ TEST_CASE("matrix constructors follow GLSL", "[math][matrix]")
                    == Vec4<>{5, 6, 7, 1});
 }
 
+TEST_CASE("identity() is the identity matrix of each type", "[math][matrix]")
+{
+    using aest::math::Mat4d;
+
+    STATIC_REQUIRE(Mat4d::identity() == Mat4d{1});
+    STATIC_REQUIRE(std::is_same_v<decltype(Mat4d::identity()), Mat4d>);
+    STATIC_REQUIRE(Mat4d::identity() * aest::math::Vec4d{1, 2, 3, 4}
+                   == aest::math::Vec4d{1, 2, 3, 4});
+    STATIC_REQUIRE(Mat3<std::int32_t>::identity()
+                   == Mat3<std::int32_t>::from_rows({1, 0, 0}, {0, 1, 0}, {0, 0, 1}));
+
+    // Non-square: 1 on the main diagonal, as GLSL's mat2x3(1)
+    STATIC_REQUIRE(Mat2x3<>::identity() == Mat2x3<>::from_rows({1, 0}, {0, 1}, {0, 0}));
+}
+
 TEST_CASE("matrix conversions fill from the identity", "[math][matrix]")
 {
     constexpr Mat3<> matrix{1, 2, 3, 4, 5, 6, 7, 8, 9};

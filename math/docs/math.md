@@ -129,7 +129,8 @@ and 3 rows, so it is `Matrix<T, 3, 2>`.
 | `MatCxR<T>`           | `Matrix<T, R, C>`    | `MatCxRf`, `MatCxRd`         |
 
 ```cpp
-constexpr Mat3f identity{1};                                  // 1 on the diagonal
+constexpr Mat3f identity = Mat3f::identity();                // 1 on the diagonal
+constexpr Mat3f doubled{2};                                   // 2 on the diagonal
 constexpr Mat2f columns{Vec2f{1, 2}, Vec2f{3, 4}};            // columns (1, 2), (3, 4)
 constexpr Mat2f scalars{1, 2, 3, 4};                          // same, listed column-major
 constexpr Mat2f rows = Mat2f::from_rows({1, 3}, {2, 4});      // same, written as on paper
@@ -239,5 +240,18 @@ the value or a power-of-2 multiple of it.
 |----------|------|-------|
 | aest::math::transpose() | Swap rows and columns | Any |
 | aest::math::diagonal() | Square matrix with a vector-like value on its diagonal | Any |
-| aest::math::determinant() | Determinant, by cofactor expansion | 3×3 |
-| aest::math::inverse() | Inverse, through the adjugate; floating-point only | 3×3 |
+| aest::math::determinant() | Determinant: by cofactors up to 3×3, by Laplace expansion on 2×2 minors for 4×4 | 2×2 to 4×4 |
+| aest::math::inverse() | Inverse, through the adjugate; floating-point only | 2×2 to 4×4 |
+| aest::math::affine_inverse() | Inverse of an affine transform: the linear part inverted, the translation moved through it | 3×3 (2D), 4×4 (3D) |
+| aest::math::inverse_transpose() | `transpose(inverse(m))`, the matrix for normals | 2×2 to 4×4 |
+| aest::math::outer_product() | `column * row`, element `(i, j)` = `c[i] * r[j]` | Any |
+| aest::math::matrix_comp_mult() | Element-wise product; `*` is the matrix product | Any |
+| aest::math::row(), aest::math::column() | Read a row or column, or return a copy with one replaced | Any |
+| aest::math::equal(), aest::math::not_equal() | Compare column by column, exactly, within a tolerance or a number of ULPs, giving one `bool` per column | Any |
+
+All are `constexpr`. `==` compares whole matrices; equal() gives a `bool`
+vector with one component per column, as GLM's `ext/matrix_relational`:
+
+```cpp
+static_assert(all(equal(Mat4f{1}, inverse(Mat4f{1}), 1e-6f)));
+```

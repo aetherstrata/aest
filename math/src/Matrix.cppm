@@ -52,6 +52,16 @@ public:
     }
 
     /**
+     * @brief The identity matrix, GLM `identity<mat>()`: `Mat4d::identity()`.
+     *
+     * A non-square matrix gets 1 on its main diagonal, as in GLSL.
+     *
+     * @return The matrix with 1 on its main diagonal and 0 elsewhere, the
+     *         same as `Matrix(T{1})`.
+     */
+    static constexpr Matrix identity() { return Matrix(T{1}); }
+
+    /**
      * @brief Builds a 2-column matrix from its columns.
      * @param[in] column0 The first column
      * @param[in] column1 The second column

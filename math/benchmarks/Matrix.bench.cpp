@@ -93,6 +93,38 @@ void mat3_inverse(benchmark::State& state)
         },
         samples<Backend>().mat3s);
 }
+
+/**
+ * @brief Times the determinant of a 4x4 matrix.
+ * @tparam Backend `Aest` or `Glm`
+ * @param[in,out] state The benchmark state
+ */
+template <typename Backend>
+void mat4_determinant(benchmark::State& state)
+{
+    measure(
+        state,
+        [](const auto& matrix) {
+            return determinant(matrix);
+        },
+        samples<Backend>().mat4s);
+}
+
+/**
+ * @brief Times the inverse of a 4x4 matrix.
+ * @tparam Backend `Aest` or `Glm`
+ * @param[in,out] state The benchmark state
+ */
+template <typename Backend>
+void mat4_inverse(benchmark::State& state)
+{
+    measure(
+        state,
+        [](const auto& matrix) {
+            return inverse(matrix);
+        },
+        samples<Backend>().mat4s);
+}
 } // namespace
 
 BENCHMARK(mat4_mul<Aest>);
@@ -105,4 +137,8 @@ BENCHMARK(mat3_determinant<Aest>);
 BENCHMARK(mat3_determinant<Glm>);
 BENCHMARK(mat3_inverse<Aest>);
 BENCHMARK(mat3_inverse<Glm>);
+BENCHMARK(mat4_determinant<Aest>);
+BENCHMARK(mat4_determinant<Glm>);
+BENCHMARK(mat4_inverse<Aest>);
+BENCHMARK(mat4_inverse<Glm>);
 } // namespace bench

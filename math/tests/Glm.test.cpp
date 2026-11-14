@@ -7,12 +7,15 @@
 
 #include <catch2/catch_test_macros.hpp>
 #include <catch2/matchers/catch_matchers_floating_point.hpp>
+#include <glm/ext/matrix_relational.hpp>
 #include <glm/ext/scalar_relational.hpp>
 #include <glm/ext/scalar_ulp.hpp>
 #include <glm/ext/vector_relational.hpp>
 #include <glm/glm.hpp>
 #include <glm/gtc/constants.hpp>
 #include <glm/gtc/epsilon.hpp>
+#include <glm/gtc/matrix_access.hpp>
+#include <glm/gtc/matrix_inverse.hpp>
 #include <glm/gtc/type_ptr.hpp>
 
 import std;
@@ -428,5 +431,103 @@ TEST_CASE("relational and epsilon functions match GLM", "[math][glm]")
                                  glm::floatDistance(value, other)));
             CHECK(math::equal(value, other, 8) == glm::equal(value, other, 8));
         }
+    }
+}
+
+namespace
+{
+/**
+ * @brief Checks an aest matrix against a GLM one, element by element.
+ * @tparam Rows The number of rows
+ * @tparam Columns The number of columns
+ * @param[in] matrix The aest matrix
+ * @param[in] reference The GLM matrix
+ * @param[in] tolerance The largest relative difference allowed, absolute
+ *            near 0
+ */
+template <std::size_t Rows, std::size_t Columns>
+void check_near(
+    const math::Matrix<float, Rows, Columns>& matrix,
+    const glm::mat<static_cast<glm::length_t>(Columns), static_cast<glm::length_t>(Rows), float>&
+        reference,
+    const float tolerance)
+{
+    for (std::size_t column = 0; column < Columns; ++column)
+        for (std::size_t row = 0; row < Rows; ++row)
+        {
+            const float expected =
+                reference[static_cast<glm::length_t>(column)][static_cast<glm::length_t>(row)];
+            CHECK_THAT(matrix(row, column),
+                       WithinRel(expected, tolerance) || WithinAbs(expected, tolerance));
+        }
+}
+} // namespace
+
+TEST_CASE("2x2 and 4x4 determinant and inverse match GLM", "[math][glm]")
+{
+    std::mt19937 generator(4242);
+    for (std::int32_t trial = 0; trial < 100; ++trial)
+    {
+        math::Mat2<> matrix2;
+        glm::mat2 reference2;
+        fill(generator, matrix2, reference2);
+        math::Mat4<> matrix4;
+        glm::mat4 reference4;
+        fill(generator, matrix4, reference4);
+
+        const float determinant2 = glm::determinant(reference2);
+        if (determinant2 < -0.1F || determinant2 > 0.1F)
+        {
+            CHECK_THAT(math::determinant(matrix2), WithinRel(determinant2, 1e-5F));
+            check_near(math::inverse(matrix2), glm::inverse(reference2), 1e-4F);
+        }
+        const float determinant4 = glm::determinant(reference4);
+        if (determinant4 < -0.5F || determinant4 > 0.5F)
+        {
+            CHECK_THAT(math::determinant(matrix4), WithinRel(determinant4, 1e-4F));
+            check_near(math::inverse(matrix4), glm::inverse(reference4), 1e-3F);
+            check_near(math::inverse_transpose(matrix4), glm::inverseTranspose(reference4), 1e-3F);
+        }
+    }
+}
+
+TEST_CASE("affine inverse, outer product and matrix access match GLM", "[math][glm]")
+{
+    std::mt19937 generator(5151);
+    for (std::int32_t trial = 0; trial < 100; ++trial)
+    {
+        math::Mat3<> linear;
+        glm::mat3 linearReference;
+        fill(generator, linear, linearReference);
+        if (std::abs(glm::determinant(linearReference)) < 0.1F)
+            continue;
+
+        // An affine transform: a linear part and a translation
+        glm::vec4 translation;
+        const math::Vec4f vtranslation = draw(generator, -5, 5, translation);
+        math::Mat4<> transform{linear};
+        transform[3] = math::Vec4f{math::Vec3f{vtranslation}, 1};
+        glm::mat4 transformReference{linearReference};
+        transformReference[3] = glm::vec4{glm::vec3{translation}, 1};
+        check_near(math::affine_inverse(transform), glm::affineInverse(transformReference), 1e-3F);
+
+        glm::vec4 x;
+        const math::Vec4f vx = draw(generator, -2, 2, x);
+        check_near(math::outer_product(vx, math::Vec3f{vtranslation}),
+                   glm::outerProduct(x, glm::vec3{translation}), 0);
+        check_near(math::matrix_comp_mult(transform, transform),
+                   glm::matrixCompMult(transformReference, transformReference), 0);
+        check_near(math::row(transform, 1), glm::row(transformReference, 1), 0);
+        check_near(math::column(transform, 3), glm::column(transformReference, 3), 0);
+        check_near(math::row(transform, 2, vx), glm::row(transformReference, 2, x), 0);
+        check_near(math::column(transform, 0, vx), glm::column(transformReference, 0, x), 0);
+
+        const math::Mat4<> shifted = transform + 1e-4F;
+        const glm::mat4 shiftedGlm = transformReference + 1e-4F;
+        check_same(math::equal(transform, shifted), glm::equal(transformReference, shiftedGlm));
+        check_same(math::equal(transform, shifted, 1e-3F),
+                   glm::equal(transformReference, shiftedGlm, 1e-3F));
+        check_same(math::not_equal(transform, shifted, 1e-5F),
+                   glm::notEqual(transformReference, shiftedGlm, 1e-5F));
     }
 }

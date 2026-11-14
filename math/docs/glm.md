@@ -23,7 +23,7 @@ the rest carries over unchanged.
 |-----|------|-------|
 | `glm::vec3 v;` | `Vec3f v;` | aest starts at 0; GLM leaves the components uninitialized |
 | `glm::mat4 m;` | `Mat4f m;` | aest starts at 0; GLM leaves it uninitialized |
-| `glm::mat4(1.0f)` | `Mat4f{1}` | The identity |
+| `glm::mat4(1.0f)`, `glm::identity<glm::mat4>()` | `Mat4f::identity()` or `Mat4f{1}` | The identity |
 | `m[c][r]` | `m[c][r]` or `m(r, c)` | `m(r, c)` reads in mathematical order |
 | - | `Mat3f::from_rows(r0, r1, r2)` | Writes a matrix as on paper |
 | `v.length()` | - | The component count is the template argument `N`; aest's `v.length()` is the Euclidean length |
@@ -63,8 +63,12 @@ described by aest::math::VectorTraits, as Boost.QVM does.
 | `glm::pi<float>()`, `glm::two_pi<double>()` ... | `PI<>`, `TWO_PI<double>` ...: variable templates, not functions |
 | `glm::epsilon<float>()` | `EPSILON<>` |
 | `glm::transpose` | aest::math::transpose() |
-| `glm::determinant` (3×3) | aest::math::determinant() |
-| `glm::inverse` (3×3) | aest::math::inverse() |
+| `glm::determinant` | aest::math::determinant() |
+| `glm::inverse` | aest::math::inverse() |
+| `glm::affineInverse`, `glm::inverseTranspose` (GTC) | aest::math::affine_inverse(), aest::math::inverse_transpose() |
+| `glm::outerProduct`, `glm::matrixCompMult` | aest::math::outer_product(), aest::math::matrix_comp_mult() |
+| `glm::row`, `glm::column` (GTC) | aest::math::row(), aest::math::column() |
+| `glm::equal(m, n)`, `glm::notEqual(m, n, epsilon)` (EXT) | aest::math::equal(), aest::math::not_equal(): one `bool` per column |
 | `glm::diagonal3x3` (GTX) | aest::math::diagonal() |
 
 ## Left out on purpose
