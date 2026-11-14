@@ -7,16 +7,22 @@
 
 #include <catch2/catch_test_macros.hpp>
 #include <catch2/matchers/catch_matchers_floating_point.hpp>
+#include <glm/ext/matrix_clip_space.hpp>
+#include <glm/ext/matrix_projection.hpp>
 #include <glm/ext/matrix_relational.hpp>
+#include <glm/ext/matrix_transform.hpp>
 #include <glm/ext/scalar_relational.hpp>
 #include <glm/ext/scalar_ulp.hpp>
 #include <glm/ext/vector_relational.hpp>
+// GLM's 2D transforms are in the experimental GTX extensions
+#define GLM_ENABLE_EXPERIMENTAL
 #include <glm/glm.hpp>
 #include <glm/gtc/constants.hpp>
 #include <glm/gtc/epsilon.hpp>
 #include <glm/gtc/matrix_access.hpp>
 #include <glm/gtc/matrix_inverse.hpp>
 #include <glm/gtc/type_ptr.hpp>
+#include <glm/gtx/matrix_transform_2d.hpp>
 
 import std;
 import aest.math;
@@ -530,4 +536,163 @@ TEST_CASE("affine inverse, outer product and matrix access match GLM", "[math][g
         check_same(math::not_equal(transform, shifted, 1e-5F),
                    glm::notEqual(transformReference, shiftedGlm, 1e-5F));
     }
+}
+
+TEST_CASE("transform chains match GLM", "[math][glm]")
+{
+    std::mt19937 generator(8080);
+    for (std::int32_t trial = 0; trial < 100; ++trial)
+    {
+        glm::vec4 a;
+        glm::vec4 b;
+        glm::vec4 c;
+        const math::Vec4f va = draw(generator, -3, 3, a);
+        const math::Vec4f vb = draw(generator, -3, 3, b);
+        const math::Vec4f vc = draw(generator, 0.5F, 2, c);
+        const math::Vec3f va3{va};
+        const math::Vec3f vc3{vc};
+        const glm::vec3 a3{a};
+        const glm::vec3 c3{c};
+        const math::Vec2f va2{va};
+        const math::Vec2f vc2{vc};
+        const glm::vec2 a2{a};
+        const glm::vec2 c2{c};
+
+        // The pipe applies T, then R, then S: the matrix S R T, which GLM nests
+        // with the step applied first innermost
+        const auto chain =
+            math::translate(va3) | math::rotate(vb.x, math::Vec3f{vb}) | math::scale(vc3);
+        const glm::mat4 reference =
+            glm::translate(glm::rotate(glm::scale(glm::mat4{1}, c3), b.x, glm::vec3{b}), a3);
+        check_near(chain.matrix(), reference, 1e-5F);
+
+        const auto chain2d = math::translate(va2) | math::rotate(vb.y) | math::scale(vc2);
+        const glm::mat3 reference2d =
+            glm::translate(glm::rotate(glm::scale(glm::mat3{1}, c2), b.y), a2);
+        check_near(chain2d.matrix(), reference2d, 1e-5F);
+
+        // GLM's shear keeps its point only when the coordinates are equal
+        const auto sheared = math::shear(math::Vec3f{vb.w}, math::Vec2f{va.x, va.y},
+                                         math::Vec2f{va.z, vb.x}, math::Vec2f{vb.y, vb.z});
+        const glm::mat4 shearReference =
+            glm::shear(glm::mat4{1}, glm::vec3{b.w}, glm::vec2{a.x, a.y}, glm::vec2{a.z, b.x},
+                       glm::vec2{b.y, b.z});
+        check_near(sheared.matrix(), shearReference, 1e-4F);
+
+        // Normals move by GLM's inverse transpose
+        const glm::mat3 normalReference = glm::inverseTranspose(glm::mat3{reference});
+        check_near(math::Mat4f{chain.normal_matrix()}, glm::mat4{normalReference}, 1e-4F);
+
+        const math::Vec3f center  = va3 + math::Vec3f{vb} * 2;
+        const glm::vec3 glmCenter = a3 + glm::vec3{b} * 2.F;
+        check_near(math::look_at(va3, center, math::Vec3f{0, 1, 0}),
+                   glm::lookAtRH(a3, glmCenter, glm::vec3{0, 1, 0}), 1e-5F);
+        check_near(math::look_at<math::LeftHanded>(va3, center, math::Vec3f{0, 1, 0}),
+                   glm::lookAtLH(a3, glmCenter, glm::vec3{0, 1, 0}), 1e-5F);
+    }
+}
+
+TEST_CASE("projections match GLM in every convention", "[math][glm]")
+{
+    const float fov = math::radians(55.F);
+    const float n   = 0.25F;
+    const float f   = 80;
+    const float l   = -1.5F;
+    const float r   = 2;
+    const float bot = -1;
+    const float t   = 1.25F;
+    const float tol = 1e-6F;
+
+    check_near(math::ortho<math::RightHanded, math::ZeroToOne>(l, r, bot, t, n, f),
+               glm::orthoRH_ZO(l, r, bot, t, n, f), tol);
+    check_near(math::ortho<math::RightHanded, math::NegativeOneToOne>(l, r, bot, t, n, f),
+               glm::orthoRH_NO(l, r, bot, t, n, f), tol);
+    check_near(math::ortho<math::LeftHanded, math::ZeroToOne>(l, r, bot, t, n, f),
+               glm::orthoLH_ZO(l, r, bot, t, n, f), tol);
+    check_near(math::ortho<math::LeftHanded, math::NegativeOneToOne>(l, r, bot, t, n, f),
+               glm::orthoLH_NO(l, r, bot, t, n, f), tol);
+    check_near(math::ortho(l, r, bot, t), glm::ortho(l, r, bot, t), tol);
+
+    check_near(math::frustum<math::RightHanded, math::ZeroToOne>(l, r, bot, t, n, f),
+               glm::frustumRH_ZO(l, r, bot, t, n, f), tol);
+    check_near(math::frustum<math::RightHanded, math::NegativeOneToOne>(l, r, bot, t, n, f),
+               glm::frustumRH_NO(l, r, bot, t, n, f), tol);
+    check_near(math::frustum<math::LeftHanded, math::ZeroToOne>(l, r, bot, t, n, f),
+               glm::frustumLH_ZO(l, r, bot, t, n, f), tol);
+    check_near(math::frustum<math::LeftHanded, math::NegativeOneToOne>(l, r, bot, t, n, f),
+               glm::frustumLH_NO(l, r, bot, t, n, f), tol);
+
+    check_near(math::perspective<math::RightHanded, math::ZeroToOne>(fov, 1.5F, n, f),
+               glm::perspectiveRH_ZO(fov, 1.5F, n, f), tol);
+    check_near(math::perspective<math::RightHanded, math::NegativeOneToOne>(fov, 1.5F, n, f),
+               glm::perspectiveRH_NO(fov, 1.5F, n, f), tol);
+    check_near(math::perspective<math::LeftHanded, math::ZeroToOne>(fov, 1.5F, n, f),
+               glm::perspectiveLH_ZO(fov, 1.5F, n, f), tol);
+    check_near(math::perspective<math::LeftHanded, math::NegativeOneToOne>(fov, 1.5F, n, f),
+               glm::perspectiveLH_NO(fov, 1.5F, n, f), tol);
+
+    check_near(math::perspective_fov<math::RightHanded, math::ZeroToOne>(fov, 640.F, 480, n, f),
+               glm::perspectiveFovRH_ZO(fov, 640.F, 480.F, n, f), tol);
+    check_near(
+        math::perspective_fov<math::RightHanded, math::NegativeOneToOne>(fov, 640.F, 480, n, f),
+        glm::perspectiveFovRH_NO(fov, 640.F, 480.F, n, f), tol);
+    check_near(math::perspective_fov<math::LeftHanded, math::ZeroToOne>(fov, 640.F, 480, n, f),
+               glm::perspectiveFovLH_ZO(fov, 640.F, 480.F, n, f), tol);
+    check_near(
+        math::perspective_fov<math::LeftHanded, math::NegativeOneToOne>(fov, 640.F, 480, n, f),
+        glm::perspectiveFovLH_NO(fov, 640.F, 480.F, n, f), tol);
+
+    check_near(math::infinite_perspective<math::RightHanded, math::ZeroToOne>(fov, 1.5F, n),
+               glm::infinitePerspectiveRH_ZO(fov, 1.5F, n), tol);
+    check_near(math::infinite_perspective<math::RightHanded, math::NegativeOneToOne>(fov, 1.5F, n),
+               glm::infinitePerspectiveRH_NO(fov, 1.5F, n), tol);
+    check_near(math::infinite_perspective<math::LeftHanded, math::ZeroToOne>(fov, 1.5F, n),
+               glm::infinitePerspectiveLH_ZO(fov, 1.5F, n), tol);
+    check_near(math::infinite_perspective<math::LeftHanded, math::NegativeOneToOne>(fov, 1.5F, n),
+               glm::infinitePerspectiveLH_NO(fov, 1.5F, n), tol);
+    check_near(math::tweaked_infinite_perspective(fov, 1.5F, n),
+               glm::tweakedInfinitePerspective(fov, 1.5F, n), tol);
+    check_near(math::tweaked_infinite_perspective(fov, 1.5F, n, 1e-3F),
+               glm::tweakedInfinitePerspective(fov, 1.5F, n, 1e-3F), tol);
+
+    // Reversed Z is GLM's 0-to-1 depth with the planes swapped
+    check_near(math::perspective<math::RightHanded, math::ReversedZ>(fov, 1.5F, n, f),
+               glm::perspectiveRH_ZO(fov, 1.5F, f, n), tol);
+    check_near(math::ortho<math::LeftHanded, math::ReversedZ>(l, r, bot, t, n, f),
+               glm::orthoLH_ZO(l, r, bot, t, f, n), tol);
+}
+
+TEST_CASE("project, unProject and pickMatrix match GLM", "[math][glm]")
+{
+    const math::Mat4f model =
+        math::look_at(math::Vec3f{1, 2, 5}, math::Vec3f{}, math::Vec3f{0, 1, 0});
+    const glm::mat4 glmModel = glm::lookAt(glm::vec3{1, 2, 5}, glm::vec3{}, glm::vec3{0, 1, 0});
+    const math::Mat4f zo =
+        math::perspective<math::RightHanded, math::ZeroToOne>(1.F, 1.5F, 0.5F, 50);
+    const glm::mat4 glmZo = glm::perspectiveRH_ZO(1.F, 1.5F, 0.5F, 50.F);
+    const math::Mat4f no =
+        math::perspective<math::RightHanded, math::NegativeOneToOne>(1.F, 1.5F, 0.5F, 50);
+    const glm::mat4 glmNo = glm::perspectiveRH_NO(1.F, 1.5F, 0.5F, 50.F);
+    const math::Vec4<std::int32_t> viewport{10, 20, 640, 480};
+    const glm::ivec4 glmViewport{10, 20, 640, 480};
+
+    const auto check3 = [](const math::Vec3f& value, const glm::vec3& reference) {
+        check_near(math::Vec4f{value, 0}, glm::vec4{reference, 0}, 1e-4F);
+    };
+    const math::Vec3f point{0.5F, -0.25F, 1};
+    const glm::vec3 glmPoint{0.5F, -0.25F, 1};
+    check3(math::project<math::ZeroToOne>(point, model, zo, viewport),
+           glm::projectZO(glmPoint, glmModel, glmZo, glmViewport));
+    check3(math::project<math::NegativeOneToOne>(point, model, no, viewport),
+           glm::projectNO(glmPoint, glmModel, glmNo, glmViewport));
+
+    const math::Vec3f window{300, 200, 0.75F};
+    const glm::vec3 glmWindow{300, 200, 0.75F};
+    check3(math::un_project<math::ZeroToOne>(window, model, zo, viewport),
+           glm::unProjectZO(glmWindow, glmModel, glmZo, glmViewport));
+    check3(math::un_project<math::NegativeOneToOne>(window, model, no, viewport),
+           glm::unProjectNO(glmWindow, glmModel, glmNo, glmViewport));
+
+    check_near(math::pick_matrix(math::Vec2f{200, 100}, math::Vec2f{20, 10}, viewport),
+               glm::pickMatrix(glm::vec2{200, 100}, glm::vec2{20, 10}, glmViewport), 1e-5F);
 }

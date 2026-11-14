@@ -19,3 +19,5 @@ export import :trigonometric;
 export import :geometric;
 export import :epsilon;
 export import :relational;
+export import :transform;
+export import :clip_space;

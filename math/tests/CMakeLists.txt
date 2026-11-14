@@ -1,5 +1,6 @@
 aest_add_tests(math
-    SOURCES Common.test.cpp
+    SOURCES ClipSpace.test.cpp
+        Common.test.cpp
         Constants.test.cpp
         Epsilon.test.cpp
         Exponential.test.cpp
@@ -9,6 +10,7 @@ aest_add_tests(math
         MatrixFunctions.test.cpp
         Relational.test.cpp
         Swizzle.test.cpp
+        Transform.test.cpp
         Trigonometric.test.cpp
         Vector.test.cpp
 )

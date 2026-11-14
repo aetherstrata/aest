@@ -70,6 +70,28 @@ described by aest::math::VectorTraits, as Boost.QVM does.
 | `glm::row`, `glm::column` (GTC) | aest::math::row(), aest::math::column() |
 | `glm::equal(m, n)`, `glm::notEqual(m, n, epsilon)` (EXT) | aest::math::equal(), aest::math::not_equal(): one `bool` per column |
 | `glm::diagonal3x3` (GTX) | aest::math::diagonal() |
+| `glm::identity<glm::mat4>()` | `Mat4f::identity()` |
+| `glm::translate(m, t)`, `glm::rotate(m, a, axis)`, `glm::scale(m, s)` | The pipeline, in the order it applies: `glm::translate(glm::rotate(glm::scale(I, s), a, axis), t)` is `translate(t) \| rotate(a, axis) \| scale(s)`, and `.matrix()` folds it |
+| `glm::translate(t)`, `glm::scale(s)`, `glm::rotate(a, axis)` (GTX `transform`), 2D forms (GTX `matrix_transform_2d`) | translate(), scale(), rotate() build stages, not matrices: `translate(t).matrix()` |
+| `m * glm::vec4(p, 1)`, `m * glm::vec4(d, 0)` | `point(p) \| m`, `direction(d) \| m`, or `glm::vec4` as is: `Vec4f{p, 1} \| m` |
+| `glm::inverseTranspose(glm::mat3(m))` | `normal(n) \| chain`, or `chain.normal_matrix()` |
+| `glm::inverse(model)` of a built transform | `inverse(chain)`: exact, each step undone in reverse order |
+| `glm::shear` | aest::math::shear(): the point stays in place, which in GLM it does only when its coordinates are equal |
+| `glm::lookAt`, `glm::lookAtRH`, `glm::lookAtLH` | aest::math::look_at(), right-handed by default; `look_at<LeftHanded>()` |
+| `glm::perspective`, `glm::ortho`, `glm::frustum` ... | Same names, with the conventions as template arguments: `perspective<LeftHanded, NegativeOneToOne>()` |
+| `glm::perspectiveRH_NO`, `glm::orthoLH_ZO` ... | The convention as template arguments, not in the name: `perspective<RightHanded, NegativeOneToOne>()`, `ortho<LeftHanded, ZeroToOne>()` |
+| `glm::perspectiveRH`, `glm::perspectiveZO` ... | Name the convention GLM takes from its macros: `perspective<RightHanded, NegativeOneToOne>()` for GLM's defaults |
+| `glm::projectZO`, `glm::unProjectNO`, `glm::pickMatrix` | `project<ZeroToOne>()`, `un_project<NegativeOneToOne>()`, aest::math::pick_matrix() |
+| - | aest::math::ReversedZ: depth 1 to 0, for every projection |
+
+## Conventions
+
+GLM picks the clip space with the `GLM_FORCE_DEPTH_ZERO_TO_ONE` and
+`GLM_FORCE_LEFT_HANDED` macros, by default right-handed with depth -1 to 1,
+OpenGL's. aest takes them as template arguments, and defaults to
+right-handed with depth 0 to 1, as Vulkan, Direct3D, Metal and WebGPU use.
+A call ported from GLM for OpenGL keeps its meaning as
+`perspective<RightHanded, NegativeOneToOne>()`.
 
 ## Left out on purpose
 

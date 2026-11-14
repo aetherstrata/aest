@@ -255,3 +255,112 @@ vector with one component per column, as GLM's `ext/matrix_relational`:
 ```cpp
 static_assert(all(equal(Mat4f{1}, inverse(Mat4f{1}), 1e-6f)));
 ```
+
+## Transforms
+
+Transforms form a pipeline that reads in the order it applies: `x | a | b`
+applies `a`, then `b`.
+
+```cpp
+using namespace aest::math; // radians() takes a scalar, which brings no namespace
+
+const auto model = rotate(radians(90.f), Vec3f{0, 1, 0}) | translate(Vec3f{0, 0, -5});
+const Vec3f moved  = point(Vec3f{1, 0, 0}) | model;            // turned, then moved
+const Vec3f back   = point(moved) | inverse(model);            // exact, no 4x4 inverse
+const Mat4f matrix = model.matrix();                           // one matrix for the GPU
+```
+
+A vector says what it stands for, since transforms treat each kind
+differently. A plain `Vec3` in a pipeline does not compile, so the choice
+is never silent:
+
+| Kind | Translation | Rotation, scale | Shear, non-uniform scale |
+|------|-------------|-----------------|--------------------------|
+| point() | moves it | applies | applies |
+| direction() | leaves it | applies | applies |
+| normal() | leaves it | applies | inverse transpose, not renormalized |
+
+A `Vec4` (or a `Vec3` in 2D) passes through as homogeneous coordinates,
+following its `w`. The kind is kept through a chain, so `point(p) | model`
+is an aest::math::Point; it reads as a vector everywhere and converts to one.
+
+| Stage | Built by | `constexpr` |
+|-------|----------|-------------|
+| aest::math::Translation | translate(), 2D or 3D | Yes |
+| aest::math::Scaling | scale(), per axis | Yes |
+| aest::math::Rotation | rotate(angle) in 2D, rotate(angle, axis) in 3D | No: sin and cos |
+| aest::math::Affine | shear(), about a point that stays in place; affine(m) for a matrix known to be affine | Yes |
+| aest::math::Homogeneous | any matrix in a chain, such as a projection: points divide by `w` | Yes |
+| aest::math::Chain | `a \| b` | As its stages |
+| The inverse of any of them | inverse(stage): `point(p) \| inverse(model)` | As its stages |
+
+A chain keeps each stage, so it applies, inverts and folds each by its own
+rule: inverse() undoes the steps exactly, in reverse order, where
+`inverse(m)` on a matrix takes the general inverse; `.matrix()` folds the
+chain into one 3x3 or 4x4 matrix, and `.normal_matrix()` gives the matrix
+for normals that shaders take. Matrices join chains on either side,
+`point(p) | model | view | projection`, and two matrices chain into their
+product, `view | projection == projection * view`.
+
+A chain built once costs about what a matrix does per point, 15% more as
+the stages run one after another; for many points, fold it once with
+`.matrix()`. Build a rotation outside the loop: rotate() pays sin and cos.
+
+@note `p | t == q` parses as `p | (t == q)`, which does not compile: write
+`(p | t) == q`.
+
+A stage of your own joins chains when it satisfies
+aest::math::TransformStage: it names its `ValueType` and `DIMENSION`, and
+moves a point, a direction, a normal and homogeneous coordinates. To be
+inverted, it also provides `.inverse()`, which inverse() calls; affine
+stages fold faster when they also provide `.affine()` and `.after()`, as
+aest::math::AffineStage describes.
+
+The tags that choose the conventions of the projections live here too, and
+look_at() builds the view matrix of a camera at `eye` looking at `center`.
+
+## Projections
+
+The projections take the conventions of view and clip space as template
+arguments, the handedness then the depth range:
+
+| Tag | Means | APIs |
+|-----|-------|------|
+| aest::math::RightHanded (default) | The camera looks down -z | OpenGL, Vulkan with GLM |
+| aest::math::LeftHanded | The camera looks down +z | Direct3D |
+| aest::math::ZeroToOne (default) | Depth 0 at the near plane, 1 at the far | Vulkan, Direct3D, Metal, WebGPU |
+| aest::math::NegativeOneToOne | Depth -1 to 1 | OpenGL |
+| aest::math::ReversedZ | Depth 1 at the near plane, 0 at the far | Any 0-to-1 API, with a float depth buffer |
+
+```cpp
+using namespace aest::math; // the projections take scalars
+
+const Mat4f vulkan  = perspective(radians(60.f), 16.f / 9, 0.1f, 100);
+const Mat4f opengl  = perspective<RightHanded, NegativeOneToOne>(radians(60.f), 16.f / 9, 0.1f, 100);
+const Mat4f reverse = infinite_perspective<RightHanded, ReversedZ>(radians(60.f), 16.f / 9, 0.1f);
+```
+
+Reversed Z, with a greater-than depth test, spreads the precision of a
+floating-point depth buffer evenly over the distance, and with
+infinite_perspective() it needs no far plane at all.
+
+@note GLM defaults to depth -1 to 1, OpenGL's; aest defaults to 0 to 1.
+Code ported from GLM for OpenGL wants `NegativeOneToOne`.
+
+Where GLM spells the convention in the name, `perspectiveRH_NO`, aest
+takes it as template arguments, `perspective<RightHanded, NegativeOneToOne>()`;
+the defaults fill in what is left out. The planes are named `nearPlane` and `farPlane`, since `near`
+and `far` are macros in `<windows.h>`. Scalars after the first convert to
+its type: `ortho(0.f, 800, 600, 0)`.
+
+| Function | Does | `constexpr` |
+|----------|------|-------------|
+| aest::math::ortho() | Orthographic box; with 4 arguments, 2D | Yes |
+| aest::math::frustum() | Perspective from the edges of the near plane | Yes |
+| aest::math::perspective(), aest::math::perspective_fov() | Symmetric perspective from the field of view | No |
+| aest::math::infinite_perspective(), aest::math::tweaked_infinite_perspective() | Perspective without a far plane | No |
+| aest::math::project(), aest::math::un_project() | Object space to window coordinates and back | Yes |
+| aest::math::pick_matrix() | Restrict drawing to a region of the viewport | Yes |
+
+`examples/camera.cpp` builds a model-view-projection matrix and projects a
+point to the window and back.

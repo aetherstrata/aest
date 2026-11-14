@@ -1,5 +1,6 @@
 aest_add_library(math
     MODULES src/lib.ixx
+        src/ClipSpace.cppm
         src/Common.cppm
         src/Constants.cppm
         src/Epsilon.cppm
@@ -9,6 +10,7 @@ aest_add_library(math
         src/MatrixFunctions.cppm
         src/Relational.cppm
         src/Swizzle.cppm
+        src/Transform.cppm
         src/Trigonometric.cppm
         src/Vector.cppm
         src/VectorMembers.cppm
@@ -18,4 +20,4 @@ aest_add_library(math
 add_subdirectory(tests)
 add_subdirectory(benchmarks)
 
-aest_add_examples(math SOURCES examples/basic.cpp)
+aest_add_examples(math SOURCES examples/basic.cpp examples/camera.cpp)

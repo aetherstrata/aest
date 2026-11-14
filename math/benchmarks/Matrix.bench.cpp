@@ -125,6 +125,38 @@ void mat4_inverse(benchmark::State& state)
         },
         samples<Backend>().mat4s);
 }
+
+/**
+ * @brief Times a view matrix from an eye and a target.
+ * @tparam Backend `Aest` or `Glm`
+ * @param[in,out] state The benchmark state
+ */
+template <typename Backend>
+void mat4_look_at(benchmark::State& state)
+{
+    measure(
+        state,
+        [](const auto& eye, const auto& center) {
+            return Backend::look_at(eye, center);
+        },
+        samples<Backend>().vec3s, samples<Backend>().otherVec3s);
+}
+
+/**
+ * @brief Times a perspective projection, depth 0 to 1, from the near plane.
+ * @tparam Backend `Aest` or `Glm`
+ * @param[in,out] state The benchmark state
+ */
+template <typename Backend>
+void mat4_perspective(benchmark::State& state)
+{
+    measure(
+        state,
+        [](const auto& vector) {
+            return Backend::perspective(vector.x);
+        },
+        samples<Backend>().vec3s);
+}
 } // namespace
 
 BENCHMARK(mat4_mul<Aest>);
@@ -141,4 +173,8 @@ BENCHMARK(mat4_determinant<Aest>);
 BENCHMARK(mat4_determinant<Glm>);
 BENCHMARK(mat4_inverse<Aest>);
 BENCHMARK(mat4_inverse<Glm>);
+BENCHMARK(mat4_look_at<Aest>);
+BENCHMARK(mat4_look_at<Glm>);
+BENCHMARK(mat4_perspective<Aest>);
+BENCHMARK(mat4_perspective<Glm>);
 } // namespace bench

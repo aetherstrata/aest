@@ -12,6 +12,8 @@
 #pragma once
 
 #include <benchmark/benchmark.h>
+#include <glm/ext/matrix_clip_space.hpp>
+#include <glm/ext/matrix_transform.hpp>
 #include <glm/glm.hpp>
 
 import std;
@@ -40,6 +42,27 @@ struct Aest
      * @return The reversed copy.
      */
     static Vec3 reverse(const Vec3& vector) { return vector.swizzle<2, 1, 0>(); }
+
+    /**
+     * @brief A right-handed view matrix, looking up the y axis.
+     * @param[in] eye The position of the camera
+     * @param[in] center The point looked at
+     * @return The view matrix.
+     */
+    static Mat4 look_at(const Vec3& eye, const Vec3& center)
+    {
+        return math::look_at(eye, center, Vec3{0, 1, 0});
+    }
+
+    /**
+     * @brief A right-handed perspective projection, depth 0 to 1.
+     * @param[in] nearPlane The distance to the near plane
+     * @return The projection matrix.
+     */
+    static Mat4 perspective(const float nearPlane)
+    {
+        return math::perspective<math::RightHanded, math::ZeroToOne>(1.F, 1.5F, nearPlane, 100);
+    }
 };
 
 /**
@@ -60,6 +83,27 @@ struct Glm
      * @return The reversed copy.
      */
     static Vec3 reverse(const Vec3& vector) { return {vector.z, vector.y, vector.x}; }
+
+    /**
+     * @brief A right-handed view matrix, looking up the y axis.
+     * @param[in] eye The position of the camera
+     * @param[in] center The point looked at
+     * @return The view matrix.
+     */
+    static Mat4 look_at(const Vec3& eye, const Vec3& center)
+    {
+        return glm::lookAtRH(eye, center, Vec3{0, 1, 0});
+    }
+
+    /**
+     * @brief A right-handed perspective projection, depth 0 to 1.
+     * @param[in] nearPlane The distance to the near plane
+     * @return The projection matrix.
+     */
+    static Mat4 perspective(const float nearPlane)
+    {
+        return glm::perspectiveRH_ZO(1.F, 1.5F, nearPlane, 100.F);
+    }
 };
 
 /**
