@@ -6,10 +6,7 @@
  *        spaces, the hue arcs of OKLCH, and gray stops.
  */
 
-#include <cstdint>
-#include <cstdio>
-#include <string>
-
+import std;
 import aest.colors;
 
 namespace

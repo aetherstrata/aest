@@ -5,11 +5,9 @@
  * @brief Partition `aest.colors:cylindrical`: HSL and HSV, cylindrical views
  *        of an encoded RGB space.
  */
-module;
-#include <concepts>
-#include <string_view>
 export module aest.colors:cylindrical;
 
+import std;
 import :color;
 import :gamut;
 

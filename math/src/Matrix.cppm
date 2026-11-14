@@ -5,13 +5,9 @@
  * @brief Partition `aest.math:matrix`: column-major matrices of 2 to 4 rows
  *        and columns, GLSL style, and their operators.
  */
-module;
-#include <algorithm>
-#include <concepts>
-#include <cstddef>
-#include <type_traits>
 export module aest.math:matrix;
 
+import std;
 import :vector;
 import :vector_traits;
 

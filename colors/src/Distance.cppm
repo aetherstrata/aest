@@ -5,12 +5,9 @@
  * @brief Partition `aest.colors:distance`: distance metrics between colors,
  *        Euclidean and the CIE color difference formulas.
  */
-module;
-#include <cmath>
-#include <concepts>
-#include <cstdint>
 export module aest.colors:distance;
 
+import std;
 import :cie_lab;
 import :color;
 import :converter;

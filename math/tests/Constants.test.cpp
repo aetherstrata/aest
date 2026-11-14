@@ -6,10 +6,8 @@
  */
 
 #include <catch2/catch_test_macros.hpp>
-#include <limits>
-#include <numbers>
-#include <type_traits>
 
+import std;
 import aest.math;
 
 namespace math = aest::math;

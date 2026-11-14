@@ -5,8 +5,7 @@
  * @brief Minimal usage example of `aest.math`.
  */
 
-#include <cstdio>
-
+import std;
 import aest.math;
 
 int main()

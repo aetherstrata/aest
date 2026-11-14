@@ -5,16 +5,9 @@
  * @brief Partition `aest.colors:color`: color types, their shared base and
  *        the ColorType concept.
  */
-module;
-#include <algorithm>
-#include <array>
-#include <concepts>
-#include <cstddef>
-#include <cstdint>
-#include <initializer_list>
-#include <numbers>
-#include <string_view>
 export module aest.colors:color;
+
+import std;
 
 namespace aest::colors
 {
@@ -120,8 +113,8 @@ constexpr float wrap_hue(const float hue)
     // Degrees in a full turn of the hue circle
     constexpr double fullTurn = 360.;
 
-    // std::fmod is constexpr only since C++23. The quotient is truncated in double,
-    // where it cannot round up to the next whole turn, and the subtraction is exact
+    // std::fmod is not constexpr on every supported compiler yet. The quotient is truncated in
+    // double, where it cannot round up to the next whole turn, and the subtraction is exact
     const auto turns = static_cast<std::int64_t>(hue / fullTurn);
     auto wrapped     = static_cast<float>(hue - static_cast<double>(turns) * fullTurn);
 

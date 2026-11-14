@@ -5,13 +5,12 @@
  * @brief Partition `aest.math:exponential`: the GLSL exponential functions,
  *        pow(), exp(), log(), sqrt() and the others, on scalars and vectors.
  *
- * They call `<cmath>`, which is constexpr only from C++23, so they run at
- * run time.
+ * They call `<cmath>`, which is constexpr in C++26 but not yet on every supported compiler,
+ * so they run at run time.
  */
-module;
-#include <cmath>
 export module aest.math:exponential;
 
+import std;
 import :common;
 
 export namespace aest::math

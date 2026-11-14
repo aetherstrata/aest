@@ -45,6 +45,11 @@ jobs:
       - uses: ilammy/msvc-dev-cmd@v1
         if: runner.os == 'Windows'
 
+      # import std needs CMake 4.5: pin it rather than rely on the runner image
+      - uses: lukka/get-cmake@latest
+        with:
+          cmakeVersion: "~4.5.0"
+
       - name: Tool versions
         run: cmake --version && ninja --version
 
@@ -73,7 +78,10 @@ jobs:
         if: ${{ !cancelled() && steps.build-release.outcome == 'success' }}
         run: ctest --preset ${{ matrix.preset }}-release
 
+  # On hold: vcpkg builds ports with its own CMake, still 4.4, and import std
+  # needs 4.5. Re-enable once the vcpkg submodule bundles CMake 4.5.
   ports:
+    if: false
     name: ports (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
     strategy:
@@ -125,6 +133,11 @@ jobs:
 
       - name: Install compiler
         run: sudo apt-get update && sudo apt-get install -y g++-16
+
+      # import std needs CMake 4.5: pin it rather than rely on the runner image
+      - uses: lukka/get-cmake@latest
+        with:
+          cmakeVersion: "~4.5.0"
 
       - name: Install Doxygen
         run: |

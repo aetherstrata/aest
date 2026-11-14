@@ -6,15 +6,9 @@
  *        unpacked with the bit layouts of Vulkan and Direct3D.
  * @see @ref colors_ref_packed "Vulkan specification"
  */
-module;
-#include <algorithm>
-#include <array>
-#include <bit>
-#include <concepts>
-#include <cstdint>
-#include <limits>
 export module aest.colors:packed;
 
+import std;
 import :color;
 import :compositing;
 import :gamut;

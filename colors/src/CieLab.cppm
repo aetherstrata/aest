@@ -5,11 +5,9 @@
  * @brief Partition `aest.colors:cie_lab`: the CIE 1976 L*a*b* space and its
  *        polar form, relative to D50 as in CSS Color 4.
  */
-module;
-#include <cmath>
-#include <string_view>
 export module aest.colors:cie_lab;
 
+import std;
 import aest.math;
 import :color;
 import :converter;
@@ -37,7 +35,7 @@ constexpr double LAB_KAPPA = 24389.0 / 27.0;
  *        a line near black.
  * @param[in] ratio A tristimulus value divided by the one of the white
  * @return `cbrt(ratio)` above LAB_EPSILON, `(κ * ratio + 16) / 116` below.
- * @note Not constexpr: std::cbrt is constexpr only since C++26.
+ * @note Not constexpr: std::cbrt is constexpr in C++26, but not yet on every supported compiler.
  */
 double lab_compress(const double ratio)
 {
@@ -191,7 +189,8 @@ struct Converter<CIELab, XYZ>
      *        compression of each ratio to the white.
      * @param[in] color The color to convert
      * @return The same color in CIELab, with the same alpha
-     * @note Not constexpr: std::cbrt is constexpr only since C++26.
+     * @note Not constexpr: std::cbrt is constexpr in C++26, but not yet on every supported
+     * compiler.
      */
     static CIELab convert(const XYZ& color)
     {
@@ -237,7 +236,8 @@ struct Converter<CIELCH, CIELab>
      * @brief Converts @p color to CIELCH.
      * @param[in] color The color to convert
      * @return The same color in CIELCH, with the same alpha; hue 0 for grays
-     * @note Not constexpr: std::hypot and std::atan2 are constexpr only since C++26.
+     * @note Not constexpr: std::hypot and std::atan2 are constexpr in C++26, but not yet on every
+     * supported compiler.
      */
     static CIELCH convert(const CIELab& color)
     {
@@ -256,7 +256,8 @@ struct Converter<CIELab, CIELCH>
      * @brief Converts @p color to CIELab.
      * @param[in] color The color to convert
      * @return The same color in CIELab, with the same alpha
-     * @note Not constexpr: std::cos and std::sin are constexpr only since C++26.
+     * @note Not constexpr: std::cos and std::sin are constexpr in C++26, but not yet on every
+     * supported compiler.
      */
     static CIELab convert(const CIELCH& color)
     {

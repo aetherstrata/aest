@@ -5,12 +5,9 @@
  * @brief Partition `aest.colors:compositing`: premultiplied alpha and
  *        Porter-Duff compositing.
  */
-module;
-#include <array>
-#include <concepts>
-#include <string_view>
 export module aest.colors:compositing;
 
+import std;
 import :color;
 import :converter;
 import :gamut;

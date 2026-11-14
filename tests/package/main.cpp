@@ -5,8 +5,7 @@
  * @brief Checks that the umbrella module re-exports every library.
  */
 
-#include <string>
-
+import std;
 import aest;
 
 int main()

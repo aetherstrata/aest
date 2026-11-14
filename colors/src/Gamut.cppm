@@ -6,14 +6,9 @@
  *        built from a gamut and a transfer function, and their matrices to
  *        CIE XYZ, derived at compile time from chromaticities.
  */
-module;
-#include <array>
-#include <concepts>
-#include <cstdint>
-#include <string_view>
-#include <type_traits>
 export module aest.colors:gamut;
 
+import std;
 import aest.math;
 import :color;
 import :transfer;

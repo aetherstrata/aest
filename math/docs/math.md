@@ -167,8 +167,8 @@ never stands in for a scalar.
 | `:trigonometric` | radians, degrees | Yes |
 | `:trigonometric` | sin, cos, tan, asin, acos, atan (also atan(y, x)), sinh, cosh, tanh, asinh, acosh, atanh | No |
 
-The functions without `constexpr` call `<cmath>`, which is constexpr only
-from C++23 or C++26. `mix` with a `bool` selector picks components, for any
+The functions without `constexpr` call `<cmath>`, which is constexpr in
+C++26 but not yet on every supported compiler. `mix` with a `bool` selector picks components, for any
 element type: `mix(a, b, Vec3<bool>{true, false, true})`.
 
 Calls on vectors find the functions by argument-dependent lookup. Calls

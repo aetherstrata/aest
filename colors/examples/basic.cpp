@@ -5,9 +5,7 @@
  * @brief Minimal usage example of `aest.colors`.
  */
 
-#include <cstdio>
-#include <string>
-
+import std;
 import aest.colors;
 
 int main()

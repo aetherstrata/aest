@@ -212,9 +212,9 @@ call.
 
 ## Compile-time evaluation
 
-The library targets C++20, where `<cmath>` is not `constexpr`. Code paths
-that need it run only at run time; the rest is `constexpr` on GCC, Clang
-and MSVC.
+The library targets C++26, where `<cmath>` is `constexpr`, but not yet on
+every supported compiler. Code paths that need it run only at run time; the
+rest is `constexpr` on GCC, Clang and MSVC.
 
 | Compile time                                                                                                                  | Run time only                                                                                |
 |-------------------------------------------------------------------------------------------------------------------------------|----------------------------------------------------------------------------------------------|

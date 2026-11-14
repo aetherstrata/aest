@@ -6,13 +6,7 @@
  *        kept apart by color difference, and evenly turned golden-angle hues.
  */
 
-#include <cstddef>
-#include <cstdint>
-#include <cstdio>
-#include <random>
-#include <string>
-#include <vector>
-
+import std;
 import aest.colors;
 
 namespace

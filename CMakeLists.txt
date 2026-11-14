@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.30)
+cmake_minimum_required(VERSION 4.5)
 
 # Every library in the collection, in dependency order.
 # Keep in sync with aest/src/aest.ixx and ports/aest/vcpkg.json.

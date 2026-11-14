@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Monorepo of C++20 utility libraries shipped as C++ modules. Each top-level
+Monorepo of C++26 utility libraries shipped as C++ modules. Each top-level
 folder other than `aest/`, `cmake/`, `ports/`, `versions/`, `scripts/`, `vcpkg/`,
 `tests/` is one library, laid out per pitchfork (`src/`, `tests/`,
 `examples/`, `docs/`, optionally `benchmarks/`). `aest/` is the umbrella library.
@@ -28,19 +28,20 @@ The umbrella is named plain `aest` at every layer and only re-exports.
   `include/aest/<lib>/*.hpp` so include paths stay unique; `aest_add_library`
   picks it up automatically. `src/` stays flat: module names come from the
   `export module` declaration, not the file path.
-- Standard headers go in the global module fragment (`module;` ... `export
-  module aest.<lib>;`); `import std;` is not used (C++20 baseline).
-  Importers include the std headers they use themselves: GMF declarations are
-  not reliably visible through `import` (e.g. `std::string` `operator==`
-  breaks on GCC without `#include <string>`).
+- The standard library comes from `import std;`, never from `#include`:
+  module units put it after `export module aest.<lib>;`, with no global module
+  fragment unless a third-party header needs one. Other translation units
+  `#include` their third-party headers first, then `import std;`, then the
+  `aest` modules. CMake 4.5 builds the `std` module itself; it needs no
+  option.
 - Number types: fixed-width `std::` aliases from `<cstdint>` (`std::uint8_t`,
   `std::int64_t`), never plain `int`/`long long` or unqualified `uint8_t`.
-  `float`/`double` stay: `std::float32_t` is C++23 and Clang/MSVC lack it.
+  `float`/`double` stay: Clang and MSVC lack `std::float32_t`.
 - `constexpr` marks only functions that evaluate at compile time on GCC,
-  Clang and MSVC under C++20. `<cmath>` is constexpr only from C++23
-  (`std::fabs`, `std::fmod`) or C++26 (`std::pow`, `std::sqrt`): write the
-  math inline where compile time matters, and leave functions that call
-  these at run time. Each function has one code path, without
+  Clang and MSVC. `<cmath>` is constexpr in C++26 (`std::fabs`, `std::pow`,
+  `std::sqrt`), but not yet on every one of them: write the math inline
+  where compile time matters, and leave functions that call `<cmath>` at
+  run time. Each function has one code path, without
   `std::is_constant_evaluated()` branches.
 - Libraries are static: `export` does not imply `dllexport`, so a shared
   Windows build would need an export-macro header.
@@ -95,6 +96,10 @@ cmake -S tests/package -B build/package -G Ninja \
   -DVCPKG_INSTALL_OPTIONS=--no-binarycaching
 cmake --build build/package && ctest --test-dir build/package
 ```
+
+It is on hold, as is the CI `ports` job: vcpkg builds ports with its own
+CMake, still 4.4, and `import std;` needs 4.5. Publish no release until the
+vcpkg submodule bundles CMake 4.5; then re-enable the job.
 
 ## Adding a library
 

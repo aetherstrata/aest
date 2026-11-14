@@ -80,7 +80,7 @@ function(aest_add_library name)
         EXPORT_NAME ${name}
         OUTPUT_NAME ${package}
         VERSION ${PROJECT_VERSION})
-    target_compile_features(${target} PUBLIC cxx_std_20)
+    target_compile_features(${target} PUBLIC cxx_std_26)
 
     target_sources(${target}
         PUBLIC FILE_SET CXX_MODULES BASE_DIRS src FILES ${arg_MODULES}

@@ -5,11 +5,9 @@
  * @brief Partition `aest.math:matrix_functions`: transpose, determinant,
  *        inverse and other functions on whole matrices.
  */
-module;
-#include <concepts>
-#include <cstddef>
 export module aest.math:matrix_functions;
 
+import std;
 import :matrix;
 import :vector;
 import :vector_traits;

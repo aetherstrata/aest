@@ -5,13 +5,9 @@
  * @brief Partition `aest.colors:transfer`: the transfer functions that encode
  *        linear light into RGB channel values.
  */
-module;
-#include <algorithm>
-#include <cmath>
-#include <concepts>
-#include <string_view>
 export module aest.colors:transfer;
 
+import std;
 import :color;
 
 namespace aest::colors
@@ -172,7 +168,7 @@ struct SRGB
      * @brief Encodes linear light into an sRGB channel value.
      * @param[in] value The linear value, 0 or greater
      * @return The encoded value in the 0-1 range: values from 1 up give 1.
-     * @note Not constexpr: std::pow is constexpr only since C++26.
+     * @note Not constexpr: std::pow is constexpr in C++26, but not yet on every supported compiler.
      */
     static float encode(const float value)
     {
@@ -187,7 +183,7 @@ struct SRGB
      * @brief Decodes an sRGB channel value to linear light.
      * @param[in] value The encoded value in the 0-1 range
      * @return The linear value in the 0-1 range.
-     * @note Not constexpr: std::pow is constexpr only since C++26.
+     * @note Not constexpr: std::pow is constexpr in C++26, but not yet on every supported compiler.
      */
     static float decode(const float value)
     {
@@ -228,7 +224,7 @@ struct Rec709
      * @brief Encodes linear scene light into a Rec. 709 signal with the OETF.
      * @param[in] value The linear value, 0 or greater
      * @return The signal in the 0-1 range: values from 1 up give 1.
-     * @note Not constexpr: std::pow is constexpr only since C++26.
+     * @note Not constexpr: std::pow is constexpr in C++26, but not yet on every supported compiler.
      */
     static float encode(const float value)
     {
@@ -245,7 +241,7 @@ struct Rec709
      *        inverse OETF.
      * @param[in] value The signal in the 0-1 range
      * @return The linear value in the 0-1 range.
-     * @note Not constexpr: std::pow is constexpr only since C++26.
+     * @note Not constexpr: std::pow is constexpr in C++26, but not yet on every supported compiler.
      */
     static float decode(const float value)
     {
@@ -287,7 +283,7 @@ struct PQ
      * @brief Encodes linear light into a PQ signal.
      * @param[in] value The linear value, 0 or greater, 1 being 203 cd/m²
      * @return The PQ signal, in the 0-1 range up to 10000 cd/m².
-     * @note Not constexpr: std::pow is constexpr only since C++26.
+     * @note Not constexpr: std::pow is constexpr in C++26, but not yet on every supported compiler.
      */
     static float encode(const float value)
     {
@@ -299,7 +295,7 @@ struct PQ
      * @brief Decodes a PQ signal to linear light.
      * @param[in] value The PQ signal in the 0-1 range
      * @return The linear value, 1 being 203 cd/m².
-     * @note Not constexpr: std::pow is constexpr only since C++26.
+     * @note Not constexpr: std::pow is constexpr in C++26, but not yet on every supported compiler.
      */
     static float decode(const float value)
     {
@@ -339,7 +335,8 @@ struct HLG
      * @brief Encodes linear light into an HLG signal with the OETF.
      * @param[in] value The linear value, 0 or greater, 1 being reference white
      * @return The HLG signal; values from linear 3.77 up give 1 or more.
-     * @note Not constexpr: std::sqrt and std::log are constexpr only since C++26.
+     * @note Not constexpr: std::sqrt and std::log are constexpr in C++26, but not yet on every
+     * supported compiler.
      */
     static float encode(const float value)
     {
@@ -352,7 +349,7 @@ struct HLG
      * @brief Decodes an HLG signal to linear light with the inverse OETF.
      * @param[in] value The HLG signal in the 0-1 range
      * @return The linear value, 1 being reference white.
-     * @note Not constexpr: std::exp is constexpr only since C++26.
+     * @note Not constexpr: std::exp is constexpr in C++26, but not yet on every supported compiler.
      */
     static float decode(const float value)
     {

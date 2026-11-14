@@ -6,10 +6,9 @@
  *        an operation works in, and the linear space a color follows by
  *        default.
  */
-module;
-#include <type_traits>
 export module aest.colors:space;
 
+import std;
 import :color;
 import :cylindrical;
 import :gamut;

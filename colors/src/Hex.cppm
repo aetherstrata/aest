@@ -5,13 +5,9 @@
  * @brief Partition `aest.colors:hex`: hex codes, 8-bit channels and packed
  *        32-bit colors, read and written as SRGB for any color space.
  */
-module;
-#include <bit>
-#include <cstdint>
-#include <format>
-#include <string>
 export module aest.colors:hex;
 
+import std;
 import :color;
 import :converter;
 import :gamut;

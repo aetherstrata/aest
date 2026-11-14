@@ -4,15 +4,9 @@
  * @file Converter.cppm
  * @brief Partition `aest.colors:converter`: conversions between color spaces.
  */
-module;
-#include <algorithm>
-#include <array>
-#include <concepts>
-#include <cstdint>
-#include <numeric>
-#include <type_traits>
 export module aest.colors:converter;
 
+import std;
 import aest.math;
 import :color;
 import :cylindrical;
@@ -60,7 +54,7 @@ constexpr RGB rgb_from_hue(const float hue,
                            const float alpha)
 {
     // Distance from the middle of the current pair of 60 degree sectors;
-    // std::fmod and std::fabs are constexpr only since C++23
+    // std::fmod and std::fabs are not constexpr on every supported compiler yet
     const float sector   = hue / 60.0f;
     const float distance = sector - 2 * static_cast<std::int32_t>(sector / 2) - 1;
     const float second   = chroma * (1 - (distance < 0 ? -distance : distance));

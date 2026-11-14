@@ -5,13 +5,9 @@
  * @brief Partition `aest.colors:format`: the std::formatter specialization
  *        for every ColorType.
  */
-module;
-#include <algorithm>
-#include <format>
-#include <initializer_list>
-#include <string_view>
 export module aest.colors:format;
 
+import std;
 import :color;
 
 /**

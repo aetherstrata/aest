@@ -1,6 +1,6 @@
 # aest
 
-A collection of C++20 utility libraries, distributed as C++ modules.
+A collection of C++26 utility libraries, distributed as C++ modules.
 
 Every library lives under the `aest::<lib>` namespace and is exposed as the
 module `aest.<lib>`. The umbrella module `aest` re-exports all of them.
@@ -15,15 +15,16 @@ module `aest.<lib>`. The umbrella module `aest` re-exports all of them.
 
 C++ modules need a recent toolchain:
 
-- CMake ≥ 3.30 with the Ninja generator (Ninja ≥ 1.11)
-- GCC ≥ 14, Clang ≥ 18 (with `clang-scan-deps`) or MSVC ≥ 17.10
+- CMake ≥ 4.5 with the Ninja generator (Ninja ≥ 1.11), which builds the
+  `std` module
+- GCC ≥ 15, Clang ≥ 18.1.2 (with `clang-scan-deps`) or MSVC ≥ 17.10, with
+  the module files of the standard library (`libstdc++.modules.json` or
+  `libc++.modules.json`; Ubuntu before 26.04 ships broken ones)
 
 Supported platforms are Linux and Windows. The libraries are static only.
 
-The standard library is not imported as a module (`import std;`). Include the
-standard headers your own code uses, even when an `aest` module also uses
-them: declarations an `aest` module includes are not necessarily visible to
-its importers.
+The libraries use the standard library through `import std;`. Your code does
+the same: `import std;` before `import aest;`, after any `#include`.
 
 ## Usage
 
@@ -43,7 +44,11 @@ This repository is a vcpkg git registry. Add it to your
 }
 ```
 
-then depend on the whole collection (`"aest"`) or on single libraries
+The registry still serves release 0.1.0, a C++20 build without
+`import std;`. The next release waits until vcpkg builds ports with CMake
+4.5, which `import std;` needs.
+
+Then depend on the whole collection (`"aest"`) or on single libraries
 (`"aest-colors"`) in your `vcpkg.json`:
 
 ```cmake
@@ -52,8 +57,7 @@ target_link_libraries(app PRIVATE aest::aest)
 ```
 
 ```cpp
-#include <string>
-
+import std;
 import aest;
 
 std::string hex = aest::colors::hex_string(aest::colors::from_hex(0x008080)); // "#008080"

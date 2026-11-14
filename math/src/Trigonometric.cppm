@@ -7,12 +7,11 @@
  *        on scalars and vectors.
  *
  * radians() and degrees() are constexpr; the others call `<cmath>`, which
- * is constexpr only from C++26, so they run at run time.
+ * is constexpr in C++26 but not yet on every supported compiler, so they run at run time.
  */
-module;
-#include <cmath>
 export module aest.math:trigonometric;
 
+import std;
 import :common;
 import :constants;
 

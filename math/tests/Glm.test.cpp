@@ -7,15 +7,11 @@
 
 #include <catch2/catch_test_macros.hpp>
 #include <catch2/matchers/catch_matchers_floating_point.hpp>
-#include <cstddef>
-#include <cstdint>
-#include <cstring>
 #include <glm/glm.hpp>
 #include <glm/gtc/constants.hpp>
 #include <glm/gtc/type_ptr.hpp>
-#include <limits>
-#include <random>
 
+import std;
 import aest.math;
 
 namespace math = aest::math;

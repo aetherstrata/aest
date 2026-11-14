@@ -5,16 +5,9 @@
  * @brief Partition `aest.math:common`: the GLSL common functions, such as
  *        abs(), clamp(), mix() and floor(), on scalars and vectors alike.
  */
-module;
-#include <bit>
-#include <cmath>
-#include <concepts>
-#include <cstddef>
-#include <cstdint>
-#include <limits>
-#include <type_traits>
 export module aest.math:common;
 
+import std;
 import :vector;
 import :vector_traits;
 

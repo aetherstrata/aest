@@ -6,10 +6,7 @@
  *        then pack for an SDR and an HDR framebuffer.
  */
 
-#include <array>
-#include <cstdint>
-#include <cstdio>
-
+import std;
 import aest.colors;
 
 int main()

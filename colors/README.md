@@ -3,8 +3,7 @@
 Color types and conversions, under the `aest::colors` namespace.
 
 ```cpp
-#include <string>
-
+import std;
 import aest.colors;
 
 using aest::colors::HSL;

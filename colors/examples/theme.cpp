@@ -6,10 +6,7 @@
  *        states, a muted and an accent variant, and readable text on each.
  */
 
-#include <format>
-#include <iostream>
-#include <string>
-
+import std;
 import aest.colors;
 
 namespace

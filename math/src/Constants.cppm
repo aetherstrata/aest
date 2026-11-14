@@ -5,11 +5,9 @@
  * @brief Partition `aest.math:constants`: π and the other constants of GLM's
  *        `gtc/constants`, as variable templates such as `PI<double>`.
  */
-module;
-#include <concepts>
-#include <limits>
-#include <numbers>
 export module aest.math:constants;
+
+import std;
 
 export namespace aest::math
 {

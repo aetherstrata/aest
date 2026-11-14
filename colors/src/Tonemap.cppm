@@ -5,10 +5,9 @@
  * @brief Partition `aest.colors:tonemap`: operators that compress HDR linear
  *        light into the 0-1 range of a display.
  */
-module;
-#include <array>
 export module aest.colors:tonemap;
 
+import std;
 import aest.math;
 import :color;
 import :converter;

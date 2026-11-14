@@ -5,13 +5,9 @@
  * @brief Partition `aest.colors:random`: random colors drawn from a
  *        caller-supplied random bit generator.
  */
-module;
-#include <array>
-#include <concepts>
-#include <cstdint>
-#include <random>
 export module aest.colors:random;
 
+import std;
 import :color;
 import :converter;
 import :gamut;

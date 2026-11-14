@@ -5,14 +5,9 @@
  * @brief Partition `aest.math:vector`: vectors of 1 to 4 components, GLSL
  *        style, and their component-wise operators.
  */
-module;
-#include <algorithm>
-#include <concepts>
-#include <cstddef>
-#include <functional>
-#include <type_traits>
 export module aest.math:vector;
 
+import std;
 import :swizzle;
 import :vector_traits;
 

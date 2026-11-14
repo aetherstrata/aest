@@ -5,11 +5,9 @@
  * @brief Partition `aest.math:vector_traits`: the VectorLike concept every
  *        vector operation accepts.
  */
-module;
-#include <concepts>
-#include <cstddef>
-#include <type_traits>
 export module aest.math:vector_traits;
+
+import std;
 
 export namespace aest::math
 {

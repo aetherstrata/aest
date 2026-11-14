@@ -5,12 +5,9 @@
  * @brief Partition `aest.colors:oklab`: the perceptual spaces OKLab and
  *        OKLCH by Björn Ottosson.
  */
-module;
-#include <array>
-#include <cmath>
-#include <string_view>
 export module aest.colors:oklab;
 
+import std;
 import aest.math;
 import :color;
 import :converter;
@@ -174,7 +171,8 @@ struct Converter<OKLab, XYZ>
      * @brief Converts @p color to OKLab: LMS, cube root, then the OKLab matrix.
      * @param[in] color The color to convert
      * @return The same color in OKLab, with the same alpha
-     * @note Not constexpr: std::cbrt is constexpr only since C++26.
+     * @note Not constexpr: std::cbrt is constexpr in C++26, but not yet on every supported
+     * compiler.
      */
     static OKLab convert(const XYZ& color)
     {
@@ -212,7 +210,8 @@ struct Converter<OKLCH, OKLab>
      * @brief Converts @p color to OKLCH.
      * @param[in] color The color to convert
      * @return The same color in OKLCH, with the same alpha; hue 0 for grays
-     * @note Not constexpr: std::hypot and std::atan2 are constexpr only since C++26.
+     * @note Not constexpr: std::hypot and std::atan2 are constexpr in C++26, but not yet on every
+     * supported compiler.
      */
     static OKLCH convert(const OKLab& color)
     {
@@ -231,7 +230,8 @@ struct Converter<OKLab, OKLCH>
      * @brief Converts @p color to OKLab.
      * @param[in] color The color to convert
      * @return The same color in OKLab, with the same alpha
-     * @note Not constexpr: std::cos and std::sin are constexpr only since C++26.
+     * @note Not constexpr: std::cos and std::sin are constexpr in C++26, but not yet on every
+     * supported compiler.
      */
     static OKLab convert(const OKLCH& color)
     {

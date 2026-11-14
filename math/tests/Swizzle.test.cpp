@@ -6,10 +6,8 @@
  */
 
 #include <catch2/catch_test_macros.hpp>
-#include <cstddef>
-#include <cstdint>
-#include <type_traits>
 
+import std;
 import aest.math;
 
 using aest::math::Mat2;

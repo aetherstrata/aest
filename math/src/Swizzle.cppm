@@ -9,13 +9,9 @@
  * aest::math::letters names the indices `X` to `W`, `R` to `A` and `S` to
  * `Q`: `swizzle<B, G, R>(color)`.
  */
-module;
-#include <algorithm>
-#include <array>
-#include <cstddef>
-#include <type_traits>
 export module aest.math:swizzle;
 
+import std;
 import :vector_traits;
 
 /**
