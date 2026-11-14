@@ -140,14 +140,21 @@ struct Vector<T, 2> : VectorMembers<Vector<T, 2>>
      * @param[in] index The index of the component, 0 or 1
      * @return The component.
      */
-    constexpr T& operator[](const std::size_t index) { return index == 0 ? x : y; }
+    constexpr T& operator[](const std::size_t index) { return this->*COMPONENTS[index]; }
 
     /**
      * @brief Reads a component by index.
      * @param[in] index The index of the component, 0 or 1
      * @return The component.
      */
-    constexpr const T& operator[](const std::size_t index) const { return index == 0 ? x : y; }
+    constexpr const T& operator[](const std::size_t index) const
+    {
+        return this->*COMPONENTS[index];
+    }
+
+private:
+    /** @brief The components in index order, for operator[](). */
+    static constexpr T Vector::* COMPONENTS[] = {&Vector::x, &Vector::y};
 };
 
 /**
@@ -228,18 +235,7 @@ struct Vector<T, 3> : VectorMembers<Vector<T, 3>>
      * @param[in] index The index of the component, 0 to 2
      * @return The component.
      */
-    constexpr T& operator[](const std::size_t index)
-    {
-        switch (index)
-        {
-        case 0:
-            return x;
-        case 1:
-            return y;
-        default:
-            return z;
-        }
-    }
+    constexpr T& operator[](const std::size_t index) { return this->*COMPONENTS[index]; }
 
     /**
      * @brief Reads a component by index.
@@ -248,16 +244,17 @@ struct Vector<T, 3> : VectorMembers<Vector<T, 3>>
      */
     constexpr const T& operator[](const std::size_t index) const
     {
-        switch (index)
-        {
-        case 0:
-            return x;
-        case 1:
-            return y;
-        default:
-            return z;
-        }
+        return this->*COMPONENTS[index];
     }
+
+private:
+    /**
+     * @brief The components in index order, for operator[]().
+     *
+     * A table rather than a `switch`: GCC 16.2 at `-O3` vectorizes loops
+     * over a `switch` on the index wrongly, such as `m * v`.
+     */
+    static constexpr T Vector::* COMPONENTS[] = {&Vector::x, &Vector::y, &Vector::z};
 };
 
 /**
@@ -395,20 +392,7 @@ struct Vector<T, 4> : VectorMembers<Vector<T, 4>>
      * @param[in] index The index of the component, 0 to 3
      * @return The component.
      */
-    constexpr T& operator[](const std::size_t index)
-    {
-        switch (index)
-        {
-        case 0:
-            return x;
-        case 1:
-            return y;
-        case 2:
-            return z;
-        default:
-            return w;
-        }
-    }
+    constexpr T& operator[](const std::size_t index) { return this->*COMPONENTS[index]; }
 
     /**
      * @brief Reads a component by index.
@@ -417,18 +401,17 @@ struct Vector<T, 4> : VectorMembers<Vector<T, 4>>
      */
     constexpr const T& operator[](const std::size_t index) const
     {
-        switch (index)
-        {
-        case 0:
-            return x;
-        case 1:
-            return y;
-        case 2:
-            return z;
-        default:
-            return w;
-        }
+        return this->*COMPONENTS[index];
     }
+
+private:
+    /**
+     * @brief The components in index order, for operator[]().
+     *
+     * A table rather than a `switch`: GCC 16.2 at `-O3` vectorizes loops
+     * over a `switch` on the index wrongly, such as `m * v`.
+     */
+    static constexpr T Vector::* COMPONENTS[] = {&Vector::x, &Vector::y, &Vector::z, &Vector::w};
 };
 } // namespace aest::math
 
