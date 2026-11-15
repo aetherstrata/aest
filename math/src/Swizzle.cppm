@@ -107,7 +107,7 @@ public:
     static constexpr std::size_t SIZE = sizeof...(Indices);
 
     /** @brief The vector type the view reads as. */
-    using VectorType = Vector<ValueType, SIZE>;
+    using ViewVector = Vector<ValueType, SIZE>;
 
     /**
      * @brief Views components of @p vector.
@@ -125,14 +125,14 @@ public:
      * @param[in] other The view to read
      * @return This view.
      */
-    constexpr Swizzle& operator=(const Swizzle& other) { return *this = VectorType(other); }
+    constexpr Swizzle& operator=(const Swizzle& other) { return *this = ViewVector(other); }
 
     /**
      * @brief Writes the components of @p values into the viewed ones.
      * @param[in] values The new values, in the order of the view
      * @return This view.
      */
-    constexpr Swizzle& operator=(const VectorType& values)
+    constexpr Swizzle& operator=(const ViewVector& values)
     {
         for (std::size_t index = 0; index < SIZE; ++index)
             (*this)[index] = values[index];
@@ -149,10 +149,10 @@ public:
      */
     template <typename R>
         requires(SameShape<Swizzle, R> && !std::is_same_v<std::remove_cvref_t<R>, Swizzle>
-                 && !std::is_same_v<std::remove_cvref_t<R>, VectorType>)
+                 && !std::is_same_v<std::remove_cvref_t<R>, ViewVector>)
     constexpr Swizzle& operator=(const R& values)
     {
-        VectorType copy;
+        ViewVector copy;
         for (std::size_t index = 0; index < SIZE; ++index)
             copy[index] = element(values, index);
         return *this = copy;
@@ -162,9 +162,9 @@ public:
      * @brief Reads the viewed components into a vector.
      * @return The vector of the viewed components, in the order of the view.
      */
-    constexpr operator VectorType() const
+    constexpr operator ViewVector() const
     {
-        VectorType result;
+        ViewVector result;
         for (std::size_t index = 0; index < SIZE; ++index)
             result[index] = (*this)[index];
         return result;
@@ -187,10 +187,10 @@ public:
      * @return This view.
      */
     template <typename R>
-        requires requires(VectorType& copy, const R& value) { copy += value; }
+        requires requires(ViewVector& copy, const R& value) { copy += value; }
     constexpr Swizzle& operator+=(const R& rhs)
     {
-        VectorType copy(*this);
+        ViewVector copy(*this);
         copy += rhs;
         return *this = copy;
     }
@@ -202,10 +202,10 @@ public:
      * @return This view.
      */
     template <typename R>
-        requires requires(VectorType& copy, const R& value) { copy -= value; }
+        requires requires(ViewVector& copy, const R& value) { copy -= value; }
     constexpr Swizzle& operator-=(const R& rhs)
     {
-        VectorType copy(*this);
+        ViewVector copy(*this);
         copy -= rhs;
         return *this = copy;
     }
@@ -217,10 +217,10 @@ public:
      * @return This view.
      */
     template <typename R>
-        requires requires(VectorType& copy, const R& value) { copy *= value; }
+        requires requires(ViewVector& copy, const R& value) { copy *= value; }
     constexpr Swizzle& operator*=(const R& rhs)
     {
-        VectorType copy(*this);
+        ViewVector copy(*this);
         copy *= rhs;
         return *this = copy;
     }
@@ -232,10 +232,10 @@ public:
      * @return This view.
      */
     template <typename R>
-        requires requires(VectorType& copy, const R& value) { copy /= value; }
+        requires requires(ViewVector& copy, const R& value) { copy /= value; }
     constexpr Swizzle& operator/=(const R& rhs)
     {
-        VectorType copy(*this);
+        ViewVector copy(*this);
         copy /= rhs;
         return *this = copy;
     }
@@ -248,10 +248,10 @@ public:
      * @return This view.
      */
     template <typename R>
-        requires requires(VectorType& copy, const R& value) { copy %= value; }
+        requires requires(ViewVector& copy, const R& value) { copy %= value; }
     constexpr Swizzle& operator%=(const R& rhs)
     {
-        VectorType copy(*this);
+        ViewVector copy(*this);
         copy %= rhs;
         return *this = copy;
     }
@@ -264,10 +264,10 @@ public:
      * @return This view.
      */
     template <typename R>
-        requires requires(VectorType& copy, const R& value) { copy &= value; }
+        requires requires(ViewVector& copy, const R& value) { copy &= value; }
     constexpr Swizzle& operator&=(const R& rhs)
     {
-        VectorType copy(*this);
+        ViewVector copy(*this);
         copy &= rhs;
         return *this = copy;
     }
@@ -280,10 +280,10 @@ public:
      * @return This view.
      */
     template <typename R>
-        requires requires(VectorType& copy, const R& value) { copy |= value; }
+        requires requires(ViewVector& copy, const R& value) { copy |= value; }
     constexpr Swizzle& operator|=(const R& rhs)
     {
-        VectorType copy(*this);
+        ViewVector copy(*this);
         copy |= rhs;
         return *this = copy;
     }
@@ -296,10 +296,10 @@ public:
      * @return This view.
      */
     template <typename R>
-        requires requires(VectorType& copy, const R& value) { copy ^= value; }
+        requires requires(ViewVector& copy, const R& value) { copy ^= value; }
     constexpr Swizzle& operator^=(const R& rhs)
     {
-        VectorType copy(*this);
+        ViewVector copy(*this);
         copy ^= rhs;
         return *this = copy;
     }
@@ -312,10 +312,10 @@ public:
      * @return This view.
      */
     template <typename R>
-        requires requires(VectorType& copy, const R& value) { copy <<= value; }
+        requires requires(ViewVector& copy, const R& value) { copy <<= value; }
     constexpr Swizzle& operator<<=(const R& rhs)
     {
-        VectorType copy(*this);
+        ViewVector copy(*this);
         copy <<= rhs;
         return *this = copy;
     }
@@ -328,10 +328,10 @@ public:
      * @return This view.
      */
     template <typename R>
-        requires requires(VectorType& copy, const R& value) { copy >>= value; }
+        requires requires(ViewVector& copy, const R& value) { copy >>= value; }
     constexpr Swizzle& operator>>=(const R& rhs)
     {
-        VectorType copy(*this);
+        ViewVector copy(*this);
         copy >>= rhs;
         return *this = copy;
     }
@@ -341,9 +341,9 @@ public:
      * @return This view, after the increment.
      */
     constexpr Swizzle& operator++()
-        requires requires(VectorType& copy) { ++copy; }
+        requires requires(ViewVector& copy) { ++copy; }
     {
-        VectorType copy(*this);
+        ViewVector copy(*this);
         ++copy;
         return *this = copy;
     }
@@ -353,9 +353,9 @@ public:
      * @return This view, after the decrement.
      */
     constexpr Swizzle& operator--()
-        requires requires(VectorType& copy) { --copy; }
+        requires requires(ViewVector& copy) { --copy; }
     {
-        VectorType copy(*this);
+        ViewVector copy(*this);
         --copy;
         return *this = copy;
     }
@@ -364,10 +364,10 @@ public:
      * @brief Adds 1 to each viewed component.
      * @return A copy of the viewed components from before the increment.
      */
-    constexpr VectorType operator++(int)
-        requires requires(VectorType& copy) { ++copy; }
+    constexpr ViewVector operator++(int)
+        requires requires(ViewVector& copy) { ++copy; }
     {
-        const VectorType previous(*this);
+        const ViewVector previous(*this);
         ++*this;
         return previous;
     }
@@ -376,17 +376,17 @@ public:
      * @brief Subtracts 1 from each viewed component.
      * @return A copy of the viewed components from before the decrement.
      */
-    constexpr VectorType operator--(int)
-        requires requires(VectorType& copy) { --copy; }
+    constexpr ViewVector operator--(int)
+        requires requires(ViewVector& copy) { --copy; }
     {
-        const VectorType previous(*this);
+        const ViewVector previous(*this);
         --*this;
         return previous;
     }
 
 private:
     /** @brief The indices of the viewed components in the vector. */
-    static constexpr std::size_t INDICES[] = {Indices...};
+    static constexpr std::array<std::size_t, sizeof...(Indices)> INDICES{Indices...};
 
     V& _vector; ///< The viewed vector.
 };
