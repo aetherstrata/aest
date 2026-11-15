@@ -10,6 +10,7 @@ aest_add_tests(math
         Integer.test.cpp
         Matrix.test.cpp
         MatrixFunctions.test.cpp
+        Packing.test.cpp
         Quaternion.test.cpp
         Reciprocal.test.cpp
         Relational.test.cpp

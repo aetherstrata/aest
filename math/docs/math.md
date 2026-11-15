@@ -241,6 +241,39 @@ float_distance() counts the steps between two of them, across zero too.
 Everything here is `constexpr`: the ULP functions read the bits through
 `std::bit_cast`.
 
+## Packing
+
+`:packing` turns vectors into the integers GPU formats store, and back.
+pack_unorm(), pack_snorm() and pack_half() quantize each component into an
+integer of the type you name; `std::bit_cast` turns the vector into a
+word, since vectors are tightly packed:
+
+```cpp
+const auto bytes      = pack_unorm<std::uint8_t>(Vec4f{1, 0.5f, 0, 1}); // Vec4<std::uint8_t>{255, 128, 0, 255}
+const auto halves     = pack_half(Vec4f{1, 2, 3, 4});                  // Vec4<std::uint16_t>
+const std::uint64_t w = std::bit_cast<std::uint64_t>(halves);           // RGBA16F
+const Vec4f back      = unpack_half(halves);
+```
+
+GLSL's own functions pack into one word, the first component in the
+lowest bits, and so do GLM's layouts:
+
+| Functions | Word |
+|-----------|------|
+| pack_unorm4x8, pack_snorm4x8 | 4 bytes in a `std::uint32_t` |
+| pack_unorm2x16, pack_snorm2x16, pack_half2x16 | 2 halves of a `std::uint32_t` |
+| pack_unorm2x4, pack_unorm2x3_1x2 | `std::uint8_t` |
+| pack_unorm4x4, pack_unorm1x5_1x6_1x5, pack_unorm3x5_1x1 | `std::uint16_t` |
+| pack_unorm3x10_1x2, pack_snorm3x10_1x2, pack_u3x10_1x2, pack_i3x10_1x2 | 10-10-10-2 bits of a `std::uint32_t` |
+| pack_f2x11_1x10 | 11-, 11- and 10-bit unsigned floats, `B10G11R11_UFLOAT` |
+| pack_f3x9_e1x5 | 9-bit mantissas and a shared exponent, `E5B9G9R9_UFLOAT` |
+
+Each has its unpack_ counterpart. Quantizing clamps to the normalized
+range and rounds halfway away from zero, as GLSL specifies; NaN packs to
+0. The floating-point formats round to nearest even. The integer type of
+pack_unorm() must have fewer bits than the significand, so `std::uint32_t`
+takes `double`. All of them are `constexpr`.
+
 ## Constants
 
 The constants of GLM's `gtc/constants` are variable templates, `float` by

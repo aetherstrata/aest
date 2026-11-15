@@ -24,6 +24,7 @@
 #include <glm/gtc/epsilon.hpp>
 #include <glm/gtc/matrix_access.hpp>
 #include <glm/gtc/matrix_inverse.hpp>
+#include <glm/gtc/packing.hpp>
 #include <glm/gtc/quaternion.hpp>
 #include <glm/gtc/reciprocal.hpp>
 #include <glm/gtc/round.hpp>
@@ -1017,5 +1018,130 @@ TEST_CASE("reciprocal functions match GLM", "[math][glm]")
         check_near(math::asech(vunit), glm::asech(unit), 1e-5F);
         check_near(math::acsch(vangle), glm::acsch(angle), 1e-5F);
         check_near(math::acoth(vlarge), glm::acoth(large), 1e-5F);
+    }
+}
+
+namespace
+{
+/**
+ * @brief Checks that aest packs a value at least as close as GLM: GLM's
+ *        half and 11-bit floats sometimes round the wrong way.
+ * @param[in] value The value packed
+ * @param[in] decoded The value aest's packing decodes to
+ * @param[in] reference The value GLM's packing decodes to
+ */
+void check_closer(const float value, const float decoded, const float reference)
+{
+    if (std::isinf(decoded) || std::isinf(reference))
+        CHECK(decoded == reference);
+    else
+        CHECK(std::abs(decoded - value) <= std::abs(reference - value));
+}
+
+/**
+ * @brief Checks that two floats are equal, or both NaN.
+ * @param[in] value The aest float
+ * @param[in] reference The GLM float
+ */
+void check_same_or_nan(const float value, const float reference)
+{
+    if (std::isnan(reference))
+        CHECK(std::isnan(value));
+    else
+        CHECK(value == reference);
+}
+} // namespace
+
+TEST_CASE("packing matches GLM", "[math][glm]")
+{
+    std::mt19937 generator(65504);
+    for (std::int32_t trial = 0; trial < 1000; ++trial)
+    {
+        glm::vec4 u;
+        glm::vec4 n;
+        glm::vec4 h;
+        glm::vec4 p;
+        const math::Vec4f vu = draw(generator, -0.2F, 1.2F, u);
+        const math::Vec4f vn = draw(generator, -1.2F, 1.2F, n);
+        const math::Vec4f vh = draw(generator, -70000, 70000, h);
+        const math::Vec4f vp = draw(generator, 0, 1000, p);
+        const glm::vec2 u2{u.x, u.y};
+        const glm::vec2 n2{n.x, n.y};
+        const glm::vec3 u3{u};
+        const glm::vec3 p3{p};
+        const math::Vec2f vu2{vu.x, vu.y};
+        const math::Vec2f vn2{vn.x, vn.y};
+        const math::Vec3f vu3{vu.x, vu.y, vu.z};
+        const math::Vec3f vp3{vp.x, vp.y, vp.z};
+
+        check_same(math::pack_unorm<std::uint8_t>(vu), glm::packUnorm<std::uint8_t>(u));
+        check_same(math::pack_unorm<std::uint16_t>(vu), glm::packUnorm<std::uint16_t>(u));
+        check_same(math::pack_snorm<std::int8_t>(vn), glm::packSnorm<std::int8_t>(n));
+        check_same(math::pack_snorm<std::int16_t>(vn), glm::packSnorm<std::int16_t>(n));
+        const math::Vec4f halves             = math::unpack_half(math::pack_half(vh));
+        const glm::vec4 referenceHalves      = glm::unpackHalf(glm::packHalf(h));
+        const math::Vec4f smallHalves        = math::unpack_half(math::pack_half(vu));
+        const glm::vec4 referenceSmallHalves = glm::unpackHalf(glm::packHalf(u));
+        for (std::size_t index = 0; index < 4; ++index)
+        {
+            const auto glmIndex = static_cast<glm::length_t>(index);
+            check_closer(vh[index], halves[index], referenceHalves[glmIndex]);
+            check_closer(vu[index], smallHalves[index], referenceSmallHalves[glmIndex]);
+        }
+
+        const glm::u8vec4 bytes = glm::packUnorm<std::uint8_t>(u);
+        const math::Vec4<std::uint8_t> vbytes{bytes.x, bytes.y, bytes.z, bytes.w};
+        check_near(math::unpack_unorm(vbytes), glm::unpackUnorm<float>(bytes), 1e-6F);
+        const glm::i8vec4 signedBytes = glm::packSnorm<std::int8_t>(n);
+        const math::Vec4<std::int8_t> vsignedBytes{signedBytes.x, signedBytes.y, signedBytes.z,
+                                                   signedBytes.w};
+        check_near(math::unpack_snorm(vsignedBytes), glm::unpackSnorm<float>(signedBytes), 1e-6F);
+
+        CHECK(math::pack_unorm4x8(vu) == glm::packUnorm4x8(u));
+        CHECK(math::pack_snorm4x8(vn) == glm::packSnorm4x8(n));
+        CHECK(math::pack_unorm2x16(vu2) == glm::packUnorm2x16(u2));
+        CHECK(math::pack_snorm2x16(vn2) == glm::packSnorm2x16(n2));
+        CHECK(math::unpack_half2x16(math::pack_half2x16(math::Vec2f{vh.x, vh.y}))
+              == math::unpack_half(math::pack_half(math::Vec2f{vh.x, vh.y})));
+        const std::uint32_t word = glm::packUnorm4x8(u);
+        check_near(math::unpack_unorm4x8(word), glm::unpackUnorm4x8(word), 1e-6F);
+        check_near(math::unpack_snorm4x8(word), glm::unpackSnorm4x8(word), 1e-6F);
+        const math::Vec2f half2        = math::unpack_half2x16(word);
+        const glm::vec2 referenceHalf2 = glm::unpackHalf2x16(word);
+        check_same_or_nan(half2.x, referenceHalf2.x);
+        check_same_or_nan(half2.y, referenceHalf2.y);
+
+        CHECK(math::pack_unorm2x4(vu2) == glm::packUnorm2x4(u2));
+        CHECK(math::pack_unorm4x4(vu) == glm::packUnorm4x4(u));
+        CHECK(math::pack_unorm1x5_1x6_1x5(vu3) == glm::packUnorm1x5_1x6_1x5(u3));
+        CHECK(math::pack_unorm3x5_1x1(vu) == glm::packUnorm3x5_1x1(u));
+        CHECK(math::pack_unorm2x3_1x2(vu3) == glm::packUnorm2x3_1x2(u3));
+        CHECK(math::pack_unorm3x10_1x2(vu) == glm::packUnorm3x10_1x2(u));
+        CHECK(math::pack_snorm3x10_1x2(vn) == glm::packSnorm3x10_1x2(n));
+        check_near(math::unpack_unorm3x10_1x2(word), glm::unpackUnorm3x10_1x2(word), 1e-6F);
+        check_near(math::unpack_snorm3x10_1x2(word), glm::unpackSnorm3x10_1x2(word), 1e-6F);
+        const math::Vec4<std::uint32_t> fields = math::unpack_u3x10_1x2(word);
+        const glm::uvec4 referenceFields       = glm::unpackU3x10_1x2(word);
+        check_same(fields, referenceFields);
+        CHECK(math::pack_u3x10_1x2(fields) == glm::packU3x10_1x2(referenceFields));
+        const math::Vec4<std::int32_t> signedFields = math::unpack_i3x10_1x2(word);
+        const glm::ivec4 referenceSignedFields      = glm::unpackI3x10_1x2(word);
+        check_same(signedFields, referenceSignedFields);
+        CHECK(math::pack_i3x10_1x2(signedFields) == glm::packI3x10_1x2(referenceSignedFields));
+
+        CHECK(math::pack_f3x9_e1x5(vp3) == glm::packF3x9_E1x5(p3));
+        // GLM truncates the mantissas; aest rounds them to nearest even
+        const math::Vec3f floats        = math::unpack_f2x11_1x10(math::pack_f2x11_1x10(vp3));
+        const glm::vec3 referenceFloats = glm::unpackF2x11_1x10(glm::packF2x11_1x10(p3));
+        for (std::size_t index = 0; index < 3; ++index)
+            check_closer(vp3[index], floats[index],
+                         referenceFloats[static_cast<glm::length_t>(index)]);
+        const std::uint32_t packedFloats = glm::packF2x11_1x10(p3);
+        const math::Vec3f decodedFloats  = math::unpack_f2x11_1x10(packedFloats);
+        const glm::vec3 glmDecoded       = glm::unpackF2x11_1x10(packedFloats);
+        CHECK(std::memcmp(&decodedFloats, &glmDecoded, sizeof decodedFloats) == 0);
+        const math::Vec3f shared        = math::unpack_f3x9_e1x5(glm::packF3x9_E1x5(p3));
+        const glm::vec3 referenceShared = glm::unpackF3x9_E1x5(glm::packF3x9_E1x5(p3));
+        CHECK(std::memcmp(&shared, &referenceShared, sizeof shared) == 0);
     }
 }

@@ -66,6 +66,13 @@ Unlike GLM, every operation also accepts swizzle views.
 | `glm::nextMultiple`, `glm::prevMultiple` (EXT) | ceil_multiple(), floor_multiple() |
 | `glm::roundMultiple` (GTC) | aest::math::round_multiple(): to the nearest multiple, halfway away from zero; GLM's rounds down |
 | `glm::sec`, `glm::csc`, `glm::cot` ... `glm::acoth` (GTC `reciprocal`) | Same names, on vectors |
+| `glm::packUnorm<glm::uint8>(v)`, `glm::packSnorm`, `glm::packHalf` (GTC) | `pack_unorm<std::uint8_t>(v)`, pack_snorm(), pack_half(), also on scalars; the integer type must have fewer bits than the significand |
+| `glm::packUnorm1x8`, `glm::packUnorm2x8`, `glm::packUnorm4x16`, `glm::packHalf4x16` ... (GTC) | `std::bit_cast<std::uint16_t>(pack_unorm<std::uint8_t>(v))` and the like: vectors are tightly packed |
+| `glm::packUnorm4x8`, `glm::packSnorm2x16`, `glm::packHalf2x16` ... (GLSL) | Same names: pack_unorm4x8(), pack_snorm2x16(), pack_half2x16() |
+| `glm::packHalf` | aest::math::pack_half(): rounds to nearest even; GLM's rounds some values the other way |
+| `glm::packF2x11_1x10` (GTC) | aest::math::pack_f2x11_1x10(): rounds the mantissas to nearest even, where GLM truncates them |
+| `glm::packF3x9_E1x5` and the other layouts (GTC) | Same names in snake_case: pack_f3x9_e1x5(), pack_unorm1x5_1x6_1x5() ... |
+| `glm::packUint4x8`, `glm::packInt2x16`, `glm::packDouble2x32` ... | `std::bit_cast`: `std::bit_cast<std::uint32_t>(Vec4<std::uint8_t>{...})` |
 | `glm::faceforward` | aest::math::face_forward() |
 | `glm::length2`, `glm::distance2` (GTX) | aest::math::length2(), aest::math::distance2(); also `v.length2()` |
 | `glm::length(v)`, `glm::normalize(v)` | Also the members `v.length()`, `v.normalize()` |
