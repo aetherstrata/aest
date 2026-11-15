@@ -1,15 +1,19 @@
 aest_add_library(math
     MODULES src/lib.ixx
+        src/Bitfield.cppm
         src/ClipSpace.cppm
         src/Common.cppm
         src/Constants.cppm
         src/Epsilon.cppm
         src/Exponential.cppm
         src/Geometric.cppm
+        src/Integer.cppm
         src/Matrix.cppm
         src/MatrixFunctions.cppm
         src/Quaternion.cppm
+        src/Reciprocal.cppm
         src/Relational.cppm
+        src/Round.cppm
         src/Swizzle.cppm
         src/Transform.cppm
         src/Trigonometric.cppm

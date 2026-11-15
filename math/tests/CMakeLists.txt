@@ -1,15 +1,19 @@
 aest_add_tests(math
-    SOURCES ClipSpace.test.cpp
+    SOURCES Bitfield.test.cpp
+        ClipSpace.test.cpp
         Common.test.cpp
         Constants.test.cpp
         Epsilon.test.cpp
         Exponential.test.cpp
         Geometric.test.cpp
         Glm.test.cpp
+        Integer.test.cpp
         Matrix.test.cpp
         MatrixFunctions.test.cpp
         Quaternion.test.cpp
+        Reciprocal.test.cpp
         Relational.test.cpp
+        Round.test.cpp
         Swizzle.test.cpp
         Transform.test.cpp
         Trigonometric.test.cpp

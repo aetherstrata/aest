@@ -47,6 +47,23 @@ Unlike GLM, every operation also accepts swizzle views.
 | `glm::floatBitsToInt`, `glm::floatBitsToUint` | aest::math::float_bits_to_int(), aest::math::float_bits_to_uint() |
 | `glm::intBitsToFloat`, `glm::uintBitsToFloat` | aest::math::int_bits_to_float(), aest::math::uint_bits_to_float() |
 | Other GLSL common, exponential, trigonometric, geometric and relational functions | Same name in aest::math; `constexpr` where they need no `<cmath>` |
+| `glm::sqrt(x)`, `glm::sin(x)`, `glm::length(x)` ... on scalars | `std::sqrt(x)`, `std::sin(x)`, `std::abs(x)`: the exponential, trigonometric and geometric functions take vectors only; radians() and degrees() take both |
+| `glm::uaddCarry`, `glm::usubBorrow`, `glm::umulExtended`, `glm::imulExtended` | aest::math::uadd_carry(), usub_borrow(), umul_extended(), imul_extended(); the carry and borrow work for every unsigned width |
+| `glm::bitfieldExtract` | aest::math::bitfield_extract(): a signed field is sign-extended, as GLSL specifies; GLM fills it with zeros |
+| `glm::bitfieldInsert`, `glm::bitfieldReverse` | aest::math::bitfield_insert(), bitfield_reverse(); GLM's reverse of signed values smears the sign bit |
+| `glm::bitCount` | aest::math::popcount() on vectors of unsigned elements, as `std::popcount`, which serves scalars |
+| `glm::findLSB`, `glm::findMSB` | aest::math::find_lsb(), find_msb(): for a negative value, find_msb() finds the highest clear bit, as GLSL specifies; GLM returns 31 |
+| `glm::mask`, `glm::bitfieldFillOne`, `glm::bitfieldFillZero` (GTC) | aest::math::mask(), bitfield_fill_one(), bitfield_fill_zero() |
+| `glm::bitfieldRotateLeft`, `glm::bitfieldRotateRight` (GTC) | aest::math::rotl(), rotr() on vectors of unsigned elements, as `std::rotl` and `std::rotr`, which serve scalars. They turn the way `<bit>` does; GLM's turn the other way, so `glm::bitfieldRotateLeft` is `rotr()` |
+| `glm::bitfieldInterleave(x, y)` (GTC) | `bitfield_interleave(Vec2<std::uint16_t>{x, y})`: one call taking a vector of 2 to 4 unsigned components; three 32-bit components keep 21 bits each, where GLM keeps 22 of the first |
+| `glm::bitfieldDeinterleave` (GTC) | aest::math::bitfield_deinterleave() |
+| `glm::isPowerOfTwo`, `glm::ceilPowerOfTwo`, `glm::floorPowerOfTwo` | aest::math::has_single_bit(), bit_ceil(), bit_floor() on vectors of unsigned elements, as `std::has_single_bit`, `std::bit_ceil`, `std::bit_floor`, which serve scalars. 0 is no power of two and ceils to 1, as in `<bit>`; GLM counts 0 as one and ceils it to 0. GLM's signed forms have no equivalent: cast to unsigned |
+| `glm::roundPowerOfTwo` (GTC) | aest::math::round_power_of_two() |
+| `glm::nextPowerOfTwo`, `glm::prevPowerOfTwo` (EXT) | bit_ceil(), bit_floor() |
+| `glm::isMultiple`, `glm::ceilMultiple`, `glm::floorMultiple` | aest::math::is_multiple(), ceil_multiple(), floor_multiple(); for floating-point numbers GLM's ceil moves an exact multiple to the next one, and its floor moves a negative exact multiple to the one below |
+| `glm::nextMultiple`, `glm::prevMultiple` (EXT) | ceil_multiple(), floor_multiple() |
+| `glm::roundMultiple` (GTC) | aest::math::round_multiple(): to the nearest multiple, halfway away from zero; GLM's rounds down |
+| `glm::sec`, `glm::csc`, `glm::cot` ... `glm::acoth` (GTC `reciprocal`) | Same names, on vectors |
 | `glm::faceforward` | aest::math::face_forward() |
 | `glm::length2`, `glm::distance2` (GTX) | aest::math::length2(), aest::math::distance2(); also `v.length2()` |
 | `glm::length(v)`, `glm::normalize(v)` | Also the members `v.length()`, `v.normalize()` |

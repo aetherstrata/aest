@@ -126,11 +126,18 @@ negate element-wise, and take a scalar on either side of `+ - * /`.
 ## GLSL functions
 
 The GLSL functions apply component by component to any vector-like
-value, and a vector result is always an aest::math::Vector. The common,
-relational and epsilon functions also take scalars, since `<cmath>` has
-no equivalent for most of them. The exponential, trigonometric and
-geometric ones take only vectors: for scalars, call `<cmath>`. The
-exceptions are radians() and degrees(), which take both.
+value, and a vector result is always an aest::math::Vector. A function
+also takes scalars only where `<cmath>` and `<bit>` have no equivalent:
+the common, relational, epsilon, integer, bitfield and rounding functions
+do, along with radians() and degrees(). The exponential, trigonometric,
+reciprocal and geometric ones take only vectors: for scalars, call
+`<cmath>`.
+
+A function that does what a `std` one does has its name and its domain:
+sin(), sqrt() and floor() as in `<cmath>`, and popcount(), rotl(), rotr(),
+has_single_bit(), bit_ceil() and bit_floor() as in `<bit>`. These six take
+vectors of unsigned elements only, as `<bit>` takes unsigned types; for
+scalars, call `std::popcount` and the others.
 
 ```cpp
 constexpr Vec3f c = clamp(Vec3f{-1, 0.5f, 2}, 0, 1);   // (0, 0.5, 1)
@@ -156,10 +163,30 @@ never stands in for a scalar.
 | `:geometric` | length, distance, normalize, refract | No |
 | `:relational` | less_than(_equal), greater_than(_equal), equal, not_equal, any, all, logical_not | Yes |
 | `:epsilon` | epsilon_equal, epsilon_not_equal, next_float, prev_float, float_distance | Yes |
+| `:reciprocal` | sec, csc, cot, asec, acsc, acot, sech, csch, coth, asech, acsch, acoth | No |
+| `:integer` | uadd_carry, usub_borrow, umul_extended, imul_extended, bitfield_extract, bitfield_insert, bitfield_reverse, popcount, find_lsb, find_msb | Yes |
+| `:bitfield` | mask, rotl, rotr, bitfield_fill_one/zero, bitfield_interleave, bitfield_deinterleave | Yes |
+| `:round` | has_single_bit, bit_ceil, bit_floor, round_power_of_two, is_multiple, and ceil/floor/round_multiple of integers | Yes |
+| `:round` | ceil/floor/round_multiple of floating-point numbers | No |
 
 The functions without `constexpr` call `<cmath>`, which is constexpr in
 C++26 but not yet on every supported compiler. `mix` with a `bool` selector picks components, for any
 element type: `mix(a, b, Vec3<bool>{true, false, true})`.
+
+The integer functions follow GLSL: find_lsb() and find_msb() return -1
+when no bit qualifies, and a signed bitfield_extract() copies the top bit
+of the field up. The extended arithmetic returns the low half and writes
+the rest to an output argument:
+
+```cpp
+Vec2<std::uint32_t> carry;
+const Vec2<std::uint32_t> sum = uadd_carry(a, b, carry);  // a + b, mod 2^32
+const std::uint64_t code      = bitfield_interleave(Vec2<std::uint32_t>{x, y});  // Morton code
+```
+
+round_power_of_two() and the multiples round signed values by magnitude
+and keep the sign; the multiple must be positive. round_multiple() goes halfway away
+from zero, round_power_of_two() to the smaller power.
 
 Calls on vectors find the functions by argument-dependent lookup. Calls
 on scalars need the namespace, `aest::math::abs(-1.f)`: scalars have no

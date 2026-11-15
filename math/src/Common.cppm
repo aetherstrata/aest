@@ -93,6 +93,21 @@ template <typename G>
 concept GenArithmetic = GenType<G> && Arithmetic<ElementTypeOf<G>>;
 
 /**
+ * @brief A GenType of integer elements, not `bool`, GLSL genIType and
+ *        genUType together.
+ * @tparam G The type to check
+ */
+template <typename G>
+concept GenInteger = GenType<G> && Integer<ElementTypeOf<G>>;
+
+/**
+ * @brief A GenType of unsigned integer elements, GLSL genUType.
+ * @tparam G The type to check
+ */
+template <typename G>
+concept GenUnsigned = GenInteger<G> && std::unsigned_integral<ElementTypeOf<G>>;
+
+/**
  * @brief A GenType of `bool` elements, GLSL genBType.
  * @tparam G The type to check
  */
@@ -139,6 +154,15 @@ concept FloatVectorLike = VectorLike<V> && std::floating_point<ValueTypeOf<V>>;
  */
 template <typename V>
 concept ArithmeticVectorLike = VectorLike<V> && Arithmetic<ValueTypeOf<V>>;
+
+/**
+ * @brief A vector-like type of unsigned integer elements, not `bool`: what
+ *        the vector forms of the `<bit>` functions take, as `<bit>` does.
+ * @tparam V The type to check, ignoring references and cv-qualifiers
+ */
+template <typename V>
+concept UnsignedVectorLike =
+    VectorLike<V> && Integer<ValueTypeOf<V>> && std::unsigned_integral<ValueTypeOf<V>>;
 } // namespace aest::math
 
 export namespace aest::math

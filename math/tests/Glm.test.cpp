@@ -11,17 +11,22 @@
 #include <glm/ext/matrix_projection.hpp>
 #include <glm/ext/matrix_relational.hpp>
 #include <glm/ext/matrix_transform.hpp>
+#include <glm/ext/scalar_integer.hpp>
 #include <glm/ext/scalar_relational.hpp>
 #include <glm/ext/scalar_ulp.hpp>
+#include <glm/ext/vector_integer.hpp>
 #include <glm/ext/vector_relational.hpp>
 // GLM's 2D transforms are in the experimental GTX extensions
 #define GLM_ENABLE_EXPERIMENTAL
 #include <glm/glm.hpp>
+#include <glm/gtc/bitfield.hpp>
 #include <glm/gtc/constants.hpp>
 #include <glm/gtc/epsilon.hpp>
 #include <glm/gtc/matrix_access.hpp>
 #include <glm/gtc/matrix_inverse.hpp>
 #include <glm/gtc/quaternion.hpp>
+#include <glm/gtc/reciprocal.hpp>
+#include <glm/gtc/round.hpp>
 #include <glm/gtc/type_ptr.hpp>
 #include <glm/gtx/matrix_transform_2d.hpp>
 
@@ -782,5 +787,235 @@ TEST_CASE("quaternions match GLM", "[math][glm]")
                    glm::quatLookAtRH(unitAxis, glm::vec3{0, 1, 0}), 1e-4F);
         check_near(math::look_rotation<math::LeftHanded>(look, math::Vec3f{0, 1, 0}),
                    glm::quatLookAtLH(unitAxis, glm::vec3{0, 1, 0}), 1e-4F);
+    }
+}
+
+namespace
+{
+/**
+ * @brief Checks an aest vector against a GLM one, component for component,
+ *        exactly.
+ * @tparam T The element type of @p value
+ * @tparam U The element type of @p reference
+ * @param[in] value The aest vector
+ * @param[in] reference The GLM vector
+ */
+template <typename T, typename U>
+void check_same(const math::Vec4<T>& value, const glm::vec<4, U>& reference)
+{
+    for (std::size_t index = 0; index < 4; ++index)
+        CHECK(value[index] == reference[static_cast<glm::length_t>(index)]);
+}
+
+/**
+ * @brief Draws a vector of 4 uniform random integers for aest and GLM.
+ * @tparam T The element type
+ * @param[in,out] generator The random generator
+ * @param[in] low The smallest component
+ * @param[in] high The largest component
+ * @param[out] reference The same vector for GLM
+ * @return The vector for aest.
+ */
+template <typename T>
+math::Vec4<T> draw_integers(std::mt19937& generator,
+                            const T low,
+                            const T high,
+                            glm::vec<4, T>& reference)
+{
+    std::uniform_int_distribution<std::int64_t> distribution(low, high);
+    math::Vec4<T> value;
+    for (std::size_t index = 0; index < 4; ++index)
+    {
+        value[index]                                 = static_cast<T>(distribution(generator));
+        reference[static_cast<glm::length_t>(index)] = value[index];
+    }
+    return value;
+}
+} // namespace
+
+TEST_CASE("integer functions match GLM", "[math][glm]")
+{
+    constexpr std::uint32_t MAX = std::numeric_limits<std::uint32_t>::max();
+    std::mt19937 generator(4242);
+    std::uniform_int_distribution<std::int32_t> offsets(0, 31);
+    for (std::int32_t trial = 0; trial < 100; ++trial)
+    {
+        glm::uvec4 x;
+        glm::uvec4 y;
+        glm::ivec4 i;
+        glm::ivec4 j;
+        const math::Vec4<std::uint32_t> vx = draw_integers(generator, 0U, MAX, x);
+        const math::Vec4<std::uint32_t> vy = draw_integers(generator, 0U, MAX, y);
+        const math::Vec4<std::int32_t> vi  = draw_integers(generator, -(1 << 30), 1 << 30, i);
+        const math::Vec4<std::int32_t> vj  = draw_integers(generator, -(1 << 30), 1 << 30, j);
+        const std::int32_t offset          = offsets(generator);
+        const std::int32_t bits =
+            std::uniform_int_distribution<std::int32_t>(0, 32 - offset)(generator);
+
+        math::Vec4<std::uint32_t> carry;
+        glm::uvec4 referenceCarry;
+        check_same(math::uadd_carry(vx, vy, carry), glm::uaddCarry(x, y, referenceCarry));
+        check_same(carry, referenceCarry);
+        check_same(math::usub_borrow(vx, vy, carry), glm::usubBorrow(x, y, referenceCarry));
+        check_same(carry, referenceCarry);
+
+        math::Vec4<std::uint32_t> msb;
+        math::Vec4<std::uint32_t> lsb;
+        glm::uvec4 referenceMsb;
+        glm::uvec4 referenceLsb;
+        math::umul_extended(vx, vy, msb, lsb);
+        glm::umulExtended(x, y, referenceMsb, referenceLsb);
+        check_same(msb, referenceMsb);
+        check_same(lsb, referenceLsb);
+
+        math::Vec4<std::int32_t> signedMsb;
+        math::Vec4<std::int32_t> signedLsb;
+        glm::ivec4 referenceSignedMsb;
+        glm::ivec4 referenceSignedLsb;
+        math::imul_extended(vi, vj, signedMsb, signedLsb);
+        glm::imulExtended(i, j, referenceSignedMsb, referenceSignedLsb);
+        check_same(signedMsb, referenceSignedMsb);
+        check_same(signedLsb, referenceSignedLsb);
+
+        // GLM does not sign-extend signed fields, so only unsigned ones compare
+        check_same(math::bitfield_extract(vx, offset, bits), glm::bitfieldExtract(x, offset, bits));
+        check_same(math::bitfield_insert(vx, vy, offset, bits),
+                   glm::bitfieldInsert(x, y, offset, bits));
+        // GLM sign-extends while reversing signed values
+        check_same(math::bitfield_reverse(vx), glm::bitfieldReverse(x));
+        check_same(math::popcount(vx), glm::bitCount(x));
+        check_same(math::find_lsb(vx), glm::findLSB(x));
+        check_same(math::find_lsb(vi), glm::findLSB(i));
+        // GLM's findMSB of a negative value differs from GLSL's
+        check_same(math::find_msb(vx), glm::findMSB(x));
+        check_same(math::find_msb(math::abs(vi)), glm::findMSB(glm::abs(i)));
+    }
+}
+
+TEST_CASE("bitfield functions match GLM", "[math][glm]")
+{
+    constexpr std::uint32_t MAX = std::numeric_limits<std::uint32_t>::max();
+    std::mt19937 generator(9001);
+    std::uniform_int_distribution<std::int32_t> offsets(0, 31);
+    std::uniform_int_distribution<std::uint32_t> words(0, MAX);
+    for (std::int32_t trial = 0; trial < 100; ++trial)
+    {
+        glm::uvec4 x;
+        glm::uvec4 counts;
+        const math::Vec4<std::uint32_t> vx      = draw_integers(generator, 0U, MAX, x);
+        const math::Vec4<std::uint32_t> vcounts = draw_integers(generator, 0U, 32U, counts);
+        const std::int32_t first                = offsets(generator);
+        const std::int32_t count =
+            std::uniform_int_distribution<std::int32_t>(0, 32 - first)(generator);
+        // GLM shifts by the width for a rotation of 0
+        const std::int32_t shift = std::uniform_int_distribution<std::int32_t>(1, 31)(generator);
+
+        check_same(math::mask(vcounts), glm::mask(counts));
+        // GLM's rotations go the other way than their names, and than std::rotl
+        check_same(math::rotl(vx, shift), glm::bitfieldRotateRight(x, shift));
+        check_same(math::rotr(vx, shift), glm::bitfieldRotateLeft(x, shift));
+        check_same(math::bitfield_fill_one(vx, first, count),
+                   glm::bitfieldFillOne(x, first, count));
+        check_same(math::bitfield_fill_zero(vx, first, count),
+                   glm::bitfieldFillZero(x, first, count));
+
+        const std::uint32_t a = words(generator);
+        const std::uint32_t b = words(generator);
+        const std::uint32_t c = words(generator);
+        const std::uint32_t d = words(generator);
+        const auto byte       = [](const std::uint32_t word)
+        {
+            return static_cast<std::uint8_t>(word);
+        };
+        const auto half = [](const std::uint32_t word)
+        {
+            return static_cast<std::uint16_t>(word);
+        };
+        CHECK(math::bitfield_interleave(math::Vec2<std::uint8_t>{byte(a), byte(b)})
+              == glm::bitfieldInterleave(byte(a), byte(b)));
+        CHECK(math::bitfield_interleave(math::Vec2<std::uint16_t>{half(a), half(b)})
+              == glm::bitfieldInterleave(half(a), half(b)));
+        CHECK(math::bitfield_interleave(math::Vec2<std::uint32_t>{a, b})
+              == glm::bitfieldInterleave(a, b));
+        CHECK(math::bitfield_interleave(math::Vec3<std::uint8_t>{byte(a), byte(b), byte(c)})
+              == glm::bitfieldInterleave(byte(a), byte(b), byte(c)));
+        CHECK(math::bitfield_interleave(math::Vec3<std::uint16_t>{half(a), half(b), half(c)})
+              == glm::bitfieldInterleave(half(a), half(b), half(c)));
+        // GLM keeps a 22nd bit of the first component in bit 63
+        const auto low21 = [](const std::uint32_t word)
+        {
+            return word & 0x1F'FFFFU;
+        };
+        CHECK(math::bitfield_interleave(math::Vec3<std::uint32_t>{a, b, c})
+              == glm::bitfieldInterleave(low21(a), low21(b), low21(c)));
+        CHECK(
+            math::bitfield_interleave(math::Vec4<std::uint8_t>{byte(a), byte(b), byte(c), byte(d)})
+            == glm::bitfieldInterleave(byte(a), byte(b), byte(c), byte(d)));
+        CHECK(
+            math::bitfield_interleave(math::Vec4<std::uint16_t>{half(a), half(b), half(c), half(d)})
+            == glm::bitfieldInterleave(half(a), half(b), half(c), half(d)));
+
+        const glm::u16vec2 split = glm::bitfieldDeinterleave(a);
+        CHECK(math::bitfield_deinterleave(a) == math::Vec2<std::uint16_t>{split.x, split.y});
+    }
+}
+
+TEST_CASE("rounding functions match GLM", "[math][glm]")
+{
+    std::mt19937 generator(271828);
+    for (std::int32_t trial = 0; trial < 100; ++trial)
+    {
+        // GLM differs on 0 and on negative floors: see glm.md
+        glm::uvec4 x;
+        glm::ivec4 i;
+        glm::ivec4 m;
+        glm::vec4 f;
+        glm::vec4 g;
+        const math::Vec4<std::uint32_t> vx = draw_integers(generator, 1U, 1U << 30U, x);
+        const math::Vec4<std::int32_t> vi  = draw_integers(generator, -(1 << 20), 1 << 20, i);
+        const math::Vec4<std::int32_t> vm  = draw_integers(generator, 1, 1000, m);
+        const math::Vec4f vf               = draw(generator, -100, 100, f);
+        const math::Vec4f vg               = draw(generator, 0.5F, 10, g);
+
+        check_same(math::has_single_bit(vx), glm::isPowerOfTwo(x));
+        check_same(math::has_single_bit(vx & ~(vx - 1U)), glm::isPowerOfTwo(x & ~(x - 1U)));
+        check_same(math::bit_ceil(vx), glm::ceilPowerOfTwo(x));
+        check_same(math::bit_floor(vx), glm::floorPowerOfTwo(x));
+        check_same(math::round_power_of_two(vx), glm::roundPowerOfTwo(x));
+
+        check_same(math::is_multiple(vi, vm), glm::isMultiple(i, m));
+        check_same(math::is_multiple(vi * vm, vm), glm::isMultiple(i * m, m));
+        check_same(math::ceil_multiple(vi, vm), glm::ceilMultiple(i, m));
+        check_same(math::floor_multiple(vi, vm), glm::floorMultiple(i, m));
+        // Off the exact multiples, where GLM's floating-point forms are right
+        check_near(math::ceil_multiple(vf, vg), glm::ceilMultiple(f, g), 1e-5F);
+        check_near(math::floor_multiple(vf, vg), glm::floorMultiple(f, g), 1e-5F);
+    }
+}
+
+TEST_CASE("reciprocal functions match GLM", "[math][glm]")
+{
+    std::mt19937 generator(1618);
+    for (std::int32_t trial = 0; trial < 100; ++trial)
+    {
+        glm::vec4 angle;
+        glm::vec4 large;
+        glm::vec4 unit;
+        const math::Vec4f vangle = draw(generator, 0.1F, 1.4F, angle);
+        const math::Vec4f vlarge = draw(generator, 1.1F, 8, large);
+        const math::Vec4f vunit  = draw(generator, 0.1F, 0.9F, unit);
+
+        check_near(math::sec(vangle), glm::sec(angle), 1e-5F);
+        check_near(math::csc(vangle), glm::csc(angle), 1e-5F);
+        check_near(math::cot(vangle), glm::cot(angle), 1e-5F);
+        check_near(math::asec(vlarge), glm::asec(large), 1e-5F);
+        check_near(math::acsc(vlarge), glm::acsc(large), 1e-5F);
+        check_near(math::acot(vlarge), glm::acot(large), 1e-5F);
+        check_near(math::sech(vangle), glm::sech(angle), 1e-5F);
+        check_near(math::csch(vangle), glm::csch(angle), 1e-5F);
+        check_near(math::coth(vangle), glm::coth(angle), 1e-5F);
+        check_near(math::asech(vunit), glm::asech(unit), 1e-5F);
+        check_near(math::acsch(vangle), glm::acsch(angle), 1e-5F);
+        check_near(math::acoth(vlarge), glm::acoth(large), 1e-5F);
     }
 }
