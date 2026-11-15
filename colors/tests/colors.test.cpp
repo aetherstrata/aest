@@ -1626,6 +1626,33 @@ TEST_CASE("RGB9E5 shares one exponent", "[colors][packed]")
     CHECK(back.alpha() == 1.f);
 }
 
+TEST_CASE("RGBM stores a multiplier in alpha", "[colors][packed]")
+{
+    using aest::colors::pack_rgbm;
+    using aest::colors::unpack_rgbm;
+    using Bytes = std::array<std::uint8_t, 4>;
+
+    // The brightest channel at the range takes the whole multiplier
+    STATIC_REQUIRE(pack_rgbm(LinSRGB{6.f, 3.f, 0.f}) == Bytes{255, 128, 0, 255});
+    STATIC_REQUIRE(pack_rgbm(LinSRGB{2.f, 1.f, 0.f}, 2.f) == Bytes{255, 128, 0, 255});
+    // Black keeps one level, so that it divides; above the range clips
+    STATIC_REQUIRE(pack_rgbm(LinSRGB{0.f, 0.f, 0.f}) == Bytes{0, 0, 0, 1});
+    STATIC_REQUIRE(pack_rgbm(LinSRGB{12.f, 0.f, 0.f}) == Bytes{255, 0, 0, 255});
+    constexpr LinSRGB clipped = unpack_rgbm<LinSRGB>(Bytes{255, 0, 0, 255});
+    STATIC_REQUIRE(clipped.red() == 6.f);
+    STATIC_REQUIRE(clipped.alpha() == 1.f);
+
+    // The multiplier rounds up to a byte, so dim colors keep 8 bits
+    const LinSRGB color{0.6f, 0.3f, 0.1f, 0.5f};
+    const Bytes bytes = pack_rgbm(color);
+    CHECK(bytes[3] == 26);
+    const LinSRGB back = unpack_rgbm<LinSRGB>(bytes);
+    CHECK_THAT(back.red(), WithinAbs(0.6, 2e-3));
+    CHECK_THAT(back.green(), WithinAbs(0.3, 2e-3));
+    CHECK_THAT(back.blue(), WithinAbs(0.1, 2e-3));
+    CHECK(back.alpha() == 1.f);
+}
+
 namespace
 {
 using aest::colors::OKLab;

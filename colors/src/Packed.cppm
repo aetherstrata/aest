@@ -9,142 +9,21 @@
 export module aest.colors:packed;
 
 import std;
+import aest.math;
 import :color;
 import :compositing;
 import :gamut;
 
 namespace aest::colors
 {
-/** @brief Exponent bias of the 5-bit exponent shared by half, 11-bit and 10-bit floats. */
-constexpr std::int32_t FLOAT5_BIAS = 15;
+/** @brief Largest finite half float. */
+constexpr float HALF_MAX = 65504.f;
 
-/** @brief Largest biased exponent of a finite 5-bit-exponent float. */
-constexpr std::int32_t FLOAT5_MAX_EXPONENT = 30;
+/** @brief Largest finite value of the 11-bit floats of B10G11R11. */
+constexpr float FLOAT11_MAX = 65024.f;
 
-/** @brief Exponent bias of a 32-bit float. */
-constexpr std::int32_t FLOAT32_BIAS = 127;
-
-/** @brief Width of the mantissa of a 32-bit float. */
-constexpr std::int32_t FLOAT32_MANTISSA = 23;
-
-/**
- * @brief A float with value 2 raised to @p exponent.
- * @param[in] exponent The power of 2, in the range of normal floats (-126 to 127)
- * @return 2^@p exponent, exactly.
- */
-constexpr float power_of_two(const std::int32_t exponent)
-{
-    return std::bit_cast<float>(static_cast<std::uint32_t>(exponent + FLOAT32_BIAS)
-                                << FLOAT32_MANTISSA);
-}
-
-/**
- * @brief Encodes a non-negative float into an unsigned float with a 5-bit
- *        exponent (bias 15) and @p Mantissa bits, rounding to nearest even.
- *
- * Values too large for the format round to infinity; values too small
- * become subnormals or 0.
- *
- * @tparam Mantissa The mantissa width: 10 for half, 6 or 5 for the packed formats
- * @param[in] value The value, finite and 0 or greater
- * @return The bits, exponent above the mantissa.
- */
-template <std::int32_t Mantissa>
-constexpr std::uint32_t encode_float5(const float value)
-{
-    const auto bits     = std::bit_cast<std::uint32_t>(value);
-    const auto exponent = static_cast<std::int32_t>(bits >> FLOAT32_MANTISSA) - FLOAT32_BIAS;
-    const std::uint32_t mantissa = bits & ((1u << FLOAT32_MANTISSA) - 1);
-
-    if (exponent > FLOAT5_MAX_EXPONENT - FLOAT5_BIAS)
-        return static_cast<std::uint32_t>(FLOAT5_MAX_EXPONENT + 1) << Mantissa; // infinity
-
-    // The significand with its implicit 1, and how far to shift it into the
-    // mantissa: further for subnormals, whose exponent is fixed at 1 - bias
-    const std::uint32_t significand = (1u << FLOAT32_MANTISSA) | mantissa;
-    const bool subnormal            = exponent < 1 - FLOAT5_BIAS;
-    const std::int32_t shift =
-        FLOAT32_MANTISSA - Mantissa + (subnormal ? 1 - FLOAT5_BIAS - exponent : 0);
-    if (shift > FLOAT32_MANTISSA + 1)
-        return 0; // below half of the smallest subnormal, float zero included
-
-    // Biased exponent above the mantissa; a rounding carry moves into the
-    // exponent, up to infinity
-    const std::uint32_t biased =
-        subnormal ? 0u : static_cast<std::uint32_t>(exponent + FLOAT5_BIAS) << Mantissa;
-    const std::uint32_t kept      = significand >> shift;
-    const std::uint32_t remainder = significand & ((1u << shift) - 1);
-    const std::uint32_t halfway   = 1u << (shift - 1);
-    const bool roundUp = remainder > halfway || (remainder == halfway && (kept & 1u) != 0);
-    return (biased | (kept & ((1u << Mantissa) - 1))) + (roundUp ? 1u : 0u);
-}
-
-/**
- * @brief Decodes an unsigned float with a 5-bit exponent (bias 15) and
- *        @p Mantissa bits.
- * @tparam Mantissa The mantissa width: 10 for half, 6 or 5 for the packed formats
- * @param[in] bits The bits, exponent above the mantissa
- * @return The value, exactly: subnormals, infinity and NaN included.
- */
-template <std::int32_t Mantissa>
-constexpr float decode_float5(const std::uint32_t bits)
-{
-    const auto exponent          = static_cast<std::int32_t>(bits >> Mantissa);
-    const std::uint32_t mantissa = bits & ((1u << Mantissa) - 1);
-
-    if (exponent == FLOAT5_MAX_EXPONENT + 1)
-        return mantissa == 0 ? std::numeric_limits<float>::infinity()
-                             : std::numeric_limits<float>::quiet_NaN();
-    if (exponent == 0)
-        return static_cast<float>(mantissa) * power_of_two(1 - FLOAT5_BIAS - Mantissa);
-
-    return std::bit_cast<float>(static_cast<std::uint32_t>(exponent - FLOAT5_BIAS + FLOAT32_BIAS)
-                                    << FLOAT32_MANTISSA
-                                | mantissa << (FLOAT32_MANTISSA - Mantissa));
-}
-
-/**
- * @brief Largest finite value of an unsigned float with a 5-bit exponent
- *        and @p Mantissa bits.
- * @tparam Mantissa The mantissa width
- */
-template <std::int32_t Mantissa>
-constexpr float FLOAT5_MAX = decode_float5<Mantissa>(
-    static_cast<std::uint32_t>(FLOAT5_MAX_EXPONENT) << Mantissa | ((1u << Mantissa) - 1));
-
-/**
- * @brief Clamps a channel to the finite range of an unsigned float format.
- * @tparam Mantissa The mantissa width of the format
- * @param[in] value The channel value
- * @return @p value clamped to [0, largest finite value].
- */
-template <std::int32_t Mantissa>
-constexpr float clamp_float5(const float value)
-{
-    return std::clamp(value, 0.f, FLOAT5_MAX<Mantissa>);
-}
-
-/**
- * @brief Quantizes a value in the 0-1 range to an unsigned normalized integer.
- * @param[in] value The value, clamped to the 0-1 range
- * @param[in] max The largest integer, `2^bits - 1`
- * @return The nearest integer to `value * max`.
- */
-constexpr std::uint32_t to_unorm(const float value, const std::uint32_t max)
-{
-    return static_cast<std::uint32_t>(clamp(value) * static_cast<float>(max) + 0.5f);
-}
-
-/**
- * @brief Converts an unsigned normalized integer back to the 0-1 range.
- * @param[in] value The integer
- * @param[in] max The largest integer, `2^bits - 1`
- * @return `value / max`.
- */
-constexpr float from_unorm(const std::uint32_t value, const std::uint32_t max)
-{
-    return static_cast<float>(value) / static_cast<float>(max);
-}
+/** @brief Largest finite value of the 10-bit float of B10G11R11. */
+constexpr float FLOAT10_MAX = 64512.f;
 
 /**
  * @brief Whether a type is the premultiplied form of a linear RGB space.
@@ -160,20 +39,17 @@ constexpr bool IS_PREMULTIPLIED_RGB = false;
 template <LinearRGBSpace Space>
 constexpr bool IS_PREMULTIPLIED_RGB<Premultiplied<Space>> = true;
 
-/** @brief Mantissa width of a half float. */
-constexpr std::int32_t HALF_MANTISSA = 10;
-
-/** @brief Mantissa width of the red and green channels of B10G11R11. */
-constexpr std::int32_t FLOAT11_MANTISSA = 6;
-
-/** @brief Mantissa width of the blue channel of B10G11R11. */
-constexpr std::int32_t FLOAT10_MANTISSA = 5;
-
-/** @brief Mantissa width of each channel of E5B9G9R9. */
-constexpr std::int32_t RGB9E5_MANTISSA = 9;
-
-/** @brief Largest value of a channel of E5B9G9R9: `511 / 512 * 2^16`. */
-constexpr float RGB9E5_MAX = 65408.f;
+/**
+ * @brief The red, green, blue and alpha channels of a color, as a vector.
+ * @tparam Color The color type
+ * @param[in] color The color
+ * @return The channels.
+ */
+template <typename Color>
+constexpr math::Vec4f channels(const Color& color)
+{
+    return {color.ch1(), color.ch2(), color.ch3(), color.alpha()};
+}
 } // namespace aest::colors
 
 export namespace aest::colors
@@ -206,17 +82,7 @@ concept PackableLinearRGB = LinearRGBSpace<T> || IS_PREMULTIPLIED_RGB<T>;
  */
 constexpr std::uint16_t to_half(const float value)
 {
-    const auto bits                 = std::bit_cast<std::uint32_t>(value);
-    const std::uint32_t sign        = (bits >> 16) & 0x8000u;
-    const std::uint32_t magnitude   = bits & 0x7FFF'FFFFu;
-    constexpr std::uint32_t infBits = 0x7F80'0000u;
-
-    if (magnitude > infBits)
-        return static_cast<std::uint16_t>(sign | 0x7E00u);
-    if (magnitude == infBits)
-        return static_cast<std::uint16_t>(sign | 0x7C00u);
-    return static_cast<std::uint16_t>(
-        sign | encode_float5<HALF_MANTISSA>(std::bit_cast<float>(magnitude)));
+    return math::pack_half(value);
 }
 
 /**
@@ -227,8 +93,7 @@ constexpr std::uint16_t to_half(const float value)
  */
 constexpr float from_half(const std::uint16_t half)
 {
-    const float magnitude = decode_float5<HALF_MANTISSA>(half & 0x7FFFu);
-    return (half & 0x8000u) != 0 ? -magnitude : magnitude;
+    return math::unpack_half(half);
 }
 
 /**
@@ -246,10 +111,8 @@ constexpr float from_half(const std::uint16_t half)
 template <PackableRGB Color>
 constexpr std::array<std::uint8_t, 4> pack_rgba8(const Color& color)
 {
-    return {static_cast<std::uint8_t>(to_unorm(color.ch1(), 255)),
-            static_cast<std::uint8_t>(to_unorm(color.ch2(), 255)),
-            static_cast<std::uint8_t>(to_unorm(color.ch3(), 255)),
-            static_cast<std::uint8_t>(to_unorm(color.alpha(), 255))};
+    const math::Vec4<std::uint8_t> bytes = math::pack_unorm<std::uint8_t>(channels(color));
+    return {bytes.x, bytes.y, bytes.z, bytes.w};
 }
 
 /**
@@ -261,8 +124,9 @@ constexpr std::array<std::uint8_t, 4> pack_rgba8(const Color& color)
 template <PackableRGB Color>
 constexpr Color unpack_rgba8(const std::array<std::uint8_t, 4>& bytes)
 {
-    return Color{from_unorm(bytes[0], 255), from_unorm(bytes[1], 255), from_unorm(bytes[2], 255),
-                 from_unorm(bytes[3], 255)};
+    const math::Vec4f values =
+        math::unpack_unorm(math::Vec4<std::uint8_t>{bytes[0], bytes[1], bytes[2], bytes[3]});
+    return Color{values.x, values.y, values.z, values.w};
 }
 
 /**
@@ -280,8 +144,7 @@ constexpr Color unpack_rgba8(const std::array<std::uint8_t, 4>& bytes)
 template <PackableRGB Color>
 constexpr std::uint32_t pack_rgb10a2(const Color& color)
 {
-    return to_unorm(color.ch1(), 1023) | to_unorm(color.ch2(), 1023) << 10
-         | to_unorm(color.ch3(), 1023) << 20 | to_unorm(color.alpha(), 3) << 30;
+    return math::pack_unorm3x10_1x2(channels(color));
 }
 
 /**
@@ -293,8 +156,8 @@ constexpr std::uint32_t pack_rgb10a2(const Color& color)
 template <PackableRGB Color>
 constexpr Color unpack_rgb10a2(const std::uint32_t bits)
 {
-    return Color{from_unorm(bits & 0x3FFu, 1023), from_unorm(bits >> 10 & 0x3FFu, 1023),
-                 from_unorm(bits >> 20 & 0x3FFu, 1023), from_unorm(bits >> 30, 3)};
+    const math::Vec4f values = math::unpack_unorm3x10_1x2(bits);
+    return Color{values.x, values.y, values.z, values.w};
 }
 
 /**
@@ -312,11 +175,9 @@ constexpr Color unpack_rgb10a2(const std::uint32_t bits)
 template <PackableLinearRGB Color>
 constexpr std::array<std::uint16_t, 4> pack_rgba16f(const Color& color)
 {
-    const auto half = [](const float channel)
-    {
-        return to_half(clamp_float5<HALF_MANTISSA>(channel));
-    };
-    return {half(color.ch1()), half(color.ch2()), half(color.ch3()), half(color.alpha())};
+    const math::Vec4<std::uint16_t> halves =
+        math::pack_half(math::clamp(channels(color), 0.f, HALF_MAX));
+    return {halves.x, halves.y, halves.z, halves.w};
 }
 
 /**
@@ -329,8 +190,9 @@ constexpr std::array<std::uint16_t, 4> pack_rgba16f(const Color& color)
 template <PackableLinearRGB Color>
 constexpr Color unpack_rgba16f(const std::array<std::uint16_t, 4>& halves)
 {
-    return Color{from_half(halves[0]), from_half(halves[1]), from_half(halves[2]),
-                 from_half(halves[3])};
+    const math::Vec4f values =
+        math::unpack_half(math::Vec4<std::uint16_t>{halves[0], halves[1], halves[2], halves[3]});
+    return Color{values.x, values.y, values.z, values.w};
 }
 
 /**
@@ -351,9 +213,9 @@ constexpr Color unpack_rgba16f(const std::array<std::uint16_t, 4>& halves)
 template <PackableLinearRGB Color>
 constexpr std::uint32_t pack_r11g11b10f(const Color& color)
 {
-    return encode_float5<FLOAT11_MANTISSA>(clamp_float5<FLOAT11_MANTISSA>(color.ch1()))
-         | encode_float5<FLOAT11_MANTISSA>(clamp_float5<FLOAT11_MANTISSA>(color.ch2())) << 11
-         | encode_float5<FLOAT10_MANTISSA>(clamp_float5<FLOAT10_MANTISSA>(color.ch3())) << 22;
+    return math::pack_f2x11_1x10(math::clamp(math::Vec3f{color.ch1(), color.ch2(), color.ch3()},
+                                             0.f,
+                                             math::Vec3f{FLOAT11_MAX, FLOAT11_MAX, FLOAT10_MAX}));
 }
 
 /**
@@ -366,9 +228,8 @@ constexpr std::uint32_t pack_r11g11b10f(const Color& color)
 template <PackableLinearRGB Color>
 constexpr Color unpack_r11g11b10f(const std::uint32_t bits)
 {
-    return Color{decode_float5<FLOAT11_MANTISSA>(bits & 0x7FFu),
-                 decode_float5<FLOAT11_MANTISSA>(bits >> 11 & 0x7FFu),
-                 decode_float5<FLOAT10_MANTISSA>(bits >> 22), 1.0f};
+    const math::Vec3f values = math::unpack_f2x11_1x10(bits);
+    return Color{values.x, values.y, values.z, 1.0f};
 }
 
 /**
@@ -389,28 +250,7 @@ constexpr Color unpack_r11g11b10f(const std::uint32_t bits)
 template <PackableLinearRGB Color>
 constexpr std::uint32_t pack_rgb9e5(const Color& color)
 {
-    const float red     = std::clamp(color.ch1(), 0.f, RGB9E5_MAX);
-    const float green   = std::clamp(color.ch2(), 0.f, RGB9E5_MAX);
-    const float blue    = std::clamp(color.ch3(), 0.f, RGB9E5_MAX);
-    const float largest = std::max({red, green, blue});
-
-    // floor(log2(largest)) from the float exponent, at least -bias - 1
-    const auto floorLog2 =
-        static_cast<std::int32_t>(std::bit_cast<std::uint32_t>(largest) >> FLOAT32_MANTISSA)
-        - FLOAT32_BIAS;
-    std::int32_t exponent = std::max(-FLOAT5_BIAS - 1, floorLog2) + 1 + FLOAT5_BIAS;
-
-    // Rounding the largest channel up to 2^9 needs the next exponent
-    const auto quantize = [&exponent](const float channel)
-    {
-        return static_cast<std::uint32_t>(
-            channel / power_of_two(exponent - FLOAT5_BIAS - RGB9E5_MANTISSA) + 0.5f);
-    };
-    if (quantize(largest) == 1u << RGB9E5_MANTISSA)
-        ++exponent;
-
-    return quantize(red) | quantize(green) << 9 | quantize(blue) << 18
-         | static_cast<std::uint32_t>(exponent) << 27;
+    return math::pack_f3x9_e1x5(math::Vec3f{color.ch1(), color.ch2(), color.ch3()});
 }
 
 /**
@@ -423,10 +263,63 @@ constexpr std::uint32_t pack_rgb9e5(const Color& color)
 template <PackableLinearRGB Color>
 constexpr Color unpack_rgb9e5(const std::uint32_t bits)
 {
-    const float scale =
-        power_of_two(static_cast<std::int32_t>(bits >> 27) - FLOAT5_BIAS - RGB9E5_MANTISSA);
-    return Color{static_cast<float>(bits & 0x1FFu) * scale,
-                 static_cast<float>(bits >> 9 & 0x1FFu) * scale,
-                 static_cast<float>(bits >> 18 & 0x1FFu) * scale, 1.0f};
+    const math::Vec3f values = math::unpack_f3x9_e1x5(bits);
+    return Color{values.x, values.y, values.z, 1.0f};
+}
+
+/**
+ * @brief Packs a linear color into RGBM bytes, for an `R8G8B8A8_UNORM`
+ *        texture: red, green and blue over a multiplier, and the multiplier
+ *        in alpha.
+ *
+ * Holds linear values up to @p range in 8 bits per channel, the brightest
+ * channel near full precision. The multiplier is the brightest channel over
+ * @p range, rounded up to a byte so that the others stay in [0, 1]; values
+ * above @p range clip. Alpha is dropped. Filtering and blending the bytes
+ * mix the multipliers too, so the results drift where texels differ much:
+ * prefer pack_r11g11b10f() or pack_rgb9e5() where float formats exist.
+ *
+ * @tparam Color A linear RGB space, or its premultiplied form
+ * @param[in] color The color to pack
+ * @param[in] range The largest value the encoding holds, 6 by default as in
+ *                  GLM and Karis's original
+ * @return The bytes red, green and blue over the multiplier, and the
+ *         multiplier.
+ * @see @ref colors_ref_packed "RGBM color encoding"
+ */
+template <PackableLinearRGB Color>
+constexpr std::array<std::uint8_t, 4> pack_rgbm(const Color& color, const float range = 6.f)
+{
+    const math::Vec3f scaled =
+        math::max(math::Vec3f{color.ch1(), color.ch2(), color.ch3()}, 0.f) / range;
+
+    // The multiplier, at least one level so that black divides, rounded up
+    // to a whole level of the byte
+    const float largest            = std::max({scaled.x, scaled.y, scaled.z, 1.f / 255});
+    const float levels             = std::min(largest, 1.f) * 255;
+    const auto whole               = static_cast<std::uint32_t>(levels);
+    const std::uint32_t multiplier = static_cast<float>(whole) < levels ? whole + 1 : whole;
+
+    const math::Vec3<std::uint8_t> bytes =
+        math::pack_unorm<std::uint8_t>(scaled * (255.f / static_cast<float>(multiplier)));
+    return {bytes.x, bytes.y, bytes.z, static_cast<std::uint8_t>(multiplier)};
+}
+
+/**
+ * @brief Unpacks RGBM bytes into a linear color.
+ * @tparam Color The color type the bytes are in
+ * @param[in] bytes The bytes red, green and blue over the multiplier, and
+ *                  the multiplier
+ * @param[in] range The range the bytes were packed with, 6 by default
+ * @return The color, `rgb * multiplier * range`, opaque.
+ * @see @ref colors_ref_packed "RGBM color encoding"
+ */
+template <PackableLinearRGB Color>
+constexpr Color unpack_rgbm(const std::array<std::uint8_t, 4>& bytes, const float range = 6.f)
+{
+    const math::Vec4f values =
+        math::unpack_unorm(math::Vec4<std::uint8_t>{bytes[0], bytes[1], bytes[2], bytes[3]});
+    const float scale = values.w * range;
+    return Color{values.x * scale, values.y * scale, values.z * scale, 1.0f};
 }
 } // namespace aest::colors

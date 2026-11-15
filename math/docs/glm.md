@@ -72,6 +72,7 @@ Unlike GLM, every operation also accepts swizzle views.
 | `glm::packHalf` | aest::math::pack_half(): rounds to nearest even; GLM's rounds some values the other way |
 | `glm::packF2x11_1x10` (GTC) | aest::math::pack_f2x11_1x10(): rounds the mantissas to nearest even, where GLM truncates them |
 | `glm::packF3x9_E1x5` and the other layouts (GTC) | Same names in snake_case: pack_f3x9_e1x5(), pack_unorm1x5_1x6_1x5() ... |
+| `glm::packRGBM`, `glm::unpackRGBM` (GTC) | aest::colors::pack_rgbm(), unpack_rgbm(): on linear colors, into RGBA8 bytes, with the range as an argument, 6 by default |
 | `glm::packUint4x8`, `glm::packInt2x16`, `glm::packDouble2x32` ... | `std::bit_cast`: `std::bit_cast<std::uint32_t>(Vec4<std::uint8_t>{...})` |
 | `glm::faceforward` | aest::math::face_forward() |
 | `glm::length2`, `glm::distance2` (GTX) | aest::math::length2(), aest::math::distance2(); also `v.length2()` |

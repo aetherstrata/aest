@@ -280,6 +280,7 @@ color type to read them as. They are all `constexpr`.
 | aest::colors::pack_rgba16f(), aest::colors::unpack_rgba16f() | `R16G16B16A16_SFLOAT` | 4 halves R, G, B, A, in memory order | Linear RGB |
 | aest::colors::pack_r11g11b10f(), aest::colors::unpack_r11g11b10f() | `B10G11R11_UFLOAT_PACK32` | R bits 0-10, G 11-21, B 22-31, no alpha | Linear RGB |
 | aest::colors::pack_rgb9e5(), aest::colors::unpack_rgb9e5() | `E5B9G9R9_UFLOAT_PACK32` | R, G, B mantissas in bits 0-26, shared exponent 27-31, no alpha | Linear RGB |
+| aest::colors::pack_rgbm(), aest::colors::unpack_rgbm() | `R8G8B8A8_UNORM` | 4 bytes R, G, B over a multiplier, and the multiplier; no alpha | Linear RGB, up to a range |
 
 The unorm formats clamp each channel to [0, 1] and store the color's own
 encoding: pack SRGB for an `_SRGB` format, a linear space for `_UNORM` data.

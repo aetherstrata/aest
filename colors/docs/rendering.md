@@ -105,6 +105,7 @@ The last step writes the pixel in the framebuffer's format; the
 | HDR scene light, with alpha | `pack_rgba16f()` into `R16G16B16A16_SFLOAT` | Linear values up to 65504 at 11-bit precision, premultiplied alpha included |
 | HDR scene light, opaque | `pack_r11g11b10f()` | Half the size of RGBA16F; 6-bit and 5-bit mantissas, so slight banding and hue shifts |
 | HDR light probes, environment maps | `pack_rgb9e5()` | 9-bit mantissas under one exponent: precise for the brightest channel, coarse for much dimmer ones |
+| HDR data through 8-bit-only paths: PNG, legacy lightmaps | `pack_rgbm()` into `R8G8B8A8_UNORM` | Linear values up to a range, 6 by default, in plain bytes; alpha is taken, and filtering mixes the multipliers |
 | Linear non-color data: masks, roughness | `pack_rgba8(LinSRGB)` into `R8G8B8A8_UNORM` | Stored as is, without the sRGB curve |
 
 Never store linear light in 8-bit unorm: 256 evenly spaced levels band
