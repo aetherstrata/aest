@@ -122,7 +122,7 @@ constexpr GenTypeOf<G> mask(const G& bits)
  * @brief Rotates the bits towards the most significant one, `std::rotl`
  *        per component, GLM `bitfieldRotateLeft`.
  *
- * Like `std::rotl`, it takes unsigned elements; for a scalar, call `std::rotl`.
+ * Like `std::rotl`, it takes unsigned elements.
  *
  * @tparam V A vector-like type of unsigned integer elements
  * @param[in] value The value
@@ -143,7 +143,7 @@ constexpr VectorOf<V> rotl(const V& value, const std::int32_t shift)
  * @brief Rotates the bits towards the least significant one, `std::rotr`
  *        per component, GLM `bitfieldRotateRight`.
  *
- * Like `std::rotr`, it takes unsigned elements; for a scalar, call `std::rotr`.
+ * Like `std::rotr`, it takes unsigned elements.
  *
  * @tparam V A vector-like type of unsigned integer elements
  * @param[in] value The value

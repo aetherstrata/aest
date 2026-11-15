@@ -240,8 +240,7 @@ constexpr GenTypeOf<G> bitfield_reverse(const G& value)
  * @brief Counts the bits set, `std::popcount` per component, GLSL
  *        `bitCount`.
  *
- * Like `std::popcount`, it takes unsigned elements; for a scalar, call
- * `std::popcount`.
+ * Like `std::popcount`, it takes unsigned elements.
  *
  * @tparam V A vector-like type of unsigned integer elements
  * @param[in] value The value

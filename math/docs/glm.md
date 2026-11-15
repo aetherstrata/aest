@@ -47,6 +47,8 @@ Unlike GLM, every operation also accepts swizzle views.
 | `glm::floatBitsToInt`, `glm::floatBitsToUint` | aest::math::float_bits_to_int(), aest::math::float_bits_to_uint() |
 | `glm::intBitsToFloat`, `glm::uintBitsToFloat` | aest::math::int_bits_to_float(), aest::math::uint_bits_to_float() |
 | Other GLSL common, exponential, trigonometric, geometric and relational functions | Same name in aest::math; `constexpr` where they need no `<cmath>` |
+| `glm::mix(x, y, a)` with a floating-point `a` | aest::math::lerp(), on vectors, as `std::lerp`, which serves scalars; mix() keeps the `bool` selector |
+| `glm::abs(x)`, `glm::min(x, y)`, `glm::clamp(x, lo, hi)`, `glm::floor(x)` ... on scalars | `std::abs`, `std::min`, `std::clamp`, `std::floor` ...: the functions `std` has take vectors only |
 | `glm::sqrt(x)`, `glm::sin(x)`, `glm::length(x)` ... on scalars | `std::sqrt(x)`, `std::sin(x)`, `std::abs(x)`: the exponential, trigonometric and geometric functions take vectors only; radians() and degrees() take both |
 | `glm::uaddCarry`, `glm::usubBorrow`, `glm::umulExtended`, `glm::imulExtended` | aest::math::uadd_carry(), usub_borrow(), umul_extended(), imul_extended(); the carry and borrow work for every unsigned width |
 | `glm::bitfieldExtract` | aest::math::bitfield_extract(): a signed field is sign-extended, as GLSL specifies; GLM fills it with zeros |

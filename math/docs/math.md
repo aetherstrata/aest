@@ -126,23 +126,26 @@ negate element-wise, and take a scalar on either side of `+ - * /`.
 ## GLSL functions
 
 The GLSL functions apply component by component to any vector-like
-value, and a vector result is always an aest::math::Vector. A function
-also takes scalars only where `<cmath>` and `<bit>` have no equivalent:
-the common, relational, epsilon, integer, bitfield and rounding functions
-do, along with radians() and degrees(). The exponential, trigonometric,
-reciprocal and geometric ones take only vectors: for scalars, call
-`<cmath>`.
+value, and a vector result is always an aest::math::Vector.
 
-A function that does what a `std` one does has its name and its domain:
-sin(), sqrt() and floor() as in `<cmath>`, and popcount(), rotl(), rotr(),
-has_single_bit(), bit_ceil() and bit_floor() as in `<bit>`. These six take
-vectors of unsigned elements only, as `<bit>` takes unsigned types; for
-scalars, call `std::popcount` and the others.
+A function that does what a `std` one does has its name and its domain,
+and takes vectors only: for scalars, call the `std` one. That covers abs(),
+min(), max(), clamp(), lerp() (GLSL `mix`), floor(), round(), fma(),
+isnan() and the rest of `<cmath>`, and popcount(), rotl(), rotr(),
+has_single_bit(), bit_ceil() and bit_floor() of `<bit>`, which take
+unsigned elements only, as `<bit>` does. The exponential, trigonometric,
+reciprocal and geometric functions take vectors only too.
+
+The functions `std` lacks take scalars as well: sign(), fract(), mod(),
+step(), smoothstep(), round_even(), the `bool` mix(), the bit casts,
+radians() and degrees(), and the relational, epsilon, integer, bitfield
+and rounding functions.
 
 ```cpp
-constexpr Vec3f c = clamp(Vec3f{-1, 0.5f, 2}, 0, 1);   // (0, 0.5, 1)
-constexpr float m = aest::math::mix(0.f, 10.f, 0.25f); // 2.5
-const Vec2f s     = sin(radians(Vec2f{90, 180}));     // (1, 0)
+constexpr Vec3f c = clamp(Vec3f{-1, 0.5f, 2}, 0, 1);              // (0, 0.5, 1)
+constexpr Vec2f m = lerp(Vec2f{0, 10}, Vec2f{10, 20}, 0.25f);      // (2.5, 12.5)
+constexpr float e = aest::math::smoothstep(0.f, 1.f, 0.5f);        // 0.5
+const Vec2f s     = sin(radians(Vec2f{90, 180}));                 // (1, 0)
 ```
 
 Arguments follow GLSL's genType: floor() and the other floating-point
@@ -154,7 +157,7 @@ never stands in for a scalar.
 
 | Partition | Functions | `constexpr` |
 |-----------|-----------|-------------|
-| `:common` | abs, sign, min, max, clamp, mix, step, smoothstep, isnan, isinf, float_bits_to_int/uint, int/uint_bits_to_float | Yes |
+| `:common` | abs, sign, min, max, clamp, lerp, mix, step, smoothstep, isnan, isinf, float_bits_to_int/uint, int/uint_bits_to_float | Yes |
 | `:common` | floor, trunc, round, round_even, ceil, fract, mod, modf, fma, frexp, ldexp | No |
 | `:exponential` | pow, exp, log, exp2, log2, sqrt, inverse_sqrt | No |
 | `:trigonometric` | radians, degrees | Yes |
@@ -189,8 +192,8 @@ and keep the sign; the multiple must be positive. round_multiple() goes halfway 
 from zero, round_power_of_two() to the smaller power.
 
 Calls on vectors find the functions by argument-dependent lookup. Calls
-on scalars need the namespace, `aest::math::abs(-1.f)`: scalars have no
-associated namespace, so a bare `abs(-1.f)` calls the C function.
+on scalars need the namespace, `aest::math::sign(-1.f)`: scalars have no
+associated namespace.
 
 ### Vector members
 

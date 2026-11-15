@@ -239,8 +239,8 @@ TEST_CASE("common functions match GLM", "[math][glm]")
         check_near(math::min(vx, vy), glm::min(x, y), 0);
         check_near(math::max(vx, 1.F), glm::max(x, 1.F), 0);
         check_near(math::clamp(vx, -1.F, 2.F), glm::clamp(x, -1.F, 2.F), 0);
-        check_near(math::mix(vx, vy, va), glm::mix(x, y, a), 1e-6F);
-        check_near(math::mix(vx, vy, 0.25F), glm::mix(x, y, 0.25F), 1e-6F);
+        check_near(math::lerp(vx, vy, va), glm::mix(x, y, a), 1e-6F);
+        check_near(math::lerp(vx, vy, 0.25F), glm::mix(x, y, 0.25F), 1e-6F);
         check_near(math::step(vy, vx), glm::step(y, x), 0);
         check_near(math::smoothstep(-2.F, 2.F, vx), glm::smoothstep(-2.F, 2.F, x), 1e-6F);
         check_near(math::fma(vx, vy, va), glm::fma(x, y, a), 1e-6F);

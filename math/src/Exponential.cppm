@@ -3,8 +3,7 @@
  * @author Davide Pierotti
  * @file Exponential.cppm
  * @brief Partition `aest.math:exponential`: the GLSL exponential functions,
- *        pow(), exp(), log(), sqrt() and the others, on vectors. For scalars,
- *        call `<cmath>`.
+ *        pow(), exp(), log(), sqrt() and the others, on vectors.
  *
  * They call `<cmath>`, which is constexpr in C++26 but not yet on every supported compiler,
  * so they run at run time.

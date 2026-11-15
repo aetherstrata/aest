@@ -21,11 +21,14 @@ namespace
  * @param[in,out] state The benchmark state
  */
 template <typename Backend>
-void vec4_mix(benchmark::State& state)
+void vec4_lerp(benchmark::State& state)
 {
     measure(state, [](const auto& lhs, const auto& rhs)
     {
-        return mix(lhs, rhs, 0.25F);
+        if constexpr (std::same_as<Backend, Aest>)
+            return lerp(lhs, rhs, 0.25F);
+        else
+            return mix(lhs, rhs, 0.25F);
     }, samples<Backend>().vec4s, samples<Backend>().otherVec4s);
 }
 
@@ -86,8 +89,8 @@ void vec4_sin(benchmark::State& state)
 }
 } // namespace
 
-BENCHMARK(vec4_mix<Aest>);
-BENCHMARK(vec4_mix<Glm>);
+BENCHMARK(vec4_lerp<Aest>);
+BENCHMARK(vec4_lerp<Glm>);
 BENCHMARK(vec4_clamp<Aest>);
 BENCHMARK(vec4_clamp<Glm>);
 BENCHMARK(vec4_floor<Aest>);

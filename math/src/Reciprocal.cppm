@@ -6,8 +6,7 @@
  *        functions of GLM, sec(), csc(), cot() and their inverse and
  *        hyperbolic forms, on vectors.
  *
- * Like the trigonometric functions, they take vectors only; for scalars,
- * write the `<cmath>` expression each one documents. They call `<cmath>`,
+ * Like the trigonometric functions, they take vectors only. They call `<cmath>`,
  * which is constexpr in C++26 but not yet on every supported compiler, so
  * they run at run time.
  */

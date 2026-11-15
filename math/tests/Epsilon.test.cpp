@@ -49,7 +49,7 @@ TEST_CASE("next_float and prev_float step one ULP", "[math][epsilon]")
     STATIC_REQUIRE(math::next_float(INFINITY_F) == INFINITY_F);
     STATIC_REQUIRE(math::prev_float(INFINITY_F) == MAX_F);
     STATIC_REQUIRE(math::next_float(-INFINITY_F) == -MAX_F);
-    STATIC_REQUIRE(math::isnan(math::next_float(NAN_F)));
+    STATIC_REQUIRE(math::isnan(math::next_float(Vec2f{NAN_F, 0})) == math::Vec2<bool>{true, false});
 
     STATIC_REQUIRE(math::next_float(Vec2f{1, 0}) == Vec2f{1.F + math::EPSILON<>, DENORM_F});
     CHECK(math::next_float(1.5F) == std::nextafter(1.5F, INFINITY_F));

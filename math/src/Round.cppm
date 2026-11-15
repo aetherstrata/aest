@@ -119,7 +119,7 @@ export namespace aest::math
  *        component, GLM `isPowerOfTwo`.
  *
  * Like `std::has_single_bit`, it takes unsigned elements, and 0 has no bit
- * set; for a scalar, call `std::has_single_bit`.
+ * set.
  *
  * @tparam V A vector-like type of unsigned integer elements
  * @param[in] value The value
@@ -139,8 +139,7 @@ constexpr Vector<bool, SIZE_OF<V>> has_single_bit(const V& value)
  * @brief Rounds up to a power of two, `std::bit_ceil` per component, GLM
  *        `ceilPowerOfTwo`.
  *
- * Like `std::bit_ceil`, it takes unsigned elements, and 0 gives 1; for a
- * scalar, call `std::bit_ceil`.
+ * Like `std::bit_ceil`, it takes unsigned elements, and 0 gives 1.
  *
  * @tparam V A vector-like type of unsigned integer elements
  * @param[in] value The value, whose power of two fits the element type
@@ -160,8 +159,7 @@ constexpr VectorOf<V> bit_ceil(const V& value)
  * @brief Rounds down to a power of two, `std::bit_floor` per component, GLM
  *        `floorPowerOfTwo`.
  *
- * Like `std::bit_floor`, it takes unsigned elements, and 0 gives 0; for a
- * scalar, call `std::bit_floor`.
+ * Like `std::bit_floor`, it takes unsigned elements, and 0 gives 0.
  *
  * @tparam V A vector-like type of unsigned integer elements
  * @param[in] value The value

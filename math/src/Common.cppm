@@ -3,7 +3,12 @@
  * @author Davide Pierotti
  * @file Common.cppm
  * @brief Partition `aest.math:common`: the GLSL common functions, such as
- *        abs(), clamp(), mix() and floor(), on scalars and vectors alike.
+ *        abs(), clamp(), lerp() and floor().
+ *
+ * The functions that `<cmath>`, `<algorithm>` or `<numeric>` has under the
+ * same name, abs(), floor(), min(), clamp(), lerp() and the others, take
+ * vectors only. sign(), fract(), mod(), step(), smoothstep(), round_even(),
+ * the `bool` mix() and the bit casts take scalars and vectors.
  */
 export module aest.math:common;
 
@@ -171,14 +176,14 @@ export namespace aest::math
 
 /**
  * @brief Absolute value, GLSL `abs`.
- * @tparam G A scalar or vector of integers or floating-point numbers
+ * @tparam V A vector-like type of integer or floating-point elements
  * @param[in] x The value
  * @return @p x without its sign, per component.
  */
-template <GenArithmetic G>
-constexpr GenTypeOf<G> abs(const G& x)
+template <ArithmeticVectorLike V>
+constexpr VectorOf<V> abs(const V& x)
 {
-    using T = ElementTypeOf<G>;
+    using T = ValueTypeOf<V>;
     return detail::componentwise<T>([](const T value)
     {
         if constexpr (std::is_unsigned_v<T>)
@@ -212,14 +217,14 @@ constexpr GenTypeOf<G> sign(const G& x)
 
 /**
  * @brief Rounds down, GLSL `floor`.
- * @tparam G A scalar or vector of floating-point numbers
+ * @tparam V A vector-like type of floating-point elements
  * @param[in] x The value
  * @return The largest integer not greater than @p x, per component.
  */
-template <GenFloat G>
-inline GenTypeOf<G> floor(const G& x)
+template <FloatVectorLike V>
+inline VectorOf<V> floor(const V& x)
 {
-    using T = ElementTypeOf<G>;
+    using T = ValueTypeOf<V>;
     return detail::componentwise<T>([](const T value)
     {
         return std::floor(value);
@@ -228,14 +233,14 @@ inline GenTypeOf<G> floor(const G& x)
 
 /**
  * @brief Rounds towards zero, GLSL `trunc`.
- * @tparam G A scalar or vector of floating-point numbers
+ * @tparam V A vector-like type of floating-point elements
  * @param[in] x The value
  * @return The integer part of @p x, per component.
  */
-template <GenFloat G>
-inline GenTypeOf<G> trunc(const G& x)
+template <FloatVectorLike V>
+inline VectorOf<V> trunc(const V& x)
 {
-    using T = ElementTypeOf<G>;
+    using T = ValueTypeOf<V>;
     return detail::componentwise<T>([](const T value)
     {
         return std::trunc(value);
@@ -244,14 +249,14 @@ inline GenTypeOf<G> trunc(const G& x)
 
 /**
  * @brief Rounds to the nearest integer, halves away from zero, GLSL `round`.
- * @tparam G A scalar or vector of floating-point numbers
+ * @tparam V A vector-like type of floating-point elements
  * @param[in] x The value
  * @return The integer nearest to @p x, per component.
  */
-template <GenFloat G>
-inline GenTypeOf<G> round(const G& x)
+template <FloatVectorLike V>
+inline VectorOf<V> round(const V& x)
 {
-    using T = ElementTypeOf<G>;
+    using T = ValueTypeOf<V>;
     return detail::componentwise<T>([](const T value)
     {
         return std::round(value);
@@ -281,14 +286,14 @@ inline GenTypeOf<G> round_even(const G& x)
 
 /**
  * @brief Rounds up, GLSL `ceil`.
- * @tparam G A scalar or vector of floating-point numbers
+ * @tparam V A vector-like type of floating-point elements
  * @param[in] x The value
  * @return The smallest integer not less than @p x, per component.
  */
-template <GenFloat G>
-inline GenTypeOf<G> ceil(const G& x)
+template <FloatVectorLike V>
+inline VectorOf<V> ceil(const V& x)
 {
-    using T = ElementTypeOf<G>;
+    using T = ValueTypeOf<V>;
     return detail::componentwise<T>([](const T value)
     {
         return std::ceil(value);
@@ -331,39 +336,34 @@ inline GenTypeOf<G> mod(const G& x, const Y& y)
 
 /**
  * @brief Splits into integer and fractional parts, GLSL `modf`.
- * @tparam G A scalar or vector of floating-point numbers
+ * @tparam V A vector-like type of floating-point elements
  * @param[in] x The value
  * @param[out] whole The integer part of @p x, with its sign
  * @return The fractional part of @p x, with its sign, per component.
  */
-template <GenFloat G>
-inline GenTypeOf<G> modf(const G& x, GenTypeOf<G>& whole)
+template <FloatVectorLike V>
+inline VectorOf<V> modf(const V& x, VectorOf<V>& whole)
 {
-    if constexpr (VectorLike<G>)
-    {
-        GenTypeOf<G> fraction;
-        for (std::size_t index = 0; index < SIZE_OF<G>; ++index)
-            fraction[index] = std::modf(x[index], &whole[index]);
-        return fraction;
-    }
-    else
-        return std::modf(x, &whole);
+    VectorOf<V> fraction;
+    for (std::size_t index = 0; index < SIZE_OF<V>; ++index)
+        fraction[index] = std::modf(x[index], &whole[index]);
+    return fraction;
 }
 
 // Minimum, maximum and interpolation
 
 /**
  * @brief The smaller value, GLSL `min`.
- * @tparam G A scalar or vector of integers or floating-point numbers
- * @tparam Y The type of @p y: like @p G, or a scalar for a vector @p G
+ * @tparam V A vector-like type of integer or floating-point elements
+ * @tparam Y The type of @p y: like @p V, or a scalar
  * @param[in] x The first value
  * @param[in] y The second value
  * @return `y < x ? y : x`, per component.
  */
-template <GenArithmetic G, OperandOf<G> Y>
-constexpr GenTypeOf<G> min(const G& x, const Y& y)
+template <ArithmeticVectorLike V, OperandOf<V> Y>
+constexpr VectorOf<V> min(const V& x, const Y& y)
 {
-    using T = ElementTypeOf<G>;
+    using T = ValueTypeOf<V>;
     return detail::componentwise<T>([](const T lhs, const T rhs)
     {
         return rhs < lhs ? rhs : lhs;
@@ -372,16 +372,16 @@ constexpr GenTypeOf<G> min(const G& x, const Y& y)
 
 /**
  * @brief The larger value, GLSL `max`.
- * @tparam G A scalar or vector of integers or floating-point numbers
- * @tparam Y The type of @p y: like @p G, or a scalar for a vector @p G
+ * @tparam V A vector-like type of integer or floating-point elements
+ * @tparam Y The type of @p y: like @p V, or a scalar
  * @param[in] x The first value
  * @param[in] y The second value
  * @return `x < y ? y : x`, per component.
  */
-template <GenArithmetic G, OperandOf<G> Y>
-constexpr GenTypeOf<G> max(const G& x, const Y& y)
+template <ArithmeticVectorLike V, OperandOf<V> Y>
+constexpr VectorOf<V> max(const V& x, const Y& y)
 {
-    using T = ElementTypeOf<G>;
+    using T = ValueTypeOf<V>;
     return detail::componentwise<T>([](const T lhs, const T rhs)
     {
         return lhs < rhs ? rhs : lhs;
@@ -390,18 +390,18 @@ constexpr GenTypeOf<G> max(const G& x, const Y& y)
 
 /**
  * @brief Limits to a range, GLSL `clamp`.
- * @tparam G A scalar or vector of integers or floating-point numbers
- * @tparam L The type of @p low: like @p G, or a scalar for a vector @p G
- * @tparam H The type of @p high: like @p G, or a scalar for a vector @p G
+ * @tparam V A vector-like type of integer or floating-point elements
+ * @tparam L The type of @p low: like @p V, or a scalar
+ * @tparam H The type of @p high: like @p V, or a scalar
  * @param[in] x The value
  * @param[in] low The lower bound
  * @param[in] high The upper bound, not less than @p low
  * @return `min(max(x, low), high)`, per component.
  */
-template <GenArithmetic G, OperandOf<G> L, OperandOf<G> H>
-constexpr GenTypeOf<G> clamp(const G& x, const L& low, const H& high)
+template <ArithmeticVectorLike V, OperandOf<V> L, OperandOf<V> H>
+constexpr VectorOf<V> clamp(const V& x, const L& low, const H& high)
 {
-    using T = ElementTypeOf<G>;
+    using T = ValueTypeOf<V>;
     return detail::componentwise<T>([](const T value, const T lower, const T upper)
     {
         const T raised = value < lower ? lower : value;
@@ -410,23 +410,31 @@ constexpr GenTypeOf<G> clamp(const G& x, const L& low, const H& high)
 }
 
 /**
- * @brief Linear interpolation, GLSL `mix`.
- * @tparam G A scalar or vector of floating-point numbers
- * @tparam Y The type of @p y, like @p G
- * @tparam A The type of @p a: like @p G, or a scalar for a vector @p G
- * @param[in] x The value at 0
- * @param[in] y The value at 1
- * @param[in] a The position between them
- * @return `x * (1 - a) + y * a`, per component.
+ * @brief Linear interpolation, `std::lerp` per component, GLSL `mix`.
+ *
+ * It gives @p a exactly at 0 and @p b exactly at 1, and extrapolates past
+ * them.
+ *
+ * @note Unlike `std::lerp`, the result is not guaranteed to be monotonic
+ * in @p t at the last bit: the branches that guarantee it keep the
+ * components from vectorizing, at seven times the cost.
+ *
+ * @tparam V A vector-like type of floating-point elements
+ * @tparam B The type of @p b, like @p V
+ * @tparam T The type of @p t: like @p V, or a scalar
+ * @param[in] a The value at 0
+ * @param[in] b The value at 1
+ * @param[in] t The position between them
+ * @return `a * (1 - t) + b * t`, per component.
  */
-template <GenFloat G, SameGenType<G> Y, OperandOf<G> A>
-constexpr GenTypeOf<G> mix(const G& x, const Y& y, const A& a)
+template <FloatVectorLike V, SameShape<V> B, OperandOf<V> T>
+constexpr VectorOf<V> lerp(const V& a, const B& b, const T& t)
 {
-    using T = ElementTypeOf<G>;
-    return detail::componentwise<T>([](const T from, const T to, const T amount)
+    using E = ValueTypeOf<V>;
+    return detail::componentwise<E>([](const E from, const E to, const E amount)
     {
-        return from * (T{1} - amount) + to * amount;
-    }, x, y, a);
+        return from * (E{1} - amount) + to * amount;
+    }, a, b, t);
 }
 
 /**
@@ -498,15 +506,15 @@ constexpr GenTypeOf<G> smoothstep(const E0& edge0, const E1& edge1, const G& x)
 
 /**
  * @brief Whether a value is NaN, GLSL `isnan`.
- * @tparam G A scalar or vector of floating-point numbers
+ * @tparam V A vector-like type of floating-point elements
  * @param[in] x The value
  * @return True where @p x is NaN, per component. Compilers flags such as
  *         `-ffast-math` that assume no NaN make it always false.
  */
-template <GenFloat G>
-constexpr GenTypeOf<G, bool> isnan(const G& x)
+template <FloatVectorLike V>
+constexpr Vector<bool, SIZE_OF<V>> isnan(const V& x)
 {
-    using T = ElementTypeOf<G>;
+    using T = ValueTypeOf<V>;
     return detail::componentwise<bool>([](const T value)
     {
         return value != value;
@@ -515,14 +523,14 @@ constexpr GenTypeOf<G, bool> isnan(const G& x)
 
 /**
  * @brief Whether a value is infinite, GLSL `isinf`.
- * @tparam G A scalar or vector of floating-point numbers
+ * @tparam V A vector-like type of floating-point elements
  * @param[in] x The value
  * @return True where @p x is positive or negative infinity, per component.
  */
-template <GenFloat G>
-constexpr GenTypeOf<G, bool> isinf(const G& x)
+template <FloatVectorLike V>
+constexpr Vector<bool, SIZE_OF<V>> isinf(const V& x)
 {
-    using T = ElementTypeOf<G>;
+    using T = ValueTypeOf<V>;
     return detail::componentwise<bool>([](const T value)
     {
         constexpr T infinity = std::numeric_limits<T>::infinity();
@@ -600,18 +608,18 @@ constexpr GenTypeOf<G, float> uint_bits_to_float(const G& x)
 
 /**
  * @brief Fused multiply-add, GLSL `fma`.
- * @tparam G A scalar or vector of floating-point numbers
- * @tparam B The type of @p b, like @p G
- * @tparam C The type of @p c, like @p G
+ * @tparam V A vector-like type of floating-point elements
+ * @tparam B The type of @p b, like @p V
+ * @tparam C The type of @p c, like @p V
  * @param[in] a The first factor
  * @param[in] b The second factor
  * @param[in] c The addend
  * @return `a * b + c` with a single rounding, per component.
  */
-template <GenFloat G, SameGenType<G> B, SameGenType<G> C>
-inline GenTypeOf<G> fma(const G& a, const B& b, const C& c)
+template <FloatVectorLike V, SameShape<V> B, SameShape<V> C>
+inline VectorOf<V> fma(const V& a, const B& b, const C& c)
 {
-    using T = ElementTypeOf<G>;
+    using T = ValueTypeOf<V>;
     return detail::componentwise<T>([](const T lhs, const T rhs, const T addend)
     {
         return std::fma(lhs, rhs, addend);
@@ -620,37 +628,32 @@ inline GenTypeOf<G> fma(const G& a, const B& b, const C& c)
 
 /**
  * @brief Splits into a significand and a power of 2, GLSL `frexp`.
- * @tparam G A scalar or vector of floating-point numbers
+ * @tparam V A vector-like type of floating-point elements
  * @param[in] x The value
  * @param[out] exponent The power of 2, per component
  * @return The significand, in [0.5, 1) or 0, per component, so that
  *         `x = significand * 2^exponent`.
  */
-template <GenFloat G>
-inline GenTypeOf<G> frexp(const G& x, GenTypeOf<G, std::int32_t>& exponent)
+template <FloatVectorLike V>
+inline VectorOf<V> frexp(const V& x, Vector<std::int32_t, SIZE_OF<V>>& exponent)
 {
-    if constexpr (VectorLike<G>)
-    {
-        GenTypeOf<G> significand;
-        for (std::size_t index = 0; index < SIZE_OF<G>; ++index)
-            significand[index] = std::frexp(x[index], &exponent[index]);
-        return significand;
-    }
-    else
-        return std::frexp(x, &exponent);
+    VectorOf<V> significand;
+    for (std::size_t index = 0; index < SIZE_OF<V>; ++index)
+        significand[index] = std::frexp(x[index], &exponent[index]);
+    return significand;
 }
 
 /**
  * @brief Multiplies by a power of 2, GLSL `ldexp`.
- * @tparam G A scalar or vector of floating-point numbers
+ * @tparam V A vector-like type of floating-point elements
  * @param[in] x The significand
  * @param[in] exponent The power of 2, per component
  * @return `x * 2^exponent`, per component.
  */
-template <GenFloat G>
-inline GenTypeOf<G> ldexp(const G& x, const GenTypeOf<G, std::int32_t>& exponent)
+template <FloatVectorLike V>
+inline VectorOf<V> ldexp(const V& x, const Vector<std::int32_t, SIZE_OF<V>>& exponent)
 {
-    using T = ElementTypeOf<G>;
+    using T = ValueTypeOf<V>;
     return detail::componentwise<T>([](const T value, const std::int32_t power)
     {
         return std::ldexp(value, power);

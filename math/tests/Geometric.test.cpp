@@ -95,7 +95,7 @@ TEST_CASE("length, distance and normalize", "[math][geometric]")
     CHECK_THAT(math::length(math::normalize(Vec3f{1, 2, 3})), WithinRel(1.F, 1e-6F));
 
     // Like GLM, the zero vector has no direction
-    CHECK(math::isnan(math::normalize(Vec3f{}).x));
+    CHECK(math::isnan(math::normalize(Vec3f{})) == Vec3<bool>{true, true, true});
 }
 
 TEST_CASE("face_forward, reflect and refract follow GLSL", "[math][geometric]")

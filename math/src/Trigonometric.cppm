@@ -5,7 +5,7 @@
  * @brief Partition `aest.math:trigonometric`: the GLSL angle and
  *        trigonometric functions, radians(), sin(), atan() and the others,
  *        on vectors. radians() and degrees() also take scalars, which
- *        `<cmath>` has no function for; for the others, call `<cmath>`.
+ *        `<cmath>` has no function for.
  *
  * radians() and degrees() are constexpr; the others call `<cmath>`, which
  * is constexpr in C++26 but not yet on every supported compiler, so they run at run time.
