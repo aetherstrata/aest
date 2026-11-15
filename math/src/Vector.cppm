@@ -10,7 +10,7 @@ export module aest.math:vector;
 import std;
 import :swizzle;
 import :vector_members;
-import :vector_traits;
+import :vector_like;
 
 export namespace aest::math
 {
@@ -443,7 +443,7 @@ template <typename A>
 constexpr auto component(const A& argument, const std::size_t index)
 {
     if constexpr (VectorLike<A>)
-        return element(argument, index);
+        return argument[index];
     else
         return argument;
 }
@@ -516,43 +516,6 @@ struct ShiftRight
 export namespace aest::math
 {
 /**
- * @brief Describes aest::math::Vector as vector-like.
- * @tparam T The element type
- * @tparam Size The number of components
- */
-template <typename T, std::size_t Size>
-struct VectorTraits<Vector<T, Size>>
-{
-    /** @brief The element type. */
-    using ValueType = T;
-
-    /** @brief The number of components. */
-    static constexpr std::size_t SIZE = Size;
-
-    /**
-     * @brief Reads a component.
-     * @param[in] vector The vector
-     * @param[in] index The index of the component
-     * @return The component.
-     */
-    static constexpr const T& read(const Vector<T, Size>& vector, const std::size_t index)
-    {
-        return vector[index];
-    }
-
-    /**
-     * @brief Accesses a component.
-     * @param[in] vector The vector
-     * @param[in] index The index of the component
-     * @return The component.
-     */
-    static constexpr T& write(Vector<T, Size>& vector, const std::size_t index)
-    {
-        return vector[index];
-    }
-};
-
-/**
  * @brief Compares two vector-like values component by component.
  * @tparam L The type of @p lhs
  * @tparam R The type of @p rhs, of the same shape
@@ -565,7 +528,7 @@ template <VectorLike L, VectorLike R>
 constexpr bool operator==(const L& lhs, const R& rhs)
 {
     for (std::size_t index = 0; index < SIZE_OF<L>; ++index)
-        if (!(element(lhs, index) == element(rhs, index)))
+        if (!(lhs[index] == rhs[index]))
             return false;
     return true;
 }
@@ -1465,7 +1428,7 @@ map(const V& vector, F function)
 {
     Vector<std::remove_cvref_t<std::invoke_result_t<F&, const ValueTypeOf<V>&>>, SIZE_OF<V>> result;
     for (std::size_t index = 0; index < SIZE_OF<V>; ++index)
-        result[index] = std::invoke(function, element(vector, index));
+        result[index] = std::invoke(function, vector[index]);
     return result;
 }
 

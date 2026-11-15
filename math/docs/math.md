@@ -87,29 +87,11 @@ vector.
 
 ## Vector-like types
 
-Every vector operation, matrix products included, accepts any type that
-aest::math::VectorTraits describes, in the manner of Boost.QVM: the
-aest::math::VectorLike concept checks it. aest::math::Vector and
-aest::math::Swizzle are described already; a specialization brings in
-your own types, which then mix with aest vectors:
-
-```cpp
-struct Float3 { float values[3]; };
-
-template <>
-struct aest::math::VectorTraits<Float3>
-{
-    using ValueType                   = float;
-    static constexpr std::size_t SIZE = 3;
-    static constexpr float read(const Float3& v, std::size_t i) { return v.values[i]; }
-};
-
-constexpr Vec3f sum = Vec3f{1} + Float3{{1, 2, 3}};  // (2, 3, 4)
-```
-
-Results are always an aest::math::Vector. The operators are found by
-argument-dependent lookup when one operand is an aest type; between two
-foreign types, bring them in with `using namespace aest::math`.
+Every vector operation, matrix products included, accepts an
+aest::math::Vector or a swizzle view of one, which the
+aest::math::VectorLike concept checks. Results are always an
+aest::math::Vector. Other vector types are not accepted: convert them
+into an aest::math::Vector first.
 
 ## Matrices
 
@@ -195,8 +177,8 @@ const Vec3<bool> lit = normal.map([](float c) { return c > 0; });
 ```
 
 aest::math::map() applies a function to each component; the element type
-of the result is what the function returns. Swizzle views and foreign
-vector-like types have no members: call the free functions on them,
+of the result is what the function returns. Swizzle views have no
+members: call the free functions on them,
 `length(swizzle<X, Y>(v))`.
 
 @note GLM's `v.length()` counts the components; here it is the Euclidean

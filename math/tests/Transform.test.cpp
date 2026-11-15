@@ -36,7 +36,7 @@ template <math::VectorLike A, math::VectorLike B>
 void check_near(const A& value, const B& expected)
 {
     for (std::size_t index = 0; index < math::SIZE_OF<A>; ++index)
-        CHECK_THAT(math::element(value, index), WithinAbs(math::element(expected, index), 1e-5));
+        CHECK_THAT(value[index], WithinAbs(expected[index], 1e-5));
 }
 
 /**

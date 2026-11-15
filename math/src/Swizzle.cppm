@@ -12,7 +12,7 @@
 export module aest.math:swizzle;
 
 import std;
-import :vector_traits;
+import :vector_like;
 
 /**
  * @brief The swizzle indices by their GLSL letters, as positions (`X` to
@@ -91,11 +91,12 @@ export namespace aest::math
  * Copy it into a vector, such as `Vec2f a = v.swizzle<0, 1>();`, to keep the
  * values: `auto` keeps the view, which must not outlive the vector.
  *
- * @tparam V The type of the viewed vector, writable vector-like
+ * @tparam V The type of the viewed vector, an aest::math::Vector
  * @tparam Indices The viewed components: 2 to 4 of them, all different
  */
 template <typename V, std::size_t... Indices>
-    requires(WritableVectorLike<V> && detail::valid_swizzle<SIZE_OF<V>, Indices...>()
+    requires(VectorLike<V> && std::same_as<V, VectorOf<V>>
+             && detail::valid_swizzle<SIZE_OF<V>, Indices...>()
              && detail::distinct_indices<Indices...>())
 class Swizzle
 {
@@ -154,7 +155,7 @@ public:
     {
         ViewVector copy;
         for (std::size_t index = 0; index < SIZE; ++index)
-            copy[index] = element(values, index);
+            copy[index] = values[index];
         return *this = copy;
     }
 
@@ -177,7 +178,7 @@ public:
      */
     constexpr ValueType& operator[](const std::size_t index) const
     {
-        return VectorTraits<V>::write(_vector, INDICES[index]);
+        return _vector[INDICES[index]];
     }
 
     /**
@@ -391,50 +392,36 @@ private:
     V& _vector; ///< The viewed vector.
 };
 
+} // namespace aest::math
+
+namespace aest::math::detail
+{
 /**
- * @brief Describes aest::math::Swizzle as vector-like.
+ * @brief The element type and size of aest::math::Swizzle: those of the
+ *        view, not of the viewed vector.
  * @tparam V The type of the viewed vector
  * @tparam Indices The viewed components
  */
 template <typename V, std::size_t... Indices>
-struct VectorTraits<Swizzle<V, Indices...>>
+struct VectorShape<Swizzle<V, Indices...>>
 {
     /** @brief The element type. */
-    using ValueType = typename Swizzle<V, Indices...>::ValueType;
+    using ValueType = ValueTypeOf<V>;
 
     /** @brief The number of viewed components. */
     static constexpr std::size_t SIZE = sizeof...(Indices);
-
-    /**
-     * @brief Reads a viewed component.
-     * @param[in] swizzle The view
-     * @param[in] index The index in the view
-     * @return The component.
-     */
-    static constexpr const ValueType& read(const Swizzle<V, Indices...>& swizzle,
-                                           const std::size_t index)
-    {
-        return swizzle[index];
-    }
-
-    /**
-     * @brief Accesses a viewed component.
-     * @param[in] swizzle The view
-     * @param[in] index The index in the view
-     * @return The component.
-     */
-    static constexpr ValueType& write(Swizzle<V, Indices...>& swizzle, const std::size_t index)
-    {
-        return swizzle[index];
-    }
 };
+} // namespace aest::math::detail
 
+export namespace aest::math
+{
 /**
  * @brief Reads components of a vector-like value, in any order and
  *        repeated, as GLSL's `v.zyx`: `swizzle<2, 1, 0>(v)`.
  *
- * Chosen for const values, temporaries and indices that repeat; a
- * non-const lvalue with distinct indices gets the writable view instead.
+ * Chosen for const values, temporaries, views and indices that repeat; a
+ * non-const aest::math::Vector with distinct indices gets the writable
+ * view instead.
  *
  * @tparam Indices The components to read: 2 to 4, each less than the size
  * @tparam V The vector-like type
@@ -445,28 +432,28 @@ template <std::size_t... Indices, VectorLike V>
     requires(detail::valid_swizzle<SIZE_OF<V>, Indices...>())
 constexpr Vector<ValueTypeOf<V>, sizeof...(Indices)> swizzle(const V& vector)
 {
-    return {element(vector, Indices)...};
+    return {vector[Indices]...};
 }
 
 /**
- * @brief Views components of a writable vector-like value, in any order,
+ * @brief Views components of a vector, in any order,
  *        so that they can be assigned: `swizzle<2, 0>(v) = Vec2f{1, 2}`.
  *
- * Chosen over the copying overload for non-const lvalues whose indices are
+ * Chosen over the copying overload for non-const vectors whose indices are
  * all different.
  *
  * @tparam Indices The components to view: 2 to 4, all different, each less
  *                 than the size
- * @tparam V The writable vector-like type
- * @param[in,out] vector The value to view, which must outlive the view
+ * @tparam T The element type
+ * @tparam Size The number of components
+ * @param[in,out] vector The vector to view, which must outlive the view
  * @return A view of the components, in the order of @p Indices.
  */
-template <std::size_t... Indices, WritableVectorLike V>
-    requires(detail::valid_swizzle<SIZE_OF<V>, Indices...>()
-             && detail::distinct_indices<Indices...>())
-constexpr Swizzle<V, Indices...> swizzle(V& vector)
+template <std::size_t... Indices, typename T, std::size_t Size>
+    requires(detail::valid_swizzle<Size, Indices...>() && detail::distinct_indices<Indices...>())
+constexpr Swizzle<Vector<T, Size>, Indices...> swizzle(Vector<T, Size>& vector)
 {
-    return Swizzle<V, Indices...>{vector};
+    return Swizzle<Vector<T, Size>, Indices...>{vector};
 }
 
 /**

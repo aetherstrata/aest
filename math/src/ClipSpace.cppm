@@ -25,7 +25,7 @@ import :matrix;
 import :matrix_functions;
 import :transform;
 import :vector;
-import :vector_traits;
+import :vector_like;
 
 namespace aest::math::detail
 {
@@ -356,16 +356,12 @@ constexpr Vec3<T> project(const O& object,
                           const Mat4<T>& projection,
                           const V& viewport)
 {
-    Vec4<T> clip =
-        projection
-        * (model * Vec4<T>{element(object, 0), element(object, 1), element(object, 2), T{1}});
+    Vec4<T> clip = projection * (model * Vec4<T>{object[0], object[1], object[2], T{1}});
     clip /= clip.w;
 
     const T half = T{0.5};
-    return {(clip.x * half + half) * static_cast<T>(element(viewport, 2))
-                + static_cast<T>(element(viewport, 0)),
-            (clip.y * half + half) * static_cast<T>(element(viewport, 3))
-                + static_cast<T>(element(viewport, 1)),
+    return {(clip.x * half + half) * static_cast<T>(viewport[2]) + static_cast<T>(viewport[0]),
+            (clip.y * half + half) * static_cast<T>(viewport[3]) + static_cast<T>(viewport[1]),
             std::same_as<Depth, NegativeOneToOne> ? clip.z * half + half : clip.z};
 }
 
@@ -391,11 +387,9 @@ constexpr Vec3<T> un_project(const W& window,
                              const Mat4<T>& projection,
                              const V& viewport)
 {
-    const T x = (element(window, 0) - static_cast<T>(element(viewport, 0)))
-              / static_cast<T>(element(viewport, 2));
-    const T y = (element(window, 1) - static_cast<T>(element(viewport, 1)))
-              / static_cast<T>(element(viewport, 3));
-    const T z = element(window, 2);
+    const T x = (window[0] - static_cast<T>(viewport[0])) / static_cast<T>(viewport[2]);
+    const T y = (window[1] - static_cast<T>(viewport[1])) / static_cast<T>(viewport[3]);
+    const T z = window[2];
 
     Vector<T, 4> object =
         inverse(projection * model)
@@ -426,17 +420,17 @@ constexpr Matrix<ValueTypeOf<C>, 4, 4> pick_matrix(const C& center,
                                                    const V& viewport)
 {
     using T        = ValueTypeOf<C>;
-    const T width  = element(delta, 0);
-    const T height = element(delta, 1);
+    const T width  = delta[0];
+    const T height = delta[1];
     if (!(width > T{0} && height > T{0}))
         return Mat4<T>::identity();
 
-    const T viewportX      = static_cast<T>(element(viewport, 0));
-    const T viewportY      = static_cast<T>(element(viewport, 1));
-    const T viewportWidth  = static_cast<T>(element(viewport, 2));
-    const T viewportHeight = static_cast<T>(element(viewport, 3));
-    const Vec3<T> offset{(viewportWidth - T{2} * (element(center, 0) - viewportX)) / width,
-                         (viewportHeight - T{2} * (element(center, 1) - viewportY)) / height, T{0}};
+    const T viewportX      = static_cast<T>(viewport[0]);
+    const T viewportY      = static_cast<T>(viewport[1]);
+    const T viewportWidth  = static_cast<T>(viewport[2]);
+    const T viewportHeight = static_cast<T>(viewport[3]);
+    const Vec3<T> offset{(viewportWidth - T{2} * (center[0] - viewportX)) / width,
+                         (viewportHeight - T{2} * (center[1] - viewportY)) / height, T{0}};
     // Scale the region up to the viewport, then move it to the center
     return (scale(Vec3<T>{viewportWidth / width, viewportHeight / height, T{1}})
             | translate(offset))

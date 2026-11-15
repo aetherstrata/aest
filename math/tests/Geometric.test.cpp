@@ -23,12 +23,6 @@ using math::Vec4f;
 
 namespace
 {
-/** @brief A read-only vector type of another library, described through VectorTraits. */
-struct Float3
-{
-    float values[3]; ///< The components.
-};
-
 /**
  * @brief Whether math::length() accepts a value of type @p G.
  * @tparam G The argument type
@@ -59,48 +53,27 @@ template <typename V>
 concept HasLength2Member = requires(const V& vector) { vector.length2(); };
 } // namespace
 
-/** @brief Describes Float3 to aest.math. */
-template <>
-struct aest::math::VectorTraits<Float3>
-{
-    using ValueType                   = float; ///< The element type.
-    static constexpr std::size_t SIZE = 3;     ///< The number of components.
-
-    /**
-     * @brief Reads a component.
-     * @param[in] vector The vector
-     * @param[in] index The index of the component
-     * @return The component.
-     */
-    static constexpr float read(const Float3& vector, const std::size_t index)
-    {
-        return vector.values[index];
-    }
-};
-
 TEST_CASE("geometric functions take the types GLSL allows", "[math][geometric]")
 {
     STATIC_REQUIRE(!HasLength<float>);
     STATIC_REQUIRE(HasLength<Vec3d>);
-    STATIC_REQUIRE(HasLength<Float3>);
     STATIC_REQUIRE(!HasLength<Vec3<std::int32_t>>);
     STATIC_REQUIRE(!HasLength<Vec2<bool>>);
 
-    STATIC_REQUIRE(HasCross<Vec3f, Float3>);
+    STATIC_REQUIRE(HasCross<Vec3f, math::Swizzle<Vec4f, 0, 1, 2>>);
     STATIC_REQUIRE(HasCross<Vec3<std::int32_t>, Vec3<std::int32_t>>);
     STATIC_REQUIRE(!HasCross<Vec2f, Vec2f>);
     STATIC_REQUIRE(!HasCross<Vec3f, Vec3d>);
 
-    STATIC_REQUIRE(std::is_same_v<decltype(math::dot(Vec3f{}, Float3{})), float>);
-    STATIC_REQUIRE(std::is_same_v<decltype(math::normalize(Float3{})), Vec3f>);
-    STATIC_REQUIRE(std::is_same_v<decltype(math::cross(Float3{}, Float3{})), Vec3f>);
+    STATIC_REQUIRE(std::is_same_v<decltype(math::dot(Vec3f{}, Vec3f{})), float>);
+    STATIC_REQUIRE(std::is_same_v<decltype(math::normalize(Vec3f{})), Vec3f>);
+    STATIC_REQUIRE(std::is_same_v<decltype(math::cross(Vec3f{}, Vec3f{})), Vec3f>);
 }
 
 TEST_CASE("dot, cross and the squared lengths are constexpr", "[math][geometric]")
 {
     STATIC_REQUIRE(math::dot(Vec3f{1, 2, 3}, Vec3f{4, -5, 6}) == 12);
     STATIC_REQUIRE(math::dot(Vec3<std::int32_t>{1, 2, 3}, Vec3<std::int32_t>{1, 1, 1}) == 6);
-    STATIC_REQUIRE(math::dot(Float3{{1, 0, 0}}, Vec3f{5, 6, 7}) == 5);
 
     STATIC_REQUIRE(math::cross(Vec3f{1, 0, 0}, Vec3f{0, 1, 0}) == Vec3f{0, 0, 1});
     STATIC_REQUIRE(math::cross(Vec3f{0, 1, 0}, Vec3f{1, 0, 0}) == Vec3f{0, 0, -1});
@@ -150,16 +123,16 @@ TEST_CASE("face_forward, reflect and refract follow GLSL", "[math][geometric]")
     CHECK(math::refract(incident, Vec2f{0, 1}, 1.5F) == Vec2f{});
 }
 
-TEST_CASE("views and foreign types work in the geometric functions", "[math][geometric]")
+TEST_CASE("views work in the geometric functions", "[math][geometric]")
 {
     Vec4f point{3, 9, 4, 1};
     CHECK(math::length(math::swizzle<0, 2>(point)) == 5);
-    CHECK(math::dot(point.swizzle<0, 1, 2>(), Float3{{1, 0, 0}}) == 3);
-    CHECK(math::normalize(Float3{{0, 0, 2}}) == Vec3f{0, 0, 1});
+    CHECK(math::dot(point.swizzle<0, 1, 2>(), Vec3f{1, 0, 0}) == 3);
+    CHECK(math::normalize(point.swizzle<0, 2>()) == Vec2f{0.6F, 0.8F});
 
     // Found by argument-dependent lookup
     CHECK(length(point.swizzle<0, 2>()) == 5);
-    STATIC_REQUIRE(cross(Vec3f{1, 0, 0}, Float3{{0, 1, 0}}) == Vec3f{0, 0, 1});
+    CHECK(cross(Vec3f{1, 0, 0}, point.swizzle<0, 1, 2>()) == Vec3f{0, -4, 9});
 }
 
 TEST_CASE("vector members chain the free functions", "[math][vector_members]")

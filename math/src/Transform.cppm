@@ -20,7 +20,7 @@ import :geometric;
 import :matrix;
 import :matrix_functions;
 import :vector;
-import :vector_traits;
+import :vector_like;
 
 export namespace aest::math
 {
@@ -107,6 +107,13 @@ struct Point
 
     /** @brief The coordinates as a plain vector. @return The coordinates. */
     constexpr operator Vector<T, N>() const { return value; }
+
+    /**
+     * @brief Reads a coordinate, as the vector operations do.
+     * @param[in] index The index of the coordinate
+     * @return The coordinate.
+     */
+    constexpr const T& operator[](const std::size_t index) const { return value[index]; }
 };
 
 /**
@@ -123,6 +130,13 @@ struct Direction
 
     /** @brief The components as a plain vector. @return The components. */
     constexpr operator Vector<T, N>() const { return value; }
+
+    /**
+     * @brief Reads a component, as the vector operations do.
+     * @param[in] index The index of the component
+     * @return The component.
+     */
+    constexpr const T& operator[](const std::size_t index) const { return value[index]; }
 };
 
 /**
@@ -143,6 +157,13 @@ struct Normal
 
     /** @brief The components as a plain vector. @return The components. */
     constexpr operator Vector<T, N>() const { return value; }
+
+    /**
+     * @brief Reads a component, as the vector operations do.
+     * @param[in] index The index of the component
+     * @return The component.
+     */
+    constexpr const T& operator[](const std::size_t index) const { return value[index]; }
 };
 
 /**
@@ -184,76 +205,62 @@ constexpr Normal<ValueTypeOf<V>, SIZE_OF<V>> normal(const V& value)
     return {detail::componentwise<ValueTypeOf<V>>(std::identity{}, value)};
 }
 
-/**
- * @brief Describes aest::math::Point as vector-like, read-only.
- * @tparam T The element type
- * @tparam N The dimension
- */
-template <typename T, std::size_t N>
-struct VectorTraits<Point<T, N>>
-{
-    using ValueType                   = T; ///< The element type.
-    static constexpr std::size_t SIZE = N; ///< The number of components.
-
-    /**
-     * @brief Reads a coordinate.
-     * @param[in] point The point
-     * @param[in] index The index of the coordinate
-     * @return The coordinate.
-     */
-    static constexpr T read(const Point<T, N>& point, const std::size_t index)
-    {
-        return point.value[index];
-    }
-};
-
-/**
- * @brief Describes aest::math::Direction as vector-like, read-only.
- * @tparam T The element type
- * @tparam N The dimension
- */
-template <typename T, std::size_t N>
-struct VectorTraits<Direction<T, N>>
-{
-    using ValueType                   = T; ///< The element type.
-    static constexpr std::size_t SIZE = N; ///< The number of components.
-
-    /**
-     * @brief Reads a component.
-     * @param[in] direction The direction
-     * @param[in] index The index of the component
-     * @return The component.
-     */
-    static constexpr T read(const Direction<T, N>& direction, const std::size_t index)
-    {
-        return direction.value[index];
-    }
-};
-
-/**
- * @brief Describes aest::math::Normal as vector-like, read-only.
- * @tparam T The element type
- * @tparam N The dimension
- */
-template <typename T, std::size_t N>
-struct VectorTraits<Normal<T, N>>
-{
-    using ValueType                   = T; ///< The element type.
-    static constexpr std::size_t SIZE = N; ///< The number of components.
-
-    /**
-     * @brief Reads a component.
-     * @param[in] normal The normal
-     * @param[in] index The index of the component
-     * @return The component.
-     */
-    static constexpr T read(const Normal<T, N>& normal, const std::size_t index)
-    {
-        return normal.value[index];
-    }
-};
 /// @}
+} // namespace aest::math
 
+namespace aest::math::detail
+{
+/**
+ * @brief The element type and size of aest::math::Point, which reads as a
+ *        vector.
+ * @tparam T The element type
+ * @tparam N The dimension
+ */
+template <typename T, std::size_t N>
+struct VectorShape<Point<T, N>>
+{
+    /** @brief The element type. */
+    using ValueType = T;
+
+    /** @brief The number of coordinates. */
+    static constexpr std::size_t SIZE = N;
+};
+
+/**
+ * @brief The element type and size of aest::math::Direction, which reads
+ *        as a vector.
+ * @tparam T The element type
+ * @tparam N The dimension
+ */
+template <typename T, std::size_t N>
+struct VectorShape<Direction<T, N>>
+{
+    /** @brief The element type. */
+    using ValueType = T;
+
+    /** @brief The number of components. */
+    static constexpr std::size_t SIZE = N;
+};
+
+/**
+ * @brief The element type and size of aest::math::Normal, which reads as
+ *        a vector.
+ * @tparam T The element type
+ * @tparam N The dimension
+ */
+template <typename T, std::size_t N>
+struct VectorShape<Normal<T, N>>
+{
+    /** @brief The element type. */
+    using ValueType = T;
+
+    /** @brief The number of components. */
+    static constexpr std::size_t SIZE = N;
+};
+} // namespace aest::math::detail
+
+export namespace aest::math
+{
 /// @name Transform stages
 /// @{
 
@@ -823,15 +830,15 @@ constexpr Affine<ValueTypeOf<P>, 3> shear(const P& point,
                                           const Z& lambdaZ)
 {
     using T    = ValueTypeOf<P>;
-    const T xy = element(lambdaX, 0);
-    const T xz = element(lambdaX, 1);
-    const T yx = element(lambdaY, 0);
-    const T yz = element(lambdaY, 1);
-    const T zx = element(lambdaZ, 0);
-    const T zy = element(lambdaZ, 1);
-    const T px = element(point, 0);
-    const T py = element(point, 1);
-    const T pz = element(point, 2);
+    const T xy = lambdaX[0];
+    const T xz = lambdaX[1];
+    const T yx = lambdaY[0];
+    const T yz = lambdaY[1];
+    const T zx = lambdaZ[0];
+    const T zy = lambdaZ[1];
+    const T px = point[0];
+    const T py = point[1];
+    const T pz = point[2];
 
     return {Mat3<T>::from_rows({T{1}, xy, xz}, {yx, T{1}, yz}, {zx, zy, T{1}}),
             Vec3<T>{static_cast<T>(-(xy * py + xz * pz)), static_cast<T>(-(yx * px + yz * pz)),

@@ -14,7 +14,7 @@ export module aest.math:epsilon;
 import std;
 import :common;
 import :vector;
-import :vector_traits;
+import :vector_like;
 
 namespace aest::math
 {

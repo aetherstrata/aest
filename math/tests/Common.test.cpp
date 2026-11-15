@@ -21,12 +21,6 @@ using math::Vec4f;
 
 namespace
 {
-/** @brief A read-only vector type of another library, described through VectorTraits. */
-struct Double2
-{
-    double values[2]; ///< The components.
-};
-
 /**
  * @brief Whether math::floor() accepts a value of type @p G.
  * @tparam G The argument type
@@ -53,36 +47,18 @@ constexpr float NAN_F      = std::numeric_limits<float>::quiet_NaN(); ///< A NaN
 constexpr float INFINITY_F = std::numeric_limits<float>::infinity();  ///< Positive infinity.
 } // namespace
 
-/** @brief Describes Double2 to aest.math. */
-template <>
-struct aest::math::VectorTraits<Double2>
-{
-    using ValueType                   = double; ///< The element type.
-    static constexpr std::size_t SIZE = 2;      ///< The number of components.
-
-    /**
-     * @brief Reads a component.
-     * @param[in] vector The vector
-     * @param[in] index The index of the component
-     * @return The component.
-     */
-    static constexpr double read(const Double2& vector, const std::size_t index)
-    {
-        return vector.values[index];
-    }
-};
-
 TEST_CASE("the functions take scalars and vectors alike", "[math][common]")
 {
     STATIC_REQUIRE(HasFloor<float>);
     STATIC_REQUIRE(HasFloor<Vec3d>);
-    STATIC_REQUIRE(HasFloor<Double2>);
+    STATIC_REQUIRE(HasFloor<math::Swizzle<Vec3d, 0, 1>>);
     STATIC_REQUIRE(HasAbs<Vec3<std::uint32_t>>);
     STATIC_REQUIRE(!HasAbs<bool>);
     STATIC_REQUIRE(!HasAbs<math::Mat2<>>);
 
-    // A vector result is always a Vector, whatever the vector-like argument
-    STATIC_REQUIRE(std::is_same_v<decltype(math::floor(Double2{})), math::Vec2d>);
+    // A vector result is always a Vector, also for a view
+    STATIC_REQUIRE(std::is_same_v<decltype(math::floor(std::declval<math::Swizzle<Vec3d, 0, 1>>())),
+                                  math::Vec2d>);
     STATIC_REQUIRE(std::is_same_v<decltype(math::isnan(1.F)), bool>);
     STATIC_REQUIRE(std::is_same_v<decltype(math::float_bits_to_int(Vec4f{})), Vec4<std::int32_t>>);
 
@@ -115,9 +91,8 @@ TEST_CASE("abs and sign work on every arithmetic type", "[math][common]")
     STATIC_REQUIRE(math::sign(Vec2<std::uint32_t>{0, 5}) == Vec2<std::uint32_t>{0, 1});
     STATIC_REQUIRE(math::sign(NAN_F) == 0);
 
-    // Found by argument-dependent lookup on vectors, foreign types included
+    // Found by argument-dependent lookup on vectors
     STATIC_REQUIRE(abs(Vec2f{-1, 1}) == Vec2f{1, 1});
-    STATIC_REQUIRE(math::abs(Double2{{-1.5, 2}}) == math::Vec2d{1.5, 2});
 }
 
 TEST_CASE("rounding functions round as GLSL does", "[math][common]")
@@ -158,10 +133,10 @@ TEST_CASE("min, max and clamp take scalars or vectors", "[math][common]")
     STATIC_REQUIRE(math::clamp(Vec3f{-1, 0.5F, 2}, Vec3f{0, 0.75F, 0}, 1.F) == Vec3f{0, 0.75F, 1});
     STATIC_REQUIRE(math::clamp(Vec2<std::uint32_t>{1, 9}, 2U, 8U) == Vec2<std::uint32_t>{2, 8});
 
-    // Views and foreign types mix with vectors
+    // Views mix with vectors
     Vec4f vector{-2, 3, 0.5F, 9};
     CHECK(clamp(vector.swizzle<1, 0>(), 0, 1) == Vec2f{1, 0});
-    CHECK(math::max(Double2{{1, 4}}, math::Vec2d{3, 2}) == math::Vec2d{3, 4});
+    CHECK(math::max(vector.swizzle<0, 3>(), Vec2f{3, 2}) == Vec2f{3, 9});
 }
 
 TEST_CASE("mix, step and smoothstep interpolate", "[math][common]")

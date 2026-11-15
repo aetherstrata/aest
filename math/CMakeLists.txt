@@ -15,7 +15,7 @@ aest_add_library(math
         src/Trigonometric.cppm
         src/Vector.cppm
         src/VectorMembers.cppm
-        src/VectorTraits.cppm
+        src/VectorLike.cppm
 )
 
 add_subdirectory(tests)

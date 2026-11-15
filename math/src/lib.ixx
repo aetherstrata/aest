@@ -6,7 +6,7 @@
  */
 export module aest.math;
 
-export import :vector_traits;
+export import :vector_like;
 export import :swizzle;
 export import :vector_members;
 export import :vector;

@@ -14,7 +14,7 @@ import :epsilon;
 import :matrix;
 import :relational;
 import :vector;
-import :vector_traits;
+import :vector_like;
 
 namespace aest::math
 {
@@ -124,7 +124,7 @@ constexpr Matrix<ValueTypeOf<V>, SIZE_OF<V>, SIZE_OF<V>> diagonal(const V& vecto
 {
     Matrix<ValueTypeOf<V>, SIZE_OF<V>, SIZE_OF<V>> result;
     for (std::size_t index = 0; index < SIZE_OF<V>; ++index)
-        result(index, index) = element(vector, index);
+        result(index, index) = vector[index];
     return result;
 }
 
@@ -307,7 +307,7 @@ constexpr Matrix<ValueTypeOf<C>, SIZE_OF<C>, SIZE_OF<R>> outer_product(const C& 
     Matrix<T, SIZE_OF<C>, SIZE_OF<R>> result;
     for (std::size_t j = 0; j < SIZE_OF<R>; ++j)
         for (std::size_t i = 0; i < SIZE_OF<C>; ++i)
-            result(i, j) = static_cast<T>(element(column, i) * element(row, j));
+            result(i, j) = static_cast<T>(column[i] * row[j]);
     return result;
 }
 
@@ -372,7 +372,7 @@ constexpr Matrix<T, Rows, Columns> row(const Matrix<T, Rows, Columns>& matrix,
 {
     Matrix<T, Rows, Columns> result = matrix;
     for (std::size_t column = 0; column < Columns; ++column)
-        result(index, column) = element(values, column);
+        result(index, column) = values[column];
     return result;
 }
 
@@ -412,7 +412,7 @@ constexpr Matrix<T, Rows, Columns> column(const Matrix<T, Rows, Columns>& matrix
 {
     Matrix<T, Rows, Columns> result = matrix;
     for (std::size_t row = 0; row < Rows; ++row)
-        result(row, index) = element(values, row);
+        result(row, index) = values[row];
     return result;
 }
 /// @}

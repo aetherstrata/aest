@@ -9,7 +9,7 @@ export module aest.math:matrix;
 
 import std;
 import :vector;
-import :vector_traits;
+import :vector_like;
 
 export namespace aest::math
 {
@@ -541,7 +541,7 @@ constexpr Vector<T, Rows> operator*(const Matrix<T, Rows, Columns>& matrix, cons
 {
     Vector<T, Rows> product;
     for (std::size_t column = 0; column < Columns; ++column)
-        product += matrix[column] * element(vector, column);
+        product += matrix[column] * vector[column];
     return product;
 }
 
@@ -562,7 +562,7 @@ constexpr Vector<T, Columns> operator*(const V& vector, const Matrix<T, Rows, Co
     Vector<T, Columns> product;
     for (std::size_t column = 0; column < Columns; ++column)
         for (std::size_t row = 0; row < Rows; ++row)
-            product[column] += element(vector, row) * matrix(row, column);
+            product[column] += vector[row] * matrix(row, column);
     return product;
 }
 

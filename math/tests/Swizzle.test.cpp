@@ -2,7 +2,7 @@
  * @copyright Copyright (c) 2026 Davide Pierotti, MIT License (see LICENSE.md)
  * @author Davide Pierotti
  * @file Swizzle.test.cpp
- * @brief Unit tests for `aest.math:swizzle` and `aest.math:vector_traits`.
+ * @brief Unit tests for `aest.math:swizzle` and `aest.math:vector_like`.
  */
 
 #include <catch2/catch_test_macros.hpp>
@@ -23,19 +23,6 @@ using aest::math::letters::W;
 using aest::math::letters::X;
 using aest::math::letters::Y;
 using aest::math::letters::Z;
-
-/** @brief A read-only vector type of another library, described through VectorTraits. */
-struct Float3
-{
-    std::array<float, 3> values; ///< The components.
-};
-
-/** @brief A writable vector type of another library, described through VectorTraits. */
-struct Int2
-{
-    std::int32_t first;  ///< The first component.
-    std::int32_t second; ///< The second component.
-};
 
 /**
  * @brief Swizzles a vector in generic code, where a member template would
@@ -80,55 +67,6 @@ constexpr Vec4f make_vector()
     return Vec4f{1, 2, 3, 4};
 }
 } // namespace
-
-/** @brief Describes Float3 to aest.math. */
-template <>
-struct aest::math::VectorTraits<Float3>
-{
-    using ValueType                   = float; ///< The element type.
-    static constexpr std::size_t SIZE = 3;     ///< The number of components.
-
-    /**
-     * @brief Reads a component.
-     * @param[in] vector The vector
-     * @param[in] index The index of the component
-     * @return The component.
-     */
-    static constexpr float read(const Float3& vector, const std::size_t index)
-    {
-        return vector.values[index];
-    }
-};
-
-/** @brief Describes Int2 to aest.math, writable. */
-template <>
-struct aest::math::VectorTraits<Int2>
-{
-    using ValueType                   = std::int32_t; ///< The element type.
-    static constexpr std::size_t SIZE = 2;            ///< The number of components.
-
-    /**
-     * @brief Reads a component.
-     * @param[in] vector The vector
-     * @param[in] index The index of the component
-     * @return The component.
-     */
-    static constexpr std::int32_t read(const Int2& vector, const std::size_t index)
-    {
-        return index == 0 ? vector.first : vector.second;
-    }
-
-    /**
-     * @brief Accesses a component.
-     * @param[in] vector The vector
-     * @param[in] index The index of the component
-     * @return The component.
-     */
-    static constexpr std::int32_t& write(Int2& vector, const std::size_t index)
-    {
-        return index == 0 ? vector.first : vector.second;
-    }
-};
 
 TEST_CASE("swizzles of const vectors read copies in any order", "[math][swizzle]")
 {
@@ -286,32 +224,21 @@ TEST_CASE("swizzles leave vectors tightly packed", "[math][swizzle]")
     STATIC_REQUIRE(std::is_trivially_copyable_v<Vec3f>);
 }
 
-TEST_CASE("types described by VectorTraits take part in operations", "[math][vector_traits]")
+TEST_CASE("only vectors, their views and the transform marks are vector-like",
+          "[math][vector_like]")
 {
     using aest::math::VectorLike;
-    using aest::math::WritableVectorLike;
-    STATIC_REQUIRE(VectorLike<Float3>);
+    Vec3f vector{1, 2, 3};
     STATIC_REQUIRE(VectorLike<Vec3f>);
+    STATIC_REQUIRE(VectorLike<const Vec3f&>);
+    STATIC_REQUIRE(VectorLike<decltype(vector.swizzle<X, Y>())>);
     STATIC_REQUIRE(!VectorLike<float>);
     STATIC_REQUIRE(!VectorLike<Mat2<>>);
-    STATIC_REQUIRE(WritableVectorLike<Vec3f>);
-    STATIC_REQUIRE(WritableVectorLike<Int2>);
-    STATIC_REQUIRE(!WritableVectorLike<Float3>);
-    STATIC_REQUIRE(!WritableVectorLike<const Vec3f>);
+    STATIC_REQUIRE(!VectorLike<std::array<float, 3>>);
+    STATIC_REQUIRE(VectorLike<aest::math::Point<float, 3>>);
 
-    constexpr Float3 foreign{{1, 2, 3}};
-    STATIC_REQUIRE(Vec3f{1, 1, 1} + foreign == Vec3f{2, 3, 4});
-    STATIC_REQUIRE(foreign == Vec3f{1, 2, 3});
-    STATIC_REQUIRE(aest::math::Mat3f{2} * foreign == Vec3f{2, 4, 6});
-    STATIC_REQUIRE(aest::math::swizzle<Z, X>(foreign) == Vec2f{3, 1});
-
-    Vec3f vector{};
-    vector += foreign;
-    CHECK(vector == Vec3f{1, 2, 3});
-
-    // A writable foreign type is written through a view
-    Int2 pair{1, 2};
-    aest::math::swizzle<Y, X>(pair) = Vec2<std::int32_t>{5, 6};
-    CHECK(pair.first == 6);
-    CHECK(pair.second == 5);
+    // A view of a view reads a copy
+    auto view = vector.swizzle<Z, Y, X>();
+    STATIC_REQUIRE(std::is_same_v<decltype(aest::math::swizzle<X, Y>(view)), Vec2f>);
+    CHECK(aest::math::swizzle<X, Y>(view) == Vec2f{3, 2});
 }

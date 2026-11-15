@@ -10,7 +10,7 @@ export module aest.math:vector_members;
 
 import std;
 import :swizzle;
-import :vector_traits;
+import :vector_like;
 
 namespace aest::math::detail
 {
@@ -34,8 +34,7 @@ export namespace aest::math
  * @brief The member functions of aest::math::Vector beyond swizzle(), for
  *        chaining: `v.normalize()` is `normalize(v)`.
  *
- * Foreign vector-like types and swizzle views have no members: call the
- * free functions on them, `length(swizzle<0, 1>(v))`.
+ * Swizzle views have no members: call the free functions on them, `length(swizzle<0, 1>(v))`.
  *
  * It derives from aest::math::SwizzleBase rather than sitting beside it,
  * so that a vector has a single empty base and stays as small as its

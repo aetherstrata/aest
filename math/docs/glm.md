@@ -37,8 +37,7 @@ the element type, so `Vec3f{} * 2` works with an `int`. Integer vectors
 have the bitwise operators; `bool` vectors have `&&` and `||`, which
 evaluate both sides.
 
-Unlike GLM, every operation also accepts swizzle views and any type
-described by aest::math::VectorTraits, as Boost.QVM does.
+Unlike GLM, every operation also accepts swizzle views.
 
 ## Functions
 

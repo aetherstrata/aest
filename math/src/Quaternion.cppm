@@ -20,7 +20,7 @@ import :matrix;
 import :matrix_functions;
 import :transform;
 import :vector;
-import :vector_traits;
+import :vector_like;
 
 export namespace aest::math
 {

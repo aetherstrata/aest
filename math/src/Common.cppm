@@ -9,7 +9,7 @@ export module aest.math:common;
 
 import std;
 import :vector;
-import :vector_traits;
+import :vector_like;
 
 // Internal to the module: what the common, epsilon and relational functions
 // accept, after GLSL's genType, and the vector-only arguments of the others.
@@ -319,7 +319,7 @@ inline GenTypeOf<G> modf(const G& x, GenTypeOf<G>& whole)
     {
         GenTypeOf<G> fraction;
         for (std::size_t index = 0; index < SIZE_OF<G>; ++index)
-            fraction[index] = std::modf(element(x, index), &whole[index]);
+            fraction[index] = std::modf(x[index], &whole[index]);
         return fraction;
     }
     else
@@ -609,7 +609,7 @@ inline GenTypeOf<G> frexp(const G& x, GenTypeOf<G, std::int32_t>& exponent)
     {
         GenTypeOf<G> significand;
         for (std::size_t index = 0; index < SIZE_OF<G>; ++index)
-            significand[index] = std::frexp(element(x, index), &exponent[index]);
+            significand[index] = std::frexp(x[index], &exponent[index]);
         return significand;
     }
     else

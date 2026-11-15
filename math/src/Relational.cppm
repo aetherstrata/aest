@@ -16,7 +16,7 @@ import std;
 import :common;
 import :epsilon;
 import :vector;
-import :vector_traits;
+import :vector_like;
 
 export namespace aest::math
 {
@@ -222,7 +222,7 @@ template <VectorLike V>
 constexpr bool any(const V& vector)
 {
     for (std::size_t index = 0; index < SIZE_OF<V>; ++index)
-        if (element(vector, index))
+        if (vector[index])
             return true;
     return false;
 }
@@ -238,7 +238,7 @@ template <VectorLike V>
 constexpr bool all(const V& vector)
 {
     for (std::size_t index = 0; index < SIZE_OF<V>; ++index)
-        if (!element(vector, index))
+        if (!vector[index])
             return false;
     return true;
 }

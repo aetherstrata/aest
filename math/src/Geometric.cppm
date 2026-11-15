@@ -14,7 +14,7 @@ import std;
 import :common;
 import :vector;
 import :vector_members;
-import :vector_traits;
+import :vector_like;
 
 export namespace aest::math
 {
@@ -35,8 +35,7 @@ constexpr ValueTypeOf<V> dot(const V& x, const Y& y)
     // halves add independently, and the results match GLM's
     std::array<T, 2> halves{};
     for (std::size_t index = 0; index < SIZE_OF<V>; ++index)
-        halves[index / 2] =
-            static_cast<T>(halves[index / 2] + element(x, index) * element(y, index));
+        halves[index / 2] = static_cast<T>(halves[index / 2] + x[index] * y[index]);
     return static_cast<T>(halves[0] + halves[1]);
 }
 
@@ -54,9 +53,8 @@ template <VectorLike L, VectorLike R>
 constexpr VectorOf<L> cross(const L& x, const R& y)
 {
     using T = ValueTypeOf<L>;
-    return {static_cast<T>(element(x, 1) * element(y, 2) - element(y, 1) * element(x, 2)),
-            static_cast<T>(element(x, 2) * element(y, 0) - element(y, 2) * element(x, 0)),
-            static_cast<T>(element(x, 0) * element(y, 1) - element(y, 0) * element(x, 1))};
+    return {static_cast<T>(x[1] * y[2] - y[1] * x[2]), static_cast<T>(x[2] * y[0] - y[2] * x[0]),
+            static_cast<T>(x[0] * y[1] - y[0] * x[1])};
 }
 
 /**
