@@ -319,6 +319,47 @@ aest::math::AffineStage describes.
 The tags that choose the conventions of the projections live here too, and
 look_at() builds the view matrix of a camera at `eye` looking at `center`.
 
+## Quaternions
+
+aest::math::Quaternion `<T>` is `w + xi + yj + zk`; a unit one is a
+rotation. `Quatf` and `Quatd` fix the element type, and `Quat<T>` defaults
+it to `float`. Like vectors and matrices it starts at zero, and
+`Quatf::identity()` is the rotation that does nothing. The constructor takes
+`w` first, as the notation writes it; the members are stored `x, y, z, w`,
+as in GLM and glTF, so a quaternion copies to a GPU buffer as a `vec4`.
+
+```cpp
+using namespace aest::math; // radians() takes a scalar, which brings no namespace
+
+const Quatf swing = angle_axis(radians(90.f), Vec3f{0, 1, 0});
+const Quatf tilt  = angle_axis(radians(-30.f), Vec3f{1, 0, 0});
+const Quatf both  = tilt | swing;                      // tilt, then swing: still a quaternion
+const Vec3f moved = point(p) | translate(t) | both;   // a rotation stage in any chain
+const Vec3f turned = both * v;                        // or rotate a vector directly
+const Quatf middle = slerp(Quatf::identity(), both, 0.5f);
+```
+
+A quaternion is a transform stage, so it rotates points, directions and
+normals in a pipeline, folds into `.matrix()`, and inverts with inverse().
+The product `a * b` applies `b` first; the pipe `a | b` applies `a` first
+and gives the quaternion `b * a`. `q * v` rotates a vector too.
+
+| Function | Does | `constexpr` |
+|----------|------|-------------|
+| `*`, `+`, `-`, `/`, `==` | Hamilton product, coefficient-wise sum, difference and scaling, exact comparison | Yes |
+| dot(), length2(), conjugate(), inverse() | As for vectors; inverse() is `conjugate() / length2()` | Yes |
+| length(), normalize() | normalize() of zero gives the identity, as in GLM | No |
+| `.basis()`, `.matrix()` | The 3x3 rotation matrix; the 4x4 one | Yes |
+| `Quatf::from_matrix(m)`, `Quatf::from_euler(angles)` | From a rotation matrix; from pitch, yaw and roll | No |
+| angle_axis(), look_rotation() | About an axis of any length; turning the forward axis to a direction | No |
+| angle(), axis(), euler_angles(), pitch(), yaw(), roll() | Take a rotation apart | No |
+| slerp(), nlerp() | Interpolate along the shorter arc; slerp() also takes a spin count | No |
+| equal(), not_equal() | Compare coefficient by coefficient, exactly or within a tolerance | Yes |
+
+slerp() turns at constant speed; nlerp() is cheaper, as smooth, and lands
+on the same ends and middle, but moves faster around the middle.
+`examples/orbit.cpp` orbits a camera with slerp().
+
 ## Projections
 
 The projections take the conventions of view and clip space as template

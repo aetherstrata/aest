@@ -83,6 +83,16 @@ described by aest::math::VectorTraits, as Boost.QVM does.
 | `glm::perspectiveRH`, `glm::perspectiveZO` ... | Name the convention GLM takes from its macros: `perspective<RightHanded, NegativeOneToOne>()` for GLM's defaults |
 | `glm::projectZO`, `glm::unProjectNO`, `glm::pickMatrix` | `project<ZeroToOne>()`, `un_project<NegativeOneToOne>()`, aest::math::pick_matrix() |
 | - | aest::math::ReversedZ: depth 1 to 0, for every projection |
+| `glm::quat`, `glm::dquat` | `Quatf` or `Quat<>`, `Quatd`: the same layout, `x, y, z, w` |
+| `glm::quat q;`, `glm::quat(1, 0, 0, 0)` | `Quatf q;` is zero; `Quatf::identity()`, or `Quatf{1, 0, 0, 0}` with `w` first as in GLM |
+| `q * v` | `q * v`, or `point(v) \| q` in a pipeline |
+| `q1 * q2` | `q1 * q2`, or `q2 \| q1`: the pipe applies its left side first |
+| `glm::angleAxis(angle, axis)` | aest::math::angle_axis(): the axis needs no normalizing |
+| `glm::quatLookAt`, `glm::quatLookAtRH`, `glm::quatLookAtLH` | aest::math::look_rotation(), `look_rotation<LeftHanded>()` |
+| `glm::quat(eulerAngles)`, `glm::eulerAngles` | `Quatf::from_euler(angles)`, aest::math::euler_angles() |
+| `glm::quat_cast(m)`, `glm::mat3_cast(q)`, `glm::mat4_cast(q)` | `Quatf::from_matrix(m)`, `q.basis()`, `q.matrix()` |
+| `glm::slerp` | aest::math::slerp(), with or without a spin count |
+| `glm::mix`, `glm::lerp` (quaternions) | aest::math::nlerp(): normalized and along the shorter arc; GLM's `mix` takes the longer one when the dot product is negative |
 
 ## Conventions
 

@@ -21,6 +21,7 @@
 #include <glm/gtc/epsilon.hpp>
 #include <glm/gtc/matrix_access.hpp>
 #include <glm/gtc/matrix_inverse.hpp>
+#include <glm/gtc/quaternion.hpp>
 #include <glm/gtc/type_ptr.hpp>
 #include <glm/gtx/matrix_transform_2d.hpp>
 
@@ -695,4 +696,89 @@ TEST_CASE("project, unProject and pickMatrix match GLM", "[math][glm]")
 
     check_near(math::pick_matrix(math::Vec2f{200, 100}, math::Vec2f{20, 10}, viewport),
                glm::pickMatrix(glm::vec2{200, 100}, glm::vec2{20, 10}, glmViewport), 1e-5F);
+}
+
+namespace
+{
+/**
+ * @brief Draws a random unit quaternion for aest and GLM.
+ * @param[in,out] generator The random generator
+ * @param[out] reference The same quaternion for GLM
+ * @return The quaternion for aest.
+ */
+math::Quatf draw_rotation(std::mt19937& generator, glm::quat& reference)
+{
+    std::uniform_real_distribution<float> distribution(-1, 1);
+    const glm::vec4 raw{distribution(generator), distribution(generator), distribution(generator),
+                        distribution(generator)};
+    const glm::vec4 unit = glm::normalize(raw);
+    reference            = glm::quat::wxyz(unit.w, unit.x, unit.y, unit.z);
+    return math::Quatf{unit.w, unit.x, unit.y, unit.z};
+}
+
+/**
+ * @brief Checks an aest quaternion against a GLM one, coefficient by coefficient.
+ * @param[in] value The aest quaternion
+ * @param[in] reference The GLM quaternion
+ * @param[in] tolerance The largest relative difference allowed, absolute near 0
+ */
+void check_near(const math::Quatf& value, const glm::quat& reference, const float tolerance)
+{
+    check_near(math::Vec4f{value.x, value.y, value.z, value.w},
+               glm::vec4{reference.x, reference.y, reference.z, reference.w}, tolerance);
+}
+} // namespace
+
+TEST_CASE("quaternions match GLM", "[math][glm]")
+{
+    const math::Quatf q{4, 1, 2, 3};
+    const glm::quat reference = glm::quat::wxyz(4, 1, 2, 3);
+    CHECK(same_bytes(q, reference));
+
+    std::mt19937 generator(1234);
+    for (std::int32_t trial = 0; trial < 100; ++trial)
+    {
+        glm::quat ga;
+        glm::quat gb;
+        const math::Quatf a = draw_rotation(generator, ga);
+        const math::Quatf b = draw_rotation(generator, gb);
+        glm::vec4 v;
+        const math::Vec4f vv = draw(generator, -3, 3, v);
+        const math::Vec3f v3{vv};
+        const glm::vec3 g3{v};
+
+        check_near(a * b, ga * gb, 1e-5F);
+        check_near(math::Vec4f{a * v3, 0}, glm::vec4{ga * g3, 0}, 1e-5F);
+        check_near(math::Vec4f{math::point(v3) | a, 0}, glm::vec4{ga * g3, 0}, 1e-5F);
+        check_near(math::Mat4f{a.basis()}, glm::mat4{glm::mat3_cast(ga)}, 1e-5F);
+        check_near(a.matrix(), glm::mat4_cast(ga), 1e-5F);
+        check_near(math::Quatf::from_matrix(a.basis()), glm::quat_cast(glm::mat3_cast(ga)), 1e-5F);
+        check_near(math::inverse(a), glm::inverse(ga), 1e-5F);
+        check_near(math::conjugate(a), glm::conjugate(ga), 0);
+        check_near(math::normalize(a * 3.F), glm::normalize(ga * 3.F), 1e-6F);
+        CHECK_THAT(math::dot(a, b), WithinRel(glm::dot(ga, gb), 1e-5F) || WithinAbs(0, 1e-6F));
+        CHECK_THAT(math::length(a * 2.F), WithinRel(glm::length(ga * 2.F), 1e-6F));
+        CHECK_THAT(math::angle(a), WithinRel(glm::angle(ga), 1e-4F) || WithinAbs(0, 1e-4F));
+        check_near(math::Vec4f{math::axis(a), 0}, glm::vec4{glm::axis(ga), 0}, 1e-4F);
+
+        const float t = (vv.w + 3) / 6;
+        check_near(math::slerp(a, b, t), glm::slerp(ga, gb, t), 1e-4F);
+        check_near(math::slerp(a, b, t, 2), glm::slerp(ga, gb, t, 2), 1e-4F);
+
+        // GLM's angleAxis wants a unit axis; aest normalizes it
+        const glm::vec3 unitAxis = glm::normalize(g3);
+        check_near(math::angle_axis(vv.w, v3), glm::angleAxis(v.w, unitAxis), 1e-5F);
+
+        const math::Vec3f euler{vv.x * 0.4F, vv.y * 0.4F, vv.z * 0.4F};
+        const glm::vec3 glmEuler{v.x * 0.4F, v.y * 0.4F, v.z * 0.4F};
+        check_near(math::Quatf::from_euler(euler), glm::quat{glmEuler}, 1e-5F);
+        check_near(math::Vec4f{math::euler_angles(a), 0}, glm::vec4{glm::eulerAngles(ga), 0},
+                   1e-4F);
+
+        const math::Vec3f look = math::normalize(v3);
+        check_near(math::look_rotation(look, math::Vec3f{0, 1, 0}),
+                   glm::quatLookAtRH(unitAxis, glm::vec3{0, 1, 0}), 1e-4F);
+        check_near(math::look_rotation<math::LeftHanded>(look, math::Vec3f{0, 1, 0}),
+                   glm::quatLookAtLH(unitAxis, glm::vec3{0, 1, 0}), 1e-4F);
+    }
 }

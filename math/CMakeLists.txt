@@ -8,6 +8,7 @@ aest_add_library(math
         src/Geometric.cppm
         src/Matrix.cppm
         src/MatrixFunctions.cppm
+        src/Quaternion.cppm
         src/Relational.cppm
         src/Swizzle.cppm
         src/Transform.cppm
@@ -20,4 +21,4 @@ aest_add_library(math
 add_subdirectory(tests)
 add_subdirectory(benchmarks)
 
-aest_add_examples(math SOURCES examples/basic.cpp examples/camera.cpp)
+aest_add_examples(math SOURCES examples/basic.cpp examples/camera.cpp examples/orbit.cpp)

@@ -21,3 +21,4 @@ export import :epsilon;
 export import :relational;
 export import :transform;
 export import :clip_space;
+export import :quaternion;

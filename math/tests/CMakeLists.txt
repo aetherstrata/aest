@@ -8,6 +8,7 @@ aest_add_tests(math
         Glm.test.cpp
         Matrix.test.cpp
         MatrixFunctions.test.cpp
+        Quaternion.test.cpp
         Relational.test.cpp
         Swizzle.test.cpp
         Transform.test.cpp
