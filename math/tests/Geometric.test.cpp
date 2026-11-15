@@ -173,7 +173,8 @@ TEST_CASE("vector members chain the free functions", "[math][vector_members]")
     STATIC_REQUIRE(Vec3<std::int32_t>{1, 2, 2}.length2() == 9);
     CHECK(Vec2f{3, 4}.length() == 5);
     CHECK(Vec2f{3, 4}.normalize() == Vec2f{0.6F, 0.8F});
-    CHECK(Vec2f{0, 7}.normalize().map([](const float component) {
+    CHECK(Vec2f{0, 7}.normalize().map([](const float component)
+    {
         return component * 2;
     }) == Vec2f{0, 2});
 

@@ -67,8 +67,9 @@ struct Minors4
      */
     explicit constexpr Minors4(const Matrix<T, 4, 4>& m)
     {
-        const auto minor = [&m](const std::size_t row, const std::size_t first,
-                                const std::size_t second) {
+        const auto minor =
+            [&m](const std::size_t row, const std::size_t first, const std::size_t second)
+        {
             return static_cast<T>(m(row, first) * m(row + 1, second)
                                   - m(row, second) * m(row + 1, first));
         };
@@ -224,7 +225,8 @@ constexpr Matrix<T, 4, 4> inverse(const Matrix<T, 4, 4>& matrix)
     const auto& c = minors.bottom;
     const T scale = T{1} / minors.determinant();
 
-    const auto m = [&matrix](const std::size_t row, const std::size_t column) {
+    const auto m = [&matrix](const std::size_t row, const std::size_t column)
+    {
         return matrix(row, column);
     };
     return Matrix<T, 4, 4>::from_rows({(m(1, 1) * c[5] - m(1, 2) * c[4] + m(1, 3) * c[3]) * scale,

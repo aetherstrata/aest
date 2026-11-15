@@ -316,7 +316,8 @@ template <Arithmetic T, std::size_t Rows, std::size_t Columns>
 constexpr Matrix<T, Rows, Columns> operator+(const Matrix<T, Rows, Columns>& lhs,
                                              const Matrix<T, Rows, Columns>& rhs)
 {
-    return detail::zip_columns(lhs, rhs, [](const auto& a, const auto& b) {
+    return detail::zip_columns(lhs, rhs, [](const auto& a, const auto& b)
+    {
         return a + b;
     });
 }
@@ -334,7 +335,8 @@ template <Arithmetic T, std::size_t Rows, std::size_t Columns>
 constexpr Matrix<T, Rows, Columns> operator-(const Matrix<T, Rows, Columns>& lhs,
                                              const Matrix<T, Rows, Columns>& rhs)
 {
-    return detail::zip_columns(lhs, rhs, [](const auto& a, const auto& b) {
+    return detail::zip_columns(lhs, rhs, [](const auto& a, const auto& b)
+    {
         return a - b;
     });
 }
@@ -352,7 +354,8 @@ template <Arithmetic T, std::size_t Rows, std::size_t Columns>
 constexpr Matrix<T, Rows, Columns> operator+(const Matrix<T, Rows, Columns>& lhs,
                                              const std::type_identity_t<T> rhs)
 {
-    return detail::map_columns(lhs, [rhs](const auto& column) {
+    return detail::map_columns(lhs, [rhs](const auto& column)
+    {
         return column + rhs;
     });
 }
@@ -370,7 +373,8 @@ template <Arithmetic T, std::size_t Rows, std::size_t Columns>
 constexpr Matrix<T, Rows, Columns> operator-(const Matrix<T, Rows, Columns>& lhs,
                                              const std::type_identity_t<T> rhs)
 {
-    return detail::map_columns(lhs, [rhs](const auto& column) {
+    return detail::map_columns(lhs, [rhs](const auto& column)
+    {
         return column - rhs;
     });
 }
@@ -388,7 +392,8 @@ template <Arithmetic T, std::size_t Rows, std::size_t Columns>
 constexpr Matrix<T, Rows, Columns> operator*(const Matrix<T, Rows, Columns>& lhs,
                                              const std::type_identity_t<T> rhs)
 {
-    return detail::map_columns(lhs, [rhs](const auto& column) {
+    return detail::map_columns(lhs, [rhs](const auto& column)
+    {
         return column * rhs;
     });
 }
@@ -406,7 +411,8 @@ template <Arithmetic T, std::size_t Rows, std::size_t Columns>
 constexpr Matrix<T, Rows, Columns> operator/(const Matrix<T, Rows, Columns>& lhs,
                                              const std::type_identity_t<T> rhs)
 {
-    return detail::map_columns(lhs, [rhs](const auto& column) {
+    return detail::map_columns(lhs, [rhs](const auto& column)
+    {
         return column / rhs;
     });
 }
@@ -424,7 +430,8 @@ template <Arithmetic T, std::size_t Rows, std::size_t Columns>
 constexpr Matrix<T, Rows, Columns> operator+(const std::type_identity_t<T> lhs,
                                              const Matrix<T, Rows, Columns>& rhs)
 {
-    return detail::map_columns(rhs, [lhs](const auto& column) {
+    return detail::map_columns(rhs, [lhs](const auto& column)
+    {
         return lhs + column;
     });
 }
@@ -442,7 +449,8 @@ template <Arithmetic T, std::size_t Rows, std::size_t Columns>
 constexpr Matrix<T, Rows, Columns> operator-(const std::type_identity_t<T> lhs,
                                              const Matrix<T, Rows, Columns>& rhs)
 {
-    return detail::map_columns(rhs, [lhs](const auto& column) {
+    return detail::map_columns(rhs, [lhs](const auto& column)
+    {
         return lhs - column;
     });
 }
@@ -460,7 +468,8 @@ template <Arithmetic T, std::size_t Rows, std::size_t Columns>
 constexpr Matrix<T, Rows, Columns> operator*(const std::type_identity_t<T> lhs,
                                              const Matrix<T, Rows, Columns>& rhs)
 {
-    return detail::map_columns(rhs, [lhs](const auto& column) {
+    return detail::map_columns(rhs, [lhs](const auto& column)
+    {
         return lhs * column;
     });
 }
@@ -478,7 +487,8 @@ template <Arithmetic T, std::size_t Rows, std::size_t Columns>
 constexpr Matrix<T, Rows, Columns> operator/(const std::type_identity_t<T> lhs,
                                              const Matrix<T, Rows, Columns>& rhs)
 {
-    return detail::map_columns(rhs, [lhs](const auto& column) {
+    return detail::map_columns(rhs, [lhs](const auto& column)
+    {
         return lhs / column;
     });
 }
@@ -508,7 +518,8 @@ constexpr Matrix<T, Rows, Columns> operator+(const Matrix<T, Rows, Columns>& mat
 template <Arithmetic T, std::size_t Rows, std::size_t Columns>
 constexpr Matrix<T, Rows, Columns> operator-(const Matrix<T, Rows, Columns>& matrix)
 {
-    return detail::map_columns(matrix, [](const auto& column) {
+    return detail::map_columns(matrix, [](const auto& column)
+    {
         return -column;
     });
 }

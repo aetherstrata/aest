@@ -43,12 +43,14 @@ constexpr double FAR_PLANE  = 50;  ///< The far plane of the test projections.
 TEST_CASE("perspective maps the planes to the chosen depth range", "[math][clip_space]")
 {
     const double fov = math::radians(60.0);
-    const auto map   = [](const Mat4d& projection, const double sign) {
+    const auto map   = [](const Mat4d& projection, const double sign)
+    {
         return std::pair{depth_at(projection, sign * NEAR_PLANE),
                          depth_at(projection, sign * FAR_PLANE)};
     };
-    const auto check = [](const std::pair<double, double> planes, const double nearDepth,
-                          const double farDepth) {
+    const auto check =
+        [](const std::pair<double, double> planes, const double nearDepth, const double farDepth)
+    {
         CHECK_THAT(planes.first, WithinAbs(nearDepth, 1e-12));
         CHECK_THAT(planes.second, WithinAbs(farDepth, 1e-12));
     };

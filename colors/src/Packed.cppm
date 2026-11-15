@@ -312,7 +312,8 @@ constexpr Color unpack_rgb10a2(const std::uint32_t bits)
 template <PackableLinearRGB Color>
 constexpr std::array<std::uint16_t, 4> pack_rgba16f(const Color& color)
 {
-    const auto half = [](const float channel) {
+    const auto half = [](const float channel)
+    {
         return to_half(clamp_float5<HALF_MANTISSA>(channel));
     };
     return {half(color.ch1()), half(color.ch2()), half(color.ch3()), half(color.alpha())};
@@ -400,7 +401,8 @@ constexpr std::uint32_t pack_rgb9e5(const Color& color)
     std::int32_t exponent = std::max(-FLOAT5_BIAS - 1, floorLog2) + 1 + FLOAT5_BIAS;
 
     // Rounding the largest channel up to 2^9 needs the next exponent
-    const auto quantize = [&exponent](const float channel) {
+    const auto quantize = [&exponent](const float channel)
+    {
         return static_cast<std::uint32_t>(
             channel / power_of_two(exponent - FLOAT5_BIAS - RGB9E5_MANTISSA) + 0.5f);
     };

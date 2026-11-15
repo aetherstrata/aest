@@ -149,7 +149,8 @@ concept DirectConverter = requires(const ColorIn& color) {
  * @tparam Space The color space whose ancestors are searched
  */
 template <typename Ancestor, typename Space>
-constexpr bool IsAncestorOrSelf = [] {
+constexpr bool IsAncestorOrSelf = []
+{
     if constexpr (std::is_same_v<Ancestor, Space>)
         return true;
     else if constexpr (HasParentSpace<Space>)

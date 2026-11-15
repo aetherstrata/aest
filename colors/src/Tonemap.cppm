@@ -80,7 +80,8 @@ export template <LinearRGBSpace Color>
 constexpr Color reinhard_extended(const Color& color, const float white)
 {
     const float whiteSquared = white * white;
-    const auto map           = [whiteSquared](const float channel) -> float {
+    const auto map           = [whiteSquared](const float channel) -> float
+    {
         return channel * (1 + channel / whiteSquared) / (1 + channel);
     };
     return Color{map(color.red()), map(color.green()), map(color.blue()), color.alpha()};

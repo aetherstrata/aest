@@ -27,11 +27,10 @@ template <GenFloat G, SameGenType<G> Y>
 inline GenTypeOf<G> pow(const G& x, const Y& y)
 {
     using T = ElementTypeOf<G>;
-    return detail::componentwise<T>(
-        [](const T base, const T exponent) {
-            return std::pow(base, exponent);
-        },
-        x, y);
+    return detail::componentwise<T>([](const T base, const T exponent)
+    {
+        return std::pow(base, exponent);
+    }, x, y);
 }
 
 /**
@@ -44,11 +43,10 @@ template <GenFloat G>
 inline GenTypeOf<G> exp(const G& x)
 {
     using T = ElementTypeOf<G>;
-    return detail::componentwise<T>(
-        [](const T value) {
-            return std::exp(value);
-        },
-        x);
+    return detail::componentwise<T>([](const T value)
+    {
+        return std::exp(value);
+    }, x);
 }
 
 /**
@@ -61,11 +59,10 @@ template <GenFloat G>
 inline GenTypeOf<G> log(const G& x)
 {
     using T = ElementTypeOf<G>;
-    return detail::componentwise<T>(
-        [](const T value) {
-            return std::log(value);
-        },
-        x);
+    return detail::componentwise<T>([](const T value)
+    {
+        return std::log(value);
+    }, x);
 }
 
 /**
@@ -78,11 +75,10 @@ template <GenFloat G>
 inline GenTypeOf<G> exp2(const G& x)
 {
     using T = ElementTypeOf<G>;
-    return detail::componentwise<T>(
-        [](const T value) {
-            return std::exp2(value);
-        },
-        x);
+    return detail::componentwise<T>([](const T value)
+    {
+        return std::exp2(value);
+    }, x);
 }
 
 /**
@@ -95,11 +91,10 @@ template <GenFloat G>
 inline GenTypeOf<G> log2(const G& x)
 {
     using T = ElementTypeOf<G>;
-    return detail::componentwise<T>(
-        [](const T value) {
-            return std::log2(value);
-        },
-        x);
+    return detail::componentwise<T>([](const T value)
+    {
+        return std::log2(value);
+    }, x);
 }
 
 /**
@@ -112,11 +107,10 @@ template <GenFloat G>
 inline GenTypeOf<G> sqrt(const G& x)
 {
     using T = ElementTypeOf<G>;
-    return detail::componentwise<T>(
-        [](const T value) {
-            return std::sqrt(value);
-        },
-        x);
+    return detail::componentwise<T>([](const T value)
+    {
+        return std::sqrt(value);
+    }, x);
 }
 
 /**
@@ -129,10 +123,9 @@ template <GenFloat G>
 inline GenTypeOf<G> inverse_sqrt(const G& x)
 {
     using T = ElementTypeOf<G>;
-    return detail::componentwise<T>(
-        [](const T value) {
-            return T{1} / std::sqrt(value);
-        },
-        x);
+    return detail::componentwise<T>([](const T value)
+    {
+        return T{1} / std::sqrt(value);
+    }, x);
 }
 } // namespace aest::math

@@ -134,11 +134,10 @@ template <GenFloat G>
 constexpr GenTypeOf<G> next_float(const G& x)
 {
     using T = ElementTypeOf<G>;
-    return detail::componentwise<T>(
-        [](const T value) {
-            return detail::step_float(value, 1);
-        },
-        x);
+    return detail::componentwise<T>([](const T value)
+    {
+        return detail::step_float(value, 1);
+    }, x);
 }
 
 /**
@@ -155,11 +154,10 @@ template <GenFloat G, UlpsOf<G> U>
 constexpr GenTypeOf<G> next_float(const G& x, const U& ulps)
 {
     using T = ElementTypeOf<G>;
-    return detail::componentwise<T>(
-        [](const T value, const std::int32_t steps) {
-            return detail::step_float(value, steps);
-        },
-        x, ulps);
+    return detail::componentwise<T>([](const T value, const std::int32_t steps)
+    {
+        return detail::step_float(value, steps);
+    }, x, ulps);
 }
 
 /**
@@ -174,11 +172,10 @@ template <GenFloat G>
 constexpr GenTypeOf<G> prev_float(const G& x)
 {
     using T = ElementTypeOf<G>;
-    return detail::componentwise<T>(
-        [](const T value) {
-            return detail::step_float(value, -1);
-        },
-        x);
+    return detail::componentwise<T>([](const T value)
+    {
+        return detail::step_float(value, -1);
+    }, x);
 }
 
 /**
@@ -195,11 +192,10 @@ template <GenFloat G, UlpsOf<G> U>
 constexpr GenTypeOf<G> prev_float(const G& x, const U& ulps)
 {
     using T = ElementTypeOf<G>;
-    return detail::componentwise<T>(
-        [](const T value, const std::int32_t steps) {
-            return detail::step_float(value, -std::int64_t{steps});
-        },
-        x, ulps);
+    return detail::componentwise<T>([](const T value, const std::int32_t steps)
+    {
+        return detail::step_float(value, -std::int64_t{steps});
+    }, x, ulps);
 }
 
 /**
@@ -221,11 +217,10 @@ template <GenFloat G, SameGenType<G> Y>
 constexpr GenTypeOf<G, detail::FloatBits<ElementTypeOf<G>>> float_distance(const G& x, const Y& y)
 {
     using T = ElementTypeOf<G>;
-    return detail::componentwise<detail::FloatBits<T>>(
-        [](const T first, const T second) {
-            return detail::ulp_distance(first, second);
-        },
-        x, y);
+    return detail::componentwise<detail::FloatBits<T>>([](const T first, const T second)
+    {
+        return detail::ulp_distance(first, second);
+    }, x, y);
 }
 
 /**
@@ -247,12 +242,11 @@ template <GenFloat G, SameGenType<G> Y, EpsilonOf<G> E>
 constexpr GenTypeOf<G, bool> epsilon_equal(const G& x, const Y& y, const E& epsilon)
 {
     using T = ElementTypeOf<G>;
-    return detail::componentwise<bool>(
-        [](const T first, const T second, const T tolerance) {
-            const T difference = first - second;
-            return (difference < T{0} ? -difference : difference) < tolerance;
-        },
-        x, y, epsilon);
+    return detail::componentwise<bool>([](const T first, const T second, const T tolerance)
+    {
+        const T difference = first - second;
+        return (difference < T{0} ? -difference : difference) < tolerance;
+    }, x, y, epsilon);
 }
 
 /**
@@ -271,11 +265,10 @@ template <GenFloat G, SameGenType<G> Y, EpsilonOf<G> E>
 constexpr GenTypeOf<G, bool> epsilon_not_equal(const G& x, const Y& y, const E& epsilon)
 {
     using T = ElementTypeOf<G>;
-    return detail::componentwise<bool>(
-        [](const T first, const T second, const T tolerance) {
-            const T difference = first - second;
-            return (difference < T{0} ? -difference : difference) >= tolerance;
-        },
-        x, y, epsilon);
+    return detail::componentwise<bool>([](const T first, const T second, const T tolerance)
+    {
+        const T difference = first - second;
+        return (difference < T{0} ? -difference : difference) >= tolerance;
+    }, x, y, epsilon);
 }
 } // namespace aest::math

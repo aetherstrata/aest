@@ -16,6 +16,8 @@ PackParameters:
 BraceWrapping:
   SplitEmptyFunction: false
   SplitEmptyRecord: false
+  BeforeLambdaBody: true            # lambda brace on its own line
+LambdaBodyIndentation: OuterScope   # indent the body from the statement, not the lambda
 BreakBeforeBinaryOperators: NonAssignment
 AlignOperands: AlignAfterOperator
 AlignConsecutiveAssignments: Consecutive

@@ -136,11 +136,10 @@ inline GenTypeOf<G> normalize(const G& x)
 {
     using T         = ElementTypeOf<G>;
     const T inverse = T{1} / length(x);
-    return detail::componentwise<T>(
-        [inverse](const T value) {
-            return value * inverse;
-        },
-        x);
+    return detail::componentwise<T>([inverse](const T value)
+    {
+        return value * inverse;
+    }, x);
 }
 
 /**
@@ -159,11 +158,10 @@ constexpr GenTypeOf<G> face_forward(const G& normal, const I& incident, const N&
 {
     using T           = ElementTypeOf<G>;
     const bool facing = dot(reference, incident) < T{0};
-    return detail::componentwise<T>(
-        [facing](const T value) {
-            return facing ? value : -value;
-        },
-        normal);
+    return detail::componentwise<T>([facing](const T value)
+    {
+        return facing ? value : -value;
+    }, normal);
 }
 
 /**
@@ -179,11 +177,10 @@ constexpr GenTypeOf<G> reflect(const G& incident, const N& normal)
 {
     using T            = ElementTypeOf<G>;
     const T projection = dot(normal, incident);
-    return detail::componentwise<T>(
-        [projection](const T incidentValue, const T normalValue) {
-            return incidentValue - normalValue * projection * T{2};
-        },
-        incident, normal);
+    return detail::componentwise<T>([projection](const T incidentValue, const T normalValue)
+    {
+        return incidentValue - normalValue * projection * T{2};
+    }, incident, normal);
 }
 
 /**
@@ -205,11 +202,10 @@ inline GenTypeOf<G> refract(const G& incident,
     const T k          = T{1} - eta * eta * (T{1} - projection * projection);
     const T scale      = k >= T{0} ? eta * projection + std::sqrt(k) : T{0};
     const T keep       = k >= T{0} ? eta : T{0};
-    return detail::componentwise<T>(
-        [keep, scale](const T incidentValue, const T normalValue) {
-            return keep * incidentValue - scale * normalValue;
-        },
-        incident, normal);
+    return detail::componentwise<T>([keep, scale](const T incidentValue, const T normalValue)
+    {
+        return keep * incidentValue - scale * normalValue;
+    }, incident, normal);
 }
 } // namespace aest::math
 

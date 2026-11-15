@@ -23,12 +23,10 @@ namespace
 template <typename Backend>
 void vec4_mix(benchmark::State& state)
 {
-    measure(
-        state,
-        [](const auto& lhs, const auto& rhs) {
-            return mix(lhs, rhs, 0.25F);
-        },
-        samples<Backend>().vec4s, samples<Backend>().otherVec4s);
+    measure(state, [](const auto& lhs, const auto& rhs)
+    {
+        return mix(lhs, rhs, 0.25F);
+    }, samples<Backend>().vec4s, samples<Backend>().otherVec4s);
 }
 
 /**
@@ -39,12 +37,10 @@ void vec4_mix(benchmark::State& state)
 template <typename Backend>
 void vec4_clamp(benchmark::State& state)
 {
-    measure(
-        state,
-        [](const auto& vector) {
-            return clamp(vector, 0.75F, 1.5F);
-        },
-        samples<Backend>().vec4s);
+    measure(state, [](const auto& vector)
+    {
+        return clamp(vector, 0.75F, 1.5F);
+    }, samples<Backend>().vec4s);
 }
 
 /**
@@ -55,12 +51,10 @@ void vec4_clamp(benchmark::State& state)
 template <typename Backend>
 void vec4_floor(benchmark::State& state)
 {
-    measure(
-        state,
-        [](const auto& vector) {
-            return floor(vector);
-        },
-        samples<Backend>().vec4s);
+    measure(state, [](const auto& vector)
+    {
+        return floor(vector);
+    }, samples<Backend>().vec4s);
 }
 
 /**
@@ -71,12 +65,10 @@ void vec4_floor(benchmark::State& state)
 template <typename Backend>
 void vec4_sqrt(benchmark::State& state)
 {
-    measure(
-        state,
-        [](const auto& vector) {
-            return sqrt(vector);
-        },
-        samples<Backend>().vec4s);
+    measure(state, [](const auto& vector)
+    {
+        return sqrt(vector);
+    }, samples<Backend>().vec4s);
 }
 
 /**
@@ -87,12 +79,10 @@ void vec4_sqrt(benchmark::State& state)
 template <typename Backend>
 void vec4_sin(benchmark::State& state)
 {
-    measure(
-        state,
-        [](const auto& vector) {
-            return sin(vector);
-        },
-        samples<Backend>().vec4s);
+    measure(state, [](const auto& vector)
+    {
+        return sin(vector);
+    }, samples<Backend>().vec4s);
 }
 } // namespace
 

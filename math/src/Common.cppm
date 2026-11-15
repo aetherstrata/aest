@@ -137,14 +137,13 @@ template <GenArithmetic G>
 constexpr GenTypeOf<G> abs(const G& x)
 {
     using T = ElementTypeOf<G>;
-    return detail::componentwise<T>(
-        [](const T value) {
-            if constexpr (std::is_unsigned_v<T>)
-                return value;
-            else
-                return value < T{0} ? static_cast<T>(-value) : value;
-        },
-        x);
+    return detail::componentwise<T>([](const T value)
+    {
+        if constexpr (std::is_unsigned_v<T>)
+            return value;
+        else
+            return value < T{0} ? static_cast<T>(-value) : value;
+    }, x);
 }
 
 /**
@@ -158,14 +157,13 @@ template <GenArithmetic G>
 constexpr GenTypeOf<G> sign(const G& x)
 {
     using T = ElementTypeOf<G>;
-    return detail::componentwise<T>(
-        [](const T value) {
-            if constexpr (std::is_unsigned_v<T>)
-                return static_cast<T>(T{0} < value ? 1 : 0);
-            else
-                return static_cast<T>(T{0} < value ? 1 : value < T{0} ? -1 : 0);
-        },
-        x);
+    return detail::componentwise<T>([](const T value)
+    {
+        if constexpr (std::is_unsigned_v<T>)
+            return static_cast<T>(T{0} < value ? 1 : 0);
+        else
+            return static_cast<T>(T{0} < value ? 1 : value < T{0} ? -1 : 0);
+    }, x);
 }
 
 // Rounding
@@ -180,11 +178,10 @@ template <GenFloat G>
 inline GenTypeOf<G> floor(const G& x)
 {
     using T = ElementTypeOf<G>;
-    return detail::componentwise<T>(
-        [](const T value) {
-            return std::floor(value);
-        },
-        x);
+    return detail::componentwise<T>([](const T value)
+    {
+        return std::floor(value);
+    }, x);
 }
 
 /**
@@ -197,11 +194,10 @@ template <GenFloat G>
 inline GenTypeOf<G> trunc(const G& x)
 {
     using T = ElementTypeOf<G>;
-    return detail::componentwise<T>(
-        [](const T value) {
-            return std::trunc(value);
-        },
-        x);
+    return detail::componentwise<T>([](const T value)
+    {
+        return std::trunc(value);
+    }, x);
 }
 
 /**
@@ -214,11 +210,10 @@ template <GenFloat G>
 inline GenTypeOf<G> round(const G& x)
 {
     using T = ElementTypeOf<G>;
-    return detail::componentwise<T>(
-        [](const T value) {
-            return std::round(value);
-        },
-        x);
+    return detail::componentwise<T>([](const T value)
+    {
+        return std::round(value);
+    }, x);
 }
 
 /**
@@ -233,14 +228,13 @@ template <GenFloat G>
 inline GenTypeOf<G> round_even(const G& x)
 {
     using T = ElementTypeOf<G>;
-    return detail::componentwise<T>(
-        [](const T value) {
-            // Halving and doubling are exact, so a tie lands on an even integer
-            const T half = T{1} / T{2};
-            return std::fabs(value - std::trunc(value)) == half ? T{2} * std::round(value * half)
-                                                                : std::round(value);
-        },
-        x);
+    return detail::componentwise<T>([](const T value)
+    {
+        // Halving and doubling are exact, so a tie lands on an even integer
+        const T half = T{1} / T{2};
+        return std::fabs(value - std::trunc(value)) == half ? T{2} * std::round(value * half)
+                                                            : std::round(value);
+    }, x);
 }
 
 /**
@@ -253,11 +247,10 @@ template <GenFloat G>
 inline GenTypeOf<G> ceil(const G& x)
 {
     using T = ElementTypeOf<G>;
-    return detail::componentwise<T>(
-        [](const T value) {
-            return std::ceil(value);
-        },
-        x);
+    return detail::componentwise<T>([](const T value)
+    {
+        return std::ceil(value);
+    }, x);
 }
 
 /**
@@ -270,11 +263,10 @@ template <GenFloat G>
 inline GenTypeOf<G> fract(const G& x)
 {
     using T = ElementTypeOf<G>;
-    return detail::componentwise<T>(
-        [](const T value) {
-            return value - std::floor(value);
-        },
-        x);
+    return detail::componentwise<T>([](const T value)
+    {
+        return value - std::floor(value);
+    }, x);
 }
 
 /**
@@ -289,11 +281,10 @@ template <GenFloat G, OperandOf<G> Y>
 inline GenTypeOf<G> mod(const G& x, const Y& y)
 {
     using T = ElementTypeOf<G>;
-    return detail::componentwise<T>(
-        [](const T value, const T divisor) {
-            return value - divisor * std::floor(value / divisor);
-        },
-        x, y);
+    return detail::componentwise<T>([](const T value, const T divisor)
+    {
+        return value - divisor * std::floor(value / divisor);
+    }, x, y);
 }
 
 /**
@@ -331,11 +322,10 @@ template <GenArithmetic G, OperandOf<G> Y>
 constexpr GenTypeOf<G> min(const G& x, const Y& y)
 {
     using T = ElementTypeOf<G>;
-    return detail::componentwise<T>(
-        [](const T lhs, const T rhs) {
-            return rhs < lhs ? rhs : lhs;
-        },
-        x, y);
+    return detail::componentwise<T>([](const T lhs, const T rhs)
+    {
+        return rhs < lhs ? rhs : lhs;
+    }, x, y);
 }
 
 /**
@@ -350,11 +340,10 @@ template <GenArithmetic G, OperandOf<G> Y>
 constexpr GenTypeOf<G> max(const G& x, const Y& y)
 {
     using T = ElementTypeOf<G>;
-    return detail::componentwise<T>(
-        [](const T lhs, const T rhs) {
-            return lhs < rhs ? rhs : lhs;
-        },
-        x, y);
+    return detail::componentwise<T>([](const T lhs, const T rhs)
+    {
+        return lhs < rhs ? rhs : lhs;
+    }, x, y);
 }
 
 /**
@@ -371,12 +360,11 @@ template <GenArithmetic G, OperandOf<G> L, OperandOf<G> H>
 constexpr GenTypeOf<G> clamp(const G& x, const L& low, const H& high)
 {
     using T = ElementTypeOf<G>;
-    return detail::componentwise<T>(
-        [](const T value, const T lower, const T upper) {
-            const T raised = value < lower ? lower : value;
-            return upper < raised ? upper : raised;
-        },
-        x, low, high);
+    return detail::componentwise<T>([](const T value, const T lower, const T upper)
+    {
+        const T raised = value < lower ? lower : value;
+        return upper < raised ? upper : raised;
+    }, x, low, high);
 }
 
 /**
@@ -393,11 +381,10 @@ template <GenFloat G, SameGenType<G> Y, OperandOf<G> A>
 constexpr GenTypeOf<G> mix(const G& x, const Y& y, const A& a)
 {
     using T = ElementTypeOf<G>;
-    return detail::componentwise<T>(
-        [](const T from, const T to, const T amount) {
-            return from * (T{1} - amount) + to * amount;
-        },
-        x, y, a);
+    return detail::componentwise<T>([](const T from, const T to, const T amount)
+    {
+        return from * (T{1} - amount) + to * amount;
+    }, x, y, a);
 }
 
 /**
@@ -416,11 +403,10 @@ template <GenType G, SameGenType<G> Y, GenBool B>
 constexpr GenTypeOf<G> mix(const G& x, const Y& y, const B& a)
 {
     using T = ElementTypeOf<G>;
-    return detail::componentwise<T>(
-        [](const T from, const T to, const bool select) {
-            return select ? to : from;
-        },
-        x, y, a);
+    return detail::componentwise<T>([](const T from, const T to, const bool select)
+    {
+        return select ? to : from;
+    }, x, y, a);
 }
 
 /**
@@ -436,11 +422,10 @@ template <typename E, GenFloat G>
 constexpr GenTypeOf<G> step(const E& edge, const G& x)
 {
     using T = ElementTypeOf<G>;
-    return detail::componentwise<T>(
-        [](const T threshold, const T value) {
-            return value < threshold ? T{0} : T{1};
-        },
-        edge, x);
+    return detail::componentwise<T>([](const T threshold, const T value)
+    {
+        return value < threshold ? T{0} : T{1};
+    }, edge, x);
 }
 
 /**
@@ -459,13 +444,12 @@ template <typename E0, typename E1, GenFloat G>
 constexpr GenTypeOf<G> smoothstep(const E0& edge0, const E1& edge1, const G& x)
 {
     using T = ElementTypeOf<G>;
-    return detail::componentwise<T>(
-        [](const T from, const T to, const T value) {
-            const T ratio = (value - from) / (to - from);
-            const T t     = ratio < T{0} ? T{0} : (T{1} < ratio ? T{1} : ratio);
-            return t * t * (T{3} - T{2} * t);
-        },
-        edge0, edge1, x);
+    return detail::componentwise<T>([](const T from, const T to, const T value)
+    {
+        const T ratio = (value - from) / (to - from);
+        const T t     = ratio < T{0} ? T{0} : (T{1} < ratio ? T{1} : ratio);
+        return t * t * (T{3} - T{2} * t);
+    }, edge0, edge1, x);
 }
 
 // Classification
@@ -481,11 +465,10 @@ template <GenFloat G>
 constexpr GenTypeOf<G, bool> isnan(const G& x)
 {
     using T = ElementTypeOf<G>;
-    return detail::componentwise<bool>(
-        [](const T value) {
-            return value != value;
-        },
-        x);
+    return detail::componentwise<bool>([](const T value)
+    {
+        return value != value;
+    }, x);
 }
 
 /**
@@ -498,12 +481,11 @@ template <GenFloat G>
 constexpr GenTypeOf<G, bool> isinf(const G& x)
 {
     using T = ElementTypeOf<G>;
-    return detail::componentwise<bool>(
-        [](const T value) {
-            constexpr T infinity = std::numeric_limits<T>::infinity();
-            return value == infinity || value == -infinity;
-        },
-        x);
+    return detail::componentwise<bool>([](const T value)
+    {
+        constexpr T infinity = std::numeric_limits<T>::infinity();
+        return value == infinity || value == -infinity;
+    }, x);
 }
 
 // Bit casts
@@ -518,11 +500,10 @@ template <GenType G>
     requires std::same_as<ElementTypeOf<G>, float>
 constexpr GenTypeOf<G, std::int32_t> float_bits_to_int(const G& x)
 {
-    return detail::componentwise<std::int32_t>(
-        [](const float value) {
-            return std::bit_cast<std::int32_t>(value);
-        },
-        x);
+    return detail::componentwise<std::int32_t>([](const float value)
+    {
+        return std::bit_cast<std::int32_t>(value);
+    }, x);
 }
 
 /**
@@ -535,11 +516,10 @@ template <GenType G>
     requires std::same_as<ElementTypeOf<G>, float>
 constexpr GenTypeOf<G, std::uint32_t> float_bits_to_uint(const G& x)
 {
-    return detail::componentwise<std::uint32_t>(
-        [](const float value) {
-            return std::bit_cast<std::uint32_t>(value);
-        },
-        x);
+    return detail::componentwise<std::uint32_t>([](const float value)
+    {
+        return std::bit_cast<std::uint32_t>(value);
+    }, x);
 }
 
 /**
@@ -552,11 +532,10 @@ template <GenType G>
     requires std::same_as<ElementTypeOf<G>, std::int32_t>
 constexpr GenTypeOf<G, float> int_bits_to_float(const G& x)
 {
-    return detail::componentwise<float>(
-        [](const std::int32_t value) {
-            return std::bit_cast<float>(value);
-        },
-        x);
+    return detail::componentwise<float>([](const std::int32_t value)
+    {
+        return std::bit_cast<float>(value);
+    }, x);
 }
 
 /**
@@ -569,11 +548,10 @@ template <GenType G>
     requires std::same_as<ElementTypeOf<G>, std::uint32_t>
 constexpr GenTypeOf<G, float> uint_bits_to_float(const G& x)
 {
-    return detail::componentwise<float>(
-        [](const std::uint32_t value) {
-            return std::bit_cast<float>(value);
-        },
-        x);
+    return detail::componentwise<float>([](const std::uint32_t value)
+    {
+        return std::bit_cast<float>(value);
+    }, x);
 }
 
 // Floating-point decomposition
@@ -592,11 +570,10 @@ template <GenFloat G, SameGenType<G> B, SameGenType<G> C>
 inline GenTypeOf<G> fma(const G& a, const B& b, const C& c)
 {
     using T = ElementTypeOf<G>;
-    return detail::componentwise<T>(
-        [](const T lhs, const T rhs, const T addend) {
-            return std::fma(lhs, rhs, addend);
-        },
-        a, b, c);
+    return detail::componentwise<T>([](const T lhs, const T rhs, const T addend)
+    {
+        return std::fma(lhs, rhs, addend);
+    }, a, b, c);
 }
 
 /**
@@ -632,10 +609,9 @@ template <GenFloat G>
 inline GenTypeOf<G> ldexp(const G& x, const GenTypeOf<G, std::int32_t>& exponent)
 {
     using T = ElementTypeOf<G>;
-    return detail::componentwise<T>(
-        [](const T value, const std::int32_t power) {
-            return std::ldexp(value, power);
-        },
-        x, exponent);
+    return detail::componentwise<T>([](const T value, const std::int32_t power)
+    {
+        return std::ldexp(value, power);
+    }, x, exponent);
 }
 } // namespace aest::math

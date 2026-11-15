@@ -22,12 +22,10 @@ namespace
 template <typename Backend>
 void mat4_mul(benchmark::State& state)
 {
-    measure(
-        state,
-        [](const auto& lhs, const auto& rhs) {
-            return lhs * rhs;
-        },
-        samples<Backend>().mat4s, samples<Backend>().otherMat4s);
+    measure(state, [](const auto& lhs, const auto& rhs)
+    {
+        return lhs * rhs;
+    }, samples<Backend>().mat4s, samples<Backend>().otherMat4s);
 }
 
 /**
@@ -38,12 +36,10 @@ void mat4_mul(benchmark::State& state)
 template <typename Backend>
 void mat4_mul_vec4(benchmark::State& state)
 {
-    measure(
-        state,
-        [](const auto& matrix, const auto& vector) {
-            return matrix * vector;
-        },
-        samples<Backend>().mat4s, samples<Backend>().vec4s);
+    measure(state, [](const auto& matrix, const auto& vector)
+    {
+        return matrix * vector;
+    }, samples<Backend>().mat4s, samples<Backend>().vec4s);
 }
 
 /**
@@ -54,12 +50,10 @@ void mat4_mul_vec4(benchmark::State& state)
 template <typename Backend>
 void mat4_transpose(benchmark::State& state)
 {
-    measure(
-        state,
-        [](const auto& matrix) {
-            return transpose(matrix);
-        },
-        samples<Backend>().mat4s);
+    measure(state, [](const auto& matrix)
+    {
+        return transpose(matrix);
+    }, samples<Backend>().mat4s);
 }
 
 /**
@@ -70,12 +64,10 @@ void mat4_transpose(benchmark::State& state)
 template <typename Backend>
 void mat3_determinant(benchmark::State& state)
 {
-    measure(
-        state,
-        [](const auto& matrix) {
-            return determinant(matrix);
-        },
-        samples<Backend>().mat3s);
+    measure(state, [](const auto& matrix)
+    {
+        return determinant(matrix);
+    }, samples<Backend>().mat3s);
 }
 
 /**
@@ -86,12 +78,10 @@ void mat3_determinant(benchmark::State& state)
 template <typename Backend>
 void mat3_inverse(benchmark::State& state)
 {
-    measure(
-        state,
-        [](const auto& matrix) {
-            return inverse(matrix);
-        },
-        samples<Backend>().mat3s);
+    measure(state, [](const auto& matrix)
+    {
+        return inverse(matrix);
+    }, samples<Backend>().mat3s);
 }
 
 /**
@@ -102,12 +92,10 @@ void mat3_inverse(benchmark::State& state)
 template <typename Backend>
 void mat4_determinant(benchmark::State& state)
 {
-    measure(
-        state,
-        [](const auto& matrix) {
-            return determinant(matrix);
-        },
-        samples<Backend>().mat4s);
+    measure(state, [](const auto& matrix)
+    {
+        return determinant(matrix);
+    }, samples<Backend>().mat4s);
 }
 
 /**
@@ -118,12 +106,10 @@ void mat4_determinant(benchmark::State& state)
 template <typename Backend>
 void mat4_inverse(benchmark::State& state)
 {
-    measure(
-        state,
-        [](const auto& matrix) {
-            return inverse(matrix);
-        },
-        samples<Backend>().mat4s);
+    measure(state, [](const auto& matrix)
+    {
+        return inverse(matrix);
+    }, samples<Backend>().mat4s);
 }
 
 /**
@@ -134,12 +120,10 @@ void mat4_inverse(benchmark::State& state)
 template <typename Backend>
 void mat4_look_at(benchmark::State& state)
 {
-    measure(
-        state,
-        [](const auto& eye, const auto& center) {
-            return Backend::look_at(eye, center);
-        },
-        samples<Backend>().vec3s, samples<Backend>().otherVec3s);
+    measure(state, [](const auto& eye, const auto& center)
+    {
+        return Backend::look_at(eye, center);
+    }, samples<Backend>().vec3s, samples<Backend>().otherVec3s);
 }
 
 /**
@@ -150,12 +134,10 @@ void mat4_look_at(benchmark::State& state)
 template <typename Backend>
 void mat4_perspective(benchmark::State& state)
 {
-    measure(
-        state,
-        [](const auto& vector) {
-            return Backend::perspective(vector.x);
-        },
-        samples<Backend>().vec3s);
+    measure(state, [](const auto& vector)
+    {
+        return Backend::perspective(vector.x);
+    }, samples<Backend>().vec3s);
 }
 } // namespace
 

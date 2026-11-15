@@ -311,7 +311,8 @@ TEST_CASE("trigonometric functions match GLM", "[math][glm]")
 
 TEST_CASE("constants match GLM", "[math][glm]")
 {
-    const auto same = [](const double value, const double reference) {
+    const auto same = [](const double value, const double reference)
+    {
         // GLM rounds its literals through double; allow one step of float
         return value == reference
             || (value - reference < 0 ? reference - value : value - reference)
@@ -677,7 +678,8 @@ TEST_CASE("project, unProject and pickMatrix match GLM", "[math][glm]")
     const math::Vec4<std::int32_t> viewport{10, 20, 640, 480};
     const glm::ivec4 glmViewport{10, 20, 640, 480};
 
-    const auto check3 = [](const math::Vec3f& value, const glm::vec3& reference) {
+    const auto check3 = [](const math::Vec3f& value, const glm::vec3& reference)
+    {
         check_near(math::Vec4f{value, 0}, glm::vec4{reference, 0}, 1e-4F);
     };
     const math::Vec3f point{0.5F, -0.25F, 1};

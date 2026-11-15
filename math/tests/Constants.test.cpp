@@ -37,7 +37,8 @@ TEST_CASE("derived constants agree with their definitions", "[math][constants]")
     STATIC_REQUIRE(math::ONE_OVER_ROOT_TWO<double> == std::numbers::sqrt2 / 2);
 
     // The others match their value to the last bit or one off it
-    const auto near = [](const double value, const double expected) {
+    const auto near = [](const double value, const double expected)
+    {
         constexpr double tolerance = 2 * std::numeric_limits<double>::epsilon();
         const double difference    = value - expected;
         return (difference < 0 ? -difference : difference) <= tolerance * expected;

@@ -130,12 +130,11 @@ template <GenFloat G, SameGenType<G> Y, EpsilonOf<G> E>
 constexpr GenTypeOf<G, bool> equal(const G& x, const Y& y, const E& epsilon)
 {
     using T = ElementTypeOf<G>;
-    return detail::componentwise<bool>(
-        [](const T first, const T second, const T tolerance) {
-            const T difference = first - second;
-            return (difference < T{0} ? -difference : difference) <= tolerance;
-        },
-        x, y, epsilon);
+    return detail::componentwise<bool>([](const T first, const T second, const T tolerance)
+    {
+        const T difference = first - second;
+        return (difference < T{0} ? -difference : difference) <= tolerance;
+    }, x, y, epsilon);
 }
 
 /**
@@ -153,12 +152,11 @@ template <GenFloat G, SameGenType<G> Y, EpsilonOf<G> E>
 constexpr GenTypeOf<G, bool> not_equal(const G& x, const Y& y, const E& epsilon)
 {
     using T = ElementTypeOf<G>;
-    return detail::componentwise<bool>(
-        [](const T first, const T second, const T tolerance) {
-            const T difference = first - second;
-            return (difference < T{0} ? -difference : difference) > tolerance;
-        },
-        x, y, epsilon);
+    return detail::componentwise<bool>([](const T first, const T second, const T tolerance)
+    {
+        const T difference = first - second;
+        return (difference < T{0} ? -difference : difference) > tolerance;
+    }, x, y, epsilon);
 }
 
 /**
@@ -182,12 +180,11 @@ template <GenFloat G, SameGenType<G> Y, UlpsOf<G> U>
 constexpr GenTypeOf<G, bool> equal(const G& x, const Y& y, const U& maxUlps)
 {
     using T = ElementTypeOf<G>;
-    return detail::componentwise<bool>(
-        [](const T first, const T second, const std::int32_t ulps) {
-            return first == first && second == second
-                && std::cmp_less_equal(detail::ulp_distance(first, second), ulps);
-        },
-        x, y, maxUlps);
+    return detail::componentwise<bool>([](const T first, const T second, const std::int32_t ulps)
+    {
+        return first == first && second == second
+            && std::cmp_less_equal(detail::ulp_distance(first, second), ulps);
+    }, x, y, maxUlps);
 }
 
 /**
@@ -207,12 +204,11 @@ template <GenFloat G, SameGenType<G> Y, UlpsOf<G> U>
 constexpr GenTypeOf<G, bool> not_equal(const G& x, const Y& y, const U& maxUlps)
 {
     using T = ElementTypeOf<G>;
-    return detail::componentwise<bool>(
-        [](const T first, const T second, const std::int32_t ulps) {
-            return !(first == first && second == second
-                     && std::cmp_less_equal(detail::ulp_distance(first, second), ulps));
-        },
-        x, y, maxUlps);
+    return detail::componentwise<bool>([](const T first, const T second, const std::int32_t ulps)
+    {
+        return !(first == first && second == second
+                 && std::cmp_less_equal(detail::ulp_distance(first, second), ulps));
+    }, x, y, maxUlps);
 }
 
 /**

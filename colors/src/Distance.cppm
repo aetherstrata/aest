@@ -316,7 +316,8 @@ float de_2000(const Color1& color1, const Color2& color2)
             meanHue = hueSum < 360 ? (hueSum + 360) / 2 : (hueSum - 360) / 2;
     }
 
-    const auto cosine = [](const double degrees) {
+    const auto cosine = [](const double degrees)
+    {
         return std::cos(degrees / DEGREES_PER_RADIAN);
     };
 

@@ -27,11 +27,10 @@ template <GenFloat G>
 constexpr GenTypeOf<G> radians(const G& degrees)
 {
     using T = ElementTypeOf<G>;
-    return detail::componentwise<T>(
-        [](const T value) {
-            return value * (PI<T> / T{180});
-        },
-        degrees);
+    return detail::componentwise<T>([](const T value)
+    {
+        return value * (PI<T> / T{180});
+    }, degrees);
 }
 
 /**
@@ -44,11 +43,10 @@ template <GenFloat G>
 constexpr GenTypeOf<G> degrees(const G& radians)
 {
     using T = ElementTypeOf<G>;
-    return detail::componentwise<T>(
-        [](const T value) {
-            return value * (T{180} / PI<T>);
-        },
-        radians);
+    return detail::componentwise<T>([](const T value)
+    {
+        return value * (T{180} / PI<T>);
+    }, radians);
 }
 
 /**
@@ -61,11 +59,10 @@ template <GenFloat G>
 inline GenTypeOf<G> sin(const G& x)
 {
     using T = ElementTypeOf<G>;
-    return detail::componentwise<T>(
-        [](const T value) {
-            return std::sin(value);
-        },
-        x);
+    return detail::componentwise<T>([](const T value)
+    {
+        return std::sin(value);
+    }, x);
 }
 
 /**
@@ -78,11 +75,10 @@ template <GenFloat G>
 inline GenTypeOf<G> cos(const G& x)
 {
     using T = ElementTypeOf<G>;
-    return detail::componentwise<T>(
-        [](const T value) {
-            return std::cos(value);
-        },
-        x);
+    return detail::componentwise<T>([](const T value)
+    {
+        return std::cos(value);
+    }, x);
 }
 
 /**
@@ -95,11 +91,10 @@ template <GenFloat G>
 inline GenTypeOf<G> tan(const G& x)
 {
     using T = ElementTypeOf<G>;
-    return detail::componentwise<T>(
-        [](const T value) {
-            return std::tan(value);
-        },
-        x);
+    return detail::componentwise<T>([](const T value)
+    {
+        return std::tan(value);
+    }, x);
 }
 
 /**
@@ -112,11 +107,10 @@ template <GenFloat G>
 inline GenTypeOf<G> asin(const G& x)
 {
     using T = ElementTypeOf<G>;
-    return detail::componentwise<T>(
-        [](const T value) {
-            return std::asin(value);
-        },
-        x);
+    return detail::componentwise<T>([](const T value)
+    {
+        return std::asin(value);
+    }, x);
 }
 
 /**
@@ -129,11 +123,10 @@ template <GenFloat G>
 inline GenTypeOf<G> acos(const G& x)
 {
     using T = ElementTypeOf<G>;
-    return detail::componentwise<T>(
-        [](const T value) {
-            return std::acos(value);
-        },
-        x);
+    return detail::componentwise<T>([](const T value)
+    {
+        return std::acos(value);
+    }, x);
 }
 
 /**
@@ -146,11 +139,10 @@ template <GenFloat G>
 inline GenTypeOf<G> atan(const G& x)
 {
     using T = ElementTypeOf<G>;
-    return detail::componentwise<T>(
-        [](const T value) {
-            return std::atan(value);
-        },
-        x);
+    return detail::componentwise<T>([](const T value)
+    {
+        return std::atan(value);
+    }, x);
 }
 
 /**
@@ -166,11 +158,10 @@ template <GenFloat G, SameGenType<G> X>
 inline GenTypeOf<G> atan(const G& y, const X& x)
 {
     using T = ElementTypeOf<G>;
-    return detail::componentwise<T>(
-        [](const T numerator, const T denominator) {
-            return std::atan2(numerator, denominator);
-        },
-        y, x);
+    return detail::componentwise<T>([](const T numerator, const T denominator)
+    {
+        return std::atan2(numerator, denominator);
+    }, y, x);
 }
 
 /**
@@ -183,11 +174,10 @@ template <GenFloat G>
 inline GenTypeOf<G> sinh(const G& x)
 {
     using T = ElementTypeOf<G>;
-    return detail::componentwise<T>(
-        [](const T value) {
-            return std::sinh(value);
-        },
-        x);
+    return detail::componentwise<T>([](const T value)
+    {
+        return std::sinh(value);
+    }, x);
 }
 
 /**
@@ -200,11 +190,10 @@ template <GenFloat G>
 inline GenTypeOf<G> cosh(const G& x)
 {
     using T = ElementTypeOf<G>;
-    return detail::componentwise<T>(
-        [](const T value) {
-            return std::cosh(value);
-        },
-        x);
+    return detail::componentwise<T>([](const T value)
+    {
+        return std::cosh(value);
+    }, x);
 }
 
 /**
@@ -217,11 +206,10 @@ template <GenFloat G>
 inline GenTypeOf<G> tanh(const G& x)
 {
     using T = ElementTypeOf<G>;
-    return detail::componentwise<T>(
-        [](const T value) {
-            return std::tanh(value);
-        },
-        x);
+    return detail::componentwise<T>([](const T value)
+    {
+        return std::tanh(value);
+    }, x);
 }
 
 /**
@@ -234,11 +222,10 @@ template <GenFloat G>
 inline GenTypeOf<G> asinh(const G& x)
 {
     using T = ElementTypeOf<G>;
-    return detail::componentwise<T>(
-        [](const T value) {
-            return std::asinh(value);
-        },
-        x);
+    return detail::componentwise<T>([](const T value)
+    {
+        return std::asinh(value);
+    }, x);
 }
 
 /**
@@ -251,11 +238,10 @@ template <GenFloat G>
 inline GenTypeOf<G> acosh(const G& x)
 {
     using T = ElementTypeOf<G>;
-    return detail::componentwise<T>(
-        [](const T value) {
-            return std::acosh(value);
-        },
-        x);
+    return detail::componentwise<T>([](const T value)
+    {
+        return std::acosh(value);
+    }, x);
 }
 
 /**
@@ -268,10 +254,9 @@ template <GenFloat G>
 inline GenTypeOf<G> atanh(const G& x)
 {
     using T = ElementTypeOf<G>;
-    return detail::componentwise<T>(
-        [](const T value) {
-            return std::atanh(value);
-        },
-        x);
+    return detail::componentwise<T>([](const T value)
+    {
+        return std::atanh(value);
+    }, x);
 }
 } // namespace aest::math

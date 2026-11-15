@@ -19,12 +19,10 @@ namespace
 template <typename Backend>
 void vec4_add(benchmark::State& state)
 {
-    measure(
-        state,
-        [](const auto& lhs, const auto& rhs) {
-            return lhs + rhs;
-        },
-        samples<Backend>().vec4s, samples<Backend>().otherVec4s);
+    measure(state, [](const auto& lhs, const auto& rhs)
+    {
+        return lhs + rhs;
+    }, samples<Backend>().vec4s, samples<Backend>().otherVec4s);
 }
 
 /**
@@ -35,12 +33,10 @@ void vec4_add(benchmark::State& state)
 template <typename Backend>
 void vec4_mul(benchmark::State& state)
 {
-    measure(
-        state,
-        [](const auto& lhs, const auto& rhs) {
-            return lhs * rhs;
-        },
-        samples<Backend>().vec4s, samples<Backend>().otherVec4s);
+    measure(state, [](const auto& lhs, const auto& rhs)
+    {
+        return lhs * rhs;
+    }, samples<Backend>().vec4s, samples<Backend>().otherVec4s);
 }
 
 /**
@@ -51,12 +47,10 @@ void vec4_mul(benchmark::State& state)
 template <typename Backend>
 void vec4_scale(benchmark::State& state)
 {
-    measure(
-        state,
-        [](const auto& vector) {
-            return vector * 2.F;
-        },
-        samples<Backend>().vec4s);
+    measure(state, [](const auto& vector)
+    {
+        return vector * 2.F;
+    }, samples<Backend>().vec4s);
 }
 
 /**
@@ -67,12 +61,10 @@ void vec4_scale(benchmark::State& state)
 template <typename Backend>
 void vec4_mul_add(benchmark::State& state)
 {
-    measure(
-        state,
-        [](const auto& lhs, const auto& rhs) {
-            return lhs * rhs + lhs;
-        },
-        samples<Backend>().vec4s, samples<Backend>().otherVec4s);
+    measure(state, [](const auto& lhs, const auto& rhs)
+    {
+        return lhs * rhs + lhs;
+    }, samples<Backend>().vec4s, samples<Backend>().otherVec4s);
 }
 
 /**

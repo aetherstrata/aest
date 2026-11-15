@@ -22,12 +22,10 @@ namespace
 template <typename Backend>
 void vec4_dot(benchmark::State& state)
 {
-    measure(
-        state,
-        [](const auto& lhs, const auto& rhs) {
-            return dot(lhs, rhs);
-        },
-        samples<Backend>().vec4s, samples<Backend>().otherVec4s);
+    measure(state, [](const auto& lhs, const auto& rhs)
+    {
+        return dot(lhs, rhs);
+    }, samples<Backend>().vec4s, samples<Backend>().otherVec4s);
 }
 
 /**
@@ -38,12 +36,10 @@ void vec4_dot(benchmark::State& state)
 template <typename Backend>
 void vec3_cross(benchmark::State& state)
 {
-    measure(
-        state,
-        [](const auto& lhs, const auto& rhs) {
-            return cross(lhs, rhs);
-        },
-        samples<Backend>().vec3s, samples<Backend>().otherVec3s);
+    measure(state, [](const auto& lhs, const auto& rhs)
+    {
+        return cross(lhs, rhs);
+    }, samples<Backend>().vec3s, samples<Backend>().otherVec3s);
 }
 
 /**
@@ -54,12 +50,10 @@ void vec3_cross(benchmark::State& state)
 template <typename Backend>
 void vec3_normalize(benchmark::State& state)
 {
-    measure(
-        state,
-        [](const auto& vector) {
-            return normalize(vector);
-        },
-        samples<Backend>().vec3s);
+    measure(state, [](const auto& vector)
+    {
+        return normalize(vector);
+    }, samples<Backend>().vec3s);
 }
 
 /**
@@ -70,12 +64,10 @@ void vec3_normalize(benchmark::State& state)
 template <typename Backend>
 void vec3_reflect(benchmark::State& state)
 {
-    measure(
-        state,
-        [](const auto& incident, const auto& normal) {
-            return reflect(incident, normal);
-        },
-        samples<Backend>().vec3s, samples<Backend>().otherVec3s);
+    measure(state, [](const auto& incident, const auto& normal)
+    {
+        return reflect(incident, normal);
+    }, samples<Backend>().vec3s, samples<Backend>().otherVec3s);
 }
 } // namespace
 

@@ -68,7 +68,7 @@ struct Quaternion
      * @param[in] valueW The real part
      * @param[in] xyz The coefficients of i, j and k
      */
-    constexpr Quaternion(const T valueW, const Vector<T, 3>& xyz)
+    constexpr Quaternion(const T valueW, const Vec3<T>& xyz)
         : x(xyz.x)
         , y(xyz.y)
         , z(xyz.z)
@@ -100,11 +100,11 @@ struct Quaternion
      *                   radians, as euler_angles() gives them
      * @return The rotation, unit length.
      */
-    static inline Quaternion from_euler(const Vector<T, 3>& angles)
+    static inline Quaternion from_euler(const Vec3<T>& angles)
     {
-        const Vector<T, 3> half = angles * T{0.5};
-        const Vector<T, 3> c{std::cos(half.x), std::cos(half.y), std::cos(half.z)};
-        const Vector<T, 3> s{std::sin(half.x), std::sin(half.y), std::sin(half.z)};
+        const Vec3<T> half = angles * T{0.5};
+        const Vec3<T> c{std::cos(half.x), std::cos(half.y), std::cos(half.z)};
+        const Vec3<T> s{std::sin(half.x), std::sin(half.y), std::sin(half.z)};
         return {c.x * c.y * c.z + s.x * s.y * s.z, s.x * c.y * c.z - c.x * s.y * s.z,
                 c.x * s.y * c.z + s.x * c.y * s.z, c.x * c.y * s.z - s.x * s.y * c.z};
     }
@@ -114,7 +114,7 @@ struct Quaternion
      * @param[in] m The rotation matrix, orthonormal
      * @return The rotation, from the largest of its components for precision.
      */
-    static inline Quaternion from_matrix(const Matrix<T, 3, 3>& m)
+    static inline Quaternion from_matrix(const Mat3<T>& m)
     {
         const T fourXSquaredMinus1 = m[0][0] - m[1][1] - m[2][2];
         const T fourYSquaredMinus1 = m[1][1] - m[0][0] - m[2][2];
@@ -163,10 +163,7 @@ struct Quaternion
      * @param[in] m The transform, whose upper-left 3x3 block is a rotation
      * @return The rotation.
      */
-    static inline Quaternion from_matrix(const Matrix<T, 4, 4>& m)
-    {
-        return from_matrix(Matrix<T, 3, 3>{m});
-    }
+    static inline Quaternion from_matrix(const Mat4<T>& m) { return from_matrix(Mat3<T>{m}); }
 
     /// @name Chaining members, which call the free functions
     /// @{
@@ -213,35 +210,35 @@ struct Quaternion
      * @param[in] v The vector
      * @return @p v turned by this rotation.
      */
-    constexpr Vector<T, 3> rotate_vector(const Vector<T, 3>& v) const
+    constexpr Vec3<T> rotate_vector(const Vec3<T>& v) const
     {
-        const Vector<T, 3> axisPart{x, y, z};
-        const Vector<T, 3> uv  = cross(axisPart, v);
-        const Vector<T, 3> uuv = cross(axisPart, uv);
+        const Vec3<T> axisPart{x, y, z};
+        const Vec3<T> uv  = cross(axisPart, v);
+        const Vec3<T> uuv = cross(axisPart, uv);
         return v + ((uv * w) + uuv) * T{2};
     }
 
     /** @brief Rotates a point. @param[in] p The point @return @p p turned. */
-    constexpr Vector<T, 3> point(const Vector<T, 3>& p) const { return rotate_vector(p); }
+    constexpr Vec3<T> point(const Vec3<T>& p) const { return rotate_vector(p); }
     /** @brief Rotates a direction. @param[in] d The direction @return @p d turned. */
-    constexpr Vector<T, 3> direction(const Vector<T, 3>& d) const { return rotate_vector(d); }
+    constexpr Vec3<T> direction(const Vec3<T>& d) const { return rotate_vector(d); }
     /** @brief Rotates a normal. @param[in] n The normal @return @p n turned. */
-    constexpr Vector<T, 3> normal(const Vector<T, 3>& n) const { return rotate_vector(n); }
+    constexpr Vec3<T> normal(const Vec3<T>& n) const { return rotate_vector(n); }
 
     /**
      * @brief Rotates homogeneous coordinates. @param[in] v The coordinates
      * @return @p v with its first 3 components turned.
      */
-    constexpr Vector<T, 4> homogeneous(const Vector<T, 4>& v) const
+    constexpr Vec4<T> homogeneous(const Vec4<T>& v) const
     {
-        return {rotate_vector(Vector<T, 3>{v}), v.w};
+        return {rotate_vector(Vec3<T>{v}), v.w};
     }
 
     /**
      * @brief The rotation matrix, GLM `mat3_cast`.
      * @return The 3x3 matrix that rotates as this quaternion does.
      */
-    constexpr Matrix<T, 3, 3> basis() const
+    constexpr Mat3<T> basis() const
     {
         const T qxx = x * x;
         const T qyy = y * y;
@@ -252,17 +249,17 @@ struct Quaternion
         const T qwx = w * x;
         const T qwy = w * y;
         const T qwz = w * z;
-        return {Vector<T, 3>{T{1} - T{2} * (qyy + qzz), T{2} * (qxy + qwz), T{2} * (qxz - qwy)},
-                Vector<T, 3>{T{2} * (qxy - qwz), T{1} - T{2} * (qxx + qzz), T{2} * (qyz + qwx)},
-                Vector<T, 3>{T{2} * (qxz + qwy), T{2} * (qyz - qwx), T{1} - T{2} * (qxx + qyy)}};
+        return {Vec3<T>{T{1} - T{2} * (qyy + qzz), T{2} * (qxy + qwz), T{2} * (qxz - qwy)},
+                Vec3<T>{T{2} * (qxy - qwz), T{1} - T{2} * (qxx + qzz), T{2} * (qyz + qwx)},
+                Vec3<T>{T{2} * (qxz + qwy), T{2} * (qyz - qwx), T{1} - T{2} * (qxx + qyy)}};
     }
 
     /** @brief The homogeneous matrix, GLM `mat4_cast`. @return The 4x4 rotation matrix. */
-    constexpr Matrix<T, 4, 4> matrix() const { return Matrix<T, 4, 4>{basis()}; }
+    constexpr Mat4<T> matrix() const { return Mat4<T>{basis()}; }
     /** @brief The matrix for normals. @return basis(), its own inverse transpose. */
-    constexpr Matrix<T, 3, 3> normal_matrix() const { return basis(); }
+    constexpr Mat3<T> normal_matrix() const { return basis(); }
     /** @brief The stage as an affine transform. @return basis() and no offset. */
-    constexpr Affine<T, 3> affine() const { return {basis(), Vector<T, 3>{}}; }
+    constexpr Affine<T, 3> affine() const { return {basis(), Vec3<T>{}}; }
     /**
      * @brief This rotation applied after an affine transform.
      * @param[in] before The transform applied first
@@ -270,7 +267,7 @@ struct Quaternion
      */
     constexpr Affine<T, 3> after(const Affine<T, 3>& before) const
     {
-        const Matrix<T, 3, 3> rotation = basis();
+        const Mat3<T> rotation = basis();
         return {rotation * before.linear, rotation * before.offset};
     }
     /// @}
@@ -377,8 +374,8 @@ constexpr Quaternion<T> operator*(const Quaternion<T>& lhs, const Quaternion<T>&
  * @return @p v turned by @p q.
  */
 template <std::floating_point T, VectorLike V>
-    requires SameShape<V, Vector<T, 3>>
-constexpr Vector<T, 3> operator*(const Quaternion<T>& q, const V& v)
+    requires SameShape<V, Vec3<T>>
+constexpr Vec3<T> operator*(const Quaternion<T>& q, const V& v)
 {
     return q.rotate_vector(detail::componentwise<T>(std::identity{}, v));
 }
@@ -498,7 +495,7 @@ constexpr Quaternion<T> operator|(const Quaternion<T>& first, const Quaternion<T
 /// @{
 
 /**
- * @brief Dot product, GLM `dot`, summed in pairs as GLM does.
+ * @brief Dot product summed in pairs.
  * @tparam T The element type
  * @param[in] lhs The first quaternion
  * @param[in] rhs The second quaternion
@@ -672,13 +669,12 @@ template <HandednessTag Handedness = RightHanded, VectorLike D, VectorLike U>
     requires(std::floating_point<ValueTypeOf<D>> && SIZE_OF<D> == 3 && SameShape<D, U>)
 inline Quaternion<ValueTypeOf<D>> look_rotation(const D& direction, const U& up)
 {
-    using T                    = ValueTypeOf<D>;
-    const Vector<T, 3> forward = detail::componentwise<T>(std::identity{}, direction);
-    const Vector<T, 3> back    = std::same_as<Handedness, RightHanded> ? -forward : forward;
-    const Vector<T, 3> right   = cross(up, back);
-    const Vector<T, 3> unitSide =
-        right * (T{1} / std::sqrt(std::max(T{0.00001}, dot(right, right))));
-    return Quaternion<T>::from_matrix(Matrix<T, 3, 3>{unitSide, cross(back, unitSide), back});
+    using T                = ValueTypeOf<D>;
+    const Vec3<T> forward  = detail::componentwise<T>(std::identity{}, direction);
+    const Vec3<T> back     = std::same_as<Handedness, RightHanded> ? -forward : forward;
+    const Vec3<T> right    = cross(up, back);
+    const Vec3<T> unitSide = right * (T{1} / std::sqrt(std::max(T{0.00001}, dot(right, right))));
+    return Quaternion<T>::from_matrix(Mat3<T>{unitSide, cross(back, unitSide), back});
 }
 
 /**
@@ -705,7 +701,7 @@ inline T angle(const Quaternion<T>& q)
  * @return The unit axis; +z for the identity, which has none.
  */
 template <std::floating_point T>
-inline Vector<T, 3> axis(const Quaternion<T>& q)
+inline Vec3<T> axis(const Quaternion<T>& q)
 {
     const T sinSquared = T{1} - q.w * q.w;
     if (sinSquared <= T{0})
@@ -766,7 +762,7 @@ inline T roll(const Quaternion<T>& q)
  *         turns back into @p q.
  */
 template <std::floating_point T>
-inline Vector<T, 3> euler_angles(const Quaternion<T>& q)
+inline Vec3<T> euler_angles(const Quaternion<T>& q)
 {
     return {pitch(q), yaw(q), roll(q)};
 }
@@ -783,7 +779,7 @@ inline Vector<T, 3> euler_angles(const Quaternion<T>& q)
  * @return The `bool` vector of the equality of x, y, z and w.
  */
 template <std::floating_point T>
-constexpr Vector<bool, 4> equal(const Quaternion<T>& lhs, const Quaternion<T>& rhs)
+constexpr Vec4<bool> equal(const Quaternion<T>& lhs, const Quaternion<T>& rhs)
 {
     return {lhs.x == rhs.x, lhs.y == rhs.y, lhs.z == rhs.z, lhs.w == rhs.w};
 }
@@ -797,11 +793,12 @@ constexpr Vector<bool, 4> equal(const Quaternion<T>& lhs, const Quaternion<T>& r
  * @return The `bool` vector of whether x, y, z and w differ by at most @p epsilon.
  */
 template <std::floating_point T>
-constexpr Vector<bool, 4> equal(const Quaternion<T>& lhs,
-                                const Quaternion<T>& rhs,
-                                const std::type_identity_t<T> epsilon)
+constexpr Vec4<bool> equal(const Quaternion<T>& lhs,
+                           const Quaternion<T>& rhs,
+                           const std::type_identity_t<T> epsilon)
 {
-    const auto closer = [epsilon](const T a, const T b) {
+    const auto closer = [epsilon](const T a, const T b)
+    {
         const T difference = a - b;
         return (difference < T{0} ? -difference : difference) <= epsilon;
     };
@@ -816,7 +813,7 @@ constexpr Vector<bool, 4> equal(const Quaternion<T>& lhs,
  * @return The `bool` vector of the inequality of x, y, z and w.
  */
 template <std::floating_point T>
-constexpr Vector<bool, 4> not_equal(const Quaternion<T>& lhs, const Quaternion<T>& rhs)
+constexpr Vec4<bool> not_equal(const Quaternion<T>& lhs, const Quaternion<T>& rhs)
 {
     return {lhs.x != rhs.x, lhs.y != rhs.y, lhs.z != rhs.z, lhs.w != rhs.w};
 }
@@ -830,11 +827,11 @@ constexpr Vector<bool, 4> not_equal(const Quaternion<T>& lhs, const Quaternion<T
  * @return The `bool` vector of whether x, y, z and w differ by more than @p epsilon.
  */
 template <std::floating_point T>
-constexpr Vector<bool, 4> not_equal(const Quaternion<T>& lhs,
-                                    const Quaternion<T>& rhs,
-                                    const std::type_identity_t<T> epsilon)
+constexpr Vec4<bool> not_equal(const Quaternion<T>& lhs,
+                               const Quaternion<T>& rhs,
+                               const std::type_identity_t<T> epsilon)
 {
-    const Vector<bool, 4> close = equal(lhs, rhs, epsilon);
+    const Vec4<bool> close = equal(lhs, rhs, epsilon);
     return {!close.x, !close.y, !close.z, !close.w};
 }
 /// @}
