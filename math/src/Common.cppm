@@ -11,7 +11,8 @@ import std;
 import :vector;
 import :vector_traits;
 
-// Internal to the module: what the GLSL functions accept, after GLSL's genType.
+// Internal to the module: what the common, epsilon and relational functions
+// accept, after GLSL's genType, and the vector-only arguments of the others.
 namespace aest::math
 {
 /**
@@ -121,6 +122,23 @@ concept OperandOf =
     SameGenType<A, G>
     || (VectorLike<G> && std::is_arithmetic_v<std::remove_cvref_t<A>>
         && !std::same_as<std::remove_cvref_t<A>, bool> && std::convertible_to<A, ElementTypeOf<G>>);
+
+/**
+ * @brief A vector-like type of floating-point elements: what the
+ *        exponential, trigonometric and floating-point geometric functions
+ *        take.
+ * @tparam V The type to check, ignoring references and cv-qualifiers
+ */
+template <typename V>
+concept FloatVectorLike = VectorLike<V> && std::floating_point<ValueTypeOf<V>>;
+
+/**
+ * @brief A vector-like type of integer or floating-point elements, not
+ *        `bool`: what dot() and the squared lengths take.
+ * @tparam V The type to check, ignoring references and cv-qualifiers
+ */
+template <typename V>
+concept ArithmeticVectorLike = VectorLike<V> && Arithmetic<ValueTypeOf<V>>;
 } // namespace aest::math
 
 export namespace aest::math

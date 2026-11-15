@@ -80,7 +80,7 @@ struct aest::math::VectorTraits<Float3>
 
 TEST_CASE("geometric functions take the types GLSL allows", "[math][geometric]")
 {
-    STATIC_REQUIRE(HasLength<float>);
+    STATIC_REQUIRE(!HasLength<float>);
     STATIC_REQUIRE(HasLength<Vec3d>);
     STATIC_REQUIRE(HasLength<Float3>);
     STATIC_REQUIRE(!HasLength<Vec3<std::int32_t>>);
@@ -99,7 +99,6 @@ TEST_CASE("geometric functions take the types GLSL allows", "[math][geometric]")
 TEST_CASE("dot, cross and the squared lengths are constexpr", "[math][geometric]")
 {
     STATIC_REQUIRE(math::dot(Vec3f{1, 2, 3}, Vec3f{4, -5, 6}) == 12);
-    STATIC_REQUIRE(math::dot(2.F, 3.F) == 6);
     STATIC_REQUIRE(math::dot(Vec3<std::int32_t>{1, 2, 3}, Vec3<std::int32_t>{1, 1, 1}) == 6);
     STATIC_REQUIRE(math::dot(Float3{{1, 0, 0}}, Vec3f{5, 6, 7}) == 5);
 
@@ -109,7 +108,6 @@ TEST_CASE("dot, cross and the squared lengths are constexpr", "[math][geometric]
                    == Vec3<std::int32_t>{-3, 6, -3});
 
     STATIC_REQUIRE(math::length2(Vec2f{3, 4}) == 25);
-    STATIC_REQUIRE(math::length2(-3.0) == 9);
     STATIC_REQUIRE(math::distance2(Vec2f{1, 1}, Vec2f{4, 5}) == 25);
     STATIC_REQUIRE(math::distance2(Vec2<std::int32_t>{1, 1}, Vec2<std::int32_t>{4, 5}) == 25);
 }
@@ -117,13 +115,10 @@ TEST_CASE("dot, cross and the squared lengths are constexpr", "[math][geometric]
 TEST_CASE("length, distance and normalize", "[math][geometric]")
 {
     CHECK(math::length(Vec2f{3, 4}) == 5);
-    CHECK(math::length(-2.5F) == 2.5F);
     CHECK(math::length(Vec3d{2, 3, 6}) == 7);
     CHECK(math::distance(Vec2f{1, 1}, Vec2f{4, 5}) == 5);
-    CHECK(math::distance(-1.F, 2.F) == 3);
 
     CHECK(math::normalize(Vec2f{3, 4}) == Vec2f{0.6F, 0.8F});
-    CHECK(math::normalize(-4.F) == -1);
     CHECK_THAT(math::length(math::normalize(Vec3f{1, 2, 3})), WithinRel(1.F, 1e-6F));
 
     // Like GLM, the zero vector has no direction

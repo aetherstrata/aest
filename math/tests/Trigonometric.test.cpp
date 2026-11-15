@@ -17,6 +17,16 @@ using math::Vec2f;
 using math::Vec3d;
 using math::Vec4f;
 
+namespace
+{
+/**
+ * @brief Whether math::sin() accepts a value of type @p G.
+ * @tparam G The argument type
+ */
+template <typename G>
+concept HasSin = requires(const G& x) { math::sin(x); };
+} // namespace
+
 TEST_CASE("radians and degrees convert at compile time", "[math][trigonometric]")
 {
     STATIC_REQUIRE(math::radians(180.0) == math::PI<double>);
@@ -25,7 +35,16 @@ TEST_CASE("radians and degrees convert at compile time", "[math][trigonometric]"
     STATIC_REQUIRE(math::degrees(Vec2f{math::HALF_PI<>, 0}) == Vec2f{90, 0});
 }
 
-TEST_CASE("trigonometric functions work on scalars and vectors", "[math][trigonometric]")
+TEST_CASE("only radians and degrees take scalars", "[math][trigonometric]")
+{
+    STATIC_REQUIRE(HasSin<Vec3d>);
+    STATIC_REQUIRE(!HasSin<double>);
+    STATIC_REQUIRE(!HasSin<math::Vec3<std::int32_t>>);
+    STATIC_REQUIRE(std::is_same_v<decltype(math::radians(1.F)), float>);
+    STATIC_REQUIRE(std::is_same_v<decltype(math::radians(Vec2f{})), Vec2f>);
+}
+
+TEST_CASE("trigonometric functions work component by component", "[math][trigonometric]")
 {
     const Vec3d angles{0, math::HALF_PI<double>, math::PI<double>};
     const Vec3d sines   = sin(angles);
@@ -37,16 +56,16 @@ TEST_CASE("trigonometric functions work on scalars and vectors", "[math][trigono
         CHECK_THAT(sines[index], WithinAbs(expectedSines[index], 1e-15));
         CHECK_THAT(cosines[index], WithinAbs(expectedCosines[index], 1e-15));
     }
-    CHECK_THAT(math::tan(math::QUARTER_PI<double>), WithinAbs(1, 1e-15));
-    CHECK_THAT(math::asin(1.0), WithinAbs(math::HALF_PI<double>, 1e-15));
-    CHECK_THAT(math::acos(-1.0), WithinAbs(math::PI<double>, 1e-15));
-    CHECK_THAT(math::atan(1.0), WithinAbs(math::QUARTER_PI<double>, 1e-15));
-    CHECK(math::sinh(0.F) == 0.F);
-    CHECK(math::cosh(0.F) == 1.F);
-    CHECK(math::tanh(0.F) == 0.F);
-    CHECK(math::asinh(0.F) == 0.F);
-    CHECK(math::acosh(1.F) == 0.F);
-    CHECK(math::atanh(0.F) == 0.F);
+    CHECK_THAT(math::tan(Vec2f{math::QUARTER_PI<>, 0}).x, WithinAbs(1, 1e-6));
+    CHECK_THAT(math::asin(Vec2f{1, 0}).x, WithinAbs(math::HALF_PI<>, 1e-6));
+    CHECK_THAT(math::acos(Vec2f{-1, 1}).x, WithinAbs(math::PI<>, 1e-6));
+    CHECK_THAT(math::atan(Vec2f{1, 0}).x, WithinAbs(math::QUARTER_PI<>, 1e-6));
+    CHECK(math::sinh(Vec2f{}) == Vec2f{});
+    CHECK(math::cosh(Vec2f{}) == Vec2f{1, 1});
+    CHECK(math::tanh(Vec2f{}) == Vec2f{});
+    CHECK(math::asinh(Vec2f{}) == Vec2f{});
+    CHECK(math::acosh(Vec2f{1, 1}) == Vec2f{});
+    CHECK(math::atanh(Vec2f{}) == Vec2f{});
 }
 
 TEST_CASE("atan of two arguments finds the quadrant", "[math][trigonometric]")
@@ -58,5 +77,5 @@ TEST_CASE("atan of two arguments finds the quadrant", "[math][trigonometric]")
                          -math::QUARTER_PI<>};
     for (std::size_t index = 0; index < 4; ++index)
         CHECK_THAT(angles[index], WithinAbs(expected[index], 1e-6));
-    CHECK(math::atan(0.F, -1.F) == math::PI<>);
+    CHECK(math::atan(Vec2f{0, 0}, Vec2f{-1, -1}) == Vec2f{math::PI<>, math::PI<>});
 }

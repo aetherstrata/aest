@@ -4,7 +4,8 @@
  * @file Trigonometric.cppm
  * @brief Partition `aest.math:trigonometric`: the GLSL angle and
  *        trigonometric functions, radians(), sin(), atan() and the others,
- *        on scalars and vectors.
+ *        on vectors. radians() and degrees() also take scalars, which
+ *        `<cmath>` has no function for; for the others, call `<cmath>`.
  *
  * radians() and degrees() are constexpr; the others call `<cmath>`, which
  * is constexpr in C++26 but not yet on every supported compiler, so they run at run time.
@@ -19,46 +20,70 @@ export namespace aest::math
 {
 /**
  * @brief Converts degrees to radians, GLSL `radians`.
- * @tparam G A scalar or vector of floating-point numbers
+ * @tparam T The floating-point type
  * @param[in] degrees The angle, in degrees
- * @return The angle, in radians, per component.
+ * @return The angle, in radians.
  */
-template <GenFloat G>
-constexpr GenTypeOf<G> radians(const G& degrees)
+template <std::floating_point T>
+constexpr T radians(const T degrees)
 {
-    using T = ElementTypeOf<G>;
+    return degrees * (PI<T> / T{180});
+}
+
+/**
+ * @brief Converts degrees to radians, GLSL `radians`.
+ * @tparam V A vector-like type of floating-point elements
+ * @param[in] degrees The angles, in degrees
+ * @return The angles, in radians, per component.
+ */
+template <FloatVectorLike V>
+constexpr VectorOf<V> radians(const V& degrees)
+{
+    using T = ValueTypeOf<V>;
     return detail::componentwise<T>([](const T value)
     {
-        return value * (PI<T> / T{180});
+        return radians(value);
     }, degrees);
 }
 
 /**
  * @brief Converts radians to degrees, GLSL `degrees`.
- * @tparam G A scalar or vector of floating-point numbers
+ * @tparam T The floating-point type
  * @param[in] radians The angle, in radians
- * @return The angle, in degrees, per component.
+ * @return The angle, in degrees.
  */
-template <GenFloat G>
-constexpr GenTypeOf<G> degrees(const G& radians)
+template <std::floating_point T>
+constexpr T degrees(const T radians)
 {
-    using T = ElementTypeOf<G>;
+    return radians * (T{180} / PI<T>);
+}
+
+/**
+ * @brief Converts radians to degrees, GLSL `degrees`.
+ * @tparam V A vector-like type of floating-point elements
+ * @param[in] radians The angles, in radians
+ * @return The angles, in degrees, per component.
+ */
+template <FloatVectorLike V>
+constexpr VectorOf<V> degrees(const V& radians)
+{
+    using T = ValueTypeOf<V>;
     return detail::componentwise<T>([](const T value)
     {
-        return value * (T{180} / PI<T>);
+        return degrees(value);
     }, radians);
 }
 
 /**
  * @brief Sine, GLSL `sin`.
- * @tparam G A scalar or vector of floating-point numbers
+ * @tparam V A vector-like type of floating-point elements
  * @param[in] x The angle, in radians
  * @return The sine of @p x, per component.
  */
-template <GenFloat G>
-inline GenTypeOf<G> sin(const G& x)
+template <FloatVectorLike V>
+inline VectorOf<V> sin(const V& x)
 {
-    using T = ElementTypeOf<G>;
+    using T = ValueTypeOf<V>;
     return detail::componentwise<T>([](const T value)
     {
         return std::sin(value);
@@ -67,14 +92,14 @@ inline GenTypeOf<G> sin(const G& x)
 
 /**
  * @brief Cosine, GLSL `cos`.
- * @tparam G A scalar or vector of floating-point numbers
+ * @tparam V A vector-like type of floating-point elements
  * @param[in] x The angle, in radians
  * @return The cosine of @p x, per component.
  */
-template <GenFloat G>
-inline GenTypeOf<G> cos(const G& x)
+template <FloatVectorLike V>
+inline VectorOf<V> cos(const V& x)
 {
-    using T = ElementTypeOf<G>;
+    using T = ValueTypeOf<V>;
     return detail::componentwise<T>([](const T value)
     {
         return std::cos(value);
@@ -83,14 +108,14 @@ inline GenTypeOf<G> cos(const G& x)
 
 /**
  * @brief Tangent, GLSL `tan`.
- * @tparam G A scalar or vector of floating-point numbers
+ * @tparam V A vector-like type of floating-point elements
  * @param[in] x The angle, in radians
  * @return The tangent of @p x, per component.
  */
-template <GenFloat G>
-inline GenTypeOf<G> tan(const G& x)
+template <FloatVectorLike V>
+inline VectorOf<V> tan(const V& x)
 {
-    using T = ElementTypeOf<G>;
+    using T = ValueTypeOf<V>;
     return detail::componentwise<T>([](const T value)
     {
         return std::tan(value);
@@ -99,14 +124,14 @@ inline GenTypeOf<G> tan(const G& x)
 
 /**
  * @brief Arc sine, GLSL `asin`.
- * @tparam G A scalar or vector of floating-point numbers
+ * @tparam V A vector-like type of floating-point elements
  * @param[in] x The sine, in [-1, 1]
  * @return The angle in [-π/2, π/2] whose sine is @p x, per component.
  */
-template <GenFloat G>
-inline GenTypeOf<G> asin(const G& x)
+template <FloatVectorLike V>
+inline VectorOf<V> asin(const V& x)
 {
-    using T = ElementTypeOf<G>;
+    using T = ValueTypeOf<V>;
     return detail::componentwise<T>([](const T value)
     {
         return std::asin(value);
@@ -115,14 +140,14 @@ inline GenTypeOf<G> asin(const G& x)
 
 /**
  * @brief Arc cosine, GLSL `acos`.
- * @tparam G A scalar or vector of floating-point numbers
+ * @tparam V A vector-like type of floating-point elements
  * @param[in] x The cosine, in [-1, 1]
  * @return The angle in [0, π] whose cosine is @p x, per component.
  */
-template <GenFloat G>
-inline GenTypeOf<G> acos(const G& x)
+template <FloatVectorLike V>
+inline VectorOf<V> acos(const V& x)
 {
-    using T = ElementTypeOf<G>;
+    using T = ValueTypeOf<V>;
     return detail::componentwise<T>([](const T value)
     {
         return std::acos(value);
@@ -131,14 +156,14 @@ inline GenTypeOf<G> acos(const G& x)
 
 /**
  * @brief Arc tangent, GLSL `atan`.
- * @tparam G A scalar or vector of floating-point numbers
+ * @tparam V A vector-like type of floating-point elements
  * @param[in] x The tangent
  * @return The angle in [-π/2, π/2] whose tangent is @p x, per component.
  */
-template <GenFloat G>
-inline GenTypeOf<G> atan(const G& x)
+template <FloatVectorLike V>
+inline VectorOf<V> atan(const V& x)
 {
-    using T = ElementTypeOf<G>;
+    using T = ValueTypeOf<V>;
     return detail::componentwise<T>([](const T value)
     {
         return std::atan(value);
@@ -148,16 +173,16 @@ inline GenTypeOf<G> atan(const G& x)
 /**
  * @brief Arc tangent of a quotient, from the signs of both, GLSL `atan(y, x)`
  *        and C `atan2`.
- * @tparam G A scalar or vector of floating-point numbers
- * @tparam X The type of @p x, like @p G
+ * @tparam V A vector-like type of floating-point elements
+ * @tparam X The type of @p x, like @p V
  * @param[in] y The numerator, such as the y coordinate of a point
  * @param[in] x The denominator, such as the x coordinate of a point
  * @return The angle in [-π, π] of the point (@p x, @p y), per component.
  */
-template <GenFloat G, SameGenType<G> X>
-inline GenTypeOf<G> atan(const G& y, const X& x)
+template <FloatVectorLike V, SameShape<V> X>
+inline VectorOf<V> atan(const V& y, const X& x)
 {
-    using T = ElementTypeOf<G>;
+    using T = ValueTypeOf<V>;
     return detail::componentwise<T>([](const T numerator, const T denominator)
     {
         return std::atan2(numerator, denominator);
@@ -166,14 +191,14 @@ inline GenTypeOf<G> atan(const G& y, const X& x)
 
 /**
  * @brief Hyperbolic sine, GLSL `sinh`.
- * @tparam G A scalar or vector of floating-point numbers
+ * @tparam V A vector-like type of floating-point elements
  * @param[in] x The value
  * @return `(e^x - e^-x) / 2`, per component.
  */
-template <GenFloat G>
-inline GenTypeOf<G> sinh(const G& x)
+template <FloatVectorLike V>
+inline VectorOf<V> sinh(const V& x)
 {
-    using T = ElementTypeOf<G>;
+    using T = ValueTypeOf<V>;
     return detail::componentwise<T>([](const T value)
     {
         return std::sinh(value);
@@ -182,14 +207,14 @@ inline GenTypeOf<G> sinh(const G& x)
 
 /**
  * @brief Hyperbolic cosine, GLSL `cosh`.
- * @tparam G A scalar or vector of floating-point numbers
+ * @tparam V A vector-like type of floating-point elements
  * @param[in] x The value
  * @return `(e^x + e^-x) / 2`, per component.
  */
-template <GenFloat G>
-inline GenTypeOf<G> cosh(const G& x)
+template <FloatVectorLike V>
+inline VectorOf<V> cosh(const V& x)
 {
-    using T = ElementTypeOf<G>;
+    using T = ValueTypeOf<V>;
     return detail::componentwise<T>([](const T value)
     {
         return std::cosh(value);
@@ -198,14 +223,14 @@ inline GenTypeOf<G> cosh(const G& x)
 
 /**
  * @brief Hyperbolic tangent, GLSL `tanh`.
- * @tparam G A scalar or vector of floating-point numbers
+ * @tparam V A vector-like type of floating-point elements
  * @param[in] x The value
  * @return `sinh(x) / cosh(x)`, per component.
  */
-template <GenFloat G>
-inline GenTypeOf<G> tanh(const G& x)
+template <FloatVectorLike V>
+inline VectorOf<V> tanh(const V& x)
 {
-    using T = ElementTypeOf<G>;
+    using T = ValueTypeOf<V>;
     return detail::componentwise<T>([](const T value)
     {
         return std::tanh(value);
@@ -214,14 +239,14 @@ inline GenTypeOf<G> tanh(const G& x)
 
 /**
  * @brief Inverse hyperbolic sine, GLSL `asinh`.
- * @tparam G A scalar or vector of floating-point numbers
+ * @tparam V A vector-like type of floating-point elements
  * @param[in] x The value
  * @return The value whose hyperbolic sine is @p x, per component.
  */
-template <GenFloat G>
-inline GenTypeOf<G> asinh(const G& x)
+template <FloatVectorLike V>
+inline VectorOf<V> asinh(const V& x)
 {
-    using T = ElementTypeOf<G>;
+    using T = ValueTypeOf<V>;
     return detail::componentwise<T>([](const T value)
     {
         return std::asinh(value);
@@ -230,14 +255,14 @@ inline GenTypeOf<G> asinh(const G& x)
 
 /**
  * @brief Inverse hyperbolic cosine, GLSL `acosh`.
- * @tparam G A scalar or vector of floating-point numbers
+ * @tparam V A vector-like type of floating-point elements
  * @param[in] x The value, at least 1
  * @return The non-negative value whose hyperbolic cosine is @p x, per component.
  */
-template <GenFloat G>
-inline GenTypeOf<G> acosh(const G& x)
+template <FloatVectorLike V>
+inline VectorOf<V> acosh(const V& x)
 {
-    using T = ElementTypeOf<G>;
+    using T = ValueTypeOf<V>;
     return detail::componentwise<T>([](const T value)
     {
         return std::acosh(value);
@@ -246,14 +271,14 @@ inline GenTypeOf<G> acosh(const G& x)
 
 /**
  * @brief Inverse hyperbolic tangent, GLSL `atanh`.
- * @tparam G A scalar or vector of floating-point numbers
+ * @tparam V A vector-like type of floating-point elements
  * @param[in] x The value, in (-1, 1)
  * @return The value whose hyperbolic tangent is @p x, per component.
  */
-template <GenFloat G>
-inline GenTypeOf<G> atanh(const G& x)
+template <FloatVectorLike V>
+inline VectorOf<V> atanh(const V& x)
 {
-    using T = ElementTypeOf<G>;
+    using T = ValueTypeOf<V>;
     return detail::componentwise<T>([](const T value)
     {
         return std::atanh(value);

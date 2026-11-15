@@ -20,25 +20,23 @@ export namespace aest::math
 {
 /**
  * @brief Dot product, GLSL `dot`.
- * @tparam G A scalar or vector of integers or floating-point numbers
- * @tparam Y The type of @p y, like @p G
+ * @tparam V A vector-like type of integer or floating-point elements
+ * @tparam Y The type of @p y, like @p V
  * @param[in] x The first value
  * @param[in] y The second value
- * @return The sum of the products of the components; the product of two
- *         scalars.
+ * @return The sum of the products of the components.
  */
-template <GenArithmetic G, SameGenType<G> Y>
-constexpr ElementTypeOf<G> dot(const G& x, const Y& y)
+template <ArithmeticVectorLike V, SameShape<V> Y>
+constexpr ValueTypeOf<V> dot(const V& x, const Y& y)
 {
-    using T                     = ElementTypeOf<G>;
-    constexpr std::size_t count = std::max(detail::size_or_zero<G>(), std::size_t{1});
+    using T = ValueTypeOf<V>;
 
     // Summed in pairs, (x0y0 + x1y1) + (x2y2 + x3y3), as GLM does: the two
     // halves add independently, and the results match GLM's
     std::array<T, 2> halves{};
-    for (std::size_t index = 0; index < count; ++index)
-        halves[index / 2] = static_cast<T>(
-            halves[index / 2] + detail::component(x, index) * detail::component(y, index));
+    for (std::size_t index = 0; index < SIZE_OF<V>; ++index)
+        halves[index / 2] =
+            static_cast<T>(halves[index / 2] + element(x, index) * element(y, index));
     return static_cast<T>(halves[0] + halves[1]);
 }
 
@@ -66,12 +64,12 @@ constexpr VectorOf<L> cross(const L& x, const R& y)
  *
  * Cheaper than length() when only comparing lengths.
  *
- * @tparam G A scalar or vector of integers or floating-point numbers
+ * @tparam V A vector-like type of integer or floating-point elements
  * @param[in] x The value
  * @return `dot(x, x)`.
  */
-template <GenArithmetic G>
-constexpr ElementTypeOf<G> length2(const G& x)
+template <ArithmeticVectorLike V>
+constexpr ValueTypeOf<V> length2(const V& x)
 {
     return dot(x, x);
 }
@@ -82,41 +80,41 @@ constexpr ElementTypeOf<G> length2(const G& x)
  * Unlike GLM's `v.length()`, which counts the components, the member
  * `v.length()` of aest::math::Vector calls this function.
  *
- * @tparam G A scalar or vector of floating-point numbers
+ * @tparam V A vector-like type of floating-point elements
  * @param[in] x The value
- * @return The Euclidean length of @p x; the absolute value of a scalar.
+ * @return The Euclidean length of @p x.
  */
-template <GenFloat G>
-inline ElementTypeOf<G> length(const G& x)
+template <FloatVectorLike V>
+inline ValueTypeOf<V> length(const V& x)
 {
     return std::sqrt(dot(x, x));
 }
 
 /**
  * @brief Squared distance between two points, GLM `distance2` (GTX norm).
- * @tparam G A scalar or vector of integers or floating-point numbers
- * @tparam Y The type of @p p1, like @p G
+ * @tparam V A vector-like type of integer or floating-point elements
+ * @tparam Y The type of @p p1, like @p V
  * @param[in] p0 The first point
  * @param[in] p1 The second point
  * @return `length2(p0 - p1)`.
  */
-template <GenArithmetic G, SameGenType<G> Y>
-constexpr ElementTypeOf<G> distance2(const G& p0, const Y& p1)
+template <ArithmeticVectorLike V, SameShape<V> Y>
+constexpr ValueTypeOf<V> distance2(const V& p0, const Y& p1)
 {
-    using T = ElementTypeOf<G>;
+    using T = ValueTypeOf<V>;
     return length2(detail::componentwise<T>(std::minus{}, p0, p1));
 }
 
 /**
  * @brief Distance between two points, GLSL `distance`.
- * @tparam G A scalar or vector of floating-point numbers
- * @tparam Y The type of @p p1, like @p G
+ * @tparam V A vector-like type of floating-point elements
+ * @tparam Y The type of @p p1, like @p V
  * @param[in] p0 The first point
  * @param[in] p1 The second point
  * @return `length(p0 - p1)`.
  */
-template <GenFloat G, SameGenType<G> Y>
-inline ElementTypeOf<G> distance(const G& p0, const Y& p1)
+template <FloatVectorLike V, SameShape<V> Y>
+inline ValueTypeOf<V> distance(const V& p0, const Y& p1)
 {
     return std::sqrt(distance2(p0, p1));
 }
@@ -127,14 +125,14 @@ inline ElementTypeOf<G> distance(const G& p0, const Y& p1)
  * Like GLM, it multiplies by the reciprocal of the length, so a zero
  * vector gives NaN components.
  *
- * @tparam G A scalar or vector of floating-point numbers
+ * @tparam V A vector-like type of floating-point elements
  * @param[in] x The value, not zero
- * @return @p x divided by its length; the sign of a scalar.
+ * @return @p x divided by its length.
  */
-template <GenFloat G>
-inline GenTypeOf<G> normalize(const G& x)
+template <FloatVectorLike V>
+inline VectorOf<V> normalize(const V& x)
 {
-    using T         = ElementTypeOf<G>;
+    using T         = ValueTypeOf<V>;
     const T inverse = T{1} / length(x);
     return detail::componentwise<T>([inverse](const T value)
     {
@@ -145,18 +143,18 @@ inline GenTypeOf<G> normalize(const G& x)
 /**
  * @brief Orients a normal to face against an incident vector, GLSL
  *        `faceforward`.
- * @tparam G A scalar or vector of floating-point numbers
- * @tparam I The type of @p incident, like @p G
- * @tparam N The type of @p reference, like @p G
+ * @tparam V A vector-like type of floating-point elements
+ * @tparam I The type of @p incident, like @p V
+ * @tparam N The type of @p reference, like @p V
  * @param[in] normal The normal to orient
  * @param[in] incident The incident vector
  * @param[in] reference The normal that decides the side
  * @return @p normal if `dot(reference, incident) < 0`, otherwise `-normal`.
  */
-template <GenFloat G, SameGenType<G> I, SameGenType<G> N>
-constexpr GenTypeOf<G> face_forward(const G& normal, const I& incident, const N& reference)
+template <FloatVectorLike V, SameShape<V> I, SameShape<V> N>
+constexpr VectorOf<V> face_forward(const V& normal, const I& incident, const N& reference)
 {
-    using T           = ElementTypeOf<G>;
+    using T           = ValueTypeOf<V>;
     const bool facing = dot(reference, incident) < T{0};
     return detail::componentwise<T>([facing](const T value)
     {
@@ -166,16 +164,16 @@ constexpr GenTypeOf<G> face_forward(const G& normal, const I& incident, const N&
 
 /**
  * @brief Reflects an incident vector off a surface, GLSL `reflect`.
- * @tparam G A scalar or vector of floating-point numbers
- * @tparam N The type of @p normal, like @p G
+ * @tparam V A vector-like type of floating-point elements
+ * @tparam N The type of @p normal, like @p V
  * @param[in] incident The incident vector
  * @param[in] normal The normal of the surface, of unit length
  * @return `incident - 2 * dot(normal, incident) * normal`.
  */
-template <GenFloat G, SameGenType<G> N>
-constexpr GenTypeOf<G> reflect(const G& incident, const N& normal)
+template <FloatVectorLike V, SameShape<V> N>
+constexpr VectorOf<V> reflect(const V& incident, const N& normal)
 {
-    using T            = ElementTypeOf<G>;
+    using T            = ValueTypeOf<V>;
     const T projection = dot(normal, incident);
     return detail::componentwise<T>([projection](const T incidentValue, const T normalValue)
     {
@@ -185,19 +183,19 @@ constexpr GenTypeOf<G> reflect(const G& incident, const N& normal)
 
 /**
  * @brief Refracts an incident vector through a surface, GLSL `refract`.
- * @tparam G A scalar or vector of floating-point numbers
- * @tparam N The type of @p normal, like @p G
+ * @tparam V A vector-like type of floating-point elements
+ * @tparam N The type of @p normal, like @p V
  * @param[in] incident The incident vector, of unit length
  * @param[in] normal The normal of the surface, of unit length
  * @param[in] eta The ratio of the indices of refraction, outside over inside
  * @return The refracted vector; zero on total internal reflection.
  */
-template <GenFloat G, SameGenType<G> N>
-inline GenTypeOf<G> refract(const G& incident,
-                            const N& normal,
-                            const std::type_identity_t<ElementTypeOf<G>> eta)
+template <FloatVectorLike V, SameShape<V> N>
+inline VectorOf<V> refract(const V& incident,
+                           const N& normal,
+                           const std::type_identity_t<ValueTypeOf<V>> eta)
 {
-    using T            = ElementTypeOf<G>;
+    using T            = ValueTypeOf<V>;
     const T projection = dot(normal, incident);
     const T k          = T{1} - eta * eta * (T{1} - projection * projection);
     const T scale      = k >= T{0} ? eta * projection + std::sqrt(k) : T{0};

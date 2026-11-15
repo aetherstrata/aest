@@ -143,9 +143,12 @@ negate element-wise, and take a scalar on either side of `+ - * /`.
 
 ## GLSL functions
 
-The common, exponential and trigonometric functions of GLSL take a scalar
-or any vector-like value, and apply component by component. A vector
-result is always an aest::math::Vector:
+The GLSL functions apply component by component to any vector-like
+value, and a vector result is always an aest::math::Vector. The common,
+relational and epsilon functions also take scalars, since `<cmath>` has
+no equivalent for most of them. The exponential, trigonometric and
+geometric ones take only vectors: for scalars, call `<cmath>`. The
+exceptions are radians() and degrees(), which take both.
 
 ```cpp
 constexpr Vec3f c = clamp(Vec3f{-1, 0.5f, 2}, 0, 1);   // (0, 0.5, 1)
@@ -154,8 +157,8 @@ const Vec2f s     = sin(radians(Vec2f{90, 180}));     // (1, 0)
 ```
 
 Arguments follow GLSL's genType: floor() and the other floating-point
-functions take `float` and `double` scalars and vectors, abs(), min() and
-the like also integers. Where GLSL takes a scalar for a vector argument,
+functions take `float` and `double` elements, abs(), min() and the like
+also integers. Where GLSL takes a scalar for a vector argument,
 such as the bounds of `clamp(v, 0, 1)` or the edge of `step(0.5f, v)`, any
 arithmetic scalar but `bool` works, converted to the element type; a vector
 never stands in for a scalar.
