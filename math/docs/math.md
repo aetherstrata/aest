@@ -123,6 +123,29 @@ Vectors are columns: `m * v` transforms `v`, and `a * b` applies `b` first.
 `v * m` multiplies a row vector, as in GLSL. Matrices add, subtract and
 negate element-wise, and take a scalar on either side of `+ - * /`.
 
+## Memory layout
+
+Vectors, matrices and quaternions are tightly packed, trivially copyable
+and standard-layout, with the bytes of GLM's types: `Vec3f` is 12 bytes,
+`x, y, z`; a matrix is its columns one after another; a quaternion is
+`x, y, z, w`. The standard tools copy them to and from memory, and an
+explicit constructor reads a `std::span` of the right size, as stored:
+
+```cpp
+std::memcpy(mapped, &model, sizeof model);                     // into a GPU buffer
+glUniformMatrix4fv(location, 1, GL_FALSE, reinterpret_cast<const float*>(&model));
+const auto bytes = std::as_bytes(std::span{&model, 1});
+
+const Mat4f loaded{std::span<const float, 16>{file.data(), 16}}; // column-major
+const Vec3f position{node.translation};                         // std::array<float, 3>
+const Quatf rotation{node.rotation};                            // x, y, z, w, as glTF
+```
+
+The span's size is part of its type, so a wrong size does not compile; a
+pointer or a dynamic span becomes one with `std::span<const float, 16>{p,
+16}`. The quaternion's span is in memory order, `w` last, unlike its
+constructor from components, which takes `w` first.
+
 ## GLSL functions
 
 The GLSL functions apply component by component to any vector-like

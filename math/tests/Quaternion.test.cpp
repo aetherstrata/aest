@@ -221,3 +221,17 @@ TEST_CASE("quaternions compare coefficient by coefficient", "[math][quaternion]"
     STATIC_REQUIRE(any(math::not_equal(a, b, 0.25F)));
     STATIC_REQUIRE(a != b);
 }
+
+TEST_CASE("quaternions copy their components from spans, w last", "[math][quaternion]")
+{
+    // Memory order, x, y, z, w, as glTF stores rotations
+    constexpr std::array<float, 4> stored{0.5F, -0.5F, 0.5F, 0.5F};
+    constexpr Quatf q{stored};
+    STATIC_REQUIRE(q == Quatf{0.5F, 0.5F, -0.5F, 0.5F});
+    STATIC_REQUIRE(q.w == 0.5F);
+    STATIC_REQUIRE(q.y == -0.5F);
+    CHECK(std::bit_cast<std::array<float, 4>>(q) == stored);
+
+    STATIC_REQUIRE(!std::is_constructible_v<Quatf, std::array<float, 3>>);
+    STATIC_REQUIRE(!std::is_constructible_v<Quatf, std::array<double, 4>>);
+}

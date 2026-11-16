@@ -55,6 +55,15 @@ struct Vector<T, 1> : VectorMembers<Vector<T, 1>>
     constexpr Vector() = default;
 
     /**
+     * @brief Copies the components from memory, such as an array or a
+     *        buffer, `x`.
+     * @param[in] values The 1 component, as stored
+     */
+    explicit constexpr Vector(const std::span<const T, 1> values)
+        : x(values[0])
+    {}
+
+    /**
      * @brief Builds a vector from its component.
      * @param[in] valueX The x component
      */
@@ -101,6 +110,16 @@ struct Vector<T, 2> : VectorMembers<Vector<T, 2>>
 
     /** @brief Builds the zero vector. */
     constexpr Vector() = default;
+
+    /**
+     * @brief Copies the components from memory, such as an array or a
+     *        buffer, `x` first.
+     * @param[in] values The 2 components, as stored
+     */
+    explicit constexpr Vector(const std::span<const T, 2> values)
+        : x(values[0])
+        , y(values[1])
+    {}
 
     /**
      * @brief Builds a vector with every component set to @p scalar.
@@ -170,6 +189,17 @@ struct Vector<T, 3> : VectorMembers<Vector<T, 3>>
 
     /** @brief Builds the zero vector. */
     constexpr Vector() = default;
+
+    /**
+     * @brief Copies the components from memory, such as an array or a
+     *        buffer, `x` first.
+     * @param[in] values The 3 components, as stored
+     */
+    explicit constexpr Vector(const std::span<const T, 3> values)
+        : x(values[0])
+        , y(values[1])
+        , z(values[2])
+    {}
 
     /**
      * @brief Builds a vector with every component set to @p scalar.
@@ -271,6 +301,18 @@ struct Vector<T, 4> : VectorMembers<Vector<T, 4>>
 
     /** @brief Builds the zero vector. */
     constexpr Vector() = default;
+
+    /**
+     * @brief Copies the components from memory, such as an array or a
+     *        buffer, `x` first.
+     * @param[in] values The 4 components, as stored
+     */
+    explicit constexpr Vector(const std::span<const T, 4> values)
+        : x(values[0])
+        , y(values[1])
+        , z(values[2])
+        , w(values[3])
+    {}
 
     /**
      * @brief Builds a vector with every component set to @p scalar.

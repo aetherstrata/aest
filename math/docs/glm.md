@@ -74,6 +74,8 @@ Unlike GLM, every operation also accepts swizzle views.
 | `glm::packF3x9_E1x5` and the other layouts (GTC) | Same names in snake_case: pack_f3x9_e1x5(), pack_unorm1x5_1x6_1x5() ... |
 | `glm::packRGBM`, `glm::unpackRGBM` (GTC) | aest::colors::pack_rgbm(), unpack_rgbm(): on linear colors, into RGBA8 bytes, with the range as an argument, 6 by default |
 | `glm::packUint4x8`, `glm::packInt2x16`, `glm::packDouble2x32` ... | `std::bit_cast`: `std::bit_cast<std::uint32_t>(Vec4<std::uint8_t>{...})` |
+| `glm::value_ptr(m)` (GTC `type_ptr`) | `&m`, or `reinterpret_cast<const float*>(&m)` for a `const float*`: the types are tightly packed, with GLM's layout |
+| `glm::make_vec3(p)`, `glm::make_mat4(p)`, `glm::make_quat(p)` (GTC `type_ptr`) | The span constructors: `Vec3f{std::span<const float, 3>{p, 3}}`, or `Vec3f{array}` from a `std::array` or a C array; `std::bit_cast<Mat4f>(array)` also works |
 | `glm::perlin`, `glm::simplex` (GTC) | Same names, the same values: to the bit when both build with the same floating-point flags |
 | `glm::linearRand(min, max)`, `glm::gaussRand` ... (GTC) | `linear_rand(min, max, generator)` ...: the generator is an argument, not `std::rand`, and one seed gives the same values on every standard library |
 | `glm::gaussRand(mean, deviation)` | aest::math::gauss_rand(): spreads by `deviation`; GLM's spreads by its square |

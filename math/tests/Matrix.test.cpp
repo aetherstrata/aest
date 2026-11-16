@@ -186,3 +186,20 @@ TEST_CASE("matrix products use column vectors", "[math][matrix]")
     matrix *= twice;
     CHECK(matrix == swap * twice);
 }
+
+TEST_CASE("matrices copy their elements from spans, column-major", "[math][matrix]")
+{
+    constexpr std::array<float, 6> elements{1, 2, 3, 4, 5, 6};
+    constexpr Mat2x3<> wide{elements};
+    STATIC_REQUIRE(wide == Mat2x3<>{1, 2, 3, 4, 5, 6});
+    STATIC_REQUIRE(wide(2, 0) == 3);
+    STATIC_REQUIRE(wide[1] == Vec3<>{4, 5, 6});
+
+    // The bytes of a matrix read back as the same matrix
+    const Mat4<> matrix{1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16};
+    const auto stored = std::bit_cast<std::array<float, 16>>(matrix);
+    CHECK(Mat4<>{stored} == matrix);
+
+    STATIC_REQUIRE(!std::is_constructible_v<Mat3<>, std::array<float, 8>>);
+    STATIC_REQUIRE(!std::is_constructible_v<Mat3<>, std::span<const float>>);
+}

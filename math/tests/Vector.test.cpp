@@ -254,3 +254,24 @@ TEST_CASE("vectors of other fixed-width integers", "[math][vector]")
     STATIC_REQUIRE((Vec2<std::int64_t>{1, 2} << 40) == Vec2<std::int64_t>{1LL << 40, 2LL << 40});
     STATIC_REQUIRE((Vec2<std::uint64_t>{~0ULL, 1} & 0xFF) == Vec2<std::uint64_t>{0xFF, 1});
 }
+
+TEST_CASE("vectors copy their components from spans", "[math][vector]")
+{
+    constexpr float raw[3] = {1, 2, 3};
+    constexpr std::array<double, 4> values{1, 2, 3, 4};
+    STATIC_REQUIRE(Vec3<>{raw} == Vec3<>{1, 2, 3});
+    STATIC_REQUIRE(Vec4<double>{values} == Vec4<double>{1, 2, 3, 4});
+    STATIC_REQUIRE(Vec1<>{std::span<const float, 1>{raw, 1}}.x == 1);
+    STATIC_REQUIRE(Vec2<>{std::span{raw}.first<2>()} == Vec2<>{1, 2});
+
+    // A buffer of floats, through a span of the vector's size
+    const std::vector<float> buffer{5, 6, 7, 8, 9};
+    CHECK(Vec4<>{std::span<const float, 4>{buffer.data() + 1, 4}} == Vec4<>{6, 7, 8, 9});
+
+    // The size is checked at compile time; a run-time size must be made fixed
+    STATIC_REQUIRE(std::is_constructible_v<Vec3<>, std::array<float, 3>>);
+    STATIC_REQUIRE(!std::is_constructible_v<Vec3<>, std::array<float, 4>>);
+    STATIC_REQUIRE(!std::is_constructible_v<Vec3<>, std::span<const float>>);
+    STATIC_REQUIRE(!std::is_constructible_v<Vec3<>, std::array<double, 3>>);
+    STATIC_REQUIRE(!std::is_convertible_v<std::array<float, 3>, Vec3<>>);
+}

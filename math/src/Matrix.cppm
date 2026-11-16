@@ -116,6 +116,18 @@ public:
     }
 
     /**
+     * @brief Copies the elements from memory, such as an array or a GPU
+     *        buffer, column after column as a matrix stores them.
+     * @param[in] values The `Rows * Columns` elements, column-major
+     */
+    explicit constexpr Matrix(const std::span<const T, Rows * Columns> values)
+    {
+        for (std::size_t column = 0; column < Columns; ++column)
+            for (std::size_t row = 0; row < Rows; ++row)
+                _columns[column][row] = values[column * Rows + row];
+    }
+
+    /**
      * @brief Converts a matrix of another element type or size, as in GLSL:
      *        the elements both sizes share are copied, the others come from
      *        the identity.

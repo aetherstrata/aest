@@ -76,6 +76,22 @@ struct Quaternion
     {}
 
     /**
+     * @brief Copies the components from memory, such as an array or a
+     *        buffer, in the order a quaternion stores them: `x`, `y`, `z`,
+     *        then `w`, as glTF lists rotations.
+     *
+     * Unlike the constructor from components, which takes `w` first.
+     *
+     * @param[in] values The components `x`, `y`, `z`, `w`, as stored
+     */
+    explicit constexpr Quaternion(const std::span<const T, 4> values)
+        : x(values[0])
+        , y(values[1])
+        , z(values[2])
+        , w(values[3])
+    {}
+
+    /**
      * @brief Converts a quaternion of another element type.
      * @tparam U The element type of @p other
      * @param[in] other The quaternion to convert
