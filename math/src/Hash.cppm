@@ -21,8 +21,8 @@ import :vector;
 namespace aest::math::detail
 {
 /**
- * @brief Mixes the bits of a hash so that each input bit affects them all:
- *        the mix of Boost's `hash_combine` since 1.81.
+ * @brief Mixes the bits of a hash so that each input bit affects them all
+ * @note Based on Boost's `hash_mix`.
  * @param[in] value The hash to mix
  * @return The mixed hash.
  */
@@ -49,8 +49,8 @@ constexpr std::size_t mix_hash(std::size_t value)
 }
 
 /**
- * @brief Folds the hash of one more element into a running hash, as Boost's
- *        `hash_combine`.
+ * @brief Folds the hash of one more element into a running hash
+ * @note Based on Boost's `hash_combine`.
  * @param[in] seed The hash of the elements so far
  * @param[in] value The hash of the next element
  * @return The hash of the elements with the next one.
