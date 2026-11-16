@@ -10,8 +10,10 @@ aest_add_library(math
         src/Integer.cppm
         src/Matrix.cppm
         src/MatrixFunctions.cppm
+        src/Noise.cppm
         src/Packing.cppm
         src/Quaternion.cppm
+        src/Random.cppm
         src/Reciprocal.cppm
         src/Relational.cppm
         src/Round.cppm

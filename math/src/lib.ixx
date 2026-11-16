@@ -24,6 +24,8 @@ export import :integer;
 export import :bitfield;
 export import :round;
 export import :packing;
+export import :noise;
+export import :random;
 export import :transform;
 export import :clip_space;
 export import :quaternion;

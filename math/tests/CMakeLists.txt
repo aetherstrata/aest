@@ -10,8 +10,10 @@ aest_add_tests(math
         Integer.test.cpp
         Matrix.test.cpp
         MatrixFunctions.test.cpp
+        Noise.test.cpp
         Packing.test.cpp
         Quaternion.test.cpp
+        Random.test.cpp
         Reciprocal.test.cpp
         Relational.test.cpp
         Round.test.cpp

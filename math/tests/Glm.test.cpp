@@ -24,6 +24,7 @@
 #include <glm/gtc/epsilon.hpp>
 #include <glm/gtc/matrix_access.hpp>
 #include <glm/gtc/matrix_inverse.hpp>
+#include <glm/gtc/noise.hpp>
 #include <glm/gtc/packing.hpp>
 #include <glm/gtc/quaternion.hpp>
 #include <glm/gtc/reciprocal.hpp>
@@ -1143,5 +1144,36 @@ TEST_CASE("packing matches GLM", "[math][glm]")
         const math::Vec3f shared        = math::unpack_f3x9_e1x5(glm::packF3x9_E1x5(p3));
         const glm::vec3 referenceShared = glm::unpackF3x9_E1x5(glm::packF3x9_E1x5(p3));
         CHECK(std::memcmp(&shared, &referenceShared, sizeof shared) == 0);
+    }
+}
+
+TEST_CASE("noise matches GLM", "[math][glm]")
+{
+    std::mt19937 generator(289);
+    for (std::int32_t trial = 0; trial < 1000; ++trial)
+    {
+        glm::vec4 p;
+        glm::vec4 period;
+        const math::Vec4f vp      = draw(generator, -50, 50, p);
+        const math::Vec4f vperiod = math::floor(draw(generator, 1, 16, period));
+        period                    = glm::floor(period);
+        const glm::vec2 p2{p};
+        const glm::vec3 p3{p};
+        const glm::vec2 period2{period};
+        const glm::vec3 period3{period};
+        const math::Vec2f vp2{vp.x, vp.y};
+        const math::Vec3f vp3{vp.x, vp.y, vp.z};
+        const math::Vec2f vperiod2{vperiod.x, vperiod.y};
+        const math::Vec3f vperiod3{vperiod.x, vperiod.y, vperiod.z};
+
+        CHECK(math::perlin(vp2) == glm::perlin(p2));
+        CHECK(math::perlin(vp3) == glm::perlin(p3));
+        CHECK(math::perlin(vp) == glm::perlin(p));
+        CHECK(math::perlin(vp2, vperiod2) == glm::perlin(p2, period2));
+        CHECK(math::perlin(vp3, vperiod3) == glm::perlin(p3, period3));
+        CHECK(math::perlin(vp, vperiod) == glm::perlin(p, period));
+        CHECK(math::simplex(vp2) == glm::simplex(p2));
+        CHECK(math::simplex(vp3) == glm::simplex(p3));
+        CHECK(math::simplex(vp) == glm::simplex(p));
     }
 }
