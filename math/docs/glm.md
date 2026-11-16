@@ -29,6 +29,7 @@ the rest carries over unchanged.
 | `v.length()` | - | The component count is the template argument `N`; aest's `v.length()` is the Euclidean length |
 | `v.xy`, `v.bgr` | `swizzle<0, 1>(v)`, `v.swizzle<2, 1, 0>()` | Writable on non-const vectors; `swizzle<X, Y>(v)`, `swizzle<B, G, R>(v)` with `aest::math::letters` |
 | `v.r`, `v.s` | `v.x`, `v[0]` | `x`, `y`, `z`, `w` are data members |
+| `for (int i = 0; i < v.length(); ++i)` | `for (float& c : v)` | Vectors and swizzle views are ranges of their components, matrices of their columns; `v.size()`, `m.size()` give the counts |
 
 ## Operators
 

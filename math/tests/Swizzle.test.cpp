@@ -242,3 +242,32 @@ TEST_CASE("only vectors, their views and the transform marks are vector-like",
     STATIC_REQUIRE(std::is_same_v<decltype(aest::math::swizzle<X, Y>(view)), Vec2f>);
     CHECK(aest::math::swizzle<X, Y>(view) == Vec2f{3, 2});
 }
+
+TEST_CASE("swizzle views are ranges that write through", "[math][swizzle]")
+{
+    Vec4f v{1, 2, 3, 4};
+    STATIC_REQUIRE(std::ranges::random_access_range<decltype(v.swizzle<Z, X>())>);
+    STATIC_REQUIRE(std::ranges::sized_range<decltype(v.swizzle<Z, X>())>);
+
+    // Visited in the order of the view
+    std::vector<float> seen;
+    for (const float component : v.swizzle<W, Y, X>())
+        seen.push_back(component);
+    CHECK(seen == std::vector<float>{4, 2, 1});
+
+    for (float& component : v.swizzle<Z, X>())
+        component *= 10;
+    CHECK(v == Vec4f{10, 2, 30, 4});
+
+    std::ranges::fill(v.swizzle<Y, W>(), 0.F);
+    CHECK(v == Vec4f{10, 0, 30, 0});
+
+    // The iterator needs the vector, not the view, alive
+    const auto it = v.swizzle<Z, Y>().begin();
+    CHECK(*it == 30);
+    CHECK(it[1] == 0);
+
+    // A const vector or a repeated index gives a copy, a vector range too
+    const Vec3f c{1, 2, 3};
+    CHECK(std::ranges::max(c.swizzle<Z, Z, X>()) == 3);
+}

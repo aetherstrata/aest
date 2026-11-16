@@ -208,6 +208,26 @@ public:
     }
 
     /**
+     * @brief The first column, for ranged-for and the standard algorithms:
+     *        `for (Vec4f& column : m) column *= 2;`.
+     * @return A pointer to it: the columns are an array, so it is a
+     *         contiguous iterator.
+     */
+    constexpr ColumnType* begin() { return _columns; }
+
+    /** @brief One past the last column. @return A pointer past it. */
+    constexpr ColumnType* end() { return _columns + Columns; }
+
+    /** @brief The first column, read-only. @return A pointer to it. */
+    constexpr const ColumnType* begin() const { return _columns; }
+
+    /** @brief One past the last column, read-only. @return A pointer past it. */
+    constexpr const ColumnType* end() const { return _columns + Columns; }
+
+    /** @brief The number of columns. @return @p Columns. */
+    static constexpr std::size_t size() { return Columns; }
+
+    /**
      * @brief Accesses an element by row and column, in the order of
      *        mathematical notation.
      * @param[in] row The index of the row, 0 to `Rows - 1`

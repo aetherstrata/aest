@@ -9,6 +9,7 @@
 export module aest.math:vector_members;
 
 import std;
+import :component_iterator;
 import :swizzle;
 import :vector_like;
 
@@ -88,8 +89,35 @@ struct VectorMembers : SwizzleBase<Derived>
         return detail::VectorMemberFunctions<Derived>::map(self(), std::move(function));
     }
 
+    /**
+     * @brief The first component, for ranged-for and the standard
+     *        algorithms: `for (float& c : v) c *= 2;`.
+     * @return A writable iterator, which must not outlive the vector.
+     */
+    constexpr ComponentIterator<Derived> begin() { return {&mutable_self(), 0}; }
+
+    /** @brief One past the last component. @return A writable iterator. */
+    constexpr ComponentIterator<Derived> end()
+    {
+        return {&mutable_self(), static_cast<std::ptrdiff_t>(SIZE_OF<Derived>)};
+    }
+
+    /** @brief The first component, read-only. @return A read-only iterator. */
+    constexpr ComponentIterator<const Derived> begin() const { return {&self(), 0}; }
+
+    /** @brief One past the last component, read-only. @return A read-only iterator. */
+    constexpr ComponentIterator<const Derived> end() const
+    {
+        return {&self(), static_cast<std::ptrdiff_t>(SIZE_OF<Derived>)};
+    }
+
+    /** @brief The number of components. @return `SIZE_OF<Derived>`. */
+    static constexpr std::size_t size() { return SIZE_OF<Derived>; }
+
 private:
     /** @brief The vector, as its own type. @return The vector. */
     constexpr const Derived& self() const { return static_cast<const Derived&>(*this); }
+    /** @brief The vector, as its own writable type. @return The vector. */
+    constexpr Derived& mutable_self() { return static_cast<Derived&>(*this); }
 };
 } // namespace aest::math

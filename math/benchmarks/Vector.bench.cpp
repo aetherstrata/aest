@@ -2,7 +2,8 @@
  * @copyright Copyright (c) 2026 Davide Pierotti, MIT License (see LICENSE.md)
  * @author Davide Pierotti
  * @file Vector.bench.cpp
- * @brief Benchmarks of the vector operators and swizzles, against GLM.
+ * @brief Benchmarks of the vector operators, swizzles and iteration, against
+ *        GLM.
  */
 
 #include "Harness.hpp"
@@ -77,6 +78,64 @@ void vec3_swizzle(benchmark::State& state)
 {
     measure(state, &Backend::reverse, samples<Backend>().vec3s);
 }
+
+/**
+ * @brief Times summing the components of a 4D vector by index.
+ * @tparam Backend `Aest` or `Glm`
+ * @param[in,out] state The benchmark state
+ */
+template <typename Backend>
+void vec4_sum_indexed(benchmark::State& state)
+{
+    measure(state, [](const auto& vector)
+    {
+        float sum = 0;
+        for (std::int32_t index = 0; index < 4; ++index)
+            sum += vector[index];
+        return sum;
+    }, samples<Backend>().vec4s);
+}
+
+/** @brief Times summing the components of a 4D vector with ranged-for, aest.
+ * @param[in,out] state The benchmark state */
+void vec4_sum_ranged(benchmark::State& state)
+{
+    measure(state, [](const math::Vec4f& vector)
+    {
+        float sum = 0;
+        for (const float component : vector)
+            sum += component;
+        return sum;
+    }, samples<Aest>().vec4s);
+}
+
+/**
+ * @brief Times squaring the components of a 4D vector in place, by index.
+ * @tparam Backend `Aest` or `Glm`
+ * @param[in,out] state The benchmark state
+ */
+template <typename Backend>
+void vec4_square_indexed(benchmark::State& state)
+{
+    measure(state, [](auto vector)
+    {
+        for (std::int32_t index = 0; index < 4; ++index)
+            vector[index] *= vector[index];
+        return vector;
+    }, samples<Backend>().vec4s);
+}
+
+/** @brief Times squaring the components of a 4D vector in place with
+ * ranged-for, aest. @param[in,out] state The benchmark state */
+void vec4_square_ranged(benchmark::State& state)
+{
+    measure(state, [](math::Vec4f vector)
+    {
+        for (float& component : vector)
+            component *= component;
+        return vector;
+    }, samples<Aest>().vec4s);
+}
 } // namespace
 
 BENCHMARK(vec4_add<Aest>);
@@ -89,4 +148,10 @@ BENCHMARK(vec4_mul_add<Aest>);
 BENCHMARK(vec4_mul_add<Glm>);
 BENCHMARK(vec3_swizzle<Aest>);
 BENCHMARK(vec3_swizzle<Glm>);
+BENCHMARK(vec4_sum_indexed<Aest>);
+BENCHMARK(vec4_sum_ranged);
+BENCHMARK(vec4_sum_indexed<Glm>);
+BENCHMARK(vec4_square_indexed<Aest>);
+BENCHMARK(vec4_square_ranged);
+BENCHMARK(vec4_square_indexed<Glm>);
 } // namespace bench

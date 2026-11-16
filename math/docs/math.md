@@ -51,6 +51,23 @@ The arithmetic operators accept integer and floating-point elements, but
 not `bool`; the aest::math::Arithmetic and aest::math::Integer concepts
 check them.
 
+A vector is a random-access range of its components, so ranged-for and the
+standard algorithms work on it, in `constexpr` code too:
+
+```cpp
+Vec4f v{4, 1, 3, 2};
+for (float& c : v)
+    c *= 2;                              // writes the components
+std::ranges::sort(v);                    // (2, 4, 6, 8)
+const float largest = std::ranges::max(v);
+```
+
+The iterator, aest::math::ComponentIterator, holds a pointer to the vector
+and an index, so it must not outlive the vector, as with `std::array`. It
+is not contiguous: the components are separate members, so there is no
+`data()` and no `std::span` of a vector; the memory layout below says how
+to pass one to a C or GPU API. It costs nothing over indexing.
+
 ## Swizzles
 
 A swizzle reads 2 to 4 components in any order, repeated or not, as GLSL's
@@ -84,6 +101,11 @@ copy: a const vector, a temporary such as `make().swizzle<X,Y>()`, or
 repeated components such as `swizzle<X,X>(v)`. To keep the values, copy
 a view into a vector: `auto` keeps the view, which must not outlive its
 vector.
+
+A view is a range too, in its own order, and writes through:
+`for (float& c : v.swizzle<Z, X>()) c = 0;` clears `z` and `x`, and
+`std::ranges::fill(v.swizzle<Y, W>(), 1.F)` sets `y` and `w`. Its
+iterators point at the vector, so they stay valid after the view is gone.
 
 ## Vector-like types
 
@@ -122,6 +144,10 @@ constexpr Mat4f widened{identity};                            // the rest from t
 Vectors are columns: `m * v` transforms `v`, and `a * b` applies `b` first.
 `v * m` multiplies a row vector, as in GLSL. Matrices add, subtract and
 negate element-wise, and take a scalar on either side of `+ - * /`.
+
+A matrix is a contiguous range of its columns, as `m[c]` indexes them:
+`for (Vec4f& column : m)` visits each column as a vector, and
+`std::span<const Vec4f, 4>{m.begin(), 4}` views them.
 
 ## Memory layout
 

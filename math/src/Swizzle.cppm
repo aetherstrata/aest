@@ -12,6 +12,7 @@
 export module aest.math:swizzle;
 
 import std;
+import :component_iterator;
 import :vector_like;
 
 /**
@@ -180,6 +181,23 @@ public:
     {
         return _vector[INDICES[index]];
     }
+
+    /**
+     * @brief The first viewed component, for ranged-for and the standard
+     *        algorithms: `for (float& c : v.swizzle<2, 0>()) c = 0;`.
+     * @return A writable iterator into the viewed vector, in the order of
+     *         the view; it needs the vector alive, not the view.
+     */
+    constexpr ComponentIterator<V, Indices...> begin() const { return {&_vector, 0}; }
+
+    /** @brief One past the last viewed component. @return A writable iterator. */
+    constexpr ComponentIterator<V, Indices...> end() const
+    {
+        return {&_vector, static_cast<std::ptrdiff_t>(SIZE)};
+    }
+
+    /** @brief The number of viewed components. @return #SIZE. */
+    static constexpr std::size_t size() { return SIZE; }
 
     /**
      * @brief Adds @p rhs to the viewed components.

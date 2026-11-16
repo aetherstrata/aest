@@ -3,6 +3,7 @@ aest_add_library(math
         src/Bitfield.cppm
         src/ClipSpace.cppm
         src/Common.cppm
+        src/ComponentIterator.cppm
         src/Constants.cppm
         src/Decompose.cppm
         src/Epsilon.cppm

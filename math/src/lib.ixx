@@ -7,6 +7,7 @@
 export module aest.math;
 
 export import :vector_like;
+export import :component_iterator;
 export import :swizzle;
 export import :vector_members;
 export import :vector;

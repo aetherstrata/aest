@@ -275,3 +275,72 @@ TEST_CASE("vectors copy their components from spans", "[math][vector]")
     STATIC_REQUIRE(!std::is_constructible_v<Vec3<>, std::array<double, 3>>);
     STATIC_REQUIRE(!std::is_convertible_v<std::array<float, 3>, Vec3<>>);
 }
+
+namespace
+{
+/**
+ * @brief Sums the components of a vector with ranged-for, at compile time.
+ * @param[in] vector The vector
+ * @return The sum.
+ */
+constexpr std::int32_t sum(const Vec4<std::int32_t>& vector)
+{
+    std::int32_t total = 0;
+    for (const std::int32_t component : vector)
+        total += component;
+    return total;
+}
+
+/**
+ * @brief Doubles the components of a vector through ranged-for.
+ * @param[in] vector The vector
+ * @return The doubled vector.
+ */
+constexpr Vec3<std::int32_t> doubled(Vec3<std::int32_t> vector)
+{
+    for (std::int32_t& component : vector)
+        component *= 2;
+    return vector;
+}
+} // namespace
+
+TEST_CASE("vectors are random-access ranges of their components", "[math][vector]")
+{
+    using Iterator      = aest::math::ComponentIterator<Vec3<float>>;
+    using ConstIterator = aest::math::ComponentIterator<const Vec3<float>>;
+    STATIC_REQUIRE(std::random_access_iterator<Iterator>);
+    STATIC_REQUIRE(std::random_access_iterator<ConstIterator>);
+    STATIC_REQUIRE(std::ranges::random_access_range<Vec3<float>>);
+    STATIC_REQUIRE(std::ranges::sized_range<Vec4<float>>);
+    STATIC_REQUIRE(std::ranges::random_access_range<const Vec1<float>>);
+    STATIC_REQUIRE_FALSE(std::ranges::contiguous_range<Vec3<float>>);
+    STATIC_REQUIRE(std::same_as<std::ranges::range_reference_t<Vec3<float>>, float&>);
+    STATIC_REQUIRE(std::same_as<std::ranges::range_reference_t<const Vec3<float>>, const float&>);
+    STATIC_REQUIRE(std::convertible_to<Iterator, ConstIterator>);
+    STATIC_REQUIRE_FALSE(std::convertible_to<ConstIterator, Iterator>);
+
+    // The iterator adds nothing to the vector
+    STATIC_REQUIRE(sizeof(Vec3<float>) == 3 * sizeof(float));
+
+    STATIC_REQUIRE(sum(Vec4<std::int32_t>{1, 2, 3, 4}) == 10);
+    STATIC_REQUIRE(doubled(Vec3<std::int32_t>{1, -2, 3}) == Vec3<std::int32_t>{2, -4, 6});
+    STATIC_REQUIRE(Vec4<float>::size() == 4);
+    STATIC_REQUIRE(std::ranges::size(Vec2<float>{}) == 2);
+
+    Vec4<float> v{4, 1, 3, 2};
+    std::ranges::sort(v);
+    CHECK(v == Vec4<float>{1, 2, 3, 4});
+    std::sort(v.begin(), v.end(), std::greater{});
+    CHECK(v == Vec4<float>{4, 3, 2, 1});
+    CHECK(std::ranges::max(Vec3<float>{2, 7, 5}) == 7);
+    CHECK(std::accumulate(v.begin(), v.end(), 0.F) == 10);
+
+    const auto it = v.begin();
+    CHECK(it[2] == 2);
+    CHECK(*(it + 3) == 1);
+    CHECK(v.end() - it == 4);
+    CHECK(it < v.end());
+
+    const Vec3<bool> flags{true, false, true};
+    CHECK(std::ranges::count(flags, true) == 2);
+}

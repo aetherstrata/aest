@@ -203,3 +203,27 @@ TEST_CASE("matrices copy their elements from spans, column-major", "[math][matri
     STATIC_REQUIRE(!std::is_constructible_v<Mat3<>, std::array<float, 8>>);
     STATIC_REQUIRE(!std::is_constructible_v<Mat3<>, std::span<const float>>);
 }
+
+TEST_CASE("matrices are contiguous ranges of their columns", "[math][matrix]")
+{
+    STATIC_REQUIRE(std::ranges::contiguous_range<Mat3<float>>);
+    STATIC_REQUIRE(std::ranges::contiguous_range<const Mat2x3<float>>);
+    STATIC_REQUIRE(std::same_as<std::ranges::range_value_t<Mat2x3<float>>, Vec3<float>>);
+    STATIC_REQUIRE(std::ranges::size(Mat2x3<float>{}) == 2);
+
+    constexpr auto trace_by_columns = [](const Mat3<float>& m)
+    {
+        float sum          = 0;
+        std::size_t column = 0;
+        for (const Vec3<float>& c : m)
+            sum += c[column++];
+        return sum;
+    };
+    STATIC_REQUIRE(trace_by_columns(Mat3<float>(2)) == 6);
+
+    Mat2<float> m(1);
+    for (Vec2<float>& column : m)
+        column *= 3;
+    CHECK(m == Mat2<float>(3));
+    CHECK(std::span<const Vec2<float>, 2>{m.begin(), 2}[1] == Vec2<float>{0, 3});
+}
