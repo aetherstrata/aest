@@ -85,7 +85,7 @@ constexpr Vector<bool, SIZE_OF<L>> greater_than_equal(const L& x, const R& y)
 }
 
 /**
- * @brief Component-wise `==`, GLSL `equal`; `==` itself compares whole
+ * @brief Component-wise `==`; `==` itself compares whole
  *        vectors.
  * @tparam L The type of @p x, vector-like
  * @tparam R The type of @p y, of the same shape
@@ -212,7 +212,7 @@ constexpr GenTypeOf<G, bool> not_equal(const G& x, const Y& y, const U& maxUlps)
 }
 
 /**
- * @brief Whether any component is true, GLSL `any`.
+ * @brief Whether any component is true.
  * @tparam V The vector-like type, of `bool` elements
  * @param[in] vector The vector
  * @return True if at least one component is true.
@@ -225,7 +225,7 @@ constexpr bool any(const V& vector)
 }
 
 /**
- * @brief Whether every component is true, GLSL `all`.
+ * @brief Whether every component is true.
  * @tparam V The vector-like type, of `bool` elements
  * @param[in] vector The vector
  * @return True if no component is false.

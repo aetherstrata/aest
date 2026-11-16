@@ -18,7 +18,7 @@ import :vector_like;
 export namespace aest::math
 {
 /**
- * @brief Dot product, GLSL `dot`.
+ * @brief Dot product.
  * @tparam V A vector-like type of integer or floating-point elements
  * @tparam Y The type of @p y, like @p V
  * @param[in] x The first value
@@ -33,7 +33,7 @@ constexpr ValueTypeOf<V> dot(const V& x, const Y& y)
 }
 
 /**
- * @brief Cross product of two 3-component vectors, GLSL `cross`.
+ * @brief Cross product of two 3-component vectors.
  * @tparam L The type of @p x, vector-like of 3 components
  * @tparam R The type of @p y, of the same shape
  * @param[in] x The first vector
@@ -67,7 +67,7 @@ constexpr ValueTypeOf<V> length2(const V& x)
 }
 
 /**
- * @brief Length, GLSL `length`.
+ * @brief Length.
  *
  * Unlike GLM's `v.length()`, which counts the components, the member
  * `v.length()` of aest::math::Vector calls this function.
@@ -99,7 +99,7 @@ constexpr ValueTypeOf<V> distance2(const V& p0, const Y& p1)
 }
 
 /**
- * @brief Distance between two points, GLSL `distance`.
+ * @brief Distance between two points.
  * @tparam V A vector-like type of floating-point elements
  * @tparam Y The type of @p p1, like @p V
  * @param[in] p0 The first point
@@ -113,7 +113,7 @@ inline ValueTypeOf<V> distance(const V& p0, const Y& p1)
 }
 
 /**
- * @brief Unit vector in the same direction, GLSL `normalize`.
+ * @brief Unit vector in the same direction.
  *
  * Like GLM, it multiplies by the reciprocal of the length, so a zero
  * vector gives NaN components.
@@ -152,7 +152,7 @@ constexpr VectorOf<V> face_forward(const V& normal, const I& incident, const N& 
 }
 
 /**
- * @brief Reflects an incident vector off a surface, GLSL `reflect`.
+ * @brief Reflects an incident vector off a surface.
  * @tparam V A vector-like type of floating-point elements
  * @tparam N The type of @p normal, like @p V
  * @param[in] incident The incident vector
@@ -171,7 +171,7 @@ constexpr VectorOf<V> reflect(const V& incident, const N& normal)
 }
 
 /**
- * @brief Refracts an incident vector through a surface, GLSL `refract`.
+ * @brief Refracts an incident vector through a surface.
  * @tparam V A vector-like type of floating-point elements
  * @tparam N The type of @p normal, like @p V
  * @param[in] incident The incident vector, of unit length

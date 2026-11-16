@@ -175,7 +175,7 @@ export namespace aest::math
 // Sign and magnitude
 
 /**
- * @brief Absolute value, GLSL `abs`.
+ * @brief Absolute value.
  * @tparam V A vector-like type of integer or floating-point elements
  * @param[in] x The value
  * @return @p x without its sign, per component.
@@ -194,7 +194,7 @@ constexpr VectorOf<V> abs(const V& x)
 }
 
 /**
- * @brief Sign, GLSL `sign`.
+ * @brief Sign.
  * @tparam G A scalar or vector of integers or floating-point numbers
  * @param[in] x The value
  * @return -1, 0 or 1 as @p x is negative, zero or positive, per component;
@@ -216,7 +216,7 @@ constexpr GenTypeOf<G> sign(const G& x)
 // Rounding
 
 /**
- * @brief Rounds down, GLSL `floor`.
+ * @brief Rounds down.
  * @tparam V A vector-like type of floating-point elements
  * @param[in] x The value
  * @return The largest integer not greater than @p x, per component.
@@ -232,7 +232,7 @@ inline VectorOf<V> floor(const V& x)
 }
 
 /**
- * @brief Rounds towards zero, GLSL `trunc`.
+ * @brief Rounds towards zero.
  * @tparam V A vector-like type of floating-point elements
  * @param[in] x The value
  * @return The integer part of @p x, per component.
@@ -248,7 +248,7 @@ inline VectorOf<V> trunc(const V& x)
 }
 
 /**
- * @brief Rounds to the nearest integer, halves away from zero, GLSL `round`.
+ * @brief Rounds to the nearest integer, halves away from zero.
  * @tparam V A vector-like type of floating-point elements
  * @param[in] x The value
  * @return The integer nearest to @p x, per component.
@@ -285,7 +285,7 @@ inline GenTypeOf<G> round_even(const G& x)
 }
 
 /**
- * @brief Rounds up, GLSL `ceil`.
+ * @brief Rounds up.
  * @tparam V A vector-like type of floating-point elements
  * @param[in] x The value
  * @return The smallest integer not less than @p x, per component.
@@ -301,7 +301,7 @@ inline VectorOf<V> ceil(const V& x)
 }
 
 /**
- * @brief Fractional part, GLSL `fract`.
+ * @brief Fractional part.
  * @tparam G A scalar or vector of floating-point numbers
  * @param[in] x The value
  * @return `x - floor(x)`, in [0, 1), per component.
@@ -317,7 +317,7 @@ inline GenTypeOf<G> fract(const G& x)
 }
 
 /**
- * @brief Modulo with the sign of the divisor, GLSL `mod`.
+ * @brief Modulo with the sign of the divisor.
  * @tparam G A scalar or vector of floating-point numbers
  * @tparam Y The type of @p y: like @p G, or a scalar for a vector @p G
  * @param[in] x The dividend
@@ -335,7 +335,7 @@ inline GenTypeOf<G> mod(const G& x, const Y& y)
 }
 
 /**
- * @brief Splits into integer and fractional parts, GLSL `modf`.
+ * @brief Splits into integer and fractional parts.
  * @tparam V A vector-like type of floating-point elements
  * @param[in] x The value
  * @param[out] whole The integer part of @p x, with its sign
@@ -353,7 +353,7 @@ inline VectorOf<V> modf(const V& x, VectorOf<V>& whole)
 // Minimum, maximum and interpolation
 
 /**
- * @brief The smaller value, GLSL `min`.
+ * @brief The smaller value.
  * @tparam V A vector-like type of integer or floating-point elements
  * @tparam Y The type of @p y: like @p V, or a scalar
  * @param[in] x The first value
@@ -371,7 +371,7 @@ constexpr VectorOf<V> min(const V& x, const Y& y)
 }
 
 /**
- * @brief The larger value, GLSL `max`.
+ * @brief The larger value.
  * @tparam V A vector-like type of integer or floating-point elements
  * @tparam Y The type of @p y: like @p V, or a scalar
  * @param[in] x The first value
@@ -389,7 +389,7 @@ constexpr VectorOf<V> max(const V& x, const Y& y)
 }
 
 /**
- * @brief Limits to a range, GLSL `clamp`.
+ * @brief Limits to a range.
  * @tparam V A vector-like type of integer or floating-point elements
  * @tparam L The type of @p low: like @p V, or a scalar
  * @tparam H The type of @p high: like @p V, or a scalar
@@ -460,7 +460,7 @@ constexpr GenTypeOf<G> mix(const G& x, const Y& y, const B& a)
 }
 
 /**
- * @brief Step function, GLSL `step`.
+ * @brief Step function.
  * @tparam E The type of @p edge: like @p G, or a scalar for a vector @p G
  * @tparam G A scalar or vector of floating-point numbers
  * @param[in] edge The edge
@@ -479,7 +479,7 @@ constexpr GenTypeOf<G> step(const E& edge, const G& x)
 }
 
 /**
- * @brief Smooth Hermite step between two edges, GLSL `smoothstep`.
+ * @brief Smooth Hermite step between two edges.
  * @tparam E0 The type of @p edge0: like @p G, or a scalar for a vector @p G
  * @tparam E1 The type of @p edge1: like @p G, or a scalar for a vector @p G
  * @tparam G A scalar or vector of floating-point numbers
@@ -505,7 +505,7 @@ constexpr GenTypeOf<G> smoothstep(const E0& edge0, const E1& edge1, const G& x)
 // Classification
 
 /**
- * @brief Whether a value is NaN, GLSL `isnan`.
+ * @brief Whether a value is NaN.
  * @tparam V A vector-like type of floating-point elements
  * @param[in] x The value
  * @return True where @p x is NaN, per component. Compilers flags such as
@@ -522,7 +522,7 @@ constexpr Vector<bool, SIZE_OF<V>> isnan(const V& x)
 }
 
 /**
- * @brief Whether a value is infinite, GLSL `isinf`.
+ * @brief Whether a value is infinite.
  * @tparam V A vector-like type of floating-point elements
  * @param[in] x The value
  * @return True where @p x is positive or negative infinity, per component.
@@ -607,7 +607,7 @@ constexpr GenTypeOf<G, float> uint_bits_to_float(const G& x)
 // Floating-point decomposition
 
 /**
- * @brief Fused multiply-add, GLSL `fma`.
+ * @brief Fused multiply-add.
  * @tparam V A vector-like type of floating-point elements
  * @tparam B The type of @p b, like @p V
  * @tparam C The type of @p c, like @p V
@@ -627,7 +627,7 @@ inline VectorOf<V> fma(const V& a, const B& b, const C& c)
 }
 
 /**
- * @brief Splits into a significand and a power of 2, GLSL `frexp`.
+ * @brief Splits into a significand and a power of 2.
  * @tparam V A vector-like type of floating-point elements
  * @param[in] x The value
  * @param[out] exponent The power of 2, per component
@@ -644,7 +644,7 @@ inline VectorOf<V> frexp(const V& x, Vector<std::int32_t, SIZE_OF<V>>& exponent)
 }
 
 /**
- * @brief Multiplies by a power of 2, GLSL `ldexp`.
+ * @brief Multiplies by a power of 2.
  * @tparam V A vector-like type of floating-point elements
  * @param[in] x The significand
  * @param[in] exponent The power of 2, per component

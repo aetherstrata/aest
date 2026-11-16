@@ -19,7 +19,7 @@ import :constants;
 export namespace aest::math
 {
 /**
- * @brief Converts degrees to radians, GLSL `radians`.
+ * @brief Converts degrees to radians.
  * @tparam T The floating-point type
  * @param[in] degrees The angle, in degrees
  * @return The angle, in radians.
@@ -31,7 +31,7 @@ constexpr T radians(const T degrees)
 }
 
 /**
- * @brief Converts degrees to radians, GLSL `radians`.
+ * @brief Converts degrees to radians.
  * @tparam V A vector-like type of floating-point elements
  * @param[in] degrees The angles, in degrees
  * @return The angles, in radians, per component.
@@ -47,7 +47,7 @@ constexpr VectorOf<V> radians(const V& degrees)
 }
 
 /**
- * @brief Converts radians to degrees, GLSL `degrees`.
+ * @brief Converts radians to degrees.
  * @tparam T The floating-point type
  * @param[in] radians The angle, in radians
  * @return The angle, in degrees.
@@ -59,7 +59,7 @@ constexpr T degrees(const T radians)
 }
 
 /**
- * @brief Converts radians to degrees, GLSL `degrees`.
+ * @brief Converts radians to degrees.
  * @tparam V A vector-like type of floating-point elements
  * @param[in] radians The angles, in radians
  * @return The angles, in degrees, per component.
@@ -75,7 +75,7 @@ constexpr VectorOf<V> degrees(const V& radians)
 }
 
 /**
- * @brief Sine, GLSL `sin`.
+ * @brief Sine.
  * @tparam V A vector-like type of floating-point elements
  * @param[in] x The angle, in radians
  * @return The sine of @p x, per component.
@@ -91,7 +91,7 @@ inline VectorOf<V> sin(const V& x)
 }
 
 /**
- * @brief Cosine, GLSL `cos`.
+ * @brief Cosine.
  * @tparam V A vector-like type of floating-point elements
  * @param[in] x The angle, in radians
  * @return The cosine of @p x, per component.
@@ -107,7 +107,7 @@ inline VectorOf<V> cos(const V& x)
 }
 
 /**
- * @brief Tangent, GLSL `tan`.
+ * @brief Tangent.
  * @tparam V A vector-like type of floating-point elements
  * @param[in] x The angle, in radians
  * @return The tangent of @p x, per component.
@@ -123,7 +123,7 @@ inline VectorOf<V> tan(const V& x)
 }
 
 /**
- * @brief Arc sine, GLSL `asin`.
+ * @brief Arc sine.
  * @tparam V A vector-like type of floating-point elements
  * @param[in] x The sine, in [-1, 1]
  * @return The angle in [-π/2, π/2] whose sine is @p x, per component.
@@ -139,7 +139,7 @@ inline VectorOf<V> asin(const V& x)
 }
 
 /**
- * @brief Arc cosine, GLSL `acos`.
+ * @brief Arc cosine.
  * @tparam V A vector-like type of floating-point elements
  * @param[in] x The cosine, in [-1, 1]
  * @return The angle in [0, π] whose cosine is @p x, per component.
@@ -155,7 +155,7 @@ inline VectorOf<V> acos(const V& x)
 }
 
 /**
- * @brief Arc tangent, GLSL `atan`.
+ * @brief Arc tangent.
  * @tparam V A vector-like type of floating-point elements
  * @param[in] x The tangent
  * @return The angle in [-π/2, π/2] whose tangent is @p x, per component.
@@ -171,8 +171,7 @@ inline VectorOf<V> atan(const V& x)
 }
 
 /**
- * @brief Arc tangent of a quotient, from the signs of both, GLSL `atan(y, x)`
- *        and C `atan2`.
+ * @brief Arc tangent of a quotient, from the signs of both, as C `atan2`.
  * @tparam V A vector-like type of floating-point elements
  * @tparam X The type of @p x, like @p V
  * @param[in] y The numerator, such as the y coordinate of a point
@@ -190,7 +189,7 @@ inline VectorOf<V> atan(const V& y, const X& x)
 }
 
 /**
- * @brief Hyperbolic sine, GLSL `sinh`.
+ * @brief Hyperbolic sine.
  * @tparam V A vector-like type of floating-point elements
  * @param[in] x The value
  * @return `(e^x - e^-x) / 2`, per component.
@@ -206,7 +205,7 @@ inline VectorOf<V> sinh(const V& x)
 }
 
 /**
- * @brief Hyperbolic cosine, GLSL `cosh`.
+ * @brief Hyperbolic cosine.
  * @tparam V A vector-like type of floating-point elements
  * @param[in] x The value
  * @return `(e^x + e^-x) / 2`, per component.
@@ -222,7 +221,7 @@ inline VectorOf<V> cosh(const V& x)
 }
 
 /**
- * @brief Hyperbolic tangent, GLSL `tanh`.
+ * @brief Hyperbolic tangent.
  * @tparam V A vector-like type of floating-point elements
  * @param[in] x The value
  * @return `sinh(x) / cosh(x)`, per component.
@@ -238,7 +237,7 @@ inline VectorOf<V> tanh(const V& x)
 }
 
 /**
- * @brief Inverse hyperbolic sine, GLSL `asinh`.
+ * @brief Inverse hyperbolic sine.
  * @tparam V A vector-like type of floating-point elements
  * @param[in] x The value
  * @return The value whose hyperbolic sine is @p x, per component.
@@ -254,7 +253,7 @@ inline VectorOf<V> asinh(const V& x)
 }
 
 /**
- * @brief Inverse hyperbolic cosine, GLSL `acosh`.
+ * @brief Inverse hyperbolic cosine.
  * @tparam V A vector-like type of floating-point elements
  * @param[in] x The value, at least 1
  * @return The non-negative value whose hyperbolic cosine is @p x, per component.
@@ -270,7 +269,7 @@ inline VectorOf<V> acosh(const V& x)
 }
 
 /**
- * @brief Inverse hyperbolic tangent, GLSL `atanh`.
+ * @brief Inverse hyperbolic tangent.
  * @tparam V A vector-like type of floating-point elements
  * @param[in] x The value, in (-1, 1)
  * @return The value whose hyperbolic tangent is @p x, per component.
