@@ -66,6 +66,55 @@ struct ElementArray
     /** @brief The number of components. @return @p N. */
     static constexpr std::size_t size() { return N; }
 
+    /**
+     * @brief A component by a constant index, for structured bindings:
+     *        `auto& [x, y, z] = v;`.
+     * @tparam I The index of the component, less than @p N
+     * @return A reference to it.
+     */
+    template <std::size_t I>
+        requires(I < N)
+    constexpr T& get() &
+    {
+        return _elements[I];
+    }
+
+    /**
+     * @brief A component of a const value by a constant index.
+     * @tparam I The index of the component, less than @p N
+     * @return A reference to it.
+     */
+    template <std::size_t I>
+        requires(I < N)
+    constexpr const T& get() const&
+    {
+        return _elements[I];
+    }
+
+    /**
+     * @brief A component of a temporary by a constant index.
+     * @tparam I The index of the component, less than @p N
+     * @return The component, moved out.
+     */
+    template <std::size_t I>
+        requires(I < N)
+    constexpr T&& get() &&
+    {
+        return std::move(_elements[I]);
+    }
+
+    /**
+     * @brief A component of a const temporary by a constant index.
+     * @tparam I The index of the component, less than @p N
+     * @return The component, as a const rvalue.
+     */
+    template <std::size_t I>
+        requires(I < N)
+    constexpr const T&& get() const&&
+    {
+        return std::move(_elements[I]);
+    }
+
 protected:
     T _elements[N]; ///< The components, the first at index 0.
 };

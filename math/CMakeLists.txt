@@ -25,6 +25,7 @@ aest_add_library(math
         src/Rotation.cppm
         src/Round.cppm
         src/Storage.cppm
+        src/StructuredBinding.cppm
         src/Swizzle.cppm
         src/Transform.cppm
         src/Trigonometric.cppm

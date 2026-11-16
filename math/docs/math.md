@@ -67,6 +67,17 @@ const std::span<const float, 4> view{v.data(), 4};
 The iterator is a plain pointer, so, as with `std::array`, it must not
 outlive the vector.
 
+Structured bindings take a vector apart, as they do a `std::array`; bound
+by reference, they write through. Points, directions, normals and
+quaternions bind the same way, a quaternion in memory order, `w` last:
+
+```cpp
+const auto [x, y, z] = position;
+auto& [r, g, b, a] = color;              // a Vec4f, written through
+a = 1;
+const auto [qx, qy, qz, qw] = rotation;
+```
+
 ## Swizzles
 
 A swizzle reads 2 to 4 components in any order, repeated or not, as GLSL's

@@ -29,6 +29,7 @@ export import :packing;
 export import :noise;
 export import :random;
 export import :hash;
+export import :structured_binding;
 export import :transform;
 export import :clip_space;
 export import :euler_angles;
