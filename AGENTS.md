@@ -47,6 +47,10 @@ The umbrella is named plain `aest` at every layer and only re-exports.
   defined in a class included: a module interface makes neither inline
   implicitly, and GCC then calls them out of line, at up to twice the
   time of the same code inlined.
+- Members are `[[nodiscard]]` when discarding their result is a bug
+  (accessors, queries, factories such as `identity()`), and `noexcept`
+  when they cannot throw, as `aest.colors` marks
+  `[[nodiscard]] constexpr float red() const noexcept`.
 - Libraries are static: `export` does not imply `dllexport`, so a shared
   Windows build would need an export-macro header.
 - Doxygen with `/**` comments: every entity, private and static members
