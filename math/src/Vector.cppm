@@ -47,14 +47,14 @@ template <typename T, std::size_t Size>
 struct Vector : Storage<T, Size>
 {
     /** @brief Builds the zero vector. */
-    constexpr Vector() = default;
+    constexpr Vector() noexcept = default;
 
     /**
      * @brief Copies the components from memory, such as an array or a
      *        buffer, `x` first.
      * @param[in] values The components, as stored
      */
-    explicit constexpr Vector(const std::span<const T, Size> values)
+    explicit constexpr Vector(const std::span<const T, Size> values) noexcept
         : Vector(values, std::make_index_sequence<Size>{})
     {}
 
@@ -62,7 +62,7 @@ struct Vector : Storage<T, Size>
      * @brief Builds a vector with every component set to @p scalar.
      * @param[in] scalar The value of each component
      */
-    explicit constexpr Vector(const T scalar)
+    explicit constexpr Vector(const T scalar) noexcept
         : Vector(scalar, std::make_index_sequence<Size>{})
     {}
 
@@ -71,7 +71,7 @@ struct Vector : Storage<T, Size>
      * @param[in] valueX The x component
      * @param[in] valueY The y component
      */
-    constexpr Vector(const T valueX, const T valueY)
+    constexpr Vector(const T valueX, const T valueY) noexcept
         requires(Size == 2)
         : Storage<T, Size>(valueX, valueY)
     {}
@@ -82,7 +82,7 @@ struct Vector : Storage<T, Size>
      * @param[in] valueY The y component
      * @param[in] valueZ The z component
      */
-    constexpr Vector(const T valueX, const T valueY, const T valueZ)
+    constexpr Vector(const T valueX, const T valueY, const T valueZ) noexcept
         requires(Size == 3)
         : Storage<T, Size>(valueX, valueY, valueZ)
     {}
@@ -92,7 +92,7 @@ struct Vector : Storage<T, Size>
      * @param[in] xy The x and y components
      * @param[in] valueZ The z component
      */
-    constexpr Vector(const Vector<T, 2>& xy, const T valueZ)
+    constexpr Vector(const Vector<T, 2>& xy, const T valueZ) noexcept
         requires(Size == 3)
         : Storage<T, Size>(xy[0], xy[1], valueZ)
     {}
@@ -102,7 +102,7 @@ struct Vector : Storage<T, Size>
      * @param[in] valueX The x component
      * @param[in] yz The y and z components
      */
-    constexpr Vector(const T valueX, const Vector<T, 2>& yz)
+    constexpr Vector(const T valueX, const Vector<T, 2>& yz) noexcept
         requires(Size == 3)
         : Storage<T, Size>(valueX, yz[0], yz[1])
     {}
@@ -114,7 +114,7 @@ struct Vector : Storage<T, Size>
      * @param[in] valueZ The z component
      * @param[in] valueW The w component
      */
-    constexpr Vector(const T valueX, const T valueY, const T valueZ, const T valueW)
+    constexpr Vector(const T valueX, const T valueY, const T valueZ, const T valueW) noexcept
         requires(Size == 4)
         : Storage<T, Size>(valueX, valueY, valueZ, valueW)
     {}
@@ -124,7 +124,7 @@ struct Vector : Storage<T, Size>
      * @param[in] xyz The x, y and z components
      * @param[in] valueW The w component
      */
-    constexpr Vector(const Vector<T, 3>& xyz, const T valueW)
+    constexpr Vector(const Vector<T, 3>& xyz, const T valueW) noexcept
         requires(Size == 4)
         : Storage<T, Size>(xyz[0], xyz[1], xyz[2], valueW)
     {}
@@ -134,7 +134,7 @@ struct Vector : Storage<T, Size>
      * @param[in] valueX The x component
      * @param[in] yzw The y, z and w components
      */
-    constexpr Vector(const T valueX, const Vector<T, 3>& yzw)
+    constexpr Vector(const T valueX, const Vector<T, 3>& yzw) noexcept
         requires(Size == 4)
         : Storage<T, Size>(valueX, yzw[0], yzw[1], yzw[2])
     {}
@@ -144,7 +144,7 @@ struct Vector : Storage<T, Size>
      * @param[in] xy The x and y components
      * @param[in] zw The z and w components
      */
-    constexpr Vector(const Vector<T, 2>& xy, const Vector<T, 2>& zw)
+    constexpr Vector(const Vector<T, 2>& xy, const Vector<T, 2>& zw) noexcept
         requires(Size == 4)
         : Storage<T, Size>(xy[0], xy[1], zw[0], zw[1])
     {}
@@ -155,7 +155,7 @@ struct Vector : Storage<T, Size>
      * @param[in] valueZ The z component
      * @param[in] valueW The w component
      */
-    constexpr Vector(const Vector<T, 2>& xy, const T valueZ, const T valueW)
+    constexpr Vector(const Vector<T, 2>& xy, const T valueZ, const T valueW) noexcept
         requires(Size == 4)
         : Storage<T, Size>(xy[0], xy[1], valueZ, valueW)
     {}
@@ -166,7 +166,7 @@ struct Vector : Storage<T, Size>
      * @param[in] yz The y and z components
      * @param[in] valueW The w component
      */
-    constexpr Vector(const T valueX, const Vector<T, 2>& yz, const T valueW)
+    constexpr Vector(const T valueX, const Vector<T, 2>& yz, const T valueW) noexcept
         requires(Size == 4)
         : Storage<T, Size>(valueX, yz[0], yz[1], valueW)
     {}
@@ -177,7 +177,7 @@ struct Vector : Storage<T, Size>
      * @param[in] valueY The y component
      * @param[in] zw The z and w components
      */
-    constexpr Vector(const T valueX, const T valueY, const Vector<T, 2>& zw)
+    constexpr Vector(const T valueX, const T valueY, const Vector<T, 2>& zw) noexcept
         requires(Size == 4)
         : Storage<T, Size>(valueX, valueY, zw[0], zw[1])
     {}
@@ -191,7 +191,7 @@ struct Vector : Storage<T, Size>
      */
     template <typename U, std::size_t OtherSize>
         requires(OtherSize >= Size)
-    explicit constexpr Vector(const Vector<U, OtherSize>& other)
+    explicit constexpr Vector(const Vector<U, OtherSize>& other) noexcept
         : Vector(other, std::make_index_sequence<Size>{})
     {}
 
@@ -202,7 +202,7 @@ struct Vector : Storage<T, Size>
      * @brief Squared length, as aest::math::length2().
      * @return The dot product of the vector with itself.
      */
-    constexpr T length2() const
+    [[nodiscard]] constexpr T length2() const noexcept
         requires(!std::same_as<T, bool>)
     {
         return detail::pairwise_dot(*this, *this);
@@ -212,7 +212,7 @@ struct Vector : Storage<T, Size>
      * @brief Length, as aest::math::length().
      * @return The Euclidean length of the vector.
      */
-    inline T length() const
+    [[nodiscard]] inline T length() const noexcept
         requires std::floating_point<T>
     {
         return std::sqrt(length2());
@@ -222,7 +222,7 @@ struct Vector : Storage<T, Size>
      * @brief Unit vector, as aest::math::normalize().
      * @return The vector divided by its length.
      */
-    inline Vector normalize() const
+    [[nodiscard]] inline Vector normalize() const noexcept
         requires std::floating_point<T>
     {
         const T inverse = T{1} / length();
@@ -240,7 +240,8 @@ struct Vector : Storage<T, Size>
      */
     template <typename F>
         requires std::invocable<F&, const T&>
-    constexpr auto map(F function) const
+    [[nodiscard]] constexpr auto map(F function) const
+        noexcept(std::is_nothrow_invocable_v<F&, const T&>)
     {
         Vector<std::remove_cvref_t<std::invoke_result_t<F&, const T&>>, Size> result;
         std::ranges::transform(*this, result.begin(), std::ref(function));
@@ -254,7 +255,7 @@ struct Vector : Storage<T, Size>
      * @return A vector of the components, in the order of @p Indices.
      */
     template <std::size_t... Indices>
-    constexpr auto swizzle() const&
+    [[nodiscard]] constexpr auto swizzle() const& noexcept
     {
         return math::swizzle<Indices...>(*this);
     }
@@ -267,7 +268,7 @@ struct Vector : Storage<T, Size>
      *         different, otherwise a vector of the components.
      */
     template <std::size_t... Indices>
-    constexpr auto swizzle() &
+    [[nodiscard]] constexpr auto swizzle() & noexcept
     {
         return math::swizzle<Indices...>(*this);
     }
@@ -282,7 +283,7 @@ private:
      * @param[in] values The range
      */
     template <typename R, std::size_t... Index>
-    constexpr Vector(const R& values, std::index_sequence<Index...> /*indices*/)
+    constexpr Vector(const R& values, std::index_sequence<Index...> /*indices*/) noexcept
         : Storage<T, Size>(static_cast<T>(values[Index])...)
     {}
 
@@ -292,7 +293,7 @@ private:
      * @param[in] scalar The value of each component
      */
     template <std::size_t... Index>
-    constexpr Vector(const T scalar, std::index_sequence<Index...> /*indices*/)
+    constexpr Vector(const T scalar, std::index_sequence<Index...> /*indices*/) noexcept
         : Storage<T, Size>(((void)Index, scalar)...)
     {}
 };
@@ -312,7 +313,7 @@ struct ShiftLeft
      * @return `lhs << rhs`.
      */
     template <typename T>
-    constexpr auto operator()(const T lhs, const T rhs) const
+    [[nodiscard]] constexpr auto operator()(const T lhs, const T rhs) const noexcept
     {
         return lhs << rhs;
     }
@@ -329,7 +330,7 @@ struct ShiftRight
      * @return `lhs >> rhs`.
      */
     template <typename T>
-    constexpr auto operator()(const T lhs, const T rhs) const
+    [[nodiscard]] constexpr auto operator()(const T lhs, const T rhs) const noexcept
     {
         return lhs >> rhs;
     }

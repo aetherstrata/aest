@@ -324,6 +324,17 @@ TEST_CASE("vectors are contiguous ranges of their components", "[math][vector]")
     STATIC_REQUIRE(std::same_as<aest::math::Point<double, 2>::ValueType, double>);
     STATIC_REQUIRE(std::same_as<aest::math::Quatf::ValueType, float>);
 
+    // Members are noexcept, map() as far as its function is
+    STATIC_REQUIRE(noexcept(Vec3<float>{}.length2()));
+    STATIC_REQUIRE(noexcept(Vec3<float>{}.map([](float value) noexcept
+    {
+        return value;
+    })));
+    STATIC_REQUIRE_FALSE(noexcept(Vec3<float>{}.map([](float value)
+    {
+        return value;
+    })));
+
     // The storage adds nothing to the vector
     STATIC_REQUIRE(sizeof(Vec3<float>) == 3 * sizeof(float));
 

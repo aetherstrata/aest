@@ -39,7 +39,10 @@ struct Ray
      * @brief A point along the ray. @param[in] t The parameter
      * @return `origin + t * direction`.
      */
-    [[nodiscard]] constexpr Vector<T, N> at(const T t) const { return origin + direction * t; }
+    [[nodiscard]] constexpr Vector<T, N> at(const T t) const noexcept
+    {
+        return origin + direction * t;
+    }
 };
 
 /**
@@ -57,7 +60,10 @@ struct Line
      * @brief A point on the line. @param[in] t The parameter
      * @return `origin + t * direction`.
      */
-    [[nodiscard]] constexpr Vector<T, N> at(const T t) const { return origin + direction * t; }
+    [[nodiscard]] constexpr Vector<T, N> at(const T t) const noexcept
+    {
+        return origin + direction * t;
+    }
 };
 
 /**
@@ -89,7 +95,8 @@ struct Plane
      * @param[in] normal Its normal, of any non-zero length
      * @return The plane.
      */
-    static constexpr Plane through(const Vector<T, N>& point, const Vector<T, N>& normal)
+    [[nodiscard]] static constexpr Plane through(const Vector<T, N>& point,
+                                                 const Vector<T, N>& normal) noexcept
     {
         return {normal, dot(normal, point)};
     }

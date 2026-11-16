@@ -65,7 +65,7 @@ struct Minors4
      * @brief Computes the minors of a matrix.
      * @param[in] m The matrix
      */
-    explicit constexpr Minors4(const Matrix<T, 4, 4>& m)
+    explicit constexpr Minors4(const Matrix<T, 4, 4>& m) noexcept
     {
         const auto minor =
             [&m](const std::size_t row, const std::size_t first, const std::size_t second)
@@ -84,7 +84,7 @@ struct Minors4
      * @return The sum of the products of complementary minors, with their
      *         signs.
      */
-    constexpr T determinant() const
+    [[nodiscard]] constexpr T determinant() const noexcept
     {
         return static_cast<T>(top[0] * bottom[5] - top[1] * bottom[4] + top[2] * bottom[3]
                               + top[3] * bottom[2] - top[4] * bottom[1] + top[5] * bottom[0]);

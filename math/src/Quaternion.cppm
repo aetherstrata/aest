@@ -71,7 +71,7 @@ struct Quaternion : Storage<T, 4>
     static constexpr std::size_t DIMENSION = 3; ///< The dimension it rotates in.
 
     /** @brief Builds the zero quaternion; identity() is the rotation that does nothing. */
-    constexpr Quaternion() = default;
+    constexpr Quaternion() noexcept = default;
 
     /**
      * @brief Builds a quaternion from its coefficients, real part first.
@@ -80,7 +80,7 @@ struct Quaternion : Storage<T, 4>
      * @param[in] valueY The coefficient of j
      * @param[in] valueZ The coefficient of k
      */
-    constexpr Quaternion(const T valueW, const T valueX, const T valueY, const T valueZ)
+    constexpr Quaternion(const T valueW, const T valueX, const T valueY, const T valueZ) noexcept
         : Storage<T, 4>(valueX, valueY, valueZ, valueW)
     {}
 
@@ -89,7 +89,7 @@ struct Quaternion : Storage<T, 4>
      * @param[in] valueW The real part
      * @param[in] xyz The coefficients of i, j and k
      */
-    constexpr Quaternion(const T valueW, const Vec3<T>& xyz)
+    constexpr Quaternion(const T valueW, const Vec3<T>& xyz) noexcept
         : Storage<T, 4>(xyz.x(), xyz.y(), xyz.z(), valueW)
     {}
 
@@ -102,7 +102,7 @@ struct Quaternion : Storage<T, 4>
      *
      * @param[in] values The components `x`, `y`, `z`, `w`, as stored
      */
-    explicit constexpr Quaternion(const std::span<const T, 4> values)
+    explicit constexpr Quaternion(const std::span<const T, 4> values) noexcept
         : Storage<T, 4>(values[0], values[1], values[2], values[3])
     {}
 
@@ -112,7 +112,7 @@ struct Quaternion : Storage<T, 4>
      * @param[in] other The quaternion to convert
      */
     template <std::floating_point U>
-    explicit constexpr Quaternion(const Quaternion<U>& other)
+    explicit constexpr Quaternion(const Quaternion<U>& other) noexcept
         : Storage<T, 4>(static_cast<T>(other.x()),
                         static_cast<T>(other.y()),
                         static_cast<T>(other.z()),
@@ -123,7 +123,10 @@ struct Quaternion : Storage<T, 4>
      * @brief The identity rotation, GLM `quat_identity`.
      * @return The quaternion (w = 1, 0, 0, 0).
      */
-    static constexpr Quaternion identity() { return {T{1}, T{0}, T{0}, T{0}}; }
+    [[nodiscard]] static constexpr Quaternion identity() noexcept
+    {
+        return {T{1}, T{0}, T{0}, T{0}};
+    }
 
     /**
      * @brief The rotation of Euler angles, GLM's `quat(vec3)` constructor:
@@ -141,7 +144,7 @@ struct Quaternion : Storage<T, 4>
      */
     template <std::size_t... Axes, std::same_as<T>... U>
         requires(EulerOrder<Axes...> && sizeof...(Axes) == sizeof...(U) + 1)
-    static inline Quaternion from_euler(const T angle, const U... angles)
+    [[nodiscard]] static inline Quaternion from_euler(const T angle, const U... angles) noexcept
     {
         constexpr std::array<std::size_t, sizeof...(Axes)> AXES{Axes...};
         const std::array<T, sizeof...(Axes)> values{angle, angles...};
@@ -162,7 +165,7 @@ struct Quaternion : Storage<T, 4>
      * @param[in] m The rotation matrix, orthonormal
      * @return The rotation, from the largest of its components for precision.
      */
-    static inline Quaternion from_matrix(const Mat3<T>& m)
+    [[nodiscard]] static inline Quaternion from_matrix(const Mat3<T>& m) noexcept
     {
         const T fourXSquaredMinus1 = m[0][0] - m[1][1] - m[2][2];
         const T fourYSquaredMinus1 = m[1][1] - m[0][0] - m[2][2];
@@ -211,26 +214,29 @@ struct Quaternion : Storage<T, 4>
      * @param[in] m The transform, whose upper-left 3x3 block is a rotation
      * @return The rotation.
      */
-    static inline Quaternion from_matrix(const Mat4<T>& m) { return from_matrix(Mat3<T>{m}); }
+    [[nodiscard]] static inline Quaternion from_matrix(const Mat4<T>& m) noexcept
+    {
+        return from_matrix(Mat3<T>{m});
+    }
 
     /// @name Chaining members, which call the free functions
     /// @{
 
     /** @brief Squared length. @return `dot(*this, *this)`. */
-    constexpr T length2() const
+    [[nodiscard]] constexpr T length2() const noexcept
     {
         const auto [qx, qy, qz, qw] = *this;
         return (qw * qw + qx * qx) + (qy * qy + qz * qz);
     }
 
     /** @brief Length. @return The square root of length2(). */
-    inline T length() const { return std::sqrt(length2()); }
+    [[nodiscard]] inline T length() const noexcept { return std::sqrt(length2()); }
 
     /**
      * @brief Unit quaternion in the same direction, as aest::math::normalize().
      * @return This quaternion divided by its length; the identity for zero.
      */
-    inline Quaternion normalize() const
+    [[nodiscard]] inline Quaternion normalize() const noexcept
     {
         const T len = length();
         if (len <= T{0})
@@ -242,7 +248,7 @@ struct Quaternion : Storage<T, 4>
 
     /** @brief Conjugate, GLM `conjugate`. @return `(w, -x, -y, -z)`: the inverse rotation of a unit
      * quaternion. */
-    constexpr Quaternion conjugate() const
+    [[nodiscard]] constexpr Quaternion conjugate() const noexcept
     {
         const auto [qx, qy, qz, qw] = *this;
         return {qw, -qx, -qy, -qz};
@@ -252,7 +258,7 @@ struct Quaternion : Storage<T, 4>
      * @brief Inverse, GLM `inverse`: what aest::math::inverse() returns.
      * @return `conjugate() / length2()`, which undoes this one in a product.
      */
-    constexpr Quaternion inverse() const
+    [[nodiscard]] constexpr Quaternion inverse() const noexcept
     {
         const T scale               = T{1} / length2();
         const auto [qx, qy, qz, qw] = *this;
@@ -268,7 +274,7 @@ struct Quaternion : Storage<T, 4>
      * @param[in] v The vector
      * @return @p v turned by this rotation.
      */
-    constexpr Vec3<T> rotate_vector(const Vec3<T>& v) const
+    [[nodiscard]] constexpr Vec3<T> rotate_vector(const Vec3<T>& v) const noexcept
     {
         const auto [qx, qy, qz, qw] = *this;
         const Vec3<T> axisPart{qx, qy, qz};
@@ -278,17 +284,26 @@ struct Quaternion : Storage<T, 4>
     }
 
     /** @brief Rotates a point. @param[in] p The point @return @p p turned. */
-    constexpr Vec3<T> point(const Vec3<T>& p) const { return rotate_vector(p); }
+    [[nodiscard]] constexpr Vec3<T> point(const Vec3<T>& p) const noexcept
+    {
+        return rotate_vector(p);
+    }
     /** @brief Rotates a direction. @param[in] d The direction @return @p d turned. */
-    constexpr Vec3<T> direction(const Vec3<T>& d) const { return rotate_vector(d); }
+    [[nodiscard]] constexpr Vec3<T> direction(const Vec3<T>& d) const noexcept
+    {
+        return rotate_vector(d);
+    }
     /** @brief Rotates a normal. @param[in] n The normal @return @p n turned. */
-    constexpr Vec3<T> normal(const Vec3<T>& n) const { return rotate_vector(n); }
+    [[nodiscard]] constexpr Vec3<T> normal(const Vec3<T>& n) const noexcept
+    {
+        return rotate_vector(n);
+    }
 
     /**
      * @brief Rotates homogeneous coordinates. @param[in] v The coordinates
      * @return @p v with its first 3 components turned.
      */
-    constexpr Vec4<T> homogeneous(const Vec4<T>& v) const
+    [[nodiscard]] constexpr Vec4<T> homogeneous(const Vec4<T>& v) const noexcept
     {
         return {rotate_vector(Vec3<T>{v}), v.w()};
     }
@@ -297,7 +312,7 @@ struct Quaternion : Storage<T, 4>
      * @brief The rotation matrix, GLM `mat3_cast`.
      * @return The 3x3 matrix that rotates as this quaternion does.
      */
-    constexpr Mat3<T> basis() const
+    [[nodiscard]] constexpr Mat3<T> basis() const noexcept
     {
         const auto [qx, qy, qz, qw] = *this;
         const T qxx                 = qx * qx;
@@ -315,17 +330,17 @@ struct Quaternion : Storage<T, 4>
     }
 
     /** @brief The homogeneous matrix, GLM `mat4_cast`. @return The 4x4 rotation matrix. */
-    constexpr Mat4<T> matrix() const { return Mat4<T>{basis()}; }
+    [[nodiscard]] constexpr Mat4<T> matrix() const noexcept { return Mat4<T>{basis()}; }
     /** @brief The matrix for normals. @return basis(), its own inverse transpose. */
-    constexpr Mat3<T> normal_matrix() const { return basis(); }
+    [[nodiscard]] constexpr Mat3<T> normal_matrix() const noexcept { return basis(); }
     /** @brief The stage as an affine transform. @return basis() and no offset. */
-    constexpr Affine<T, 3> affine() const { return {basis(), Vec3<T>{}}; }
+    [[nodiscard]] constexpr Affine<T, 3> affine() const noexcept { return {basis(), Vec3<T>{}}; }
     /**
      * @brief This rotation applied after an affine transform.
      * @param[in] before The transform applied first
      * @return @p before, turned.
      */
-    constexpr Affine<T, 3> after(const Affine<T, 3>& before) const
+    [[nodiscard]] constexpr Affine<T, 3> after(const Affine<T, 3>& before) const noexcept
     {
         const Mat3<T> rotation = basis();
         return {rotation * before.linear, rotation * before.offset};

@@ -46,14 +46,14 @@ public:
     using iterator_concept = std::random_access_iterator_tag;
 
     /** @brief A singular iterator, as the iterator concepts require. */
-    constexpr ComponentIterator() = default;
+    constexpr ComponentIterator() noexcept = default;
 
     /**
      * @brief Points at a component.
      * @param[in] vector The vector, which must outlive the iterator
      * @param[in] index The position, from 0 to one past the last component
      */
-    constexpr ComponentIterator(V* vector, const difference_type index)
+    constexpr ComponentIterator(V* vector, const difference_type index) noexcept
         : _vector(vector)
         , _index(index)
     {}
@@ -65,33 +65,36 @@ public:
      */
     template <typename U>
         requires(std::is_const_v<V> && std::same_as<const U, V>)
-    constexpr ComponentIterator(const ComponentIterator<U, Indices...>& other)
+    constexpr ComponentIterator(const ComponentIterator<U, Indices...>& other) noexcept
         : _vector(other._vector)
         , _index(other._index)
     {}
 
     /** @brief The component it points at. @return A reference to it. */
-    constexpr reference operator*() const { return (*_vector)[component(_index)]; }
+    [[nodiscard]] constexpr reference operator*() const noexcept
+    {
+        return (*_vector)[component(_index)];
+    }
 
     /**
      * @brief A component at an offset.
      * @param[in] offset How far from this one
      * @return A reference to it.
      */
-    constexpr reference operator[](const difference_type offset) const
+    [[nodiscard]] constexpr reference operator[](const difference_type offset) const noexcept
     {
         return (*_vector)[component(_index + offset)];
     }
 
     /** @brief Moves to the next component. @return This iterator. */
-    constexpr ComponentIterator& operator++()
+    constexpr ComponentIterator& operator++() noexcept
     {
         ++_index;
         return *this;
     }
 
     /** @brief Moves to the next component. @return The iterator before the move. */
-    constexpr ComponentIterator operator++(std::int32_t)
+    constexpr ComponentIterator operator++(std::int32_t) noexcept
     {
         ComponentIterator before = *this;
         ++_index;
@@ -99,14 +102,14 @@ public:
     }
 
     /** @brief Moves to the previous component. @return This iterator. */
-    constexpr ComponentIterator& operator--()
+    constexpr ComponentIterator& operator--() noexcept
     {
         --_index;
         return *this;
     }
 
     /** @brief Moves to the previous component. @return The iterator before the move. */
-    constexpr ComponentIterator operator--(std::int32_t)
+    constexpr ComponentIterator operator--(std::int32_t) noexcept
     {
         ComponentIterator before = *this;
         --_index;
@@ -118,7 +121,7 @@ public:
      * @param[in] offset How many components to move, negative to go back
      * @return This iterator.
      */
-    constexpr ComponentIterator& operator+=(const difference_type offset)
+    constexpr ComponentIterator& operator+=(const difference_type offset) noexcept
     {
         _index += offset;
         return *this;
@@ -129,7 +132,7 @@ public:
      * @param[in] offset How many components to move back
      * @return This iterator.
      */
-    constexpr ComponentIterator& operator-=(const difference_type offset)
+    constexpr ComponentIterator& operator-=(const difference_type offset) noexcept
     {
         _index -= offset;
         return *this;
@@ -141,8 +144,8 @@ public:
      * @param[in] offset How many components to move
      * @return The moved iterator.
      */
-    friend constexpr ComponentIterator operator+(ComponentIterator iterator,
-                                                 const difference_type offset)
+    [[nodiscard]] friend constexpr ComponentIterator operator+(
+        ComponentIterator iterator, const difference_type offset) noexcept
     {
         return iterator += offset;
     }
@@ -153,8 +156,8 @@ public:
      * @param[in] iterator The iterator
      * @return The moved iterator.
      */
-    friend constexpr ComponentIterator operator+(const difference_type offset,
-                                                 ComponentIterator iterator)
+    [[nodiscard]] friend constexpr ComponentIterator operator+(const difference_type offset,
+                                                               ComponentIterator iterator) noexcept
     {
         return iterator += offset;
     }
@@ -165,8 +168,8 @@ public:
      * @param[in] offset How many components to move back
      * @return The moved iterator.
      */
-    friend constexpr ComponentIterator operator-(ComponentIterator iterator,
-                                                 const difference_type offset)
+    [[nodiscard]] friend constexpr ComponentIterator operator-(
+        ComponentIterator iterator, const difference_type offset) noexcept
     {
         return iterator -= offset;
     }
@@ -177,8 +180,8 @@ public:
      * @param[in] rhs The earlier iterator
      * @return How many components @p rhs is behind @p lhs.
      */
-    friend constexpr difference_type operator-(const ComponentIterator& lhs,
-                                               const ComponentIterator& rhs)
+    [[nodiscard]] friend constexpr difference_type operator-(const ComponentIterator& lhs,
+                                                             const ComponentIterator& rhs) noexcept
     {
         return lhs._index - rhs._index;
     }
@@ -190,7 +193,8 @@ public:
      * @param[in] rhs The second iterator
      * @return Whether their positions are equal.
      */
-    friend constexpr bool operator==(const ComponentIterator& lhs, const ComponentIterator& rhs)
+    [[nodiscard]] friend constexpr bool operator==(const ComponentIterator& lhs,
+                                                   const ComponentIterator& rhs) noexcept
     {
         return lhs._index == rhs._index;
     }
@@ -201,8 +205,8 @@ public:
      * @param[in] rhs The second iterator
      * @return The order of their positions.
      */
-    friend constexpr std::strong_ordering operator<=>(const ComponentIterator& lhs,
-                                                      const ComponentIterator& rhs)
+    [[nodiscard]] friend constexpr std::strong_ordering operator<=>(
+        const ComponentIterator& lhs, const ComponentIterator& rhs) noexcept
     {
         return lhs._index <=> rhs._index;
     }
@@ -218,7 +222,7 @@ private:
      * @return The index into the vector: @p position itself, or the view's
      *         index at it.
      */
-    static constexpr std::size_t component(const difference_type position)
+    [[nodiscard]] static constexpr std::size_t component(const difference_type position) noexcept
     {
         if constexpr (sizeof...(Indices) == 0)
             return static_cast<std::size_t>(position);

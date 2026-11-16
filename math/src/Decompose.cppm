@@ -41,7 +41,7 @@ struct Decomposition
      * @return The matrix; decompose() of a matrix gives it back divided by
      *         its element (3, 3).
      */
-    constexpr Mat4<T> matrix() const
+    [[nodiscard]] constexpr Mat4<T> matrix() const noexcept
     {
         // The linear part rotation * skew * scale, column by column; skew
         // is the unit upper triangular matrix of the Gram-Schmidt steps

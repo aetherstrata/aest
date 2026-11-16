@@ -115,26 +115,29 @@ public:
      * @brief Views components of @p vector.
      * @param[in,out] vector The vector to view, which must outlive the view
      */
-    explicit constexpr Swizzle(V& vector)
+    explicit constexpr Swizzle(V& vector) noexcept
         : _vector(vector)
     {}
 
     /** @brief Copies a view: both view the same vector. */
-    constexpr Swizzle(const Swizzle&) = default;
+    constexpr Swizzle(const Swizzle&) noexcept = default;
 
     /**
      * @brief Writes the components of @p other into the viewed ones.
      * @param[in] other The view to read
      * @return This view.
      */
-    constexpr Swizzle& operator=(const Swizzle& other) { return *this = ViewVector(other); }
+    constexpr Swizzle& operator=(const Swizzle& other) noexcept
+    {
+        return *this = ViewVector(other);
+    }
 
     /**
      * @brief Writes the components of @p values into the viewed ones.
      * @param[in] values The new values, in the order of the view
      * @return This view.
      */
-    constexpr Swizzle& operator=(const ViewVector& values)
+    constexpr Swizzle& operator=(const ViewVector& values) noexcept
     {
         std::ranges::copy(values, begin());
         return *this;
@@ -151,7 +154,7 @@ public:
     template <typename R>
         requires(SameShape<Swizzle, R> && !std::is_same_v<std::remove_cvref_t<R>, Swizzle>
                  && !std::is_same_v<std::remove_cvref_t<R>, ViewVector>)
-    constexpr Swizzle& operator=(const R& values)
+    constexpr Swizzle& operator=(const R& values) noexcept
     {
         ViewVector copy;
         std::ranges::copy(values, copy.begin());
@@ -162,7 +165,7 @@ public:
      * @brief Reads the viewed components into a vector.
      * @return The vector of the viewed components, in the order of the view.
      */
-    constexpr operator ViewVector() const
+    constexpr operator ViewVector() const noexcept
     {
         ViewVector result;
         std::ranges::copy(*this, result.begin());
@@ -174,7 +177,7 @@ public:
      * @param[in] index The index in the view
      * @return The component of the vector.
      */
-    constexpr ValueType& operator[](const std::size_t index) const
+    [[nodiscard]] constexpr ValueType& operator[](const std::size_t index) const noexcept
     {
         return _vector[INDICES[index]];
     }
@@ -185,16 +188,19 @@ public:
      * @return A writable iterator into the viewed vector, in the order of
      *         the view; it needs the vector alive, not the view.
      */
-    constexpr ComponentIterator<V, Indices...> begin() const { return {&_vector, 0}; }
+    [[nodiscard]] constexpr ComponentIterator<V, Indices...> begin() const noexcept
+    {
+        return {&_vector, 0};
+    }
 
     /** @brief One past the last viewed component. @return A writable iterator. */
-    constexpr ComponentIterator<V, Indices...> end() const
+    [[nodiscard]] constexpr ComponentIterator<V, Indices...> end() const noexcept
     {
         return {&_vector, static_cast<std::ptrdiff_t>(SIZE)};
     }
 
     /** @brief The number of viewed components. @return #SIZE. */
-    static constexpr std::size_t size() { return SIZE; }
+    [[nodiscard]] static constexpr std::size_t size() noexcept { return SIZE; }
 
     /**
      * @brief Adds @p rhs to the viewed components.
@@ -204,7 +210,7 @@ public:
      */
     template <typename R>
         requires requires(ViewVector& copy, const R& value) { copy += value; }
-    constexpr Swizzle& operator+=(const R& rhs)
+    constexpr Swizzle& operator+=(const R& rhs) noexcept
     {
         ViewVector copy(*this);
         copy += rhs;
@@ -219,7 +225,7 @@ public:
      */
     template <typename R>
         requires requires(ViewVector& copy, const R& value) { copy -= value; }
-    constexpr Swizzle& operator-=(const R& rhs)
+    constexpr Swizzle& operator-=(const R& rhs) noexcept
     {
         ViewVector copy(*this);
         copy -= rhs;
@@ -234,7 +240,7 @@ public:
      */
     template <typename R>
         requires requires(ViewVector& copy, const R& value) { copy *= value; }
-    constexpr Swizzle& operator*=(const R& rhs)
+    constexpr Swizzle& operator*=(const R& rhs) noexcept
     {
         ViewVector copy(*this);
         copy *= rhs;
@@ -249,7 +255,7 @@ public:
      */
     template <typename R>
         requires requires(ViewVector& copy, const R& value) { copy /= value; }
-    constexpr Swizzle& operator/=(const R& rhs)
+    constexpr Swizzle& operator/=(const R& rhs) noexcept
     {
         ViewVector copy(*this);
         copy /= rhs;
@@ -265,7 +271,7 @@ public:
      */
     template <typename R>
         requires requires(ViewVector& copy, const R& value) { copy %= value; }
-    constexpr Swizzle& operator%=(const R& rhs)
+    constexpr Swizzle& operator%=(const R& rhs) noexcept
     {
         ViewVector copy(*this);
         copy %= rhs;
@@ -281,7 +287,7 @@ public:
      */
     template <typename R>
         requires requires(ViewVector& copy, const R& value) { copy &= value; }
-    constexpr Swizzle& operator&=(const R& rhs)
+    constexpr Swizzle& operator&=(const R& rhs) noexcept
     {
         ViewVector copy(*this);
         copy &= rhs;
@@ -297,7 +303,7 @@ public:
      */
     template <typename R>
         requires requires(ViewVector& copy, const R& value) { copy |= value; }
-    constexpr Swizzle& operator|=(const R& rhs)
+    constexpr Swizzle& operator|=(const R& rhs) noexcept
     {
         ViewVector copy(*this);
         copy |= rhs;
@@ -313,7 +319,7 @@ public:
      */
     template <typename R>
         requires requires(ViewVector& copy, const R& value) { copy ^= value; }
-    constexpr Swizzle& operator^=(const R& rhs)
+    constexpr Swizzle& operator^=(const R& rhs) noexcept
     {
         ViewVector copy(*this);
         copy ^= rhs;
@@ -329,7 +335,7 @@ public:
      */
     template <typename R>
         requires requires(ViewVector& copy, const R& value) { copy <<= value; }
-    constexpr Swizzle& operator<<=(const R& rhs)
+    constexpr Swizzle& operator<<=(const R& rhs) noexcept
     {
         ViewVector copy(*this);
         copy <<= rhs;
@@ -345,7 +351,7 @@ public:
      */
     template <typename R>
         requires requires(ViewVector& copy, const R& value) { copy >>= value; }
-    constexpr Swizzle& operator>>=(const R& rhs)
+    constexpr Swizzle& operator>>=(const R& rhs) noexcept
     {
         ViewVector copy(*this);
         copy >>= rhs;
@@ -356,7 +362,7 @@ public:
      * @brief Adds 1 to each viewed component.
      * @return This view, after the increment.
      */
-    constexpr Swizzle& operator++()
+    constexpr Swizzle& operator++() noexcept
         requires requires(ViewVector& copy) { ++copy; }
     {
         ViewVector copy(*this);
@@ -368,7 +374,7 @@ public:
      * @brief Subtracts 1 from each viewed component.
      * @return This view, after the decrement.
      */
-    constexpr Swizzle& operator--()
+    constexpr Swizzle& operator--() noexcept
         requires requires(ViewVector& copy) { --copy; }
     {
         ViewVector copy(*this);
@@ -380,7 +386,7 @@ public:
      * @brief Adds 1 to each viewed component.
      * @return A copy of the viewed components from before the increment.
      */
-    constexpr ViewVector operator++(int)
+    constexpr ViewVector operator++(int) noexcept
         requires requires(ViewVector& copy) { ++copy; }
     {
         const ViewVector previous(*this);
@@ -392,7 +398,7 @@ public:
      * @brief Subtracts 1 from each viewed component.
      * @return A copy of the viewed components from before the decrement.
      */
-    constexpr ViewVector operator--(int)
+    constexpr ViewVector operator--(int) noexcept
         requires requires(ViewVector& copy) { --copy; }
     {
         const ViewVector previous(*this);

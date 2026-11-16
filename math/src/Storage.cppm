@@ -24,7 +24,7 @@ struct ElementArray
     using ValueType = T; ///< The element type.
 
     /** @brief Zero components. */
-    constexpr ElementArray()
+    constexpr ElementArray() noexcept
         : _elements{}
     {}
 
@@ -35,7 +35,7 @@ struct ElementArray
      */
     template <std::same_as<T>... U>
         requires(sizeof...(U) == N)
-    explicit constexpr ElementArray(const U... values)
+    explicit constexpr ElementArray(const U... values) noexcept
         : _elements{values...}
     {}
 
@@ -44,29 +44,35 @@ struct ElementArray
      * @param[in] index The index of the component, less than @p N
      * @return The component.
      */
-    constexpr T& operator[](const std::size_t index) { return _elements[index]; }
+    [[nodiscard]] constexpr T& operator[](const std::size_t index) noexcept
+    {
+        return _elements[index];
+    }
 
     /**
      * @brief Reads a component by index.
      * @param[in] index The index of the component, less than @p N
      * @return The component.
      */
-    constexpr const T& operator[](const std::size_t index) const { return _elements[index]; }
+    [[nodiscard]] constexpr const T& operator[](const std::size_t index) const noexcept
+    {
+        return _elements[index];
+    }
 
     /** @brief The components in memory. @return A pointer to the first. */
-    constexpr T* data() { return _elements; }
+    [[nodiscard]] constexpr T* data() noexcept { return _elements; }
     /** @brief The components in memory. @return A pointer to the first. */
-    constexpr const T* data() const { return _elements; }
+    [[nodiscard]] constexpr const T* data() const noexcept { return _elements; }
     /** @brief The first component, a contiguous iterator. @return A pointer to it. */
-    constexpr T* begin() { return _elements; }
+    [[nodiscard]] constexpr T* begin() noexcept { return _elements; }
     /** @brief One past the last component. @return A pointer past it. */
-    constexpr T* end() { return _elements + N; }
+    [[nodiscard]] constexpr T* end() noexcept { return _elements + N; }
     /** @brief The first component, read-only. @return A pointer to it. */
-    constexpr const T* begin() const { return _elements; }
+    [[nodiscard]] constexpr const T* begin() const noexcept { return _elements; }
     /** @brief One past the last component, read-only. @return A pointer past it. */
-    constexpr const T* end() const { return _elements + N; }
+    [[nodiscard]] constexpr const T* end() const noexcept { return _elements + N; }
     /** @brief The number of components. @return @p N. */
-    static constexpr std::size_t size() { return N; }
+    [[nodiscard]] static constexpr std::size_t size() noexcept { return N; }
 
     /**
      * @brief A component by a constant index, for structured bindings:
@@ -76,7 +82,7 @@ struct ElementArray
      */
     template <std::size_t I>
         requires(I < N)
-    constexpr T& get() &
+    [[nodiscard]] constexpr T& get() & noexcept
     {
         return _elements[I];
     }
@@ -88,7 +94,7 @@ struct ElementArray
      */
     template <std::size_t I>
         requires(I < N)
-    constexpr const T& get() const&
+    [[nodiscard]] constexpr const T& get() const& noexcept
     {
         return _elements[I];
     }
@@ -100,7 +106,7 @@ struct ElementArray
      */
     template <std::size_t I>
         requires(I < N)
-    constexpr T&& get() &&
+    [[nodiscard]] constexpr T&& get() && noexcept
     {
         return std::move(_elements[I]);
     }
@@ -112,7 +118,7 @@ struct ElementArray
      */
     template <std::size_t I>
         requires(I < N)
-    constexpr const T&& get() const&&
+    [[nodiscard]] constexpr const T&& get() const&& noexcept
     {
         return std::move(_elements[I]);
     }
@@ -145,9 +151,9 @@ struct Storage<T, 1> : detail::ElementArray<T, 1>
     using detail::ElementArray<T, 1>::ElementArray;
 
     /** @brief The first component. @return A reference to it. */
-    constexpr T& x() { return this->_elements[0]; }
+    [[nodiscard]] constexpr T& x() noexcept { return this->_elements[0]; }
     /** @brief The first component. @return A reference to it. */
-    constexpr const T& x() const { return this->_elements[0]; }
+    [[nodiscard]] constexpr const T& x() const noexcept { return this->_elements[0]; }
 };
 
 /**
@@ -160,14 +166,14 @@ struct Storage<T, 2> : detail::ElementArray<T, 2>
     using detail::ElementArray<T, 2>::ElementArray;
 
     /** @brief The first component. @return A reference to it. */
-    constexpr T& x() { return this->_elements[0]; }
+    [[nodiscard]] constexpr T& x() noexcept { return this->_elements[0]; }
     /** @brief The first component. @return A reference to it. */
-    constexpr const T& x() const { return this->_elements[0]; }
+    [[nodiscard]] constexpr const T& x() const noexcept { return this->_elements[0]; }
 
     /** @brief The second component. @return A reference to it. */
-    constexpr T& y() { return this->_elements[1]; }
+    [[nodiscard]] constexpr T& y() noexcept { return this->_elements[1]; }
     /** @brief The second component. @return A reference to it. */
-    constexpr const T& y() const { return this->_elements[1]; }
+    [[nodiscard]] constexpr const T& y() const noexcept { return this->_elements[1]; }
 };
 
 /**
@@ -180,19 +186,19 @@ struct Storage<T, 3> : detail::ElementArray<T, 3>
     using detail::ElementArray<T, 3>::ElementArray;
 
     /** @brief The first component. @return A reference to it. */
-    constexpr T& x() { return this->_elements[0]; }
+    [[nodiscard]] constexpr T& x() noexcept { return this->_elements[0]; }
     /** @brief The first component. @return A reference to it. */
-    constexpr const T& x() const { return this->_elements[0]; }
+    [[nodiscard]] constexpr const T& x() const noexcept { return this->_elements[0]; }
 
     /** @brief The second component. @return A reference to it. */
-    constexpr T& y() { return this->_elements[1]; }
+    [[nodiscard]] constexpr T& y() noexcept { return this->_elements[1]; }
     /** @brief The second component. @return A reference to it. */
-    constexpr const T& y() const { return this->_elements[1]; }
+    [[nodiscard]] constexpr const T& y() const noexcept { return this->_elements[1]; }
 
     /** @brief The third component. @return A reference to it. */
-    constexpr T& z() { return this->_elements[2]; }
+    [[nodiscard]] constexpr T& z() noexcept { return this->_elements[2]; }
     /** @brief The third component. @return A reference to it. */
-    constexpr const T& z() const { return this->_elements[2]; }
+    [[nodiscard]] constexpr const T& z() const noexcept { return this->_elements[2]; }
 };
 
 /**
@@ -205,23 +211,23 @@ struct Storage<T, 4> : detail::ElementArray<T, 4>
     using detail::ElementArray<T, 4>::ElementArray;
 
     /** @brief The first component. @return A reference to it. */
-    constexpr T& x() { return this->_elements[0]; }
+    [[nodiscard]] constexpr T& x() noexcept { return this->_elements[0]; }
     /** @brief The first component. @return A reference to it. */
-    constexpr const T& x() const { return this->_elements[0]; }
+    [[nodiscard]] constexpr const T& x() const noexcept { return this->_elements[0]; }
 
     /** @brief The second component. @return A reference to it. */
-    constexpr T& y() { return this->_elements[1]; }
+    [[nodiscard]] constexpr T& y() noexcept { return this->_elements[1]; }
     /** @brief The second component. @return A reference to it. */
-    constexpr const T& y() const { return this->_elements[1]; }
+    [[nodiscard]] constexpr const T& y() const noexcept { return this->_elements[1]; }
 
     /** @brief The third component. @return A reference to it. */
-    constexpr T& z() { return this->_elements[2]; }
+    [[nodiscard]] constexpr T& z() noexcept { return this->_elements[2]; }
     /** @brief The third component. @return A reference to it. */
-    constexpr const T& z() const { return this->_elements[2]; }
+    [[nodiscard]] constexpr const T& z() const noexcept { return this->_elements[2]; }
 
     /** @brief The fourth component. @return A reference to it. */
-    constexpr T& w() { return this->_elements[3]; }
+    [[nodiscard]] constexpr T& w() noexcept { return this->_elements[3]; }
     /** @brief The fourth component. @return A reference to it. */
-    constexpr const T& w() const { return this->_elements[3]; }
+    [[nodiscard]] constexpr const T& w() const noexcept { return this->_elements[3]; }
 };
 } // namespace aest::math

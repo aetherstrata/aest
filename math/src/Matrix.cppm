@@ -38,14 +38,14 @@ public:
     using RowType = Vector<T, Columns>;
 
     /** @brief Builds the zero matrix. */
-    constexpr Matrix() = default;
+    constexpr Matrix() noexcept = default;
 
     /**
      * @brief Builds a matrix with @p diagonal on its main diagonal and 0
      *        elsewhere, so `Mat4<>(1)` is the identity.
      * @param[in] diagonal The value of each diagonal element
      */
-    explicit constexpr Matrix(const T diagonal)
+    explicit constexpr Matrix(const T diagonal) noexcept
     {
         for (std::size_t index = 0; index < std::min(Rows, Columns); ++index)
             _columns[index][index] = diagonal;
@@ -59,14 +59,14 @@ public:
      * @return The matrix with 1 on its main diagonal and 0 elsewhere, the
      *         same as `Matrix(T{1})`.
      */
-    static constexpr Matrix identity() { return Matrix(T{1}); }
+    [[nodiscard]] static constexpr Matrix identity() noexcept { return Matrix(T{1}); }
 
     /**
      * @brief Builds a 2-column matrix from its columns.
      * @param[in] column0 The first column
      * @param[in] column1 The second column
      */
-    constexpr Matrix(const ColumnType& column0, const ColumnType& column1)
+    constexpr Matrix(const ColumnType& column0, const ColumnType& column1) noexcept
         requires(Columns == 2)
         : _columns{column0, column1}
     {}
@@ -79,7 +79,7 @@ public:
      */
     constexpr Matrix(const ColumnType& column0,
                      const ColumnType& column1,
-                     const ColumnType& column2)
+                     const ColumnType& column2) noexcept
         requires(Columns == 3)
         : _columns{column0, column1, column2}
     {}
@@ -94,7 +94,7 @@ public:
     constexpr Matrix(const ColumnType& column0,
                      const ColumnType& column1,
                      const ColumnType& column2,
-                     const ColumnType& column3)
+                     const ColumnType& column3) noexcept
         requires(Columns == 4)
         : _columns{column0, column1, column2, column3}
     {}
@@ -107,7 +107,7 @@ public:
      */
     template <typename... Scalars>
         requires(sizeof...(Scalars) == Rows * Columns && (std::convertible_to<Scalars, T> && ...))
-    constexpr Matrix(const Scalars... scalars)
+    constexpr Matrix(const Scalars... scalars) noexcept
     {
         const T values[] = {static_cast<T>(scalars)...};
         for (std::size_t column = 0; column < Columns; ++column)
@@ -120,7 +120,7 @@ public:
      *        buffer, column after column as a matrix stores them.
      * @param[in] values The `Rows * Columns` elements, column-major
      */
-    explicit constexpr Matrix(const std::span<const T, Rows * Columns> values)
+    explicit constexpr Matrix(const std::span<const T, Rows * Columns> values) noexcept
     {
         for (std::size_t column = 0; column < Columns; ++column)
             for (std::size_t row = 0; row < Rows; ++row)
@@ -137,7 +137,7 @@ public:
      * @param[in] other The matrix to convert
      */
     template <typename U, std::size_t OtherRows, std::size_t OtherColumns>
-    explicit constexpr Matrix(const Matrix<U, OtherRows, OtherColumns>& other)
+    explicit constexpr Matrix(const Matrix<U, OtherRows, OtherColumns>& other) noexcept
         : Matrix(T{1})
     {
         for (std::size_t column = 0; column < std::min(Columns, OtherColumns); ++column)
@@ -152,7 +152,8 @@ public:
      * @param[in] row1 The second row
      * @return The matrix with rows @p row0 and @p row1.
      */
-    static constexpr Matrix from_rows(const RowType& row0, const RowType& row1)
+    [[nodiscard]] static constexpr Matrix from_rows(const RowType& row0,
+                                                    const RowType& row1) noexcept
         requires(Rows == 2)
     {
         return from_row_array({row0, row1});
@@ -166,7 +167,9 @@ public:
      * @param[in] row2 The third row
      * @return The matrix with rows @p row0, @p row1 and @p row2.
      */
-    static constexpr Matrix from_rows(const RowType& row0, const RowType& row1, const RowType& row2)
+    [[nodiscard]] static constexpr Matrix from_rows(const RowType& row0,
+                                                    const RowType& row1,
+                                                    const RowType& row2) noexcept
         requires(Rows == 3)
     {
         return from_row_array({row0, row1, row2});
@@ -181,10 +184,10 @@ public:
      * @param[in] row3 The fourth row
      * @return The matrix with rows @p row0 to @p row3.
      */
-    static constexpr Matrix from_rows(const RowType& row0,
-                                      const RowType& row1,
-                                      const RowType& row2,
-                                      const RowType& row3)
+    [[nodiscard]] static constexpr Matrix from_rows(const RowType& row0,
+                                                    const RowType& row1,
+                                                    const RowType& row2,
+                                                    const RowType& row3) noexcept
         requires(Rows == 4)
     {
         return from_row_array({row0, row1, row2, row3});
@@ -195,14 +198,17 @@ public:
      * @param[in] column The index of the column, 0 to `Columns - 1`
      * @return The column.
      */
-    constexpr ColumnType& operator[](const std::size_t column) { return _columns[column]; }
+    [[nodiscard]] constexpr ColumnType& operator[](const std::size_t column) noexcept
+    {
+        return _columns[column];
+    }
 
     /**
      * @brief Reads a column.
      * @param[in] column The index of the column, 0 to `Columns - 1`
      * @return The column.
      */
-    constexpr const ColumnType& operator[](const std::size_t column) const
+    [[nodiscard]] constexpr const ColumnType& operator[](const std::size_t column) const noexcept
     {
         return _columns[column];
     }
@@ -213,19 +219,19 @@ public:
      * @return A pointer to it: the columns are an array, so it is a
      *         contiguous iterator.
      */
-    constexpr ColumnType* begin() { return _columns; }
+    [[nodiscard]] constexpr ColumnType* begin() noexcept { return _columns; }
 
     /** @brief One past the last column. @return A pointer past it. */
-    constexpr ColumnType* end() { return _columns + Columns; }
+    [[nodiscard]] constexpr ColumnType* end() noexcept { return _columns + Columns; }
 
     /** @brief The first column, read-only. @return A pointer to it. */
-    constexpr const ColumnType* begin() const { return _columns; }
+    [[nodiscard]] constexpr const ColumnType* begin() const noexcept { return _columns; }
 
     /** @brief One past the last column, read-only. @return A pointer past it. */
-    constexpr const ColumnType* end() const { return _columns + Columns; }
+    [[nodiscard]] constexpr const ColumnType* end() const noexcept { return _columns + Columns; }
 
     /** @brief The number of columns. @return @p Columns. */
-    static constexpr std::size_t size() { return Columns; }
+    [[nodiscard]] static constexpr std::size_t size() noexcept { return Columns; }
 
     /**
      * @brief Accesses an element by row and column, in the order of
@@ -234,7 +240,7 @@ public:
      * @param[in] column The index of the column, 0 to `Columns - 1`
      * @return The element, `(*this)[column][row]`.
      */
-    constexpr T& operator()(const std::size_t row, const std::size_t column)
+    [[nodiscard]] constexpr T& operator()(const std::size_t row, const std::size_t column) noexcept
     {
         return _columns[column][row];
     }
@@ -246,7 +252,8 @@ public:
      * @param[in] column The index of the column, 0 to `Columns - 1`
      * @return The element, `(*this)[column][row]`.
      */
-    constexpr const T& operator()(const std::size_t row, const std::size_t column) const
+    [[nodiscard]] constexpr const T& operator()(const std::size_t row,
+                                                const std::size_t column) const noexcept
     {
         return _columns[column][row];
     }
@@ -257,7 +264,7 @@ private:
      * @param[in] rows The rows, top to bottom
      * @return The matrix with these rows.
      */
-    static constexpr Matrix from_row_array(const RowType (&rows)[Rows])
+    [[nodiscard]] static constexpr Matrix from_row_array(const RowType (&rows)[Rows]) noexcept
     {
         Matrix result;
         for (std::size_t row = 0; row < Rows; ++row)

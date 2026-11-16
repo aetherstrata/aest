@@ -90,7 +90,8 @@ struct std::hash<aest::math::Vector<T, Size>>
      * @param[in] vector The vector
      * @return The hash, equal for equal vectors.
      */
-    inline std::size_t operator()(const aest::math::Vector<T, Size>& vector) const
+    [[nodiscard]] inline std::size_t operator()(
+        const aest::math::Vector<T, Size>& vector) const noexcept
     {
         const auto elements = std::bit_cast<std::array<T, Size>>(vector);
         return aest::math::detail::hash_elements(std::span<const T>{elements});
@@ -111,7 +112,8 @@ struct std::hash<aest::math::Matrix<T, Rows, Columns>>
      * @param[in] matrix The matrix
      * @return The hash, equal for equal matrices.
      */
-    inline std::size_t operator()(const aest::math::Matrix<T, Rows, Columns>& matrix) const
+    [[nodiscard]] inline std::size_t operator()(
+        const aest::math::Matrix<T, Rows, Columns>& matrix) const noexcept
     {
         const auto elements = std::bit_cast<std::array<T, Rows * Columns>>(matrix);
         return aest::math::detail::hash_elements(std::span<const T>{elements});
@@ -132,7 +134,7 @@ struct std::hash<aest::math::Quaternion<T>>
      * @return The hash, equal for equal quaternions; `q` and `-q`, the same
      *         rotation, hash apart as they compare unequal.
      */
-    inline std::size_t operator()(const aest::math::Quaternion<T>& q) const
+    [[nodiscard]] inline std::size_t operator()(const aest::math::Quaternion<T>& q) const noexcept
     {
         const auto elements = std::bit_cast<std::array<T, 4>>(q);
         return aest::math::detail::hash_elements(std::span<const T>{elements});
