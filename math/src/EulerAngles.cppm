@@ -31,17 +31,9 @@ namespace aest::math::detail
 template <std::size_t... Axes>
 consteval bool is_euler_order()
 {
-    constexpr std::size_t COUNT = sizeof...(Axes);
-    if constexpr (COUNT == 0 || COUNT > 3)
-        return false;
-    else
-    {
-        constexpr std::array<std::size_t, COUNT> AXES{Axes...};
-        for (std::size_t index = 0; index < COUNT; ++index)
-            if (AXES[index] > 2 || (index > 0 && AXES[index] == AXES[index - 1]))
-                return false;
-        return true;
-    }
+    constexpr std::array<std::size_t, sizeof...(Axes)> AXES{Axes...};
+    return !AXES.empty() && AXES.size() <= 3 && std::ranges::max(AXES) <= 2
+        && std::ranges::adjacent_find(AXES) == AXES.end();
 }
 
 /**
