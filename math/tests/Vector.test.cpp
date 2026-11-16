@@ -319,6 +319,11 @@ TEST_CASE("vectors are contiguous ranges of their components", "[math][vector]")
         return std::span<const float, 3>{v.data(), 3}[2];
     }() == 3);
 
+    // The element type comes with the storage, to vectors and kinds alike
+    STATIC_REQUIRE(std::same_as<Vec3<float>::ValueType, float>);
+    STATIC_REQUIRE(std::same_as<aest::math::Point<double, 2>::ValueType, double>);
+    STATIC_REQUIRE(std::same_as<aest::math::Quatf::ValueType, float>);
+
     // The storage adds nothing to the vector
     STATIC_REQUIRE(sizeof(Vec3<float>) == 3 * sizeof(float));
 

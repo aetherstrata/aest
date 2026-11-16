@@ -219,51 +219,46 @@ constexpr Normal<ValueTypeOf<V>, SIZE_OF<V>> normal(const V& value)
 namespace aest::math::detail
 {
 /**
- * @brief The element type and size of aest::math::Point, which reads as a
- *        vector.
- * @tparam T The element type
- * @tparam N The dimension
+ * @brief Whether a type is a kind of the pipeline: aest::math::Point,
+ *        aest::math::Direction or aest::math::Normal.
+ * @tparam K The type
  */
-template <typename T, std::size_t N>
-struct VectorShape<Point<T, N>>
-{
-    /** @brief The element type. */
-    using ValueType = T;
-
-    /** @brief The number of coordinates. */
-    static constexpr std::size_t SIZE = N;
-};
+template <typename K>
+inline constexpr bool IS_KIND = false;
 
 /**
- * @brief The element type and size of aest::math::Direction, which reads
- *        as a vector.
- * @tparam T The element type
- * @tparam N The dimension
+ * @brief A point is a kind. @tparam T The element type @tparam N The dimension
  */
 template <typename T, std::size_t N>
-struct VectorShape<Direction<T, N>>
-{
-    /** @brief The element type. */
-    using ValueType = T;
-
-    /** @brief The number of components. */
-    static constexpr std::size_t SIZE = N;
-};
+inline constexpr bool IS_KIND<Point<T, N>> = true;
 
 /**
- * @brief The element type and size of aest::math::Normal, which reads as
- *        a vector.
- * @tparam T The element type
- * @tparam N The dimension
+ * @brief A direction is a kind. @tparam T The element type @tparam N The dimension
  */
 template <typename T, std::size_t N>
-struct VectorShape<Normal<T, N>>
+inline constexpr bool IS_KIND<Direction<T, N>> = true;
+
+/**
+ * @brief A normal is a kind. @tparam T The element type @tparam N The dimension
+ */
+template <typename T, std::size_t N>
+inline constexpr bool IS_KIND<Normal<T, N>> = true;
+
+/**
+ * @brief The element type and size of aest::math::Point,
+ *        aest::math::Direction and aest::math::Normal, which read as
+ *        vectors: those of the vector each one is.
+ * @tparam K The kind
+ */
+template <typename K>
+    requires IS_KIND<K>
+struct VectorShape<K>
 {
     /** @brief The element type. */
-    using ValueType = T;
+    using ValueType = typename K::ValueType;
 
     /** @brief The number of components. */
-    static constexpr std::size_t SIZE = N;
+    static constexpr std::size_t SIZE = K::size();
 };
 } // namespace aest::math::detail
 
@@ -884,32 +879,6 @@ constexpr auto inverse(const S& stage)
 
 namespace aest::math::detail
 {
-/**
- * @brief Whether a type is a kind of the pipeline: aest::math::Point,
- *        aest::math::Direction or aest::math::Normal.
- * @tparam K The type
- */
-template <typename K>
-inline constexpr bool IS_KIND = false;
-
-/**
- * @brief A point is a kind. @tparam T The element type @tparam N The dimension
- */
-template <typename T, std::size_t N>
-inline constexpr bool IS_KIND<Point<T, N>> = true;
-
-/**
- * @brief A direction is a kind. @tparam T The element type @tparam N The dimension
- */
-template <typename T, std::size_t N>
-inline constexpr bool IS_KIND<Direction<T, N>> = true;
-
-/**
- * @brief A normal is a kind. @tparam T The element type @tparam N The dimension
- */
-template <typename T, std::size_t N>
-inline constexpr bool IS_KIND<Normal<T, N>> = true;
-
 /**
  * @brief Moves a value of a kind through a stage, by the kind's rule.
  * @tparam K The kind template

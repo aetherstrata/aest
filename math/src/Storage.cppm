@@ -21,6 +21,8 @@ namespace aest::math::detail
 template <typename T, std::size_t N>
 struct ElementArray
 {
+    using ValueType = T; ///< The element type.
+
     /** @brief Zero components. */
     constexpr ElementArray()
         : _elements{}

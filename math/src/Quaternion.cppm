@@ -68,7 +68,6 @@ export namespace aest::math
 template <std::floating_point T>
 struct Quaternion : Storage<T, 4>
 {
-    using ValueType                        = T; ///< The element type.
     static constexpr std::size_t DIMENSION = 3; ///< The dimension it rotates in.
 
     /** @brief Builds the zero quaternion; identity() is the rotation that does nothing. */
