@@ -146,6 +146,21 @@ pointer or a dynamic span becomes one with `std::span<const float, 16>{p,
 16}`. The quaternion's span is in memory order, `w` last, unlike its
 constructor from components, which takes `w` first.
 
+## Hashing
+
+`std::hash` takes vectors, matrices and quaternions, so they key
+`std::unordered_map` and `std::unordered_set`, as grid cells or tiles do:
+
+```cpp
+std::unordered_map<Vec2<std::int32_t>, Chunk> chunks;
+chunks[Vec2<std::int32_t>{3, -1}] = generate(3, -1);
+```
+
+Each element is hashed with `std::hash` of its type and the hashes are
+combined in order, so equal values hash alike, `0.0` and `-0.0` included,
+and permuted components hash apart. Like `std::hash`, the values depend on
+the standard library.
+
 ## GLSL functions
 
 The GLSL functions apply component by component to any vector-like

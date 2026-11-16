@@ -7,6 +7,7 @@ aest_add_tests(math
         Exponential.test.cpp
         Geometric.test.cpp
         Glm.test.cpp
+        Hash.test.cpp
         Integer.test.cpp
         Matrix.test.cpp
         MatrixFunctions.test.cpp

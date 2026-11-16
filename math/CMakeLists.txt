@@ -7,6 +7,7 @@ aest_add_library(math
         src/Epsilon.cppm
         src/Exponential.cppm
         src/Geometric.cppm
+        src/Hash.cppm
         src/Integer.cppm
         src/Matrix.cppm
         src/MatrixFunctions.cppm
