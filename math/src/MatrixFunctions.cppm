@@ -305,9 +305,9 @@ constexpr Matrix<ValueTypeOf<C>, SIZE_OF<C>, SIZE_OF<R>> outer_product(const C& 
 {
     using T = ValueTypeOf<C>;
     Matrix<T, SIZE_OF<C>, SIZE_OF<R>> result;
-    for (std::size_t j = 0; j < SIZE_OF<R>; ++j)
-        for (std::size_t i = 0; i < SIZE_OF<C>; ++i)
-            result(i, j) = static_cast<T>(column[i] * row[j]);
+    for (const auto [out, weight] : std::views::zip(result, row))
+        for (const auto [element, value] : std::views::zip(out, column))
+            element = static_cast<T>(value * weight);
     return result;
 }
 
@@ -326,8 +326,7 @@ constexpr Matrix<T, Rows, Columns> matrix_comp_mult(const Matrix<T, Rows, Column
                                                     const Matrix<T, Rows, Columns>& y)
 {
     Matrix<T, Rows, Columns> result;
-    for (std::size_t column = 0; column < Columns; ++column)
-        result[column] = x[column] * y[column];
+    std::ranges::transform(x, y, result.begin(), std::multiplies{});
     return result;
 }
 
@@ -347,8 +346,10 @@ template <typename T, std::size_t Rows, std::size_t Columns>
 constexpr Vector<T, Columns> row(const Matrix<T, Rows, Columns>& matrix, const std::size_t index)
 {
     Vector<T, Columns> result;
-    for (std::size_t column = 0; column < Columns; ++column)
-        result[column] = matrix(index, column);
+    std::ranges::transform(matrix, result.begin(), [index](const Vector<T, Rows>& column)
+    {
+        return column[index];
+    });
     return result;
 }
 
@@ -371,8 +372,8 @@ constexpr Matrix<T, Rows, Columns> row(const Matrix<T, Rows, Columns>& matrix,
                                        const V& values)
 {
     Matrix<T, Rows, Columns> result = matrix;
-    for (std::size_t column = 0; column < Columns; ++column)
-        result(index, column) = values[column];
+    for (const auto [column, value] : std::views::zip(result, values))
+        column[index] = value;
     return result;
 }
 
@@ -411,8 +412,7 @@ constexpr Matrix<T, Rows, Columns> column(const Matrix<T, Rows, Columns>& matrix
                                           const V& values)
 {
     Matrix<T, Rows, Columns> result = matrix;
-    for (std::size_t row = 0; row < Rows; ++row)
-        result(row, index) = values[row];
+    std::ranges::copy(values, result[index].begin());
     return result;
 }
 /// @}
@@ -436,8 +436,7 @@ constexpr Vector<bool, Columns> equal(const Matrix<T, Rows, Columns>& x,
                                       const Matrix<T, Rows, Columns>& y)
 {
     Vector<bool, Columns> result;
-    for (std::size_t column = 0; column < Columns; ++column)
-        result[column] = x[column] == y[column];
+    std::ranges::transform(x, y, result.begin(), std::equal_to{});
     return result;
 }
 

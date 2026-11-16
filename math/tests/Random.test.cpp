@@ -88,10 +88,10 @@ TEST_CASE("linear_rand draws uniformly between the bounds", "[math][random]")
         CHECK(std::abs(count - 10000) < 400);
 
     const Vec4f vector = math::linear_rand(Vec4f{0}, Vec4f{1, 2, 3, 4}, generator);
-    for (std::size_t index = 0; index < 4; ++index)
+    for (const auto [component, high] : std::views::zip(vector, Vec4f{1, 2, 3, 4}))
     {
-        CHECK(vector[index] >= 0);
-        CHECK(vector[index] < static_cast<float>(index + 1));
+        CHECK(component >= 0);
+        CHECK(component < high);
     }
     CHECK(math::linear_rand(5U, 5U, generator) == 5U);
     const auto extremes =

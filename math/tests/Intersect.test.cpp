@@ -33,8 +33,8 @@ namespace
 template <std::size_t N>
 void check_near(const math::Vector<float, N>& value, const math::Vector<float, N>& expected)
 {
-    for (std::size_t index = 0; index < N; ++index)
-        CHECK_THAT(value[index], WithinAbs(expected[index], 1e-5));
+    for (const auto [component, expectedComponent] : std::views::zip(value, expected))
+        CHECK_THAT(component, WithinAbs(expectedComponent, 1e-5));
 }
 
 constexpr Trianglef TRIANGLE{{0, 0, 0}, {2, 0, 0}, {0, 2, 0}}; ///< A triangle in the plane z = 0.

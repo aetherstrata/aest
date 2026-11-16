@@ -22,26 +22,25 @@ using math::letters::Z;
 namespace
 {
 /**
- * @brief Checks that two matrices are close, element by element.
- * @param[in] value The matrix to check
- * @param[in] expected The expected matrix
- */
-void check_near(const Mat3d& value, const Mat3d& expected)
-{
-    for (std::size_t column = 0; column < 3; ++column)
-        for (std::size_t row = 0; row < 3; ++row)
-            CHECK_THAT(value(row, column), WithinAbs(expected(row, column), 1e-12));
-}
-
-/**
  * @brief Checks that two vectors are close, component by component.
  * @param[in] value The vector to check
  * @param[in] expected The expected vector
  */
 void check_near(const Vec3d& value, const Vec3d& expected)
 {
-    for (std::size_t index = 0; index < 3; ++index)
-        CHECK_THAT(value[index], WithinAbs(expected[index], 1e-12));
+    for (const auto [component, expectedComponent] : std::views::zip(value, expected))
+        CHECK_THAT(component, WithinAbs(expectedComponent, 1e-12));
+}
+
+/**
+ * @brief Checks that two matrices are close, element by element.
+ * @param[in] value The matrix to check
+ * @param[in] expected The expected matrix
+ */
+void check_near(const Mat3d& value, const Mat3d& expected)
+{
+    for (const auto [column, expectedColumn] : std::views::zip(value, expected))
+        check_near(column, expectedColumn);
 }
 
 /**

@@ -94,9 +94,9 @@ TEST_CASE("ortho and frustum map their boxes onto clip space", "[math][clip_spac
     const double fov       = math::radians(90.0);
     const Mat4d symmetric  = math::frustum(-1.0, 1.0, -1.0, 1.0, 1.0, FAR_PLANE);
     const Mat4d projection = math::perspective(fov, 1.0, 1.0, FAR_PLANE);
-    for (std::size_t column = 0; column < 4; ++column)
-        for (std::size_t row = 0; row < 4; ++row)
-            CHECK_THAT(symmetric(row, column), WithinAbs(projection(row, column), 1e-12));
+    for (const auto [column, expectedColumn] : std::views::zip(symmetric, projection))
+        for (const auto [element, expected] : std::views::zip(column, expectedColumn))
+            CHECK_THAT(element, WithinAbs(expected, 1e-12));
 
     // An off-center one shifts x and y, against the view direction when left-handed
     STATIC_REQUIRE(math::frustum(0.0, 2.0, 0.0, 2.0, 1.0, 2.0)(0, 2) == 1);
@@ -150,8 +150,8 @@ TEST_CASE("project and un_project map to the window and back", "[math][clip_spac
     const Vec3d point{1, -2, -9};
     const Vec3d back = math::un_project(math::project(point, model, perspective, viewport), model,
                                         perspective, viewport);
-    for (std::size_t index = 0; index < 3; ++index)
-        CHECK_THAT(back[index], WithinAbs(point[index], 1e-9));
+    for (const auto [component, expected] : std::views::zip(back, point))
+        CHECK_THAT(component, WithinAbs(expected, 1e-9));
 }
 
 TEST_CASE("pick_matrix maps a region to the whole viewport", "[math][clip_space]")

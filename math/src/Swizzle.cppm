@@ -136,8 +136,7 @@ public:
      */
     constexpr Swizzle& operator=(const ViewVector& values)
     {
-        for (std::size_t index = 0; index < SIZE; ++index)
-            (*this)[index] = values[index];
+        std::ranges::copy(values, begin());
         return *this;
     }
 
@@ -155,8 +154,7 @@ public:
     constexpr Swizzle& operator=(const R& values)
     {
         ViewVector copy;
-        for (std::size_t index = 0; index < SIZE; ++index)
-            copy[index] = values[index];
+        std::ranges::copy(values, copy.begin());
         return *this = copy;
     }
 
@@ -167,8 +165,7 @@ public:
     constexpr operator ViewVector() const
     {
         ViewVector result;
-        for (std::size_t index = 0; index < SIZE; ++index)
-            result[index] = (*this)[index];
+        std::ranges::copy(*this, result.begin());
         return result;
     }
 

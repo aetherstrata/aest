@@ -114,6 +114,11 @@ struct Point
      * @return The coordinate.
      */
     constexpr const T& operator[](const std::size_t index) const { return value[index]; }
+
+    /** @brief The first coordinate, read-only, as for a vector. @return An iterator. */
+    constexpr auto begin() const { return value.begin(); }
+    /** @brief One past the last coordinate. @return An iterator. */
+    constexpr auto end() const { return value.end(); }
 };
 
 /**
@@ -137,6 +142,11 @@ struct Direction
      * @return The component.
      */
     constexpr const T& operator[](const std::size_t index) const { return value[index]; }
+
+    /** @brief The first component, read-only, as for a vector. @return An iterator. */
+    constexpr auto begin() const { return value.begin(); }
+    /** @brief One past the last component. @return An iterator. */
+    constexpr auto end() const { return value.end(); }
 };
 
 /**
@@ -164,6 +174,11 @@ struct Normal
      * @return The component.
      */
     constexpr const T& operator[](const std::size_t index) const { return value[index]; }
+
+    /** @brief The first component, read-only, as for a vector. @return An iterator. */
+    constexpr auto begin() const { return value.begin(); }
+    /** @brief One past the last component. @return An iterator. */
+    constexpr auto end() const { return value.end(); }
 };
 
 /**
@@ -428,8 +443,8 @@ struct Scaling
     constexpr Affine<T, N> after(const Affine<T, N>& before) const
     {
         Affine<T, N> result = before;
-        for (std::size_t column = 0; column < N; ++column)
-            result.linear[column] = before.linear[column] * factors;
+        for (Vector<T, N>& column : result.linear)
+            column *= factors;
         result.offset = before.offset * factors;
         return result;
     }
@@ -658,8 +673,8 @@ struct Chain
         else if constexpr (std::same_as<First, Scaling<T, N>>)
         {
             Affine<T, N> last = second.affine();
-            for (std::size_t column = 0; column < N; ++column)
-                last.linear[column] *= first.factors[column];
+            for (const auto [column, factor] : std::views::zip(last.linear, first.factors))
+                column *= factor;
             return last;
         }
         else
@@ -706,8 +721,8 @@ struct Chain
         else if constexpr (std::same_as<First, Scaling<T, N>>)
         {
             Matrix<T, N, N> last = second.normal_matrix();
-            for (std::size_t column = 0; column < N; ++column)
-                last[column] /= first.factors[column];
+            for (const auto [column, factor] : std::views::zip(last, first.factors))
+                column /= factor;
             return last;
         }
         else

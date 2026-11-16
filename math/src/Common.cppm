@@ -345,8 +345,8 @@ template <FloatVectorLike V>
 inline VectorOf<V> modf(const V& x, VectorOf<V>& whole)
 {
     VectorOf<V> fraction;
-    for (std::size_t index = 0; index < SIZE_OF<V>; ++index)
-        fraction[index] = std::modf(x[index], &whole[index]);
+    for (auto [part, integer, value] : std::views::zip(fraction, whole, x))
+        part = std::modf(value, &integer);
     return fraction;
 }
 
@@ -638,8 +638,8 @@ template <FloatVectorLike V>
 inline VectorOf<V> frexp(const V& x, Vector<std::int32_t, SIZE_OF<V>>& exponent)
 {
     VectorOf<V> significand;
-    for (std::size_t index = 0; index < SIZE_OF<V>; ++index)
-        significand[index] = std::frexp(x[index], &exponent[index]);
+    for (auto [part, power, value] : std::views::zip(significand, exponent, x))
+        part = std::frexp(value, &power);
     return significand;
 }
 

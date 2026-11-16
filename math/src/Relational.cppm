@@ -221,10 +221,7 @@ template <VectorLike V>
     requires std::same_as<ValueTypeOf<V>, bool>
 constexpr bool any(const V& vector)
 {
-    for (std::size_t index = 0; index < SIZE_OF<V>; ++index)
-        if (vector[index])
-            return true;
-    return false;
+    return std::ranges::any_of(vector, std::identity{});
 }
 
 /**
@@ -237,10 +234,7 @@ template <VectorLike V>
     requires std::same_as<ValueTypeOf<V>, bool>
 constexpr bool all(const V& vector)
 {
-    for (std::size_t index = 0; index < SIZE_OF<V>; ++index)
-        if (!vector[index])
-            return false;
-    return true;
+    return std::ranges::all_of(vector, std::identity{});
 }
 
 /**

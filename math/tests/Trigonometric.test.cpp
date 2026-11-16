@@ -51,10 +51,11 @@ TEST_CASE("trigonometric functions work component by component", "[math][trigono
     const Vec3d cosines = cos(angles);
     const Vec3d expectedSines{0, 1, 0};
     const Vec3d expectedCosines{1, 0, -1};
-    for (std::size_t index = 0; index < 3; ++index)
+    for (const auto [sine, cosine, expectedSine, expectedCosine] :
+         std::views::zip(sines, cosines, expectedSines, expectedCosines))
     {
-        CHECK_THAT(sines[index], WithinAbs(expectedSines[index], 1e-15));
-        CHECK_THAT(cosines[index], WithinAbs(expectedCosines[index], 1e-15));
+        CHECK_THAT(sine, WithinAbs(expectedSine, 1e-15));
+        CHECK_THAT(cosine, WithinAbs(expectedCosine, 1e-15));
     }
     CHECK_THAT(math::tan(Vec2f{math::QUARTER_PI<>, 0}).x, WithinAbs(1, 1e-6));
     CHECK_THAT(math::asin(Vec2f{1, 0}).x, WithinAbs(math::HALF_PI<>, 1e-6));
@@ -75,7 +76,7 @@ TEST_CASE("atan of two arguments finds the quadrant", "[math][trigonometric]")
     const Vec4f angles = atan(y, x);
     const Vec4f expected{math::QUARTER_PI<>, 3 * math::QUARTER_PI<>, -3 * math::QUARTER_PI<>,
                          -math::QUARTER_PI<>};
-    for (std::size_t index = 0; index < 4; ++index)
-        CHECK_THAT(angles[index], WithinAbs(expected[index], 1e-6));
+    for (const auto [angle, expectedAngle] : std::views::zip(angles, expected))
+        CHECK_THAT(angle, WithinAbs(expectedAngle, 1e-6));
     CHECK(math::atan(Vec2f{0, 0}, Vec2f{-1, -1}) == Vec2f{math::PI<>, math::PI<>});
 }

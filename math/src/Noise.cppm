@@ -157,8 +157,8 @@ inline T perlin2(const Vec4<T>& corners, const Vec4<T>& offsets)
 
     // The corners in lane order: 00, 10, 01, 11
     std::array<T, 4> n{};
-    for (std::size_t lane = 0; lane < 4; ++lane)
-        n[lane] = corner(Vec2<T>{gx[lane], gy[lane]}, Vec2<T>{fx[lane], fy[lane]});
+    for (const auto [value, x, y, offsetX, offsetY] : std::views::zip(n, gx, gy, fx, fy))
+        value = corner(Vec2<T>{x, y}, Vec2<T>{offsetX, offsetY});
 
     const Vec2<T> faded  = fade(Vec2<T>{offsets.x, offsets.y});
     const Vec2<T> alongX = lerp(Vec2<T>{n[0], n[2]}, Vec2<T>{n[1], n[3]}, faded.x);

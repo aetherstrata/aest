@@ -289,8 +289,7 @@ constexpr Matrix<T, Rows, Columns> zip_columns(const Matrix<T, Rows, Columns>& l
                                                const Operation operation)
 {
     Matrix<T, Rows, Columns> result;
-    for (std::size_t column = 0; column < Columns; ++column)
-        result[column] = operation(lhs[column], rhs[column]);
+    std::ranges::transform(lhs, rhs, result.begin(), operation);
     return result;
 }
 
@@ -309,8 +308,7 @@ constexpr Matrix<T, Rows, Columns> map_columns(const Matrix<T, Rows, Columns>& m
                                                const Operation operation)
 {
     Matrix<T, Rows, Columns> result;
-    for (std::size_t column = 0; column < Columns; ++column)
-        result[column] = operation(matrix[column]);
+    std::ranges::transform(matrix, result.begin(), operation);
     return result;
 }
 } // namespace aest::math::detail
@@ -329,10 +327,7 @@ export namespace aest::math
 template <typename T, std::size_t Rows, std::size_t Columns>
 constexpr bool operator==(const Matrix<T, Rows, Columns>& lhs, const Matrix<T, Rows, Columns>& rhs)
 {
-    for (std::size_t column = 0; column < Columns; ++column)
-        if (!(lhs[column] == rhs[column]))
-            return false;
-    return true;
+    return std::ranges::equal(lhs, rhs);
 }
 
 /**
@@ -571,10 +566,12 @@ template <Arithmetic T, std::size_t Rows, std::size_t Columns, VectorLike V>
     requires SameShape<V, Vector<T, Columns>>
 constexpr Vector<T, Rows> operator*(const Matrix<T, Rows, Columns>& matrix, const V& vector)
 {
-    Vector<T, Rows> product;
-    for (std::size_t column = 0; column < Columns; ++column)
-        product += matrix[column] * vector[column];
-    return product;
+    // A fold over the columns rather than a loop into a zeroed sum, which
+    // GCC keeps in memory: (c0 v0 + c1 v1) + ... in order, as the loop did
+    return [&]<std::size_t... Column>(std::index_sequence<Column...>)
+    {
+        return (... + Vector<T, Rows>{matrix[Column] * vector[Column]});
+    }(std::make_index_sequence<Columns>{});
 }
 
 /**
@@ -592,9 +589,9 @@ template <Arithmetic T, std::size_t Rows, std::size_t Columns, VectorLike V>
 constexpr Vector<T, Columns> operator*(const V& vector, const Matrix<T, Rows, Columns>& matrix)
 {
     Vector<T, Columns> product;
-    for (std::size_t column = 0; column < Columns; ++column)
-        for (std::size_t row = 0; row < Rows; ++row)
-            product[column] += vector[row] * matrix(row, column);
+    for (const auto [result, column] : std::views::zip(product, matrix))
+        for (const auto [weight, element] : std::views::zip(vector, column))
+            result += weight * element;
     return product;
 }
 
@@ -612,10 +609,12 @@ template <Arithmetic T, std::size_t Rows, std::size_t Inner, std::size_t Columns
 constexpr Matrix<T, Rows, Columns> operator*(const Matrix<T, Rows, Inner>& lhs,
                                              const Matrix<T, Inner, Columns>& rhs)
 {
-    Matrix<T, Rows, Columns> product;
-    for (std::size_t column = 0; column < Columns; ++column)
-        product[column] = lhs * rhs[column];
-    return product;
+    // Built from its columns at once: a loop into a zeroed result leaves
+    // GCC storing the zeros, then each column, through memory
+    return [&]<std::size_t... Column>(std::index_sequence<Column...>)
+    {
+        return Matrix<T, Rows, Columns>{lhs * rhs[Column]...};
+    }(std::make_index_sequence<Columns>{});
 }
 
 /**

@@ -441,9 +441,8 @@ TEST_CASE("relational and epsilon functions match GLM", "[math][glm]")
         check_same(math::logical_not(math::less_than(vx, vy)), glm::not_(glm::lessThan(x, y)));
 
         // ULPs agree away from zero and the largest numbers, where aest differs on purpose
-        for (std::size_t index = 0; index < 4; ++index)
+        for (const float value : vx)
         {
-            const float value = vx[index];
             const float other = value * (1 + 1e-6F);
             CHECK(math::next_float(value) == glm::nextFloat(value));
             CHECK(math::next_float(value, 7) == glm::nextFloat(value, 7));

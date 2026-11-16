@@ -569,10 +569,7 @@ template <VectorLike L, VectorLike R>
     requires SameShape<L, R>
 constexpr bool operator==(const L& lhs, const R& rhs)
 {
-    for (std::size_t index = 0; index < SIZE_OF<L>; ++index)
-        if (!(lhs[index] == rhs[index]))
-            return false;
-    return true;
+    return std::ranges::equal(lhs, rhs);
 }
 
 /// @name Arithmetic, component-wise operators
@@ -1469,8 +1466,7 @@ constexpr Vector<std::remove_cvref_t<std::invoke_result_t<F&, const ValueTypeOf<
 map(const V& vector, F function)
 {
     Vector<std::remove_cvref_t<std::invoke_result_t<F&, const ValueTypeOf<V>&>>, SIZE_OF<V>> result;
-    for (std::size_t index = 0; index < SIZE_OF<V>; ++index)
-        result[index] = std::invoke(function, vector[index]);
+    std::ranges::transform(vector, result.begin(), std::ref(function));
     return result;
 }
 

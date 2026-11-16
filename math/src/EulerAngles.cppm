@@ -60,12 +60,12 @@ inline void turn_about(Mat3<T>& basis, const std::size_t axis, const T angle)
     const T sine            = std::sin(angle);
     const std::size_t first = (axis + 1) % 3;
     const std::size_t next  = (axis + 2) % 3;
-    for (std::size_t column = 0; column < 3; ++column)
+    for (Vec3<T>& column : basis)
     {
-        const T a            = basis(first, column);
-        const T b            = basis(next, column);
-        basis(first, column) = cosine * a - sine * b;
-        basis(next, column)  = sine * a + cosine * b;
+        const T a     = column[first];
+        const T b     = column[next];
+        column[first] = cosine * a - sine * b;
+        column[next]  = sine * a + cosine * b;
     }
 }
 } // namespace aest::math::detail

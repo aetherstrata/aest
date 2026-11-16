@@ -32,8 +32,8 @@ namespace
 template <math::VectorLike A, math::VectorLike B>
 void check_near(const A& value, const B& expected)
 {
-    for (std::size_t index = 0; index < math::SIZE_OF<A>; ++index)
-        CHECK_THAT(value[index], WithinAbs(expected[index], 1e-5));
+    for (const auto [component, expectedComponent] : std::views::zip(value, expected))
+        CHECK_THAT(component, WithinAbs(expectedComponent, 1e-5));
 }
 
 /**

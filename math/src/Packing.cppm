@@ -347,8 +347,8 @@ constexpr W pack_unorm_fields(const V& value)
 {
     constexpr std::array<std::int32_t, sizeof...(Widths)> widths{Widths...};
     std::array<std::uint64_t, sizeof...(Widths)> fields{};
-    for (std::size_t index = 0; index < sizeof...(Widths); ++index)
-        fields[index] = to_unorm(value[index], field_mask(widths[index]));
+    for (const auto [field, component, width] : std::views::zip(fields, value, widths))
+        field = to_unorm(component, field_mask(width));
     return join_fields<W>(fields, widths);
 }
 
@@ -364,8 +364,8 @@ constexpr Vector<float, sizeof...(Widths)> unpack_unorm_fields(const std::uint64
     constexpr std::array<std::int32_t, sizeof...(Widths)> widths{Widths...};
     const auto fields = split_fields(word, widths);
     Vector<float, sizeof...(Widths)> result;
-    for (std::size_t index = 0; index < sizeof...(Widths); ++index)
-        result[index] = from_unorm<float>(fields[index], field_mask(widths[index]));
+    for (const auto [component, field, width] : std::views::zip(result, fields, widths))
+        component = from_unorm<float>(field, field_mask(width));
     return result;
 }
 
@@ -382,9 +382,9 @@ constexpr W pack_snorm_fields(const V& value)
 {
     constexpr std::array<std::int32_t, sizeof...(Widths)> widths{Widths...};
     std::array<std::uint64_t, sizeof...(Widths)> fields{};
-    for (std::size_t index = 0; index < sizeof...(Widths); ++index)
-        fields[index] = static_cast<std::uint64_t>(
-            to_snorm(value[index], static_cast<std::int64_t>(field_mask(widths[index] - 1))));
+    for (const auto [field, component, width] : std::views::zip(fields, value, widths))
+        field = static_cast<std::uint64_t>(
+            to_snorm(component, static_cast<std::int64_t>(field_mask(width - 1))));
     return join_fields<W>(fields, widths);
 }
 
@@ -400,9 +400,9 @@ constexpr Vector<float, sizeof...(Widths)> unpack_snorm_fields(const std::uint64
     constexpr std::array<std::int32_t, sizeof...(Widths)> widths{Widths...};
     const auto fields = split_fields(word, widths);
     Vector<float, sizeof...(Widths)> result;
-    for (std::size_t index = 0; index < sizeof...(Widths); ++index)
-        result[index] = from_snorm<float>(sign_extend(fields[index], widths[index]),
-                                          static_cast<std::int64_t>(field_mask(widths[index] - 1)));
+    for (const auto [component, field, width] : std::views::zip(result, fields, widths))
+        component = from_snorm<float>(sign_extend(field, width),
+                                      static_cast<std::int64_t>(field_mask(width - 1)));
     return result;
 }
 } // namespace aest::math::detail
@@ -894,9 +894,8 @@ constexpr Vec4<std::int32_t> unpack_i3x10_1x2(const std::uint32_t word)
     constexpr std::array<std::int32_t, 4> widths{10, 10, 10, 2};
     const auto fields = detail::split_fields(word, widths);
     Vec4<std::int32_t> result;
-    for (std::size_t index = 0; index < 4; ++index)
-        result[index] =
-            static_cast<std::int32_t>(detail::sign_extend(fields[index], widths[index]));
+    for (const auto [component, field, width] : std::views::zip(result, fields, widths))
+        component = static_cast<std::int32_t>(detail::sign_extend(field, width));
     return result;
 }
 
