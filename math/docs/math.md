@@ -434,7 +434,21 @@ is never silent:
 
 A `Vec4` (or a `Vec3` in 2D) passes through as homogeneous coordinates,
 following its `w`. The kind is kept through a chain, so `point(p) | model`
-is an aest::math::Point; it reads as a vector everywhere and converts to one.
+is an aest::math::Point. Each kind derives from aest::math::Vector, so it
+is a vector, with `x`, `y`, `z`, swizzles and iteration, and works wherever
+one does:
+
+```cpp
+const auto eye = point(Vec3f{0, 0, 5}) | model;   // a Point<float, 3>
+const float height = eye.y;
+const Vec3f copy{eye};
+const Point<float, 3> origin{0, 0, 0};            // the vector constructors
+```
+
+Arithmetic on a kind gives a plain vector, which no longer pipes, and a
+plain vector becomes a kind only through point(), direction() or normal(),
+or the explicit constructor. A 3D kind is never read as 2D homogeneous
+coordinates, though it is a `Vec3`.
 
 | Stage | Built by | `constexpr` |
 |-------|----------|-------------|

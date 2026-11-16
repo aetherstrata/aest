@@ -108,6 +108,43 @@ TEST_CASE("values say what they stand for", "[math][transform]")
     STATIC_REQUIRE(plain == Vec3f{4, 6, 8});
 }
 
+TEST_CASE("points, directions and normals are vectors", "[math][transform]")
+{
+    using Point3 = math::Point<float, 3>;
+    STATIC_REQUIRE(std::is_base_of_v<Vec3f, Point3>);
+    STATIC_REQUIRE(sizeof(Point3) == sizeof(Vec3f));
+    STATIC_REQUIRE(std::is_trivially_copyable_v<Point3>);
+    STATIC_REQUIRE(std::ranges::random_access_range<math::Direction<float, 2>>);
+
+    // The members, brace initialization and the constructors of a vector
+    constexpr auto moved = point(Vec3f{1, 2, 3}) | math::translate(Vec3f{1});
+    STATIC_REQUIRE(moved.x == 2 && moved.z == 4);
+    STATIC_REQUIRE(Vec3f{moved} == Vec3f{2, 3, 4});
+    STATIC_REQUIRE(moved.swizzle<0, 2>() == math::Vec2f{2, 4});
+    STATIC_REQUIRE(Point3{1, 2, 3} == Vec3f{1, 2, 3});
+    STATIC_REQUIRE(Point3{} == Vec3f{});
+    STATIC_REQUIRE(Point3{Vec3f{5, 6, 7}}.y == 6);
+    STATIC_REQUIRE([]
+    {
+        Point3 p = point(Vec3f{1, 2, 3});
+        p.y += 5;
+        return p | math::translate(Vec3f{1, 0, 0});
+    }() == Vec3f{2, 7, 3});
+
+    // Arithmetic gives a plain vector, which does not pipe
+    STATIC_REQUIRE(std::is_same_v<decltype(moved * 2.F), Vec3f>);
+
+    // A plain vector does not convert to a kind
+    STATIC_REQUIRE(!std::is_convertible_v<Vec3f, Point3>);
+
+    // A 3D kind is no 2D homogeneous vector, though it is a Vec3
+    STATIC_REQUIRE(Pipes<Vec3f, Move2>);
+    STATIC_REQUIRE(!Pipes<Point3, Move2>);
+    STATIC_REQUIRE(Pipes<Vec3f, math::Mat3f>);
+    STATIC_REQUIRE(!Pipes<Point3, math::Mat3f>);
+    STATIC_REQUIRE(Pipes<Point3, math::Mat4f>);
+}
+
 TEST_CASE("translations move points but not directions or normals", "[math][transform]")
 {
     constexpr auto move = math::translate(Vec3f{1, 2, 3});

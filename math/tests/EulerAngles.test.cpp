@@ -115,8 +115,8 @@ TEST_CASE("rotate turns about the world axes in the listed order", "[math][euler
 
     // A quarter turn about x, then about z: y goes to z, which stays
     const auto stage = math::rotate<X, Z>(math::HALF_PI<double>, math::HALF_PI<double>);
-    check_near((math::point(Vec3d{0, 1, 0}) | stage).value, Vec3d{0, 0, 1});
-    check_near((math::point(Vec3d{1, 0, 0}) | stage).value, Vec3d{0, 1, 0});
+    check_near(math::point(Vec3d{0, 1, 0}) | stage, Vec3d{0, 0, 1});
+    check_near(math::point(Vec3d{1, 0, 0}) | stage, Vec3d{0, 1, 0});
 }
 
 TEST_CASE("euler_angles turns every order back", "[math][euler_angles]")

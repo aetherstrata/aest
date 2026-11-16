@@ -93,32 +93,31 @@ concept DepthTag =
  *
  * A plain vector does not say whether a transform should move it, so the
  * pipeline takes points, directions and normals marked as such, and keeps
- * the mark through a chain: `point(p) | model | view` is a point. It reads
- * as a vector everywhere else, and converts to one.
+ * the mark through a chain: `point(p) | model | view` is a point. Each kind
+ * is an aest::math::Vector, with its members, `x`, `y`, `z`, swizzles and
+ * iteration, and works wherever a vector does; arithmetic on it gives a
+ * plain vector.
  *
  * @tparam T The element type
  * @tparam N The dimension, 2 or 3
  */
 template <typename T, std::size_t N>
     requires(N == 2 || N == 3)
-struct Point
+struct Point : Vector<T, N>
 {
-    Vector<T, N> value; ///< The coordinates.
+    /** @brief The constructors of aest::math::Vector: `Point<float, 3>{1, 2, 3}`. */
+    using Vector<T, N>::Vector;
 
-    /** @brief The coordinates as a plain vector. @return The coordinates. */
-    constexpr operator Vector<T, N>() const { return value; }
+    /** @brief The origin. */
+    constexpr Point() = default;
 
     /**
-     * @brief Reads a coordinate, as the vector operations do.
-     * @param[in] index The index of the coordinate
-     * @return The coordinate.
+     * @brief Marks a vector as a point, as point() does.
+     * @param[in] vector The components
      */
-    constexpr const T& operator[](const std::size_t index) const { return value[index]; }
-
-    /** @brief The first coordinate, read-only, as for a vector. @return An iterator. */
-    constexpr auto begin() const { return value.begin(); }
-    /** @brief One past the last coordinate. @return An iterator. */
-    constexpr auto end() const { return value.end(); }
+    explicit constexpr Point(const Vector<T, N>& vector)
+        : Vector<T, N>(vector)
+    {}
 };
 
 /**
@@ -129,24 +128,21 @@ struct Point
  */
 template <typename T, std::size_t N>
     requires(N == 2 || N == 3)
-struct Direction
+struct Direction : Vector<T, N>
 {
-    Vector<T, N> value; ///< The components.
+    /** @brief The constructors of aest::math::Vector: `Direction<float, 3>{1, 2, 3}`. */
+    using Vector<T, N>::Vector;
 
-    /** @brief The components as a plain vector. @return The components. */
-    constexpr operator Vector<T, N>() const { return value; }
+    /** @brief The zero direction. */
+    constexpr Direction() = default;
 
     /**
-     * @brief Reads a component, as the vector operations do.
-     * @param[in] index The index of the component
-     * @return The component.
+     * @brief Marks a vector as a direction, as direction() does.
+     * @param[in] vector The components
      */
-    constexpr const T& operator[](const std::size_t index) const { return value[index]; }
-
-    /** @brief The first component, read-only, as for a vector. @return An iterator. */
-    constexpr auto begin() const { return value.begin(); }
-    /** @brief One past the last component. @return An iterator. */
-    constexpr auto end() const { return value.end(); }
+    explicit constexpr Direction(const Vector<T, N>& vector)
+        : Vector<T, N>(vector)
+    {}
 };
 
 /**
@@ -161,24 +157,21 @@ struct Direction
  */
 template <typename T, std::size_t N>
     requires(N == 2 || N == 3)
-struct Normal
+struct Normal : Vector<T, N>
 {
-    Vector<T, N> value; ///< The components.
+    /** @brief The constructors of aest::math::Vector: `Normal<float, 3>{1, 2, 3}`. */
+    using Vector<T, N>::Vector;
 
-    /** @brief The components as a plain vector. @return The components. */
-    constexpr operator Vector<T, N>() const { return value; }
+    /** @brief The zero normal. */
+    constexpr Normal() = default;
 
     /**
-     * @brief Reads a component, as the vector operations do.
-     * @param[in] index The index of the component
-     * @return The component.
+     * @brief Marks a vector as a normal, as normal() does.
+     * @param[in] vector The components
      */
-    constexpr const T& operator[](const std::size_t index) const { return value[index]; }
-
-    /** @brief The first component, read-only, as for a vector. @return An iterator. */
-    constexpr auto begin() const { return value.begin(); }
-    /** @brief One past the last component. @return An iterator. */
-    constexpr auto end() const { return value.end(); }
+    explicit constexpr Normal(const Vector<T, N>& vector)
+        : Vector<T, N>(vector)
+    {}
 };
 
 /**
@@ -191,7 +184,7 @@ template <VectorLike V>
     requires(SIZE_OF<V> == 2 || SIZE_OF<V> == 3)
 constexpr Point<ValueTypeOf<V>, SIZE_OF<V>> point(const V& value)
 {
-    return {VectorOf<V>{value}};
+    return Point<ValueTypeOf<V>, SIZE_OF<V>>{VectorOf<V>{value}};
 }
 
 /**
@@ -204,7 +197,7 @@ template <VectorLike V>
     requires(SIZE_OF<V> == 2 || SIZE_OF<V> == 3)
 constexpr Direction<ValueTypeOf<V>, SIZE_OF<V>> direction(const V& value)
 {
-    return {VectorOf<V>{value}};
+    return Direction<ValueTypeOf<V>, SIZE_OF<V>>{VectorOf<V>{value}};
 }
 
 /**
@@ -217,7 +210,7 @@ template <VectorLike V>
     requires(SIZE_OF<V> == 2 || SIZE_OF<V> == 3)
 constexpr Normal<ValueTypeOf<V>, SIZE_OF<V>> normal(const V& value)
 {
-    return {VectorOf<V>{value}};
+    return Normal<ValueTypeOf<V>, SIZE_OF<V>>{VectorOf<V>{value}};
 }
 
 /// @}
@@ -936,11 +929,11 @@ template <template <typename, std::size_t> typename K, typename T, std::size_t N
 constexpr K<T, N> apply(const K<T, N>& value, const S& stage)
 {
     if constexpr (std::same_as<K<T, N>, Point<T, N>>)
-        return {stage.point(value.value)};
+        return K<T, N>{stage.point(value)};
     else if constexpr (std::same_as<K<T, N>, Direction<T, N>>)
-        return {stage.direction(value.value)};
+        return K<T, N>{stage.direction(value)};
     else
-        return {stage.normal(value.value)};
+        return K<T, N>{stage.normal(value)};
 }
 } // namespace aest::math::detail
 
@@ -976,16 +969,18 @@ constexpr K<T, N> operator|(const K<T, N>& value, const S& stage)
 /**
  * @brief Moves homogeneous coordinates through a stage, as a matrix would:
  *        `w = 1` for a point, `w = 0` for a direction.
- * @tparam T The element type
- * @tparam Size The size of @p value, one more than the dimension of @p stage
+ * @tparam V The type of @p value: exactly an aest::math::Vector, of one
+ *           more component than the dimension of @p stage, so that a 3D
+ *           point is not taken for 2D homogeneous coordinates
  * @tparam S The stage type
  * @param[in] value The homogeneous coordinates
  * @param[in] stage The stage
  * @return The moved coordinates, not divided by `w`.
  */
-template <typename T, std::size_t Size, TransformStage S>
-    requires(std::same_as<typename S::ValueType, T> && S::DIMENSION + 1 == Size)
-constexpr Vector<T, Size> operator|(const Vector<T, Size>& value, const S& stage)
+template <typename V, TransformStage S>
+    requires(std::same_as<V, VectorOf<V>> && std::same_as<typename S::ValueType, ValueTypeOf<V>>
+             && S::DIMENSION + 1 == SIZE_OF<V>)
+constexpr V operator|(const V& value, const S& stage)
 {
     return stage.homogeneous(value);
 }
@@ -1067,16 +1062,17 @@ constexpr K<T, N> operator|(const K<T, N>& value, const Matrix<T, Size, Size>& t
 
 /**
  * @brief Moves homogeneous coordinates through a matrix: `transform * value`.
+ * @tparam V The type of @p value: exactly `Vector<T, Size>`, so that a 3D
+ *           point is not taken for 2D homogeneous coordinates
  * @tparam T The element type
  * @tparam Size The size of the vector and the matrix
  * @param[in] value The homogeneous coordinates
  * @param[in] transform The matrix
  * @return `transform * value`.
  */
-template <Arithmetic T, std::size_t Size>
-    requires(Size == 3 || Size == 4)
-constexpr Vector<T, Size> operator|(const Vector<T, Size>& value,
-                                    const Matrix<T, Size, Size>& transform)
+template <typename V, Arithmetic T, std::size_t Size>
+    requires(std::same_as<V, Vector<T, Size>> && (Size == 3 || Size == 4))
+constexpr Vector<T, Size> operator|(const V& value, const Matrix<T, Size, Size>& transform)
 {
     return transform * value;
 }
