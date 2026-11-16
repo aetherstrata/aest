@@ -195,8 +195,8 @@ TEST_CASE("the floating-point layouts keep the range of half", "[math][packing]"
     // Past the largest finite value, infinity; NaN stays NaN
     STATIC_REQUIRE(math::pack_f2x11_1x10(Vec3f{66000, INFINITY_F, NAN_F})
                    == (0x7C0U | 0x7C0U << 11U | 0x3FFU << 22U));
-    CHECK(math::unpack_f2x11_1x10(0x7C0U).x == INFINITY_F);
-    CHECK(std::isnan(math::unpack_f2x11_1x10(0x3FFU << 22U).z));
+    CHECK(math::unpack_f2x11_1x10(0x7C0U).x() == INFINITY_F);
+    CHECK(std::isnan(math::unpack_f2x11_1x10(0x3FFU << 22U).z()));
 
     STATIC_REQUIRE(math::pack_f3x9_e1x5(Vec3f{1, 0, 0}) == 0x8000'0100U);
     STATIC_REQUIRE(math::unpack_f3x9_e1x5(0x8000'0100U) == Vec3f{1, 0, 0});

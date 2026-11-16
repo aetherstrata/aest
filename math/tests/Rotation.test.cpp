@@ -79,7 +79,7 @@ TEST_CASE("rotation turns one direction into another", "[math][rotation]")
     check_near(math::axis(q), math::normalize(math::cross(from, to)));
     CHECK_THAT(math::angle(q), WithinAbs(math::angle(from, to), 1e-5));
 
-    check_near(math::Vec4f{math::rotation(from, from * 2.F).w, 0, 0, 0}, math::Vec4f{1, 0, 0, 0});
+    check_near(math::Vec4f{math::rotation(from, from * 2.F).w(), 0, 0, 0}, math::Vec4f{1, 0, 0, 0});
 
     // Opposite directions: a half turn about some perpendicular axis
     const Quatf half = math::rotation(Vec3f{0, 0, 2}, Vec3f{0, 0, -1});

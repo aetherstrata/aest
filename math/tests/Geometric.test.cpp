@@ -2,8 +2,8 @@
  * @copyright Copyright (c) 2026 Davide Pierotti, MIT License (see LICENSE.md)
  * @author Davide Pierotti
  * @file Geometric.test.cpp
- * @brief Unit tests for `aest.math:geometric` and the members of
- *        `aest.math:vector_members`.
+ * @brief Unit tests for `aest.math:geometric` and the vector members that
+ *        it calls.
  */
 
 #include <catch2/catch_test_macros.hpp>
@@ -111,12 +111,12 @@ TEST_CASE("face_forward, reflect and refract follow GLSL", "[math][geometric]")
     // Without a change of medium, the ray goes straight on
     const Vec2f incident = math::normalize(Vec2f{1, -1});
     const Vec2f straight = math::refract(incident, Vec2f{0, 1}, 1.F);
-    CHECK_THAT(straight.x, WithinRel(incident.x, 1e-6F));
-    CHECK_THAT(straight.y, WithinRel(incident.y, 1e-6F));
+    CHECK_THAT(straight.x(), WithinRel(incident.x(), 1e-6F));
+    CHECK_THAT(straight.y(), WithinRel(incident.y(), 1e-6F));
 
     // Into a denser medium, it bends toward the normal: sin θt = η sin θi
     const Vec2f bent = math::refract(incident, Vec2f{0, 1}, 1.F / 1.5F);
-    CHECK_THAT(bent.x, WithinRel(incident.x / 1.5F, 1e-6F));
+    CHECK_THAT(bent.x(), WithinRel(incident.x() / 1.5F, 1e-6F));
     CHECK_THAT(math::length(bent), WithinRel(1.F, 1e-6F));
 
     // Past the critical angle, total internal reflection gives zero
@@ -135,7 +135,7 @@ TEST_CASE("views work in the geometric functions", "[math][geometric]")
     CHECK(cross(Vec3f{1, 0, 0}, point.swizzle<0, 1, 2>()) == Vec3f{0, -4, 9});
 }
 
-TEST_CASE("vector members chain the free functions", "[math][vector_members]")
+TEST_CASE("vector members chain as the free functions", "[math][vector]")
 {
     STATIC_REQUIRE(Vec2f{3, 4}.length2() == 25);
     STATIC_REQUIRE(Vec3<std::int32_t>{1, 2, 2}.length2() == 9);

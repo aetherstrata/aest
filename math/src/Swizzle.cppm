@@ -470,43 +470,4 @@ constexpr Swizzle<Vector<T, Size>, Indices...> swizzle(Vector<T, Size>& vector)
 {
     return Swizzle<Vector<T, Size>, Indices...>{vector};
 }
-
-/**
- * @brief The `swizzle` member of aest::math::Vector, `v.swizzle<2, 1, 0>()`,
- *        which calls the free aest::math::swizzle().
- * @tparam Derived The vector type
- */
-template <typename Derived>
-struct SwizzleBase
-{
-    /**
-     * @brief Reads components of a const vector or a temporary.
-     * @tparam Indices The components to read: 2 to 4, each less than the size
-     * @return A vector of the components, in the order of @p Indices.
-     */
-    template <std::size_t... Indices>
-    constexpr auto swizzle() const&
-    {
-        return math::swizzle<Indices...>(self());
-    }
-
-    /**
-     * @brief Views components of a non-const vector, or reads them when
-     *        @p Indices repeat.
-     * @tparam Indices The components: 2 to 4, each less than the size
-     * @return A writable aest::math::Swizzle when @p Indices are all
-     *         different, otherwise a vector of the components.
-     */
-    template <std::size_t... Indices>
-    constexpr auto swizzle() &
-    {
-        return math::swizzle<Indices...>(self());
-    }
-
-private:
-    /** @brief The vector, as its own type. @return The vector. */
-    constexpr const Derived& self() const { return static_cast<const Derived&>(*this); }
-    /** @brief The vector, as its own type. @return The vector. */
-    constexpr Derived& self() { return static_cast<Derived&>(*this); }
-};
 } // namespace aest::math

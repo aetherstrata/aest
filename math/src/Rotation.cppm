@@ -120,10 +120,10 @@ inline Quaternion<ValueTypeOf<V>> rotation(const V& from, const U& to)
     // axis least aligned with `from`, which cannot be parallel to it.
     const Vec3<T> f{from};
     const Vec3<T> magnitude = abs(f);
-    const Vec3<T> other =
-        magnitude.x <= magnitude.y && magnitude.x <= magnitude.z
-            ? Vec3<T>{T{1}, T{0}, T{0}}
-            : (magnitude.y <= magnitude.z ? Vec3<T>{T{0}, T{1}, T{0}} : Vec3<T>{T{0}, T{0}, T{1}});
+    const Vec3<T> other     = magnitude.x() <= magnitude.y() && magnitude.x() <= magnitude.z()
+                                ? Vec3<T>{T{1}, T{0}, T{0}}
+                                : (magnitude.y() <= magnitude.z() ? Vec3<T>{T{0}, T{1}, T{0}}
+                                                                  : Vec3<T>{T{0}, T{0}, T{1}});
     return Quaternion<T>{T{0}, normalize(cross(f, other))};
 }
 
@@ -149,7 +149,7 @@ template <std::floating_point T>
 inline AxisAngle<T> axis_angle(const Mat3<T>& m)
 {
     const Quaternion<T> q        = Quaternion<T>::from_matrix(m);
-    const Quaternion<T> positive = q.w < T{0} ? -q : q;
+    const Quaternion<T> positive = q.w() < T{0} ? -q : q;
     return {axis(positive), angle(positive)};
 }
 

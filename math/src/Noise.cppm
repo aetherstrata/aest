@@ -145,10 +145,10 @@ constexpr T corner(Vector<T, N> gradient, const Vector<T, N>& offset)
 template <std::floating_point T>
 inline T perlin2(const Vec4<T>& corners, const Vec4<T>& offsets)
 {
-    const Vec4<T> ix{corners.x, corners.z, corners.x, corners.z};
-    const Vec4<T> iy{corners.y, corners.y, corners.w, corners.w};
-    const Vec4<T> fx{offsets.x, offsets.z, offsets.x, offsets.z};
-    const Vec4<T> fy{offsets.y, offsets.y, offsets.w, offsets.w};
+    const Vec4<T> ix{corners.x(), corners.z(), corners.x(), corners.z()};
+    const Vec4<T> iy{corners.y(), corners.y(), corners.w(), corners.w()};
+    const Vec4<T> fx{offsets.x(), offsets.z(), offsets.x(), offsets.z()};
+    const Vec4<T> fy{offsets.y(), offsets.y(), offsets.w(), offsets.w()};
 
     const Vec4<T> i  = permute(permute(ix) + iy);
     Vec4<T> gx       = fract(i / T{41}) * T{2} - T{1};
@@ -160,9 +160,9 @@ inline T perlin2(const Vec4<T>& corners, const Vec4<T>& offsets)
     for (const auto [value, x, y, offsetX, offsetY] : std::views::zip(n, gx, gy, fx, fy))
         value = corner(Vec2<T>{x, y}, Vec2<T>{offsetX, offsetY});
 
-    const Vec2<T> faded  = fade(Vec2<T>{offsets.x, offsets.y});
-    const Vec2<T> alongX = lerp(Vec2<T>{n[0], n[2]}, Vec2<T>{n[1], n[3]}, faded.x);
-    return static_cast<T>(2.3) * blend(alongX.x, alongX.y, faded.y);
+    const Vec2<T> faded  = fade(Vec2<T>{offsets.x(), offsets.y()});
+    const Vec2<T> alongX = lerp(Vec2<T>{n[0], n[2]}, Vec2<T>{n[1], n[3]}, faded.x());
+    return static_cast<T>(2.3) * blend(alongX.x(), alongX.y(), faded.y());
 }
 
 /**
@@ -209,8 +209,8 @@ template <bool Divide, std::floating_point T>
 inline T perlin3(const Vec3<T>& low, const Vec3<T>& high, const Vec3<T>& offset)
 {
     const Vec3<T> offsetHigh = offset - T{1};
-    const Vec4<T> ix{low.x, high.x, low.x, high.x};
-    const Vec4<T> iy{low.y, low.y, high.y, high.y};
+    const Vec4<T> ix{low.x(), high.x(), low.x(), high.x()};
+    const Vec4<T> iy{low.y(), low.y(), high.y(), high.y()};
     const Vec4<T> ixy = permute(permute(ix) + iy);
 
     // Two slices, at z0 and z1; the lanes of each are the corners 00, 10, 01, 11
@@ -218,21 +218,22 @@ inline T perlin3(const Vec3<T>& low, const Vec3<T>& high, const Vec3<T>& offset)
     for (std::size_t slice = 0; slice < 2; ++slice)
     {
         const auto [gx, gy, gz] =
-            gradients3<Divide>(permute(ixy + Vec4<T>{slice == 0 ? low.z : high.z}));
+            gradients3<Divide>(permute(ixy + Vec4<T>{slice == 0 ? low.z() : high.z()}));
         for (std::size_t lane = 0; lane < 4; ++lane)
         {
-            const Vec3<T> at{(lane & 1U) != 0 ? offsetHigh.x : offset.x,
-                             (lane & 2U) != 0 ? offsetHigh.y : offset.y,
-                             slice != 0 ? offsetHigh.z : offset.z};
+            const Vec3<T> at{(lane & 1U) != 0 ? offsetHigh.x() : offset.x(),
+                             (lane & 2U) != 0 ? offsetHigh.y() : offset.y(),
+                             slice != 0 ? offsetHigh.z() : offset.z()};
             n[slice * 4 + lane] = corner(Vec3<T>{gx[lane], gy[lane], gz[lane]}, at);
         }
     }
 
     const Vec3<T> faded = fade(offset);
     const Vec4<T> alongZ =
-        lerp(Vec4<T>{n[0], n[1], n[2], n[3]}, Vec4<T>{n[4], n[5], n[6], n[7]}, faded.z);
-    const Vec2<T> alongY = lerp(Vec2<T>{alongZ.x, alongZ.y}, Vec2<T>{alongZ.z, alongZ.w}, faded.y);
-    return static_cast<T>(2.2) * blend(alongY.x, alongY.y, faded.x);
+        lerp(Vec4<T>{n[0], n[1], n[2], n[3]}, Vec4<T>{n[4], n[5], n[6], n[7]}, faded.z());
+    const Vec2<T> alongY =
+        lerp(Vec2<T>{alongZ.x(), alongZ.y()}, Vec2<T>{alongZ.z(), alongZ.w()}, faded.y());
+    return static_cast<T>(2.2) * blend(alongY.x(), alongY.y(), faded.x());
 }
 
 /**
@@ -272,8 +273,8 @@ template <std::floating_point T>
 inline T perlin4(const Vec4<T>& low, const Vec4<T>& high, const Vec4<T>& offset)
 {
     const Vec4<T> offsetHigh = offset - T{1};
-    const Vec4<T> ix{low.x, high.x, low.x, high.x};
-    const Vec4<T> iy{low.y, low.y, high.y, high.y};
+    const Vec4<T> ix{low.x(), high.x(), low.x(), high.x()};
+    const Vec4<T> iy{low.y(), low.y(), high.y(), high.y()};
     const Vec4<T> ixy = permute(permute(ix) + iy);
 
     // Four slices, at (z0, w0), (z0, w1), (z1, w0) and (z1, w1); the lanes of
@@ -283,13 +284,13 @@ inline T perlin4(const Vec4<T>& low, const Vec4<T>& high, const Vec4<T>& offset)
     {
         const bool z1               = slice >= 2;
         const bool w1               = (slice & 1U) != 0;
-        const auto [gx, gy, gz, gw] = gradients4(
-            permute(permute(ixy + Vec4<T>{z1 ? high.z : low.z}) + Vec4<T>{w1 ? high.w : low.w}));
+        const auto [gx, gy, gz, gw] = gradients4(permute(
+            permute(ixy + Vec4<T>{z1 ? high.z() : low.z()}) + Vec4<T>{w1 ? high.w() : low.w()}));
         for (std::size_t lane = 0; lane < 4; ++lane)
         {
-            const Vec4<T> at{(lane & 1U) != 0 ? offsetHigh.x : offset.x,
-                             (lane & 2U) != 0 ? offsetHigh.y : offset.y,
-                             z1 ? offsetHigh.z : offset.z, w1 ? offsetHigh.w : offset.w};
+            const Vec4<T> at{(lane & 1U) != 0 ? offsetHigh.x() : offset.x(),
+                             (lane & 2U) != 0 ? offsetHigh.y() : offset.y(),
+                             z1 ? offsetHigh.z() : offset.z(), w1 ? offsetHigh.w() : offset.w()};
             n[slice * 4 + lane] = corner(Vec4<T>{gx[lane], gy[lane], gz[lane], gw[lane]}, at);
         }
     }
@@ -299,11 +300,12 @@ inline T perlin4(const Vec4<T>& low, const Vec4<T>& high, const Vec4<T>& offset)
     {
         return Vec4<T>{n[index * 4], n[index * 4 + 1], n[index * 4 + 2], n[index * 4 + 3]};
     };
-    const Vec4<T> lowZ   = lerp(slice(0), slice(1), faded.w);
-    const Vec4<T> highZ  = lerp(slice(2), slice(3), faded.w);
-    const Vec4<T> alongZ = lerp(lowZ, highZ, faded.z);
-    const Vec2<T> alongY = lerp(Vec2<T>{alongZ.x, alongZ.y}, Vec2<T>{alongZ.z, alongZ.w}, faded.y);
-    return static_cast<T>(2.2) * blend(alongY.x, alongY.y, faded.x);
+    const Vec4<T> lowZ   = lerp(slice(0), slice(1), faded.w());
+    const Vec4<T> highZ  = lerp(slice(2), slice(3), faded.w());
+    const Vec4<T> alongZ = lerp(lowZ, highZ, faded.z());
+    const Vec2<T> alongY =
+        lerp(Vec2<T>{alongZ.x(), alongZ.y()}, Vec2<T>{alongZ.z(), alongZ.w()}, faded.y());
+    return static_cast<T>(2.2) * blend(alongY.x(), alongY.y(), faded.x());
 }
 
 /**
@@ -318,14 +320,15 @@ template <std::floating_point T>
 inline Vec4<T> gradient4(const T hash, const Vec4<T>& scale)
 {
     Vec3<T> xyz =
-        floor(fract(Vec3<T>{hash} * Vec3<T>{scale.x, scale.y, scale.z}) * T{7}) * scale.z - T{1};
+        floor(fract(Vec3<T>{hash} * Vec3<T>{scale.x(), scale.y(), scale.z()}) * T{7}) * scale.z()
+        - T{1};
     const T w = static_cast<T>(1.5) - dot(abs(xyz), Vec3<T>{T{1}});
     // 1 where a component is negative
     const auto negative = [](const T value)
     {
         return value < T{0} ? T{1} : T{0};
     };
-    const Vec3<T> signs{negative(xyz.x), negative(xyz.y), negative(xyz.z)};
+    const Vec3<T> signs{negative(xyz.x()), negative(xyz.y()), negative(xyz.z())};
     xyz = xyz + (signs * T{2} - T{1}) * negative(w);
     return {xyz, w};
 }
@@ -348,7 +351,7 @@ inline ValueTypeOf<V> perlin(const V& position)
     const VectorOf<V> p{position};
     if constexpr (SIZE_OF<V> == 2)
     {
-        const Vec4<T> xyxy{p.x, p.y, p.x, p.y};
+        const Vec4<T> xyxy{p.x(), p.y(), p.x(), p.y()};
         const Vec4<T> corners = mod(floor(xyxy) + Vec4<T>{0, 0, 1, 1}, T{289});
         return detail::perlin2(corners, fract(xyxy) - Vec4<T>{0, 0, 1, 1});
     }
@@ -382,9 +385,9 @@ inline ValueTypeOf<V> perlin(const V& position, const P& period)
     const VectorOf<V> r{period};
     if constexpr (SIZE_OF<V> == 2)
     {
-        const Vec4<T> xyxy{p.x, p.y, p.x, p.y};
-        const Vec4<T> corners =
-            mod(mod(floor(xyxy) + Vec4<T>{0, 0, 1, 1}, Vec4<T>{r.x, r.y, r.x, r.y}), T{289});
+        const Vec4<T> xyxy{p.x(), p.y(), p.x(), p.y()};
+        const Vec4<T> corners = mod(
+            mod(floor(xyxy) + Vec4<T>{0, 0, 1, 1}, Vec4<T>{r.x(), r.y(), r.x(), r.y()}), T{289});
         return detail::perlin2(corners, fract(xyxy) - Vec4<T>{0, 0, 1, 1});
     }
     else if constexpr (SIZE_OF<V> == 3)
@@ -420,69 +423,72 @@ inline ValueTypeOf<V> simplex(const V& position)
         // (3 - sqrt(3)) / 6, (sqrt(3) - 1) / 2, -1 + 2 * C.x, 1 / 41
         const Vec4<T> c{static_cast<T>(0.211324865405187), static_cast<T>(0.366025403784439),
                         static_cast<T>(-0.577350269189626), static_cast<T>(0.024390243902439)};
-        Vec2<T> i        = floor(v + dot(v, Vec2<T>{c.y}));
-        const Vec2<T> x0 = v - i + dot(i, Vec2<T>{c.x});
-        const Vec2<T> i1 = x0.x > x0.y ? Vec2<T>{1, 0} : Vec2<T>{0, 1};
-        Vec4<T> x12      = Vec4<T>{x0.x, x0.y, x0.x, x0.y} + Vec4<T>{c.x, c.x, c.z, c.z};
-        x12              = Vec4<T>{Vec2<T>{x12.x, x12.y} - i1, Vec2<T>{x12.z, x12.w}};
-        i                = mod(i, T{289});
-        const Vec3<T> p =
-            detail::permute(detail::permute(i.y + Vec3<T>{0, i1.y, 1}) + i.x + Vec3<T>{0, i1.x, 1});
-        const Vec2<T> x1{x12.x, x12.y};
-        const Vec2<T> x2{x12.z, x12.w};
+        Vec2<T> i        = floor(v + dot(v, Vec2<T>{c.y()}));
+        const Vec2<T> x0 = v - i + dot(i, Vec2<T>{c.x()});
+        const Vec2<T> i1 = x0.x() > x0.y() ? Vec2<T>{1, 0} : Vec2<T>{0, 1};
+        Vec4<T> x12 = Vec4<T>{x0.x(), x0.y(), x0.x(), x0.y()} + Vec4<T>{c.x(), c.x(), c.z(), c.z()};
+        x12         = Vec4<T>{Vec2<T>{x12.x(), x12.y()} - i1, Vec2<T>{x12.z(), x12.w()}};
+        i           = mod(i, T{289});
+        const Vec3<T> p = detail::permute(detail::permute(i.y() + Vec3<T>{0, i1.y(), 1}) + i.x()
+                                          + Vec3<T>{0, i1.x(), 1});
+        const Vec2<T> x1{x12.x(), x12.y()};
+        const Vec2<T> x2{x12.z(), x12.w()};
         Vec3<T> m =
             max(Vec3<T>{T{1} / T{2}} - Vec3<T>{dot(x0, x0), dot(x1, x1), dot(x2, x2)}, T{0});
         m                = m * m;
         m                = m * m;
-        const Vec3<T> x  = fract(p * c.w) * T{2} - T{1};
+        const Vec3<T> x  = fract(p * c.w()) * T{2} - T{1};
         const Vec3<T> h  = abs(x) - T{1} / T{2};
         const Vec3<T> a0 = x - floor(x + T{1} / T{2});
         m *=
             static_cast<T>(1.79284291400159) - static_cast<T>(0.85373472095314) * (a0 * a0 + h * h);
-        const Vec3<T> g{a0.x * x0.x + h.x * x0.y, a0.y * x12.x + h.y * x12.y,
-                        a0.z * x12.z + h.z * x12.w};
+        const Vec3<T> g{a0.x() * x0.x() + h.x() * x0.y(), a0.y() * x12.x() + h.y() * x12.y(),
+                        a0.z() * x12.z() + h.z() * x12.w()};
         return T{130} * dot(m, g);
     }
     else if constexpr (SIZE_OF<V> == 3)
     {
         const Vec2<T> c{static_cast<T>(1.0 / 6.0), static_cast<T>(1.0 / 3.0)};
         const Vec4<T> d{0, T{1} / T{2}, 1, 2};
-        Vec3<T> i        = floor(v + dot(v, Vec3<T>{c.y}));
-        const Vec3<T> x0 = v - i + dot(i, Vec3<T>{c.x});
-        const Vec3<T> g  = step(Vec3<T>{x0.y, x0.z, x0.x}, x0);
+        Vec3<T> i        = floor(v + dot(v, Vec3<T>{c.y()}));
+        const Vec3<T> x0 = v - i + dot(i, Vec3<T>{c.x()});
+        const Vec3<T> g  = step(Vec3<T>{x0.y(), x0.z(), x0.x()}, x0);
         const Vec3<T> l  = T{1} - g;
-        const Vec3<T> i1 = min(g, Vec3<T>{l.z, l.x, l.y});
-        const Vec3<T> i2 = max(g, Vec3<T>{l.z, l.x, l.y});
-        const Vec3<T> x1 = x0 - i1 + c.x;
-        const Vec3<T> x2 = x0 - i2 + c.y;
-        const Vec3<T> x3 = x0 - d.y;
+        const Vec3<T> i1 = min(g, Vec3<T>{l.z(), l.x(), l.y()});
+        const Vec3<T> i2 = max(g, Vec3<T>{l.z(), l.x(), l.y()});
+        const Vec3<T> x1 = x0 - i1 + c.x();
+        const Vec3<T> x2 = x0 - i2 + c.y();
+        const Vec3<T> x3 = x0 - d.y();
         i                = detail::mod289(i);
         const Vec4<T> p =
-            detail::permute(detail::permute(detail::permute(i.z + Vec4<T>{0, i1.z, i2.z, 1}) + i.y
-                                            + Vec4<T>{0, i1.y, i2.y, 1})
-                            + i.x + Vec4<T>{0, i1.x, i2.x, 1});
+            detail::permute(detail::permute(detail::permute(i.z() + Vec4<T>{0, i1.z(), i2.z(), 1})
+                                            + i.y() + Vec4<T>{0, i1.y(), i2.y(), 1})
+                            + i.x() + Vec4<T>{0, i1.x(), i2.x(), 1});
 
         const T seventh  = static_cast<T>(0.142857142857);
-        const Vec3<T> ns = seventh * Vec3<T>{d.w, d.y, d.z} - Vec3<T>{d.x, d.z, d.x};
-        const Vec4<T> j  = p - T{49} * floor(p * ns.z * ns.z);
-        const Vec4<T> xs = floor(j * ns.z);
+        const Vec3<T> ns = seventh * Vec3<T>{d.w(), d.y(), d.z()} - Vec3<T>{d.x(), d.z(), d.x()};
+        const Vec4<T> j  = p - T{49} * floor(p * ns.z() * ns.z());
+        const Vec4<T> xs = floor(j * ns.z());
         const Vec4<T> ys = floor(j - T{7} * xs);
-        const Vec4<T> x  = xs * ns.x + ns.y;
-        const Vec4<T> y  = ys * ns.x + ns.y;
+        const Vec4<T> x  = xs * ns.x() + ns.y();
+        const Vec4<T> y  = ys * ns.x() + ns.y();
         const Vec4<T> h  = T{1} - abs(x) - abs(y);
-        const Vec4<T> b0{x.x, x.y, y.x, y.y};
-        const Vec4<T> b1{x.z, x.w, y.z, y.w};
+        const Vec4<T> b0{x.x(), x.y(), y.x(), y.y()};
+        const Vec4<T> b1{x.z(), x.w(), y.z(), y.w()};
         const Vec4<T> s0 = floor(b0) * T{2} + T{1};
         const Vec4<T> s1 = floor(b1) * T{2} + T{1};
         const Vec4<T> sh = -step(h, Vec4<T>{});
-        const Vec4<T> a0 = Vec4<T>{b0.x, b0.z, b0.y, b0.w}
-                         + Vec4<T>{s0.x, s0.z, s0.y, s0.w} * Vec4<T>{sh.x, sh.x, sh.y, sh.y};
-        const Vec4<T> a1 = Vec4<T>{b1.x, b1.z, b1.y, b1.w}
-                         + Vec4<T>{s1.x, s1.z, s1.y, s1.w} * Vec4<T>{sh.z, sh.z, sh.w, sh.w};
+        const Vec4<T> a0 =
+            Vec4<T>{b0.x(), b0.z(), b0.y(), b0.w()}
+            + Vec4<T>{s0.x(), s0.z(), s0.y(), s0.w()} * Vec4<T>{sh.x(), sh.x(), sh.y(), sh.y()};
+        const Vec4<T> a1 =
+            Vec4<T>{b1.x(), b1.z(), b1.y(), b1.w()}
+            + Vec4<T>{s1.x(), s1.z(), s1.y(), s1.w()} * Vec4<T>{sh.z(), sh.z(), sh.w(), sh.w()};
 
         // The gradients at the 4 corners, normalized
-        std::array<Vec3<T>, 4> gradients{Vec3<T>{a0.x, a0.y, h.x}, Vec3<T>{a0.z, a0.w, h.y},
-                                         Vec3<T>{a1.x, a1.y, h.z}, Vec3<T>{a1.z, a1.w, h.w}};
+        std::array<Vec3<T>, 4> gradients{
+            Vec3<T>{a0.x(), a0.y(), h.x()}, Vec3<T>{a0.z(), a0.w(), h.y()},
+            Vec3<T>{a1.x(), a1.y(), h.z()}, Vec3<T>{a1.z(), a1.w(), h.w()}};
         for (Vec3<T>& gradient : gradients)
             gradient *= detail::taylor_inverse_sqrt(dot(gradient, gradient));
 
@@ -502,40 +508,41 @@ inline ValueTypeOf<V> simplex(const V& position)
         const T f4 = static_cast<T>(0.309016994374947451);
 
         Vec4<T> i        = floor(v + dot(v, Vec4<T>{f4}));
-        const Vec4<T> x0 = v - i + dot(i, Vec4<T>{c.x});
+        const Vec4<T> x0 = v - i + dot(i, Vec4<T>{c.x()});
 
         // Rank the components to find the simplex
-        const Vec3<T> isX  = step(Vec3<T>{x0.y, x0.z, x0.w}, Vec3<T>{x0.x});
-        const Vec3<T> isYZ = step(Vec3<T>{x0.z, x0.w, x0.w}, Vec3<T>{x0.y, x0.y, x0.z});
-        Vec4<T> i0{isX.x + isX.y + isX.z, T{1} - isX.x, T{1} - isX.y, T{1} - isX.z};
-        i0.y += isYZ.x + isYZ.y;
-        i0.z += T{1} - isYZ.x;
-        i0.w += T{1} - isYZ.y;
-        i0.z += isYZ.z;
-        i0.w += T{1} - isYZ.z;
+        const Vec3<T> isX  = step(Vec3<T>{x0.y(), x0.z(), x0.w()}, Vec3<T>{x0.x()});
+        const Vec3<T> isYZ = step(Vec3<T>{x0.z(), x0.w(), x0.w()}, Vec3<T>{x0.y(), x0.y(), x0.z()});
+        Vec4<T> i0{isX.x() + isX.y() + isX.z(), T{1} - isX.x(), T{1} - isX.y(), T{1} - isX.z()};
+        i0.y() += isYZ.x() + isYZ.y();
+        i0.z() += T{1} - isYZ.x();
+        i0.w() += T{1} - isYZ.y();
+        i0.z() += isYZ.z();
+        i0.w() += T{1} - isYZ.z();
         const Vec4<T> i3 = clamp(i0, T{0}, T{1});
         const Vec4<T> i2 = clamp(i0 - T{1}, T{0}, T{1});
         const Vec4<T> i1 = clamp(i0 - T{2}, T{0}, T{1});
 
-        const Vec4<T> x1 = x0 - i1 + c.x;
-        const Vec4<T> x2 = x0 - i2 + c.y;
-        const Vec4<T> x3 = x0 - i3 + c.z;
-        const Vec4<T> x4 = x0 + c.w;
+        const Vec4<T> x1 = x0 - i1 + c.x();
+        const Vec4<T> x2 = x0 - i2 + c.y();
+        const Vec4<T> x3 = x0 - i3 + c.z();
+        const Vec4<T> x4 = x0 + c.w();
 
         i          = mod(i, T{289});
         const T j0 = detail::permute(
-            detail::permute(detail::permute(detail::permute(i.w) + i.z) + i.y) + i.x);
+            detail::permute(detail::permute(detail::permute(i.w()) + i.z()) + i.y()) + i.x());
         const Vec4<T> j1 = detail::permute(
-            detail::permute(detail::permute(detail::permute(i.w + Vec4<T>{i1.w, i2.w, i3.w, 1})
-                                            + i.z + Vec4<T>{i1.z, i2.z, i3.z, 1})
-                            + i.y + Vec4<T>{i1.y, i2.y, i3.y, 1})
-            + i.x + Vec4<T>{i1.x, i2.x, i3.x, 1});
+            detail::permute(
+                detail::permute(detail::permute(i.w() + Vec4<T>{i1.w(), i2.w(), i3.w(), 1}) + i.z()
+                                + Vec4<T>{i1.z(), i2.z(), i3.z(), 1})
+                + i.y() + Vec4<T>{i1.y(), i2.y(), i3.y(), 1})
+            + i.x() + Vec4<T>{i1.x(), i2.x(), i3.x(), 1});
 
         const Vec4<T> scale{T{1} / T{294}, T{1} / T{49}, T{1} / T{7}, 0};
         std::array<Vec4<T>, 5> gradients{
-            detail::gradient4(j0, scale), detail::gradient4(j1.x, scale),
-            detail::gradient4(j1.y, scale), detail::gradient4(j1.z, scale),
-            detail::gradient4(j1.w, scale)};
+            detail::gradient4(j0, scale), detail::gradient4(j1.x(), scale),
+            detail::gradient4(j1.y(), scale), detail::gradient4(j1.z(), scale),
+            detail::gradient4(j1.w(), scale)};
         for (Vec4<T>& gradient : gradients)
             gradient *= detail::taylor_inverse_sqrt(dot(gradient, gradient));
 

@@ -57,10 +57,10 @@ TEST_CASE("trigonometric functions work component by component", "[math][trigono
         CHECK_THAT(sine, WithinAbs(expectedSine, 1e-15));
         CHECK_THAT(cosine, WithinAbs(expectedCosine, 1e-15));
     }
-    CHECK_THAT(math::tan(Vec2f{math::QUARTER_PI<>, 0}).x, WithinAbs(1, 1e-6));
-    CHECK_THAT(math::asin(Vec2f{1, 0}).x, WithinAbs(math::HALF_PI<>, 1e-6));
-    CHECK_THAT(math::acos(Vec2f{-1, 1}).x, WithinAbs(math::PI<>, 1e-6));
-    CHECK_THAT(math::atan(Vec2f{1, 0}).x, WithinAbs(math::QUARTER_PI<>, 1e-6));
+    CHECK_THAT(math::tan(Vec2f{math::QUARTER_PI<>, 0}).x(), WithinAbs(1, 1e-6));
+    CHECK_THAT(math::asin(Vec2f{1, 0}).x(), WithinAbs(math::HALF_PI<>, 1e-6));
+    CHECK_THAT(math::acos(Vec2f{-1, 1}).x(), WithinAbs(math::PI<>, 1e-6));
+    CHECK_THAT(math::atan(Vec2f{1, 0}).x(), WithinAbs(math::QUARTER_PI<>, 1e-6));
     CHECK(math::sinh(Vec2f{}) == Vec2f{});
     CHECK(math::cosh(Vec2f{}) == Vec2f{1, 1});
     CHECK(math::tanh(Vec2f{}) == Vec2f{});

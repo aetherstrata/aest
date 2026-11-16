@@ -3,13 +3,13 @@
  * @author Davide Pierotti
  * @file ComponentIterator.cppm
  * @brief Partition `aest.math:component_iterator`: the iterator over the
- *        components of a vector or a swizzle view, for ranged-for and the
- *        standard algorithms: `for (float& c : v) c *= 2;`.
+ *        components a swizzle view picks, for ranged-for and the standard
+ *        algorithms: `for (float& c : v.swizzle<2, 0>()) c = 0;`.
  *
- * The components of a vector are separate members, not an array, so the
- * iterator holds the vector and an index, and reads through `operator[]`;
- * pointer arithmetic across the members would be undefined behaviour, and
- * rejected in constant evaluation. Everything is `constexpr`.
+ * A view's components are scattered through the viewed vector, in its own
+ * order, so the iterator holds the vector and a position, and maps the
+ * position through the view's indices; vectors themselves iterate with
+ * plain pointers. Everything is `constexpr`.
  */
 export module aest.math:component_iterator;
 
@@ -18,8 +18,8 @@ import std;
 export namespace aest::math
 {
 /**
- * @brief A random-access iterator over the components of a vector, or of
- *        the components a swizzle view picks.
+ * @brief A random-access iterator over the components a swizzle view
+ *        picks, or over every component of a vector in order.
  *
  * It holds a pointer to the vector, not a copy, so writes through it reach
  * the vector, and it must not outlive the vector, as with `std::array`. A

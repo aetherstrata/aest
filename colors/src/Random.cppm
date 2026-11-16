@@ -48,7 +48,7 @@ constexpr Space random_color(Generator& generator)
 {
     // linear_rand() draws the components in order, red first
     const math::Vec3f channels = math::linear_rand(math::Vec3f{0.f}, math::Vec3f{1.f}, generator);
-    return Space{channels.x, channels.y, channels.z};
+    return Space{channels.x(), channels.y(), channels.z()};
 }
 
 /**

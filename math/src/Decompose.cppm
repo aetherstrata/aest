@@ -46,15 +46,15 @@ struct Decomposition
         // The linear part rotation * skew * scale, column by column; skew
         // is the unit upper triangular matrix of the Gram-Schmidt steps
         const Mat3<T> basis = rotation.basis();
-        const Vec3<T> x     = basis[0] * scale.x;
-        const Vec3<T> y     = (basis[1] + basis[0] * skew.z) * scale.y;
-        const Vec3<T> z     = (basis[2] + basis[0] * skew.y + basis[1] * skew.x) * scale.z;
+        const Vec3<T> x     = basis[0] * scale.x();
+        const Vec3<T> y     = (basis[1] + basis[0] * skew.z()) * scale.y();
+        const Vec3<T> z     = (basis[2] + basis[0] * skew.y() + basis[1] * skew.x()) * scale.z();
         const Vec3<T> p{perspective};
 
         // The perspective part is the identity with its last row replaced,
         // so the product changes only the last row
         return {Vec4<T>{x, dot(p, x)}, Vec4<T>{y, dot(p, y)}, Vec4<T>{z, dot(p, z)},
-                Vec4<T>{translation, dot(p, translation) + perspective.w}};
+                Vec4<T>{translation, dot(p, translation) + perspective.w()}};
     }
 };
 
@@ -95,7 +95,7 @@ inline std::optional<Decomposition<T>> decompose(const Mat4<T>& matrix)
 
     Decomposition<T> parts;
     const Vec4<T> lastRow = row(local, 3);
-    if (lastRow.x != T{0} || lastRow.y != T{0} || lastRow.z != T{0})
+    if (lastRow.x() != T{0} || lastRow.y() != T{0} || lastRow.z() != T{0})
     {
         // lastRow = perspective^T * affine, so perspective solves it
         const Mat4<T> affine = row(local, 3, Vec4<T>{T{0}, T{0}, T{0}, T{1}});
@@ -105,21 +105,21 @@ inline std::optional<Decomposition<T>> decompose(const Mat4<T>& matrix)
 
     // Gram-Schmidt: each column's length is its scale, and what it shares
     // with the columns before it is the skew
-    parts.scale.x = length(x);
-    x             = x / parts.scale.x;
-    parts.skew.z  = dot(x, y);
-    y             = y - x * parts.skew.z;
-    parts.scale.y = length(y);
-    y             = y / parts.scale.y;
-    parts.skew.z /= parts.scale.y;
-    parts.skew.y  = dot(x, z);
-    z             = z - x * parts.skew.y;
-    parts.skew.x  = dot(y, z);
-    z             = z - y * parts.skew.x;
-    parts.scale.z = length(z);
-    z             = z / parts.scale.z;
-    parts.skew.y /= parts.scale.z;
-    parts.skew.x /= parts.scale.z;
+    parts.scale.x() = length(x);
+    x               = x / parts.scale.x();
+    parts.skew.z()  = dot(x, y);
+    y               = y - x * parts.skew.z();
+    parts.scale.y() = length(y);
+    y               = y / parts.scale.y();
+    parts.skew.z() /= parts.scale.y();
+    parts.skew.y()  = dot(x, z);
+    z               = z - x * parts.skew.y();
+    parts.skew.x()  = dot(y, z);
+    z               = z - y * parts.skew.x();
+    parts.scale.z() = length(z);
+    z               = z / parts.scale.z();
+    parts.skew.y() /= parts.scale.z();
+    parts.skew.x() /= parts.scale.z();
 
     // A mirror image: flip the axes and scales, so the rest is a rotation
     if (dot(x, cross(y, z)) < T{0})

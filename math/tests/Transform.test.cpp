@@ -118,16 +118,16 @@ TEST_CASE("points, directions and normals are vectors", "[math][transform]")
 
     // The members, brace initialization and the constructors of a vector
     constexpr auto moved = point(Vec3f{1, 2, 3}) | math::translate(Vec3f{1});
-    STATIC_REQUIRE(moved.x == 2 && moved.z == 4);
+    STATIC_REQUIRE(moved.x() == 2 && moved.z() == 4);
     STATIC_REQUIRE(Vec3f{moved} == Vec3f{2, 3, 4});
     STATIC_REQUIRE(moved.swizzle<0, 2>() == math::Vec2f{2, 4});
     STATIC_REQUIRE(Point3{1, 2, 3} == Vec3f{1, 2, 3});
     STATIC_REQUIRE(Point3{} == Vec3f{});
-    STATIC_REQUIRE(Point3{Vec3f{5, 6, 7}}.y == 6);
+    STATIC_REQUIRE(Point3{Vec3f{5, 6, 7}}.y() == 6);
     STATIC_REQUIRE([]
     {
         Point3 p = point(Vec3f{1, 2, 3});
-        p.y += 5;
+        p.y() += 5;
         return p | math::translate(Vec3f{1, 0, 0});
     }() == Vec3f{2, 7, 3});
 
@@ -269,7 +269,7 @@ TEST_CASE("matrices join chains", "[math][transform]")
     check_near(clip, projection * view * model.matrix() * Vec4f{p, 1});
 
     // A point divides by w at a matrix: normalized device coordinates
-    check_near(point(p) | model | view | projection, Vec3f{clip} / clip.w);
+    check_near(point(p) | model | view | projection, Vec3f{clip} / clip.w());
     check_near(point(p) | view, Vec3f{view * Vec4f{p, 1}});
 
     // Two matrices chain into their product, in application order

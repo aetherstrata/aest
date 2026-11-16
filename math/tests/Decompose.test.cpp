@@ -84,7 +84,7 @@ TEST_CASE("decompose keeps mirror images, skew and perspective", "[math][decompo
         (math::scale(Vec3f{-1, 2, 2}) | math::rotate(0.5F, Vec3f{0, 0, 1})).matrix();
     const auto flipped = math::decompose(mirrored);
     REQUIRE(flipped);
-    CHECK(flipped->scale.x * flipped->scale.y * flipped->scale.z < 0);
+    CHECK(flipped->scale.x() * flipped->scale.y() * flipped->scale.z() < 0);
     CHECK_THAT(math::length(flipped->rotation), WithinAbs(1, 1e-6));
     check_near(flipped->matrix(), mirrored);
 

@@ -59,13 +59,13 @@ TEST_CASE("perlin is zero on the lattice and repeats with its period", "[math][n
     const Vec3f period3{3, 5, 2};
     const Vec4f period4{2, 3, 4, 5};
     const Vec4f point{0.3F, 1.7F, 2.2F, 0.6F};
-    const Vec2f point2{point.x, point.y};
-    const Vec3f point3{point.x, point.y, point.z};
+    const Vec2f point2{point.x(), point.y()};
+    const Vec3f point3{point.x(), point.y(), point.z()};
     CHECK_THAT(math::perlin(point2 + period2, period2),
                WithinAbs(math::perlin(point2, period2), 1e-5));
-    CHECK_THAT(math::perlin(point3 + Vec3f{0, period3.y, 0}, period3),
+    CHECK_THAT(math::perlin(point3 + Vec3f{0, period3.y(), 0}, period3),
                WithinAbs(math::perlin(point3, period3), 1e-5));
-    CHECK_THAT(math::perlin(point + Vec4f{period4.x, 0, 0, period4.w}, period4),
+    CHECK_THAT(math::perlin(point + Vec4f{period4.x(), 0, 0, period4.w()}, period4),
                WithinAbs(math::perlin(point, period4), 1e-5));
 }
 
@@ -79,8 +79,8 @@ TEST_CASE("noise stays in range and varies smoothly", "[math][noise]")
     {
         const Vec4f point{distribution(generator), distribution(generator), distribution(generator),
                           distribution(generator)};
-        const Vec3f point3{point.x, point.y, point.z};
-        const Vec2f point2{point.x, point.y};
+        const Vec3f point3{point.x(), point.y(), point.z()};
+        const Vec2f point2{point.x(), point.y()};
         for (const float value :
              {math::perlin(point2), math::perlin(point3), math::perlin(point),
               math::simplex(point2), math::simplex(point3), math::simplex(point)})

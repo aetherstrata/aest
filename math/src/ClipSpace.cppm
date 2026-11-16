@@ -357,12 +357,12 @@ constexpr Vec3<T> project(const O& object,
                           const V& viewport)
 {
     Vec4<T> clip = projection * (model * Vec4<T>{object[0], object[1], object[2], T{1}});
-    clip /= clip.w;
+    clip /= clip.w();
 
     const T half = T{0.5};
-    return {(clip.x * half + half) * static_cast<T>(viewport[2]) + static_cast<T>(viewport[0]),
-            (clip.y * half + half) * static_cast<T>(viewport[3]) + static_cast<T>(viewport[1]),
-            std::same_as<Depth, NegativeOneToOne> ? clip.z * half + half : clip.z};
+    return {(clip.x() * half + half) * static_cast<T>(viewport[2]) + static_cast<T>(viewport[0]),
+            (clip.y() * half + half) * static_cast<T>(viewport[3]) + static_cast<T>(viewport[1]),
+            std::same_as<Depth, NegativeOneToOne> ? clip.z() * half + half : clip.z()};
 }
 
 /**
@@ -395,7 +395,7 @@ constexpr Vec3<T> un_project(const W& window,
         inverse(projection * model)
         * Vector<T, 4>{x * T{2} - T{1}, y * T{2} - T{1},
                        std::same_as<Depth, NegativeOneToOne> ? z * T{2} - T{1} : z, T{1}};
-    object /= object.w;
+    object /= object.w();
     return Vec3<T>{object};
 }
 

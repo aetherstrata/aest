@@ -28,7 +28,7 @@ the rest carries over unchanged.
 | - | `Mat3f::from_rows(r0, r1, r2)` | Writes a matrix as on paper |
 | `v.length()` | - | The component count is the template argument `N`; aest's `v.length()` is the Euclidean length |
 | `v.xy`, `v.bgr` | `swizzle<0, 1>(v)`, `v.swizzle<2, 1, 0>()` | Writable on non-const vectors; `swizzle<X, Y>(v)`, `swizzle<B, G, R>(v)` with `aest::math::letters` |
-| `v.r`, `v.s` | `v.x`, `v[0]` | `x`, `y`, `z`, `w` are data members |
+| `v.x`, `v.r`, `v.s` | `v.x()`, `v[0]` | Accessors `x()` to `w()`, writable: `v.x() = 1`; `q.w()` likewise on quaternions |
 | `for (int i = 0; i < v.length(); ++i)` | `for (float& c : v)` | Vectors and swizzle views are ranges of their components, matrices of their columns; `v.size()`, `m.size()` give the counts |
 
 ## Operators
@@ -76,7 +76,7 @@ Unlike GLM, every operation also accepts swizzle views.
 | `glm::packRGBM`, `glm::unpackRGBM` (GTC) | aest::colors::pack_rgbm(), unpack_rgbm(): on linear colors, into RGBA8 bytes, with the range as an argument, 6 by default |
 | `glm::packUint4x8`, `glm::packInt2x16`, `glm::packDouble2x32` ... | `std::bit_cast`: `std::bit_cast<std::uint32_t>(Vec4<std::uint8_t>{...})` |
 | `std::hash<glm::vec3>` ... (GTX `hash`) | `std::hash<Vec3f>`, `std::hash<Mat4f>`, `std::hash<Quatf>`: no macro or extra header, they come with `import aest.math` |
-| `glm::value_ptr(m)` (GTC `type_ptr`) | `&m`, or `reinterpret_cast<const float*>(&m)` for a `const float*`: the types are tightly packed, with GLM's layout |
+| `glm::value_ptr(v)`, `glm::value_ptr(m)` (GTC `type_ptr`) | `v.data()` for vectors and quaternions; `reinterpret_cast<const float*>(&m)` for matrices: the types are tightly packed, with GLM's layout |
 | `glm::make_vec3(p)`, `glm::make_mat4(p)`, `glm::make_quat(p)` (GTC `type_ptr`) | The span constructors: `Vec3f{std::span<const float, 3>{p, 3}}`, or `Vec3f{array}` from a `std::array` or a C array; `std::bit_cast<Mat4f>(array)` also works |
 | `glm::perlin`, `glm::simplex` (GTC) | Same names, the same values: to the bit when both build with the same floating-point flags |
 | `glm::linearRand(min, max)`, `glm::gaussRand` ... (GTC) | `linear_rand(min, max, generator)` ...: the generator is an argument, not `std::rand`, and one seed gives the same values on every standard library |

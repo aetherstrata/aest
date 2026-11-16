@@ -8,9 +8,9 @@ maps GLM names to aest ones. Everything that needs no `<cmath>` is
 
 ## Vectors
 
-aest::math::Vector `<T, Size>` has 1 to 4 components, the public members
-`x`, `y`, `z` and `w`, also reachable as `v[i]`. Every component starts at
-0. The aliases take the element type as an optional argument, `float` by
+aest::math::Vector `<T, Size>` has 1 to 4 components, read and written
+through `x()`, `y()`, `z()` and `w()` as its size allows, as `aest.colors`
+reads `red()`, or as `v[i]`: `v.x() += 1`. Every component starts at 0. The aliases take the element type as an optional argument, `float` by
 default, and the suffixed ones fix it:
 
 | Alias           | Type                 | Suffixed                 |
@@ -51,8 +51,9 @@ The arithmetic operators accept integer and floating-point elements, but
 not `bool`; the aest::math::Arithmetic and aest::math::Integer concepts
 check them.
 
-A vector is a random-access range of its components, so ranged-for and the
-standard algorithms work on it, in `constexpr` code too:
+A vector is a contiguous range of its components, stored as an array, so
+ranged-for, the standard algorithms and `std::span` work on it, in
+`constexpr` code too:
 
 ```cpp
 Vec4f v{4, 1, 3, 2};
@@ -60,13 +61,11 @@ for (float& c : v)
     c *= 2;                              // writes the components
 std::ranges::sort(v);                    // (2, 4, 6, 8)
 const float largest = std::ranges::max(v);
+const std::span<const float, 4> view{v.data(), 4};
 ```
 
-The iterator, aest::math::ComponentIterator, holds a pointer to the vector
-and an index, so it must not outlive the vector, as with `std::array`. It
-is not contiguous: the components are separate members, so there is no
-`data()` and no `std::span` of a vector; the memory layout below says how
-to pass one to a C or GPU API. It costs nothing over indexing.
+The iterator is a plain pointer, so, as with `std::array`, it must not
+outlive the vector.
 
 ## Swizzles
 
@@ -159,6 +158,7 @@ explicit constructor reads a `std::span` of the right size, as stored:
 
 ```cpp
 std::memcpy(mapped, &model, sizeof model);                     // into a GPU buffer
+glUniform3fv(location, 1, position.data());                    // a vector or quaternion
 glUniformMatrix4fv(location, 1, GL_FALSE, reinterpret_cast<const float*>(&model));
 const auto bytes = std::as_bytes(std::span{&model, 1});
 
@@ -435,7 +435,7 @@ is never silent:
 A `Vec4` (or a `Vec3` in 2D) passes through as homogeneous coordinates,
 following its `w`. The kind is kept through a chain, so `point(p) | model`
 is an aest::math::Point. Each kind derives from aest::math::Vector, so it
-is a vector, with `x`, `y`, `z`, swizzles and iteration, and works wherever
+is a vector, with `x()`, `y()`, `z()`, swizzles and iteration, and works wherever
 one does:
 
 ```cpp
@@ -491,7 +491,7 @@ aest::math::Quaternion `<T>` is `w + xi + yj + zk`; a unit one is a
 rotation. `Quatf` and `Quatd` fix the element type, and `Quat<T>` defaults
 it to `float`. Like vectors and matrices it starts at zero, and
 `Quatf::identity()` is the rotation that does nothing. The constructor takes
-`w` first, as the notation writes it; the members are stored `x, y, z, w`,
+`w` first, as the notation writes it; the components are stored `x, y, z, w`,
 as in GLM and glTF, so a quaternion copies to a GPU buffer as a `vec4`.
 
 ```cpp

@@ -35,7 +35,7 @@ TEST_CASE("vector aliases name Vector of float by default", "[math][vector]")
     STATIC_REQUIRE(std::is_same_v<aest::math::Vec4d, Vector<double, 4>>);
 
     // Integer literals still make a float vector with the default argument
-    STATIC_REQUIRE(std::is_same_v<decltype(Vec3<>{1, 2, 3}.x), float>);
+    STATIC_REQUIRE(std::is_same_v<std::ranges::range_value_t<decltype(Vec3<>{1, 2, 3})>, float>);
 }
 
 TEST_CASE("vectors are tightly packed and trivially copyable", "[math][vector]")
@@ -55,7 +55,7 @@ TEST_CASE("vector constructors follow GLSL", "[math][vector]")
     STATIC_REQUIRE(Vec3<>{} == Vec3<>{0, 0, 0});
     STATIC_REQUIRE(Vec3<>{2} == Vec3<>{2, 2, 2});
     STATIC_REQUIRE(Vec4<>{5} == Vec4<>{5, 5, 5, 5});
-    STATIC_REQUIRE(Vec1<>{7}.x == 7);
+    STATIC_REQUIRE(Vec1<>{7}.x() == 7);
 
     constexpr Vec2<> xy{1, 2};
     STATIC_REQUIRE(Vec3<>{xy, 3} == Vec3<>{1, 2, 3});
@@ -74,7 +74,7 @@ TEST_CASE("vector conversions change the type or truncate", "[math][vector]")
     STATIC_REQUIRE(Vec4<std::int32_t>{wide} == Vec4<std::int32_t>{1, 2, 3, 4});
     STATIC_REQUIRE(Vec3<>{wide} == Vec3<>{1.5F, 2.5F, 3.5F});
     STATIC_REQUIRE(Vec2<>{wide} == Vec2<>{1.5F, 2.5F});
-    STATIC_REQUIRE(Vec1<>{wide}.x == 1.5F);
+    STATIC_REQUIRE(Vec1<>{wide}.x() == 1.5F);
     STATIC_REQUIRE(Vec2<std::int64_t>{Vec3<std::int32_t>{7, 8, 9}} == Vec2<std::int64_t>{7, 8});
 
     // Conversions are explicit
@@ -86,21 +86,21 @@ TEST_CASE("vector conversions change the type or truncate", "[math][vector]")
 TEST_CASE("vector components are members and indices", "[math][vector]")
 {
     constexpr Vec4<std::int32_t> vector{1, 2, 3, 4};
-    STATIC_REQUIRE(vector.x == 1);
-    STATIC_REQUIRE(vector.y == 2);
-    STATIC_REQUIRE(vector.z == 3);
-    STATIC_REQUIRE(vector.w == 4);
+    STATIC_REQUIRE(vector.x() == 1);
+    STATIC_REQUIRE(vector.y() == 2);
+    STATIC_REQUIRE(vector.z() == 3);
+    STATIC_REQUIRE(vector.w() == 4);
     STATIC_REQUIRE(vector[0] == 1);
     STATIC_REQUIRE(vector[3] == 4);
 
     Vec3<> mutableVector{};
-    mutableVector[1] = 5;
-    mutableVector.z  = 6;
+    mutableVector[1]  = 5;
+    mutableVector.z() = 6;
     CHECK(mutableVector == Vec3<>{0, 5, 6});
 
     Vec1<> single{};
     single[0] = 2;
-    CHECK(single.x == 2);
+    CHECK(single.x() == 2);
 }
 
 TEST_CASE("vector arithmetic is component-wise", "[math][vector]")
@@ -261,7 +261,7 @@ TEST_CASE("vectors copy their components from spans", "[math][vector]")
     constexpr std::array<double, 4> values{1, 2, 3, 4};
     STATIC_REQUIRE(Vec3<>{raw} == Vec3<>{1, 2, 3});
     STATIC_REQUIRE(Vec4<double>{values} == Vec4<double>{1, 2, 3, 4});
-    STATIC_REQUIRE(Vec1<>{std::span<const float, 1>{raw, 1}}.x == 1);
+    STATIC_REQUIRE(Vec1<>{std::span<const float, 1>{raw, 1}}.x() == 1);
     STATIC_REQUIRE(Vec2<>{std::span{raw}.first<2>()} == Vec2<>{1, 2});
 
     // A buffer of floats, through a span of the vector's size
@@ -304,22 +304,22 @@ constexpr Vec3<std::int32_t> doubled(Vec3<std::int32_t> vector)
 }
 } // namespace
 
-TEST_CASE("vectors are random-access ranges of their components", "[math][vector]")
+TEST_CASE("vectors are contiguous ranges of their components", "[math][vector]")
 {
-    using Iterator      = aest::math::ComponentIterator<Vec3<float>>;
-    using ConstIterator = aest::math::ComponentIterator<const Vec3<float>>;
-    STATIC_REQUIRE(std::random_access_iterator<Iterator>);
-    STATIC_REQUIRE(std::random_access_iterator<ConstIterator>);
-    STATIC_REQUIRE(std::ranges::random_access_range<Vec3<float>>);
+    STATIC_REQUIRE(std::same_as<std::ranges::iterator_t<Vec3<float>>, float*>);
+    STATIC_REQUIRE(std::same_as<std::ranges::iterator_t<const Vec3<float>>, const float*>);
     STATIC_REQUIRE(std::ranges::sized_range<Vec4<float>>);
     STATIC_REQUIRE(std::ranges::random_access_range<const Vec1<float>>);
-    STATIC_REQUIRE_FALSE(std::ranges::contiguous_range<Vec3<float>>);
+    STATIC_REQUIRE(std::ranges::contiguous_range<Vec3<float>>);
     STATIC_REQUIRE(std::same_as<std::ranges::range_reference_t<Vec3<float>>, float&>);
     STATIC_REQUIRE(std::same_as<std::ranges::range_reference_t<const Vec3<float>>, const float&>);
-    STATIC_REQUIRE(std::convertible_to<Iterator, ConstIterator>);
-    STATIC_REQUIRE_FALSE(std::convertible_to<ConstIterator, Iterator>);
+    STATIC_REQUIRE([]
+    {
+        const Vec3<float> v{1, 2, 3};
+        return std::span<const float, 3>{v.data(), 3}[2];
+    }() == 3);
 
-    // The iterator adds nothing to the vector
+    // The storage adds nothing to the vector
     STATIC_REQUIRE(sizeof(Vec3<float>) == 3 * sizeof(float));
 
     STATIC_REQUIRE(sum(Vec4<std::int32_t>{1, 2, 3, 4}) == 10);

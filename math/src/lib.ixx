@@ -7,9 +7,10 @@
 export module aest.math;
 
 export import :vector_like;
+export import :storage;
+export import :componentwise;
 export import :component_iterator;
 export import :swizzle;
-export import :vector_members;
 export import :vector;
 export import :matrix;
 export import :matrix_functions;

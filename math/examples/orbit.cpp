@@ -40,6 +40,7 @@ int main()
         const Vec3f seen = math::point(target) | math::inverse(camera);
         std::printf("t %.2f  eye (%6.3f, %6.3f, %6.3f)  looking (%6.3f, %6.3f, %6.3f)  target in "
                     "view (%.1f, %.1f, %.1f)\n",
-                    t, eye.x, eye.y, eye.z, ahead.x, ahead.y, ahead.z, seen.x, seen.y, seen.z);
+                    t, eye.x(), eye.y(), eye.z(), ahead.x(), ahead.y(), ahead.z(), seen.x(),
+                    seen.y(), seen.z());
     }
 }

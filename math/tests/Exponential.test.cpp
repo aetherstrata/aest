@@ -42,8 +42,8 @@ TEST_CASE("exponential functions work component by component", "[math][exponenti
     CHECK(math::inverse_sqrt(Vec3f{4, 16, 0.25F}) == Vec3f{0.5F, 0.25F, 2});
     CHECK(math::exp(Vec2d{0, 0}) == Vec2d{1, 1});
     CHECK(math::log(Vec2d{1, 1}) == Vec2d{0, 0});
-    CHECK_THAT(math::exp(Vec2d{1, 0}).x, WithinRel(math::E<double>, 1e-15));
-    CHECK_THAT(math::log(Vec2d{math::E<double>, 1}).x, WithinRel(1.0, 1e-15));
+    CHECK_THAT(math::exp(Vec2d{1, 0}).x(), WithinRel(math::E<double>, 1e-15));
+    CHECK_THAT(math::log(Vec2d{math::E<double>, 1}).x(), WithinRel(1.0, 1e-15));
     STATIC_REQUIRE(std::is_same_v<decltype(math::sqrt(Vec2d{})), Vec2d>);
 
     // Views read as vectors

@@ -24,7 +24,7 @@ const std::vector<math::Quatf>& aest_rotations()
     {
         std::vector<math::Quatf> result;
         for (const math::Vec4f& v : samples<Aest>().vec4s)
-            result.push_back(math::normalize(math::Quatf{v.w, v.x, v.y, v.z}));
+            result.push_back(math::normalize(math::Quatf{v.w(), v.x(), v.y(), v.z()}));
         return result;
     }();
     return pool;

@@ -23,10 +23,10 @@ int main()
 
     // Column vectors: scale first, then translate
     constexpr Vec4f point = translate * scale * Vec4f{Vec3f{1}, 1};
-    std::printf("%g %g %g\n", point.x, point.y, point.z); // 7 10 15
+    std::printf("%g %g %g\n", point.x(), point.y(), point.z()); // 7 10 15
 
     // Undo the scaling: inverse(scale) * (scale * point) == point
     constexpr Mat3f scale3{scale};
     constexpr Vec3f back = aest::math::inverse(scale3) * (scale3 * Vec3f{1, 2, 3});
-    std::printf("%g %g %g\n", back.x, back.y, back.z); // 1 2 3
+    std::printf("%g %g %g\n", back.x(), back.y(), back.z()); // 1 2 3
 }

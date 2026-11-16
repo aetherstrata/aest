@@ -31,8 +31,8 @@ concept HasSec = requires(const G& x) { math::sec(x); };
  */
 void check_near(const Vec2d& value, const Vec2d& expected)
 {
-    CHECK_THAT(value.x, WithinAbs(expected.x, 1e-12));
-    CHECK_THAT(value.y, WithinAbs(expected.y, 1e-12));
+    CHECK_THAT(value.x(), WithinAbs(expected.x(), 1e-12));
+    CHECK_THAT(value.y(), WithinAbs(expected.y(), 1e-12));
 }
 } // namespace
 

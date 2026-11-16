@@ -3,6 +3,7 @@ aest_add_library(math
         src/Bitfield.cppm
         src/ClipSpace.cppm
         src/Common.cppm
+        src/Componentwise.cppm
         src/ComponentIterator.cppm
         src/Constants.cppm
         src/Decompose.cppm
@@ -23,11 +24,11 @@ aest_add_library(math
         src/Relational.cppm
         src/Rotation.cppm
         src/Round.cppm
+        src/Storage.cppm
         src/Swizzle.cppm
         src/Transform.cppm
         src/Trigonometric.cppm
         src/Vector.cppm
-        src/VectorMembers.cppm
         src/VectorLike.cppm
 )
 

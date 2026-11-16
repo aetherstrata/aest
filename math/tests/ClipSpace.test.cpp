@@ -33,7 +33,7 @@ namespace
 double depth_at(const Mat4d& projection, const double z)
 {
     const Vec4d clip = projection * Vec4d{0, 0, z, 1};
-    return clip.z / clip.w;
+    return clip.z() / clip.w();
 }
 
 constexpr double NEAR_PLANE = 0.5; ///< The near plane of the test projections.
@@ -71,7 +71,7 @@ TEST_CASE("perspective maps the planes to the chosen depth range", "[math][clip_
     // The top edge of the field of view lands on y = 1
     const Mat4d projection = math::perspective(fov, 1.5, NEAR_PLANE, FAR_PLANE);
     const Vec4d top        = projection * Vec4d{0, std::tan(fov / 2) * 10, -10, 1};
-    CHECK_THAT(top.y / top.w, WithinAbs(1, 1e-12));
+    CHECK_THAT(top.y() / top.w(), WithinAbs(1, 1e-12));
     CHECK_THAT(math::perspective_fov(fov, 300.0, 200.0, NEAR_PLANE, FAR_PLANE)(0, 0),
                WithinAbs(projection(0, 0), 1e-12));
 }

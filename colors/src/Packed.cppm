@@ -112,7 +112,7 @@ template <PackableRGB Color>
 constexpr std::array<std::uint8_t, 4> pack_rgba8(const Color& color)
 {
     const math::Vec4<std::uint8_t> bytes = math::pack_unorm<std::uint8_t>(channels(color));
-    return {bytes.x, bytes.y, bytes.z, bytes.w};
+    return {bytes.x(), bytes.y(), bytes.z(), bytes.w()};
 }
 
 /**
@@ -126,7 +126,7 @@ constexpr Color unpack_rgba8(const std::array<std::uint8_t, 4>& bytes)
 {
     const math::Vec4f values =
         math::unpack_unorm(math::Vec4<std::uint8_t>{bytes[0], bytes[1], bytes[2], bytes[3]});
-    return Color{values.x, values.y, values.z, values.w};
+    return Color{values.x(), values.y(), values.z(), values.w()};
 }
 
 /**
@@ -157,7 +157,7 @@ template <PackableRGB Color>
 constexpr Color unpack_rgb10a2(const std::uint32_t bits)
 {
     const math::Vec4f values = math::unpack_unorm3x10_1x2(bits);
-    return Color{values.x, values.y, values.z, values.w};
+    return Color{values.x(), values.y(), values.z(), values.w()};
 }
 
 /**
@@ -177,7 +177,7 @@ constexpr std::array<std::uint16_t, 4> pack_rgba16f(const Color& color)
 {
     const math::Vec4<std::uint16_t> halves =
         math::pack_half(math::clamp(channels(color), 0.f, HALF_MAX));
-    return {halves.x, halves.y, halves.z, halves.w};
+    return {halves.x(), halves.y(), halves.z(), halves.w()};
 }
 
 /**
@@ -192,7 +192,7 @@ constexpr Color unpack_rgba16f(const std::array<std::uint16_t, 4>& halves)
 {
     const math::Vec4f values =
         math::unpack_half(math::Vec4<std::uint16_t>{halves[0], halves[1], halves[2], halves[3]});
-    return Color{values.x, values.y, values.z, values.w};
+    return Color{values.x(), values.y(), values.z(), values.w()};
 }
 
 /**
@@ -229,7 +229,7 @@ template <PackableLinearRGB Color>
 constexpr Color unpack_r11g11b10f(const std::uint32_t bits)
 {
     const math::Vec3f values = math::unpack_f2x11_1x10(bits);
-    return Color{values.x, values.y, values.z, 1.0f};
+    return Color{values.x(), values.y(), values.z(), 1.0f};
 }
 
 /**
@@ -264,7 +264,7 @@ template <PackableLinearRGB Color>
 constexpr Color unpack_rgb9e5(const std::uint32_t bits)
 {
     const math::Vec3f values = math::unpack_f3x9_e1x5(bits);
-    return Color{values.x, values.y, values.z, 1.0f};
+    return Color{values.x(), values.y(), values.z(), 1.0f};
 }
 
 /**
@@ -295,14 +295,14 @@ constexpr std::array<std::uint8_t, 4> pack_rgbm(const Color& color, const float 
 
     // The multiplier, at least one level so that black divides, rounded up
     // to a whole level of the byte
-    const float largest            = std::max({scaled.x, scaled.y, scaled.z, 1.f / 255});
+    const float largest            = std::max({scaled.x(), scaled.y(), scaled.z(), 1.f / 255});
     const float levels             = std::min(largest, 1.f) * 255;
     const auto whole               = static_cast<std::uint32_t>(levels);
     const std::uint32_t multiplier = static_cast<float>(whole) < levels ? whole + 1 : whole;
 
     const math::Vec3<std::uint8_t> bytes =
         math::pack_unorm<std::uint8_t>(scaled * (255.f / static_cast<float>(multiplier)));
-    return {bytes.x, bytes.y, bytes.z, static_cast<std::uint8_t>(multiplier)};
+    return {bytes.x(), bytes.y(), bytes.z(), static_cast<std::uint8_t>(multiplier)};
 }
 
 /**
@@ -319,7 +319,7 @@ constexpr Color unpack_rgbm(const std::array<std::uint8_t, 4>& bytes, const floa
 {
     const math::Vec4f values =
         math::unpack_unorm(math::Vec4<std::uint8_t>{bytes[0], bytes[1], bytes[2], bytes[3]});
-    const float scale = values.w * range;
-    return Color{values.x * scale, values.y * scale, values.z * scale, 1.0f};
+    const float scale = values.w() * range;
+    return Color{values.x() * scale, values.y() * scale, values.z() * scale, 1.0f};
 }
 } // namespace aest::colors

@@ -71,7 +71,7 @@ TEST_CASE("quaternions are four tightly packed coefficients", "[math][quaternion
     STATIC_REQUIRE(Quatf{} == Quatf{0, 0, 0, 0});
     STATIC_REQUIRE(Quatf::identity() == Quatf{1, 0, 0, 0});
     constexpr Quatf q{4, 1, 2, 3};
-    STATIC_REQUIRE(q.w == 4 && q.x == 1 && q.y == 2 && q.z == 3);
+    STATIC_REQUIRE(q.w() == 4 && q.x() == 1 && q.y() == 2 && q.z() == 3);
     STATIC_REQUIRE(Quatf{4, Vec3f{1, 2, 3}} == q);
     STATIC_REQUIRE(Quatd{q} == Quatd{4, 1, 2, 3});
 }
@@ -108,10 +108,10 @@ TEST_CASE("conjugate, inverse and length", "[math][quaternion]")
     STATIC_REQUIRE(math::inverse(I) == -I);
 
     const Quatf product = q * math::inverse(q);
-    CHECK_THAT(product.w, WithinAbs(1, 1e-6));
-    CHECK_THAT(product.x, WithinAbs(0, 1e-6));
-    CHECK_THAT(product.y, WithinAbs(0, 1e-6));
-    CHECK_THAT(product.z, WithinAbs(0, 1e-6));
+    CHECK_THAT(product.w(), WithinAbs(1, 1e-6));
+    CHECK_THAT(product.x(), WithinAbs(0, 1e-6));
+    CHECK_THAT(product.y(), WithinAbs(0, 1e-6));
+    CHECK_THAT(product.z(), WithinAbs(0, 1e-6));
     CHECK_THAT(math::length(math::normalize(q)), WithinAbs(1, 1e-6));
     CHECK(math::normalize(Quatf{}) == Quatf::identity());
     CHECK(q.normalize() == math::normalize(q));
@@ -162,7 +162,7 @@ TEST_CASE("quaternions convert to and from matrices and Euler angles", "[math][q
     using math::letters::Y;
     using math::letters::Z;
     const Vec3f angles{0.3F, -0.4F, 1.2F};
-    const Quatf fromEuler = Quatf::from_euler<X, Y, Z>(angles.x, angles.y, angles.z);
+    const Quatf fromEuler = Quatf::from_euler<X, Y, Z>(angles.x(), angles.y(), angles.z());
     check_near(math::euler_angles<X, Y, Z>(fromEuler), angles);
     CHECK_THAT(math::pitch(fromEuler), WithinAbs(0.3, 1e-5));
     CHECK_THAT(math::yaw(fromEuler), WithinAbs(-0.4, 1e-5));
@@ -238,8 +238,8 @@ TEST_CASE("quaternions copy their components from spans, w last", "[math][quater
     constexpr std::array<float, 4> stored{0.5F, -0.5F, 0.5F, 0.5F};
     constexpr Quatf q{stored};
     STATIC_REQUIRE(q == Quatf{0.5F, 0.5F, -0.5F, 0.5F});
-    STATIC_REQUIRE(q.w == 0.5F);
-    STATIC_REQUIRE(q.y == -0.5F);
+    STATIC_REQUIRE(q.w() == 0.5F);
+    STATIC_REQUIRE(q.y() == -0.5F);
     CHECK(std::bit_cast<std::array<float, 4>>(q) == stored);
 
     STATIC_REQUIRE(!std::is_constructible_v<Quatf, std::array<float, 3>>);

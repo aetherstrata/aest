@@ -68,25 +68,25 @@ void check_order()
     // The middle angle in the range euler_angles() returns
     constexpr bool PROPER = A == C;
     const Vec3d angles{0.3, PROPER ? 1.9 : -0.7, -2.6};
-    const auto euler = math::rotate<A, B, C>(angles.x, angles.y, angles.z);
-    const auto chain = math::rotate(angles.x, unit(A)) | math::rotate(angles.y, unit(B))
-                     | math::rotate(angles.z, unit(C));
+    const auto euler = math::rotate<A, B, C>(angles.x(), angles.y(), angles.z());
+    const auto chain = math::rotate(angles.x(), unit(A)) | math::rotate(angles.y(), unit(B))
+                     | math::rotate(angles.z(), unit(C));
     check_near(Mat3d{euler.matrix()}, Mat3d{chain.matrix()});
     check_near(math::euler_angles<A, B, C>(euler.basis), angles);
     check_near(math::euler_angles<A, B, C>(euler.matrix()), angles);
 
     // Any angles give some that make the same matrix
     const Vec3d wide{2.8, -2.9, 1.7};
-    const Mat3d basis = math::rotate<A, B, C>(wide.x, wide.y, wide.z).basis;
+    const Mat3d basis = math::rotate<A, B, C>(wide.x(), wide.y(), wide.z()).basis;
     const Vec3d found = math::euler_angles<A, B, C>(basis);
-    check_near(math::rotate<A, B, C>(found.x, found.y, found.z).basis, basis);
+    check_near(math::rotate<A, B, C>(found.x(), found.y(), found.z()).basis, basis);
     if constexpr (PROPER)
-        CHECK((found.y >= 0 && found.y <= math::PI<double>));
+        CHECK((found.y() >= 0 && found.y() <= math::PI<double>));
     else
-        CHECK(std::abs(found.y) <= math::HALF_PI<double>);
+        CHECK(std::abs(found.y()) <= math::HALF_PI<double>);
 
     // The quaternion of the same order
-    const math::Quatd q = math::Quatd::from_euler<A, B, C>(angles.x, angles.y, angles.z);
+    const math::Quatd q = math::Quatd::from_euler<A, B, C>(angles.x(), angles.y(), angles.z());
     check_near(q.basis(), euler.basis);
     check_near(math::euler_angles<A, B, C>(q), angles);
 }
@@ -141,11 +141,11 @@ TEST_CASE("euler_angles handles gimbal lock", "[math][euler_angles]")
     // and last angles is fixed, and the angles found still give the matrix
     const Mat3d locked = math::rotate<X, Y, Z>(0.4, math::HALF_PI<double>, 0.3).basis;
     const Vec3d found  = math::euler_angles<X, Y, Z>(locked);
-    CHECK_THAT(found.y, WithinAbs(math::HALF_PI<double>, 1e-7));
-    check_near(math::rotate<X, Y, Z>(found.x, found.y, found.z).basis, locked);
+    CHECK_THAT(found.y(), WithinAbs(math::HALF_PI<double>, 1e-7));
+    check_near(math::rotate<X, Y, Z>(found.x(), found.y(), found.z()).basis, locked);
 
     const Mat3d flat = math::rotate<Z, X, Z>(0.4, 0.0, 0.3).basis;
     const Vec3d none = math::euler_angles<Z, X, Z>(flat);
-    CHECK_THAT(none.y, WithinAbs(0, 1e-7));
-    check_near(math::rotate<Z, X, Z>(none.x, none.y, none.z).basis, flat);
+    CHECK_THAT(none.y(), WithinAbs(0, 1e-7));
+    check_near(math::rotate<Z, X, Z>(none.x(), none.y(), none.z()).basis, flat);
 }

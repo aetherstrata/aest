@@ -105,7 +105,7 @@ const std::vector<math::Mat4f>& aest_rotation_matrices()
     {
         std::vector<math::Mat4f> result;
         for (const math::Vec3f& v : samples<Aest>().vec3s)
-            result.push_back(math::rotate<Y, X, Z>(v.x, v.y, v.z).matrix());
+            result.push_back(math::rotate<Y, X, Z>(v.x(), v.y(), v.z()).matrix());
         return result;
     }();
     return pool;
@@ -170,7 +170,7 @@ void euler_rotate_aest(benchmark::State& state)
 {
     measure(state, [](const math::Vec3f& v)
     {
-        return math::rotate<Y, X, Z>(v.x, v.y, v.z).matrix();
+        return math::rotate<Y, X, Z>(v.x(), v.y(), v.z()).matrix();
     }, samples<Aest>().vec3s);
 }
 
@@ -211,7 +211,7 @@ void ray_triangle_aest(benchmark::State& state)
     measure(state, [](const math::Vec3f& direction, const math::Vec3f& a, const math::Vec3f& b)
     {
         const auto hit = math::intersect(math::Rayf{math::Vec3f{}, direction},
-                                         math::Trianglef{a, b, math::Vec3f{a.z, b.x, a.y}});
+                                         math::Trianglef{a, b, math::Vec3f{a.z(), b.x(), a.y()}});
         return hit ? hit->distance : -1.F;
     }, aest_directions(), s.vec3s, s.otherVec3s);
 }

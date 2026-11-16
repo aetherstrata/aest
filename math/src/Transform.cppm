@@ -94,7 +94,7 @@ concept DepthTag =
  * A plain vector does not say whether a transform should move it, so the
  * pipeline takes points, directions and normals marked as such, and keeps
  * the mark through a chain: `point(p) | model | view` is a point. Each kind
- * is an aest::math::Vector, with its members, `x`, `y`, `z`, swizzles and
+ * is an aest::math::Vector, with its members, `x()`, `y()`, `z()`, swizzles and
  * iteration, and works wherever a vector does; arithmetic on it gives a
  * plain vector.
  *
@@ -799,12 +799,12 @@ inline Rotation<ValueTypeOf<V>, 3> rotate(const ValueTypeOf<V> angle, const V& a
     const Vec3<T> temp = (T{1} - cosine) * unit;
 
     // Columns of the rotation matrix, by Rodrigues' formula
-    return {Mat3<T>{Vec3<T>{cosine + temp.x * unit.x, temp.x * unit.y + sine * unit.z,
-                            temp.x * unit.z - sine * unit.y},
-                    Vec3<T>{temp.y * unit.x - sine * unit.z, cosine + temp.y * unit.y,
-                            temp.y * unit.z + sine * unit.x},
-                    Vec3<T>{temp.z * unit.x + sine * unit.y, temp.z * unit.y - sine * unit.x,
-                            cosine + temp.z * unit.z}}};
+    return {Mat3<T>{Vec3<T>{cosine + temp.x() * unit.x(), temp.x() * unit.y() + sine * unit.z(),
+                            temp.x() * unit.z() - sine * unit.y()},
+                    Vec3<T>{temp.y() * unit.x() - sine * unit.z(), cosine + temp.y() * unit.y(),
+                            temp.y() * unit.z() + sine * unit.x()},
+                    Vec3<T>{temp.z() * unit.x() + sine * unit.y(),
+                            temp.z() * unit.y() - sine * unit.x(), cosine + temp.z() * unit.z()}}};
 }
 
 /**
@@ -1122,9 +1122,10 @@ inline Mat4<ValueTypeOf<E>> look_at(const E& eye, const C& center, const U& up)
     const Vec3<T> upward  = right ? cross(side, forward) : cross(forward, side);
     const Vec3<T> back    = right ? -forward : forward;
 
-    return Mat4<T>::from_rows({side.x, side.y, side.z, -dot(side, eye)},
-                              {upward.x, upward.y, upward.z, -dot(upward, eye)},
-                              {back.x, back.y, back.z, -dot(back, eye)}, {T{0}, T{0}, T{0}, T{1}});
+    return Mat4<T>::from_rows({side.x(), side.y(), side.z(), -dot(side, eye)},
+                              {upward.x(), upward.y(), upward.z(), -dot(upward, eye)},
+                              {back.x(), back.y(), back.z(), -dot(back, eye)},
+                              {T{0}, T{0}, T{0}, T{1}});
 }
 
 /// @}

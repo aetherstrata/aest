@@ -97,7 +97,7 @@ TEST_CASE("linear_rand draws uniformly between the bounds", "[math][random]")
     const auto extremes =
         math::linear_rand(Vec2<std::int64_t>{std::numeric_limits<std::int64_t>::min()},
                           Vec2<std::int64_t>{std::numeric_limits<std::int64_t>::max()}, generator);
-    CHECK(extremes.x != extremes.y);
+    CHECK(extremes.x() != extremes.y());
 }
 
 TEST_CASE("one seed gives the same values on every standard library", "[math][random]")
@@ -140,7 +140,7 @@ TEST_CASE("gauss_rand has the mean and deviation it is given", "[math][random]")
     CHECK_THAT(std::sqrt(squares / COUNT - mean * mean), WithinAbs(3, 0.05));
 
     const Vec2f pair = math::gauss_rand(Vec2f{0, 100}, Vec2f{1, 0}, generator);
-    CHECK(pair.y == 100);
+    CHECK(pair.y() == 100);
 }
 
 TEST_CASE("the geometric draws land where they belong", "[math][random]")

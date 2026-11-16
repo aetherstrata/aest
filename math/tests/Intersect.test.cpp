@@ -112,8 +112,8 @@ TEST_CASE("rays and lines meet triangles from either side", "[math][intersect]")
     const Rayf ray{{0.2F, 0.7F, 4}, {0.05F, -0.1F, -1}};
     const auto slanted = math::intersect(ray, TRIANGLE);
     REQUIRE(slanted);
-    const float u = slanted->barycentric.x;
-    const float v = slanted->barycentric.y;
+    const float u = slanted->barycentric.x();
+    const float v = slanted->barycentric.y();
     check_near(ray.at(slanted->distance),
                TRIANGLE.a * (1 - u - v) + TRIANGLE.b * u + TRIANGLE.c * v);
 }

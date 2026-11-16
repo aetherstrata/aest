@@ -581,19 +581,19 @@ TEST_CASE("transform chains match GLM", "[math][glm]")
         // The pipe applies T, then R, then S: the matrix S R T, which GLM nests
         // with the step applied first innermost
         const auto chain =
-            math::translate(va3) | math::rotate(vb.x, math::Vec3f{vb}) | math::scale(vc3);
+            math::translate(va3) | math::rotate(vb.x(), math::Vec3f{vb}) | math::scale(vc3);
         const glm::mat4 reference =
             glm::translate(glm::rotate(glm::scale(glm::mat4{1}, c3), b.x, glm::vec3{b}), a3);
         check_near(chain.matrix(), reference, 1e-5F);
 
-        const auto chain2d = math::translate(va2) | math::rotate(vb.y) | math::scale(vc2);
+        const auto chain2d = math::translate(va2) | math::rotate(vb.y()) | math::scale(vc2);
         const glm::mat3 reference2d =
             glm::translate(glm::rotate(glm::scale(glm::mat3{1}, c2), b.y), a2);
         check_near(chain2d.matrix(), reference2d, 1e-5F);
 
         // GLM's shear keeps its point only when the coordinates are equal
-        const auto sheared = math::shear(math::Vec3f{vb.w}, math::Vec2f{va.x, va.y},
-                                         math::Vec2f{va.z, vb.x}, math::Vec2f{vb.y, vb.z});
+        const auto sheared = math::shear(math::Vec3f{vb.w()}, math::Vec2f{va.x(), va.y()},
+                                         math::Vec2f{va.z(), vb.x()}, math::Vec2f{vb.y(), vb.z()});
         const glm::mat4 shearReference =
             glm::shear(glm::mat4{1}, glm::vec3{b.w}, glm::vec2{a.x, a.y}, glm::vec2{a.z, b.x},
                        glm::vec2{b.y, b.z});
@@ -744,7 +744,7 @@ math::Quatf draw_rotation(std::mt19937& generator, glm::quat& reference)
  */
 void check_near(const math::Quatf& value, const glm::quat& reference, const float tolerance)
 {
-    check_near(math::Vec4f{value.x, value.y, value.z, value.w},
+    check_near(math::Vec4f{value.x(), value.y(), value.z(), value.w()},
                glm::vec4{reference.x, reference.y, reference.z, reference.w}, tolerance);
 }
 } // namespace
@@ -781,22 +781,22 @@ TEST_CASE("quaternions match GLM", "[math][glm]")
         CHECK_THAT(math::angle(a), WithinRel(glm::angle(ga), 1e-4F) || WithinAbs(0, 1e-4F));
         check_near(math::Vec4f{math::axis(a), 0}, glm::vec4{glm::axis(ga), 0}, 1e-4F);
 
-        const float t = (vv.w + 3) / 6;
+        const float t = (vv.w() + 3) / 6;
         check_near(math::slerp(a, b, t), glm::slerp(ga, gb, t), 1e-4F);
         check_near(math::slerp(a, b, t, 2), glm::slerp(ga, gb, t, 2), 1e-4F);
 
         // GLM's angleAxis wants a unit axis; aest normalizes it
         const glm::vec3 unitAxis = glm::normalize(g3);
-        check_near(math::angle_axis(vv.w, v3), glm::angleAxis(v.w, unitAxis), 1e-5F);
+        check_near(math::angle_axis(vv.w(), v3), glm::angleAxis(v.w, unitAxis), 1e-5F);
 
-        const math::Vec3f euler{vv.x * 0.4F, vv.y * 0.4F, vv.z * 0.4F};
+        const math::Vec3f euler{vv.x() * 0.4F, vv.y() * 0.4F, vv.z() * 0.4F};
         const glm::vec3 glmEuler{v.x * 0.4F, v.y * 0.4F, v.z * 0.4F};
         // GLM's quat(vec3) and eulerAngles turn about x, then y, then z
         using math::letters::X;
         using math::letters::Y;
         using math::letters::Z;
-        check_near(math::Quatf::from_euler<X, Y, Z>(euler.x, euler.y, euler.z), glm::quat{glmEuler},
-                   1e-5F);
+        check_near(math::Quatf::from_euler<X, Y, Z>(euler.x(), euler.y(), euler.z()),
+                   glm::quat{glmEuler}, 1e-5F);
         check_near(math::Vec4f{math::euler_angles<X, Y, Z>(a), 0},
                    glm::vec4{glm::eulerAngles(ga), 0}, 1e-4F);
 
@@ -1086,10 +1086,10 @@ TEST_CASE("packing matches GLM", "[math][glm]")
         const glm::vec2 n2{n.x, n.y};
         const glm::vec3 u3{u};
         const glm::vec3 p3{p};
-        const math::Vec2f vu2{vu.x, vu.y};
-        const math::Vec2f vn2{vn.x, vn.y};
-        const math::Vec3f vu3{vu.x, vu.y, vu.z};
-        const math::Vec3f vp3{vp.x, vp.y, vp.z};
+        const math::Vec2f vu2{vu.x(), vu.y()};
+        const math::Vec2f vn2{vn.x(), vn.y()};
+        const math::Vec3f vu3{vu.x(), vu.y(), vu.z()};
+        const math::Vec3f vp3{vp.x(), vp.y(), vp.z()};
 
         check_same(math::pack_unorm<std::uint8_t>(vu), glm::packUnorm<std::uint8_t>(u));
         check_same(math::pack_unorm<std::uint16_t>(vu), glm::packUnorm<std::uint16_t>(u));
@@ -1118,15 +1118,15 @@ TEST_CASE("packing matches GLM", "[math][glm]")
         CHECK(math::pack_snorm4x8(vn) == glm::packSnorm4x8(n));
         CHECK(math::pack_unorm2x16(vu2) == glm::packUnorm2x16(u2));
         CHECK(math::pack_snorm2x16(vn2) == glm::packSnorm2x16(n2));
-        CHECK(math::unpack_half2x16(math::pack_half2x16(math::Vec2f{vh.x, vh.y}))
-              == math::unpack_half(math::pack_half(math::Vec2f{vh.x, vh.y})));
+        CHECK(math::unpack_half2x16(math::pack_half2x16(math::Vec2f{vh.x(), vh.y()}))
+              == math::unpack_half(math::pack_half(math::Vec2f{vh.x(), vh.y()})));
         const std::uint32_t word = glm::packUnorm4x8(u);
         check_near(math::unpack_unorm4x8(word), glm::unpackUnorm4x8(word), 1e-6F);
         check_near(math::unpack_snorm4x8(word), glm::unpackSnorm4x8(word), 1e-6F);
         const math::Vec2f half2        = math::unpack_half2x16(word);
         const glm::vec2 referenceHalf2 = glm::unpackHalf2x16(word);
-        check_same_or_nan(half2.x, referenceHalf2.x);
-        check_same_or_nan(half2.y, referenceHalf2.y);
+        check_same_or_nan(half2.x(), referenceHalf2.x);
+        check_same_or_nan(half2.y(), referenceHalf2.y);
 
         CHECK(math::pack_unorm2x4(vu2) == glm::packUnorm2x4(u2));
         CHECK(math::pack_unorm4x4(vu) == glm::packUnorm4x4(u));
@@ -1177,10 +1177,10 @@ TEST_CASE("noise matches GLM", "[math][glm]")
         const glm::vec3 p3{p};
         const glm::vec2 period2{period};
         const glm::vec3 period3{period};
-        const math::Vec2f vp2{vp.x, vp.y};
-        const math::Vec3f vp3{vp.x, vp.y, vp.z};
-        const math::Vec2f vperiod2{vperiod.x, vperiod.y};
-        const math::Vec3f vperiod3{vperiod.x, vperiod.y, vperiod.z};
+        const math::Vec2f vp2{vp.x(), vp.y()};
+        const math::Vec3f vp3{vp.x(), vp.y(), vp.z()};
+        const math::Vec2f vperiod2{vperiod.x(), vperiod.y()};
+        const math::Vec3f vperiod3{vperiod.x(), vperiod.y(), vperiod.z()};
 
         CHECK(math::perlin(vp2) == glm::perlin(p2));
         CHECK(math::perlin(vp3) == glm::perlin(p3));

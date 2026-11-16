@@ -8,8 +8,9 @@
 export module aest.math:vector;
 
 import std;
+export import :componentwise;
+export import :storage;
 import :swizzle;
-import :vector_members;
 import :vector_like;
 
 export namespace aest::math
@@ -31,94 +32,30 @@ template <typename T>
 concept Integer = std::integral<T> && !std::same_as<T, bool>;
 
 /**
- * @brief A vector of @p Size components, GLSL style. Defined for sizes 1 to
- *        4, whose components are the members `x`, `y`, `z` and `w`, with
- *        GLSL swizzles through aest::math::SwizzleBase::swizzle() and the
- *        chaining members of aest::math::VectorMembers.
+ * @brief A vector of @p Size components, GLSL style, 1 to 4 of them, read
+ *        and written through `x()` to `w()` as the size allows, or `v[i]`.
+ *
+ * It is a contiguous range of its components. The constructors follow
+ * GLSL: one scalar for every component, all of them, or smaller vectors and
+ * scalars that add up to the size.
+ *
  * @tparam T The element type: arithmetic, or `bool` for the results of
  *           comparisons
  * @tparam Size The number of components, 1 to 4
  */
 template <typename T, std::size_t Size>
-struct Vector;
-
-/**
- * @brief A vector of 1 component.
- * @tparam T The element type
- */
-template <typename T>
-struct Vector<T, 1> : VectorMembers<Vector<T, 1>>
+struct Vector : Storage<T, Size>
 {
-    T x{}; ///< The first component.
-
-    /** @brief Builds the zero vector. */
-    constexpr Vector() = default;
-
-    /**
-     * @brief Copies the components from memory, such as an array or a
-     *        buffer, `x`.
-     * @param[in] values The 1 component, as stored
-     */
-    explicit constexpr Vector(const std::span<const T, 1> values)
-        : x(values[0])
-    {}
-
-    /**
-     * @brief Builds a vector from its component.
-     * @param[in] valueX The x component
-     */
-    explicit constexpr Vector(const T valueX)
-        : x(valueX)
-    {}
-
-    /**
-     * @brief Converts a vector of another element type or size, keeping its
-     *        first component.
-     * @tparam U The element type of @p other
-     * @tparam OtherSize The size of @p other
-     * @param[in] other The vector to convert
-     */
-    template <typename U, std::size_t OtherSize>
-    explicit constexpr Vector(const Vector<U, OtherSize>& other)
-        : x(static_cast<T>(other.x))
-    {}
-
-    /**
-     * @brief Accesses a component by index.
-     * @param[in] index The index of the component, 0
-     * @return The component.
-     */
-    constexpr T& operator[]([[maybe_unused]] const std::size_t index) { return x; }
-
-    /**
-     * @brief Reads a component by index.
-     * @param[in] index The index of the component, 0
-     * @return The component.
-     */
-    constexpr const T& operator[]([[maybe_unused]] const std::size_t index) const { return x; }
-};
-
-/**
- * @brief A vector of 2 components.
- * @tparam T The element type
- */
-template <typename T>
-struct Vector<T, 2> : VectorMembers<Vector<T, 2>>
-{
-    T x{}; ///< The first component.
-    T y{}; ///< The second component.
-
     /** @brief Builds the zero vector. */
     constexpr Vector() = default;
 
     /**
      * @brief Copies the components from memory, such as an array or a
      *        buffer, `x` first.
-     * @param[in] values The 2 components, as stored
+     * @param[in] values The components, as stored
      */
-    explicit constexpr Vector(const std::span<const T, 2> values)
-        : x(values[0])
-        , y(values[1])
+    explicit constexpr Vector(const std::span<const T, Size> values)
+        : Vector(values, std::make_index_sequence<Size>{})
     {}
 
     /**
@@ -126,400 +63,244 @@ struct Vector<T, 2> : VectorMembers<Vector<T, 2>>
      * @param[in] scalar The value of each component
      */
     explicit constexpr Vector(const T scalar)
-        : x(scalar)
-        , y(scalar)
+        : Vector(scalar, std::make_index_sequence<Size>{})
     {}
 
     /**
-     * @brief Builds a vector from its components.
+     * @brief Builds a 2-component vector from its components.
      * @param[in] valueX The x component
      * @param[in] valueY The y component
      */
     constexpr Vector(const T valueX, const T valueY)
-        : x(valueX)
-        , y(valueY)
+        requires(Size == 2)
+        : Storage<T, Size>(valueX, valueY)
     {}
 
     /**
-     * @brief Converts a vector of another element type, or truncates a
-     *        larger one.
-     * @tparam U The element type of @p other
-     * @tparam OtherSize The size of @p other, at least 2
-     * @param[in] other The vector to convert
-     */
-    template <typename U, std::size_t OtherSize>
-        requires(OtherSize >= 2)
-    explicit constexpr Vector(const Vector<U, OtherSize>& other)
-        : x(static_cast<T>(other.x))
-        , y(static_cast<T>(other.y))
-    {}
-
-    /**
-     * @brief Accesses a component by index.
-     * @param[in] index The index of the component, 0 or 1
-     * @return The component.
-     */
-    constexpr T& operator[](const std::size_t index) { return this->*COMPONENTS[index]; }
-
-    /**
-     * @brief Reads a component by index.
-     * @param[in] index The index of the component, 0 or 1
-     * @return The component.
-     */
-    constexpr const T& operator[](const std::size_t index) const
-    {
-        return this->*COMPONENTS[index];
-    }
-
-private:
-    /** @brief The components in index order, for operator[](). */
-    static constexpr T Vector::* COMPONENTS[] = {&Vector::x, &Vector::y};
-};
-
-/**
- * @brief A vector of 3 components.
- * @tparam T The element type
- */
-template <typename T>
-struct Vector<T, 3> : VectorMembers<Vector<T, 3>>
-{
-    T x{}; ///< The first component.
-    T y{}; ///< The second component.
-    T z{}; ///< The third component.
-
-    /** @brief Builds the zero vector. */
-    constexpr Vector() = default;
-
-    /**
-     * @brief Copies the components from memory, such as an array or a
-     *        buffer, `x` first.
-     * @param[in] values The 3 components, as stored
-     */
-    explicit constexpr Vector(const std::span<const T, 3> values)
-        : x(values[0])
-        , y(values[1])
-        , z(values[2])
-    {}
-
-    /**
-     * @brief Builds a vector with every component set to @p scalar.
-     * @param[in] scalar The value of each component
-     */
-    explicit constexpr Vector(const T scalar)
-        : x(scalar)
-        , y(scalar)
-        , z(scalar)
-    {}
-
-    /**
-     * @brief Builds a vector from its components.
+     * @brief Builds a 3-component vector from its components.
      * @param[in] valueX The x component
      * @param[in] valueY The y component
      * @param[in] valueZ The z component
      */
     constexpr Vector(const T valueX, const T valueY, const T valueZ)
-        : x(valueX)
-        , y(valueY)
-        , z(valueZ)
+        requires(Size == 3)
+        : Storage<T, Size>(valueX, valueY, valueZ)
     {}
 
     /**
-     * @brief Builds a vector from a 2-component vector and a last component.
+     * @brief Builds a 3-component vector from `xy` and `z`.
      * @param[in] xy The x and y components
      * @param[in] valueZ The z component
      */
     constexpr Vector(const Vector<T, 2>& xy, const T valueZ)
-        : x(xy.x)
-        , y(xy.y)
-        , z(valueZ)
+        requires(Size == 3)
+        : Storage<T, Size>(xy[0], xy[1], valueZ)
     {}
 
     /**
-     * @brief Builds a vector from a first component and a 2-component vector.
+     * @brief Builds a 3-component vector from `x` and `yz`.
      * @param[in] valueX The x component
      * @param[in] yz The y and z components
      */
     constexpr Vector(const T valueX, const Vector<T, 2>& yz)
-        : x(valueX)
-        , y(yz.x)
-        , z(yz.y)
+        requires(Size == 3)
+        : Storage<T, Size>(valueX, yz[0], yz[1])
     {}
 
     /**
-     * @brief Converts a vector of another element type, or truncates a
-     *        larger one.
-     * @tparam U The element type of @p other
-     * @tparam OtherSize The size of @p other, at least 3
-     * @param[in] other The vector to convert
-     */
-    template <typename U, std::size_t OtherSize>
-        requires(OtherSize >= 3)
-    explicit constexpr Vector(const Vector<U, OtherSize>& other)
-        : x(static_cast<T>(other.x))
-        , y(static_cast<T>(other.y))
-        , z(static_cast<T>(other.z))
-    {}
-
-    /**
-     * @brief Accesses a component by index.
-     * @param[in] index The index of the component, 0 to 2
-     * @return The component.
-     */
-    constexpr T& operator[](const std::size_t index) { return this->*COMPONENTS[index]; }
-
-    /**
-     * @brief Reads a component by index.
-     * @param[in] index The index of the component, 0 to 2
-     * @return The component.
-     */
-    constexpr const T& operator[](const std::size_t index) const
-    {
-        return this->*COMPONENTS[index];
-    }
-
-private:
-    /**
-     * @brief The components in index order, for operator[]().
-     *
-     * A table rather than a `switch`: GCC 16.2 at `-O3` vectorizes loops
-     * over a `switch` on the index wrongly, such as `m * v`.
-     */
-    static constexpr T Vector::* COMPONENTS[] = {&Vector::x, &Vector::y, &Vector::z};
-};
-
-/**
- * @brief A vector of 4 components.
- * @tparam T The element type
- */
-template <typename T>
-struct Vector<T, 4> : VectorMembers<Vector<T, 4>>
-{
-    T x{}; ///< The first component.
-    T y{}; ///< The second component.
-    T z{}; ///< The third component.
-    T w{}; ///< The fourth component.
-
-    /** @brief Builds the zero vector. */
-    constexpr Vector() = default;
-
-    /**
-     * @brief Copies the components from memory, such as an array or a
-     *        buffer, `x` first.
-     * @param[in] values The 4 components, as stored
-     */
-    explicit constexpr Vector(const std::span<const T, 4> values)
-        : x(values[0])
-        , y(values[1])
-        , z(values[2])
-        , w(values[3])
-    {}
-
-    /**
-     * @brief Builds a vector with every component set to @p scalar.
-     * @param[in] scalar The value of each component
-     */
-    explicit constexpr Vector(const T scalar)
-        : x(scalar)
-        , y(scalar)
-        , z(scalar)
-        , w(scalar)
-    {}
-
-    /**
-     * @brief Builds a vector from its components.
+     * @brief Builds a 4-component vector from its components.
      * @param[in] valueX The x component
      * @param[in] valueY The y component
      * @param[in] valueZ The z component
      * @param[in] valueW The w component
      */
     constexpr Vector(const T valueX, const T valueY, const T valueZ, const T valueW)
-        : x(valueX)
-        , y(valueY)
-        , z(valueZ)
-        , w(valueW)
+        requires(Size == 4)
+        : Storage<T, Size>(valueX, valueY, valueZ, valueW)
     {}
 
     /**
-     * @brief Builds a vector from a 3-component vector and a last component,
-     *        such as a point from its position and `w = 1`.
+     * @brief Builds a 4-component vector from `xyz` and `w`.
      * @param[in] xyz The x, y and z components
      * @param[in] valueW The w component
      */
     constexpr Vector(const Vector<T, 3>& xyz, const T valueW)
-        : x(xyz.x)
-        , y(xyz.y)
-        , z(xyz.z)
-        , w(valueW)
+        requires(Size == 4)
+        : Storage<T, Size>(xyz[0], xyz[1], xyz[2], valueW)
     {}
 
     /**
-     * @brief Builds a vector from a first component and a 3-component vector.
+     * @brief Builds a 4-component vector from `x` and `yzw`.
      * @param[in] valueX The x component
      * @param[in] yzw The y, z and w components
      */
     constexpr Vector(const T valueX, const Vector<T, 3>& yzw)
-        : x(valueX)
-        , y(yzw.x)
-        , z(yzw.y)
-        , w(yzw.z)
+        requires(Size == 4)
+        : Storage<T, Size>(valueX, yzw[0], yzw[1], yzw[2])
     {}
 
     /**
-     * @brief Builds a vector from two 2-component vectors.
+     * @brief Builds a 4-component vector from `xy` and `zw`.
      * @param[in] xy The x and y components
      * @param[in] zw The z and w components
      */
     constexpr Vector(const Vector<T, 2>& xy, const Vector<T, 2>& zw)
-        : x(xy.x)
-        , y(xy.y)
-        , z(zw.x)
-        , w(zw.y)
+        requires(Size == 4)
+        : Storage<T, Size>(xy[0], xy[1], zw[0], zw[1])
     {}
 
     /**
-     * @brief Builds a vector from a 2-component vector and two last components.
+     * @brief Builds a 4-component vector from `xy`, `z` and `w`.
      * @param[in] xy The x and y components
      * @param[in] valueZ The z component
      * @param[in] valueW The w component
      */
     constexpr Vector(const Vector<T, 2>& xy, const T valueZ, const T valueW)
-        : x(xy.x)
-        , y(xy.y)
-        , z(valueZ)
-        , w(valueW)
+        requires(Size == 4)
+        : Storage<T, Size>(xy[0], xy[1], valueZ, valueW)
     {}
 
     /**
-     * @brief Builds a vector from a first component, a 2-component vector
-     *        and a last component.
+     * @brief Builds a 4-component vector from `x`, `yz` and `w`.
      * @param[in] valueX The x component
      * @param[in] yz The y and z components
      * @param[in] valueW The w component
      */
     constexpr Vector(const T valueX, const Vector<T, 2>& yz, const T valueW)
-        : x(valueX)
-        , y(yz.x)
-        , z(yz.y)
-        , w(valueW)
+        requires(Size == 4)
+        : Storage<T, Size>(valueX, yz[0], yz[1], valueW)
     {}
 
     /**
-     * @brief Builds a vector from two first components and a 2-component vector.
+     * @brief Builds a 4-component vector from `x`, `y` and `zw`.
      * @param[in] valueX The x component
      * @param[in] valueY The y component
      * @param[in] zw The z and w components
      */
     constexpr Vector(const T valueX, const T valueY, const Vector<T, 2>& zw)
-        : x(valueX)
-        , y(valueY)
-        , z(zw.x)
-        , w(zw.y)
+        requires(Size == 4)
+        : Storage<T, Size>(valueX, valueY, zw[0], zw[1])
     {}
 
     /**
-     * @brief Converts a vector of another element type.
+     * @brief Converts a vector of another element type, or truncates a
+     *        larger one, keeping its first components.
      * @tparam U The element type of @p other
+     * @tparam OtherSize The size of @p other, at least @p Size
      * @param[in] other The vector to convert
      */
-    template <typename U>
-    explicit constexpr Vector(const Vector<U, 4>& other)
-        : x(static_cast<T>(other.x))
-        , y(static_cast<T>(other.y))
-        , z(static_cast<T>(other.z))
-        , w(static_cast<T>(other.w))
+    template <typename U, std::size_t OtherSize>
+        requires(OtherSize >= Size)
+    explicit constexpr Vector(const Vector<U, OtherSize>& other)
+        : Vector(other, std::make_index_sequence<Size>{})
     {}
 
-    /**
-     * @brief Accesses a component by index.
-     * @param[in] index The index of the component, 0 to 3
-     * @return The component.
-     */
-    constexpr T& operator[](const std::size_t index) { return this->*COMPONENTS[index]; }
+    /// @name Members that chain, each the free function of the same name
+    /// @{
 
     /**
-     * @brief Reads a component by index.
-     * @param[in] index The index of the component, 0 to 3
-     * @return The component.
+     * @brief Squared length, as aest::math::length2().
+     * @return The dot product of the vector with itself.
      */
-    constexpr const T& operator[](const std::size_t index) const
+    constexpr T length2() const
+        requires(!std::same_as<T, bool>)
     {
-        return this->*COMPONENTS[index];
+        return detail::pairwise_dot(*this, *this);
     }
+
+    /**
+     * @brief Length, as aest::math::length().
+     * @return The Euclidean length of the vector.
+     */
+    inline T length() const
+        requires std::floating_point<T>
+    {
+        return std::sqrt(length2());
+    }
+
+    /**
+     * @brief Unit vector, as aest::math::normalize().
+     * @return The vector divided by its length.
+     */
+    inline Vector normalize() const
+        requires std::floating_point<T>
+    {
+        const T inverse = T{1} / length();
+        return detail::componentwise<T>([inverse](const T value)
+        {
+            return value * inverse;
+        }, *this);
+    }
+
+    /**
+     * @brief Applies a function to each component, as aest::math::map().
+     * @tparam F The function type
+     * @param[in] function The function, called with each component in order
+     * @return The vector of what @p function returns, of that element type.
+     */
+    template <typename F>
+        requires std::invocable<F&, const T&>
+    constexpr auto map(F function) const
+    {
+        Vector<std::remove_cvref_t<std::invoke_result_t<F&, const T&>>, Size> result;
+        std::ranges::transform(*this, result.begin(), std::ref(function));
+        return result;
+    }
+
+    /**
+     * @brief Reads components of a const vector or a temporary, as
+     *        aest::math::swizzle().
+     * @tparam Indices The components to read: 2 to 4, each less than the size
+     * @return A vector of the components, in the order of @p Indices.
+     */
+    template <std::size_t... Indices>
+    constexpr auto swizzle() const&
+    {
+        return math::swizzle<Indices...>(*this);
+    }
+
+    /**
+     * @brief Views components of a non-const vector, or reads them when
+     *        @p Indices repeat, as aest::math::swizzle().
+     * @tparam Indices The components: 2 to 4, each less than the size
+     * @return A writable aest::math::Swizzle when @p Indices are all
+     *         different, otherwise a vector of the components.
+     */
+    template <std::size_t... Indices>
+    constexpr auto swizzle() &
+    {
+        return math::swizzle<Indices...>(*this);
+    }
+    /// @}
 
 private:
     /**
-     * @brief The components in index order, for operator[]().
-     *
-     * A table rather than a `switch`: GCC 16.2 at `-O3` vectorizes loops
-     * over a `switch` on the index wrongly, such as `m * v`.
+     * @brief Copies @p Size elements of a range: the span and conversion
+     *        constructors.
+     * @tparam R The range type, indexable
+     * @tparam Index `0` to `Size - 1`
+     * @param[in] values The range
      */
-    static constexpr T Vector::* COMPONENTS[] = {&Vector::x, &Vector::y, &Vector::z, &Vector::w};
+    template <typename R, std::size_t... Index>
+    constexpr Vector(const R& values, std::index_sequence<Index...> /*indices*/)
+        : Storage<T, Size>(static_cast<T>(values[Index])...)
+    {}
+
+    /**
+     * @brief Repeats a scalar: the broadcast constructor.
+     * @tparam Index `0` to `Size - 1`
+     * @param[in] scalar The value of each component
+     */
+    template <std::size_t... Index>
+    constexpr Vector(const T scalar, std::index_sequence<Index...> /*indices*/)
+        : Storage<T, Size>(((void)Index, scalar)...)
+    {}
 };
+
 } // namespace aest::math
 
 namespace aest::math::detail
 {
-/**
- * @brief The number of components of an argument, 0 for a scalar.
- * @tparam A The argument type
- * @return SIZE_OF<A> for a vector-like type, otherwise 0.
- */
-template <typename A>
-consteval std::size_t size_or_zero()
-{
-    if constexpr (VectorLike<A>)
-        return SIZE_OF<A>;
-    else
-        return 0;
-}
-
-/**
- * @brief A component of an argument: the element of a vector-like value,
- *        or a scalar itself, which applies to every component.
- * @tparam A The argument type
- * @param[in] argument The argument
- * @param[in] index The index of the component
- * @return The component.
- */
-template <typename A>
-constexpr auto component(const A& argument, const std::size_t index)
-{
-    if constexpr (VectorLike<A>)
-        return argument[index];
-    else
-        return argument;
-}
-
-/**
- * @brief Applies a scalar operation component by component, as the
- *        operators and GLSL functions do; a scalar argument applies to every
- *        component, and on scalars alone it is just the operation.
- * @tparam R The element type of the result
- * @tparam Operation A callable taking one component of each argument
- * @tparam A The argument types: scalars and vector-like types of one size
- * @param[in] operation The operation
- * @param[in] arguments The arguments
- * @return `operation(arguments...)` as an @p R when all are scalars,
- *         otherwise the aest::math::Vector of it for each component.
- */
-template <typename R, typename Operation, typename... A>
-constexpr auto componentwise(const Operation operation, const A&... arguments)
-{
-    constexpr std::size_t size = std::max({std::size_t{0}, size_or_zero<A>()...});
-
-    if constexpr (size == 0)
-    {
-        return static_cast<R>(operation(arguments...));
-    }
-    else
-    {
-        Vector<R, size> result;
-        for (std::size_t index = 0; index < size; ++index)
-            result[index] = static_cast<R>(operation(component(arguments, index)...));
-        return result;
-    }
-}
-
 /** @brief Function object for `lhs << rhs`, which `<functional>` lacks. */
 struct ShiftLeft
 {
@@ -1465,9 +1246,8 @@ template <VectorLike V, typename F>
 constexpr Vector<std::remove_cvref_t<std::invoke_result_t<F&, const ValueTypeOf<V>&>>, SIZE_OF<V>>
 map(const V& vector, F function)
 {
-    Vector<std::remove_cvref_t<std::invoke_result_t<F&, const ValueTypeOf<V>&>>, SIZE_OF<V>> result;
-    std::ranges::transform(vector, result.begin(), std::ref(function));
-    return result;
+    const VectorOf<V>& value = vector;
+    return value.map(std::move(function));
 }
 
 /// @name Vector aliases

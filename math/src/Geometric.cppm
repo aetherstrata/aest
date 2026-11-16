@@ -13,7 +13,6 @@ export module aest.math:geometric;
 import std;
 import :common;
 import :vector;
-import :vector_members;
 import :vector_like;
 
 export namespace aest::math
@@ -29,14 +28,8 @@ export namespace aest::math
 template <ArithmeticVectorLike V, SameShape<V> Y>
 constexpr ValueTypeOf<V> dot(const V& x, const Y& y)
 {
-    using T = ValueTypeOf<V>;
-
-    // Summed in pairs, (x0y0 + x1y1) + (x2y2 + x3y3), as GLM does: the two
-    // halves add independently, and the results match GLM's
-    std::array<T, 2> halves{};
-    for (std::size_t index = 0; index < SIZE_OF<V>; ++index)
-        halves[index / 2] = static_cast<T>(halves[index / 2] + x[index] * y[index]);
-    return static_cast<T>(halves[0] + halves[1]);
+    // Summed in pairs, as GLM does, so the results match GLM's
+    return detail::pairwise_dot(x, y);
 }
 
 /**
@@ -69,7 +62,8 @@ constexpr VectorOf<L> cross(const L& x, const R& y)
 template <ArithmeticVectorLike V>
 constexpr ValueTypeOf<V> length2(const V& x)
 {
-    return dot(x, x);
+    const VectorOf<V>& vector = x;
+    return vector.length2();
 }
 
 /**
@@ -85,7 +79,8 @@ constexpr ValueTypeOf<V> length2(const V& x)
 template <FloatVectorLike V>
 inline ValueTypeOf<V> length(const V& x)
 {
-    return std::sqrt(dot(x, x));
+    const VectorOf<V>& vector = x;
+    return vector.length();
 }
 
 /**
@@ -130,12 +125,8 @@ inline ValueTypeOf<V> distance(const V& p0, const Y& p1)
 template <FloatVectorLike V>
 inline VectorOf<V> normalize(const V& x)
 {
-    using T         = ValueTypeOf<V>;
-    const T inverse = T{1} / length(x);
-    return detail::componentwise<T>([inverse](const T value)
-    {
-        return value * inverse;
-    }, x);
+    const VectorOf<V>& vector = x;
+    return vector.normalize();
 }
 
 /**
@@ -204,49 +195,3 @@ inline VectorOf<V> refract(const V& incident,
     }, incident, normal);
 }
 } // namespace aest::math
-
-namespace aest::math::detail
-{
-/**
- * @brief Calls the free functions behind the members of
- *        aest::math::VectorMembers, which need them declared first.
- * @tparam V The vector type
- */
-template <typename V>
-struct VectorMemberFunctions
-{
-    /**
-     * @brief Calls aest::math::length2().
-     * @param[in] vector The vector
-     * @return Its squared length.
-     */
-    static constexpr auto length2(const V& vector) { return math::length2(vector); }
-
-    /**
-     * @brief Calls aest::math::length().
-     * @param[in] vector The vector
-     * @return Its length.
-     */
-    static inline auto length(const V& vector) { return math::length(vector); }
-
-    /**
-     * @brief Calls aest::math::normalize().
-     * @param[in] vector The vector
-     * @return The unit vector in its direction.
-     */
-    static inline auto normalize(const V& vector) { return math::normalize(vector); }
-
-    /**
-     * @brief Calls aest::math::map().
-     * @tparam F The function type
-     * @param[in] vector The vector
-     * @param[in] function The function, called with each component
-     * @return The vector of what @p function returns.
-     */
-    template <typename F>
-    static constexpr auto map(const V& vector, F function)
-    {
-        return math::map(vector, std::move(function));
-    }
-};
-} // namespace aest::math::detail

@@ -136,7 +136,10 @@ void mat4_perspective(benchmark::State& state)
 {
     measure(state, [](const auto& vector)
     {
-        return Backend::perspective(vector.x);
+        if constexpr (std::same_as<Backend, Aest>)
+            return Backend::perspective(vector.x());
+        else
+            return Backend::perspective(vector.x);
     }, samples<Backend>().vec3s);
 }
 } // namespace

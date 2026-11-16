@@ -30,7 +30,8 @@ constexpr float ANGLE = 0.7F; ///< The angle of the prebuilt transforms.
  */
 auto aest_model(const Vec3f& offset, const Vec3f& axis)
 {
-    return math::translate(offset) | math::rotate(axis.x, axis) | math::scale(Vec3f{2, 1.5F, 0.5F});
+    return math::translate(offset) | math::rotate(axis.x(), axis)
+         | math::scale(Vec3f{2, 1.5F, 0.5F});
 }
 
 /**

@@ -67,8 +67,8 @@ The umbrella is named plain `aest` at every layer and only re-exports.
   `colors/src/NamedColors.cppm` are camelCase, mirroring CSS (`midnightBlue`).
 - `camelCase`: variables, function-local `constexpr` ones included, and
   function parameters (`redDiff`, `fullTurn`); non-public non-static data
-  members add a leading underscore (`_ch1`, `_alpha`), public ones do not
-  (`x`, `y`, `z`, `w` of `aest::math::Vector`).
+  members add a leading underscore (`_ch1`, `_elements`), public ones do
+  not (`origin`, `direction` of `aest::math::Ray`).
 - `snake_case`: functions, namespaces, module and partition names, folders.
 
 ## Build and test

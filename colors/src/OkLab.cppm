@@ -178,7 +178,7 @@ struct Converter<OKLab, XYZ>
     {
         const Vector3 lms = XYZ_TO_LMS * Vector3{color.x(), color.y(), color.z()};
         const Vector3 lab =
-            LMS_TO_OKLAB * Vector3{std::cbrt(lms.x), std::cbrt(lms.y), std::cbrt(lms.z)};
+            LMS_TO_OKLAB * Vector3{std::cbrt(lms.x()), std::cbrt(lms.y()), std::cbrt(lms.z())};
         return OKLab{static_cast<float>(lab[0]), static_cast<float>(lab[1]),
                      static_cast<float>(lab[2]), color.alpha()};
     }
