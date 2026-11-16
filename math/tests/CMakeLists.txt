@@ -3,12 +3,15 @@ aest_add_tests(math
         ClipSpace.test.cpp
         Common.test.cpp
         Constants.test.cpp
+        Decompose.test.cpp
         Epsilon.test.cpp
+        EulerAngles.test.cpp
         Exponential.test.cpp
         Geometric.test.cpp
         Glm.test.cpp
         Hash.test.cpp
         Integer.test.cpp
+        Intersect.test.cpp
         Matrix.test.cpp
         MatrixFunctions.test.cpp
         Noise.test.cpp
@@ -17,6 +20,7 @@ aest_add_tests(math
         Random.test.cpp
         Reciprocal.test.cpp
         Relational.test.cpp
+        Rotation.test.cpp
         Round.test.cpp
         Swizzle.test.cpp
         Transform.test.cpp

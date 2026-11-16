@@ -30,7 +30,19 @@
 #include <glm/gtc/reciprocal.hpp>
 #include <glm/gtc/round.hpp>
 #include <glm/gtc/type_ptr.hpp>
+#include <glm/gtx/closest_point.hpp>
+#include <glm/gtx/euler_angles.hpp>
+#include <glm/gtx/intersect.hpp>
+#include <glm/gtx/matrix_decompose.hpp>
+#include <glm/gtx/matrix_interpolation.hpp>
 #include <glm/gtx/matrix_transform_2d.hpp>
+#include <glm/gtx/normal.hpp>
+#include <glm/gtx/orthonormalize.hpp>
+#include <glm/gtx/perpendicular.hpp>
+#include <glm/gtx/projection.hpp>
+#include <glm/gtx/quaternion.hpp>
+#include <glm/gtx/rotate_vector.hpp>
+#include <glm/gtx/vector_angle.hpp>
 
 import std;
 import aest.math;
@@ -780,9 +792,14 @@ TEST_CASE("quaternions match GLM", "[math][glm]")
 
         const math::Vec3f euler{vv.x * 0.4F, vv.y * 0.4F, vv.z * 0.4F};
         const glm::vec3 glmEuler{v.x * 0.4F, v.y * 0.4F, v.z * 0.4F};
-        check_near(math::Quatf::from_euler(euler), glm::quat{glmEuler}, 1e-5F);
-        check_near(math::Vec4f{math::euler_angles(a), 0}, glm::vec4{glm::eulerAngles(ga), 0},
-                   1e-4F);
+        // GLM's quat(vec3) and eulerAngles turn about x, then y, then z
+        using math::letters::X;
+        using math::letters::Y;
+        using math::letters::Z;
+        check_near(math::Quatf::from_euler<X, Y, Z>(euler.x, euler.y, euler.z), glm::quat{glmEuler},
+                   1e-5F);
+        check_near(math::Vec4f{math::euler_angles<X, Y, Z>(a), 0},
+                   glm::vec4{glm::eulerAngles(ga), 0}, 1e-4F);
 
         const math::Vec3f look = math::normalize(v3);
         check_near(math::look_rotation(look, math::Vec3f{0, 1, 0}),
@@ -1175,5 +1192,283 @@ TEST_CASE("noise matches GLM", "[math][glm]")
         CHECK(math::simplex(vp2) == glm::simplex(p2));
         CHECK(math::simplex(vp3) == glm::simplex(p3));
         CHECK(math::simplex(vp) == glm::simplex(p));
+    }
+}
+
+namespace
+{
+/**
+ * @brief Checks one GLM order of Euler angles, named by its matrix product
+ *        `A * B * C`, against aest's order `<C, B, A>`, which applies `C`
+ *        first and so lists it first.
+ * @tparam A The first axis of GLM's name
+ * @tparam B The second axis of GLM's name
+ * @tparam C The third axis of GLM's name
+ * @param[in] build GLM's `eulerAngleABC`
+ * @param[in] extract GLM's `extractEulerAngleABC`
+ */
+template <std::size_t A, std::size_t B, std::size_t C>
+void check_euler(glm::mat4 (*build)(const float&, const float&, const float&),
+                 void (*extract)(const glm::mat4&, float&, float&, float&))
+{
+    std::mt19937 generator(static_cast<std::uint32_t>(A * 9 + B * 3 + C));
+    std::uniform_real_distribution<float> distribution(-3, 3);
+    for (std::int32_t trial = 0; trial < 50; ++trial)
+    {
+        const float t1            = distribution(generator);
+        const float t2            = distribution(generator);
+        const float t3            = distribution(generator);
+        const glm::mat4 reference = build(t1, t2, t3);
+        check_near(math::rotate<C, B, A>(t3, t2, t1).matrix(), reference, 1e-5F);
+        check_near(math::Quatf::from_euler<C, B, A>(t3, t2, t1).matrix(), reference, 1e-5F);
+
+        float e1 = 0;
+        float e2 = 0;
+        float e3 = 0;
+        extract(reference, e1, e2, e3);
+        const math::Vec3f found =
+            math::euler_angles<C, B, A>(math::rotate<C, B, A>(t3, t2, t1).matrix());
+        check_near(math::Vec4f{found, 0}, glm::vec4{e3, e2, e1, 0}, 1e-3F);
+    }
+}
+} // namespace
+
+TEST_CASE("Euler angles match GLM in every order", "[math][glm]")
+{
+    using math::letters::X;
+    using math::letters::Y;
+    using math::letters::Z;
+    check_near(math::rotate<X>(0.7F).matrix(), glm::eulerAngleX(0.7F), 1e-6F);
+    check_near(math::rotate<Y>(0.7F).matrix(), glm::eulerAngleY(0.7F), 1e-6F);
+    check_near(math::rotate<Z>(0.7F).matrix(), glm::eulerAngleZ(0.7F), 1e-6F);
+    check_near(math::rotate<Y, X>(0.7F, -1.2F).matrix(), glm::eulerAngleXY(-1.2F, 0.7F), 1e-6F);
+    check_near(math::rotate<X, Y>(0.7F, -1.2F).matrix(), glm::eulerAngleYX(-1.2F, 0.7F), 1e-6F);
+    check_near(math::rotate<Z, X>(0.7F, -1.2F).matrix(), glm::eulerAngleXZ(-1.2F, 0.7F), 1e-6F);
+    check_near(math::rotate<X, Z>(0.7F, -1.2F).matrix(), glm::eulerAngleZX(-1.2F, 0.7F), 1e-6F);
+    check_near(math::rotate<Z, Y>(0.7F, -1.2F).matrix(), glm::eulerAngleYZ(-1.2F, 0.7F), 1e-6F);
+    check_near(math::rotate<Y, Z>(0.7F, -1.2F).matrix(), glm::eulerAngleZY(-1.2F, 0.7F), 1e-6F);
+    check_near(math::rotate<Z, X, Y>(0.3F, 0.7F, -1.2F).matrix(),
+               glm::yawPitchRoll(-1.2F, 0.7F, 0.3F), 1e-6F);
+
+    check_euler<X, Y, Z>(glm::eulerAngleXYZ<float>, glm::extractEulerAngleXYZ<float>);
+    check_euler<X, Z, Y>(glm::eulerAngleXZY<float>, glm::extractEulerAngleXZY<float>);
+    check_euler<Y, X, Z>(glm::eulerAngleYXZ<float>, glm::extractEulerAngleYXZ<float>);
+    check_euler<Y, Z, X>(glm::eulerAngleYZX<float>, glm::extractEulerAngleYZX<float>);
+    check_euler<Z, X, Y>(glm::eulerAngleZXY<float>, glm::extractEulerAngleZXY<float>);
+    check_euler<Z, Y, X>(glm::eulerAngleZYX<float>, glm::extractEulerAngleZYX<float>);
+    check_euler<X, Y, X>(glm::eulerAngleXYX<float>, glm::extractEulerAngleXYX<float>);
+    check_euler<X, Z, X>(glm::eulerAngleXZX<float>, glm::extractEulerAngleXZX<float>);
+    check_euler<Y, X, Y>(glm::eulerAngleYXY<float>, glm::extractEulerAngleYXY<float>);
+    check_euler<Y, Z, Y>(glm::eulerAngleYZY<float>, glm::extractEulerAngleYZY<float>);
+    check_euler<Z, X, Z>(glm::eulerAngleZXZ<float>, glm::extractEulerAngleZXZ<float>);
+    check_euler<Z, Y, Z>(glm::eulerAngleZYZ<float>, glm::extractEulerAngleZYZ<float>);
+}
+
+TEST_CASE("intersections and closest points match GLM", "[math][glm]")
+{
+    std::mt19937 generator(4321);
+    std::int32_t triangleHits = 0;
+    for (std::int32_t trial = 0; trial < 200; ++trial)
+    {
+        glm::vec4 o;
+        glm::vec4 d;
+        glm::vec4 a;
+        glm::vec4 b;
+        glm::vec4 c;
+        const math::Vec3f origin{draw(generator, -3, 3, o)};
+        const math::Vec3f direction = math::normalize(math::Vec3f{draw(generator, -1, 1, d)});
+        const math::Vec3f va{draw(generator, -2, 2, a)};
+        const math::Vec3f vb{draw(generator, -2, 2, b)};
+        const math::Vec3f vc{draw(generator, -2, 2, c)};
+        const glm::vec3 go{o};
+        const glm::vec3 gd = glm::normalize(glm::vec3{d});
+        const glm::vec3 ga{a};
+        const glm::vec3 gb{b};
+        const glm::vec3 gc{c};
+        const math::Rayf ray{origin, direction};
+        const math::Linef line{origin, direction};
+
+        // Ray and triangle: GLM also reports hits behind the origin
+        glm::vec2 barycentric{0};
+        float distance = 0;
+        const bool glmHit =
+            glm::intersectRayTriangle(go, gd, ga, gb, gc, barycentric, distance) && distance >= 0;
+        const auto hit = math::intersect(ray, math::Trianglef{va, vb, vc});
+        CHECK(hit.has_value() == glmHit);
+        if (hit && glmHit)
+        {
+            ++triangleHits;
+            CHECK_THAT(hit->distance, WithinRel(distance, 1e-4F) || WithinAbs(distance, 1e-5F));
+            check_near(math::Vec4f{hit->barycentric, 0, 0}, glm::vec4{barycentric, 0, 0}, 1e-4F);
+        }
+
+        // Line and triangle: GLM packs (t, u, v)
+        glm::vec3 position{0};
+        const bool glmLine = glm::intersectLineTriangle(go, gd, ga, gb, gc, position);
+        const auto lineHit = math::intersect(line, math::Trianglef{va, vb, vc});
+        CHECK(lineHit.has_value() == glmLine);
+        if (lineHit && glmLine)
+            check_near(math::Vec4f{lineHit->distance, lineHit->barycentric, 0},
+                       glm::vec4{position, 0}, 1e-3F);
+
+        // Ray and plane: GLM excludes a hit at the origin, which random
+        // points never give
+        float planeDistance = 0;
+        const bool glmPlane = glm::intersectRayPlane(go, gd, ga, glm::normalize(gb), planeDistance);
+        const auto planeHit = math::intersect(ray, math::Planef::through(va, math::normalize(vb)));
+        CHECK(planeHit.has_value() == glmPlane);
+        if (planeHit && glmPlane)
+            CHECK_THAT(*planeHit,
+                       WithinRel(planeDistance, 1e-4F) || WithinAbs(planeDistance, 1e-4F));
+
+        // Ray and sphere: GLM takes the squared radius
+        const float radius   = std::abs(c.w) + 0.5F;
+        float sphereDistance = 0;
+        const bool glmSphere = glm::intersectRaySphere(go, gd, ga, radius * radius, sphereDistance);
+        const auto sphereHit = math::intersect(ray, math::Spheref{va, radius});
+        CHECK(sphereHit.has_value() == glmSphere);
+        if (sphereHit && glmSphere)
+            CHECK_THAT(*sphereHit,
+                       WithinRel(sphereDistance, 1e-4F) || WithinAbs(sphereDistance, 1e-4F));
+
+        // Line and sphere: GLM gives the points
+        glm::vec3 enter{0};
+        glm::vec3 enterNormal{0};
+        glm::vec3 leave{0};
+        glm::vec3 leaveNormal{0};
+        const bool glmCrossing = glm::intersectLineSphere(go, go + gd, ga, radius, enter,
+                                                          enterNormal, leave, leaveNormal);
+        const auto crossing    = math::intersect(line, math::Spheref{va, radius});
+        CHECK(crossing.has_value() == glmCrossing);
+        if (crossing && glmCrossing)
+        {
+            // GLM orders them by the origin's side, aest by t
+            const math::Vec3f first  = line.at(crossing->entry);
+            const math::Vec3f second = line.at(crossing->exit);
+            const bool sameOrder = math::distance(first, math::Vec3f{enter.x, enter.y, enter.z})
+                                 < math::distance(second, math::Vec3f{enter.x, enter.y, enter.z});
+            check_near(math::Vec4f{sameOrder ? first : second, 0}, glm::vec4{enter, 0}, 1e-3F);
+            check_near(math::Vec4f{sameOrder ? second : first, 0}, glm::vec4{leave, 0}, 1e-3F);
+        }
+
+        check_near(math::Vec4f{math::closest_point(math::Segmentf{va, vb}, origin), 0},
+                   glm::vec4{glm::closestPointOnLine(go, ga, gb), 0}, 1e-4F);
+        check_near(
+            math::Vec4f{
+                math::closest_point(math::Segment<float, 2>{math::Vec2f{va}, math::Vec2f{vb}},
+                                    math::Vec2f{origin}),
+                0, 0},
+            glm::vec4{glm::closestPointOnLine(glm::vec2{go}, glm::vec2{ga}, glm::vec2{gb}), 0, 0},
+            1e-4F);
+        check_near(math::Vec4f{math::triangle_normal(math::Trianglef{va, vb, vc}), 0},
+                   glm::vec4{glm::triangleNormal(ga, gb, gc), 0}, 1e-4F);
+    }
+    CHECK(triangleHits > 5);
+}
+
+TEST_CASE("angles, rotations and projections match GLM", "[math][glm]")
+{
+    std::mt19937 generator(5678);
+    for (std::int32_t trial = 0; trial < 100; ++trial)
+    {
+        glm::vec4 x;
+        glm::vec4 y;
+        glm::vec4 r;
+        const math::Vec3f vx = math::normalize(math::Vec3f{draw(generator, -1, 1, x)});
+        const math::Vec3f vy = math::normalize(math::Vec3f{draw(generator, -1, 1, y)});
+        const math::Vec3f vr{draw(generator, -1, 1, r)};
+        const glm::vec3 gx = glm::normalize(glm::vec3{x});
+        const glm::vec3 gy = glm::normalize(glm::vec3{y});
+        const glm::vec3 gr{r};
+        const float t = (r.w + 1) / 2;
+
+        CHECK_THAT(math::angle(vx, vy), WithinAbs(glm::angle(gx, gy), 1e-3F));
+        CHECK_THAT(math::oriented_angle(vx, vy, vr),
+                   WithinAbs(glm::orientedAngle(gx, gy, gr), 1e-3F));
+        const math::Vec2f vx2 = math::normalize(math::Vec2f{vx});
+        const math::Vec2f vy2 = math::normalize(math::Vec2f{vy});
+        CHECK_THAT(math::oriented_angle(vx2, vy2),
+                   WithinAbs(glm::orientedAngle(glm::normalize(glm::vec2{gx}),
+                                                glm::normalize(glm::vec2{gy})),
+                             1e-3F));
+
+        const math::Quatf turn  = math::rotation(vx, vy);
+        const glm::quat glmTurn = glm::rotation(gx, gy);
+        CHECK_THAT(
+            std::abs(math::dot(turn, math::Quatf{glmTurn.w, glmTurn.x, glmTurn.y, glmTurn.z})),
+            WithinAbs(1, 1e-4F));
+
+        check_near(math::Vec4f{math::slerp(vx, vy, t), 0}, glm::vec4{glm::slerp(gx, gy, t), 0},
+                   1e-4F);
+        check_near(math::Vec4f{math::proj(vr, vx), 0}, glm::vec4{glm::proj(gr, gx), 0}, 1e-4F);
+        check_near(math::Vec4f{math::perp(vr, vx), 0}, glm::vec4{glm::perp(gr, gx), 0}, 1e-4F);
+        check_near(math::Vec4f{math::orthonormalize(vr, vx), 0},
+                   glm::vec4{glm::orthonormalize(gr, gx), 0}, 1e-3F);
+
+        glm::mat3 glmSkewed;
+        math::Mat3f skewed;
+        fill(generator, skewed, glmSkewed);
+        check_near(math::orthonormalize(skewed), glm::orthonormalize(glmSkewed), 1e-3F);
+
+        // Rotations by angles under pi, where the axis is unambiguous
+        const float angle           = (t + 0.05F) * 2.8F;
+        const glm::mat4 glmRotation = glm::rotate(glm::mat4{1}, angle, gx);
+        const math::Mat4f rotation  = math::rotate(angle, vx).matrix();
+        glm::vec3 glmAxis{0};
+        float glmAngle = 0;
+        glm::axisAngle(glmRotation, glmAxis, glmAngle);
+        const math::AxisAngle<float> found = math::axis_angle(rotation);
+        CHECK_THAT(found.angle, WithinAbs(glmAngle, 1e-3F));
+        check_near(math::Vec4f{found.axis, 0}, glm::vec4{glmAxis, 0}, 1e-3F);
+
+        const glm::mat4 glmFrom =
+            glm::translate(glm::mat4{1}, gr) * glm::mat4_cast(glm::rotation(gx, gy));
+        const glm::mat4 glmTo =
+            glm::translate(glm::mat4{1}, gx) * glm::rotate(glm::mat4{1}, angle, gy);
+        const math::Mat4f from = (math::rotation(vx, vy) | math::translate(vr)).matrix();
+        const math::Mat4f to   = (math::rotate(angle, vy) | math::translate(vx)).matrix();
+        check_near(math::interpolate(from, to, t), glm::interpolate(glmFrom, glmTo, t), 1e-3F);
+    }
+}
+
+TEST_CASE("decompose and recompose match GLM", "[math][glm]")
+{
+    std::mt19937 generator(8765);
+    for (std::int32_t trial = 0; trial < 100; ++trial)
+    {
+        glm::mat4 reference;
+        math::Mat4f matrix;
+        fill(generator, matrix, reference);
+
+        // Half of them affine, the others with a perspective row
+        if (trial % 2 == 0)
+        {
+            matrix    = math::row(matrix, 3, math::Vec4f{0, 0, 0, 1});
+            reference = glm::row(reference, 3, glm::vec4{0, 0, 0, 1});
+        }
+
+        glm::vec3 scale{0};
+        glm::quat orientation{1, 0, 0, 0};
+        glm::vec3 translation{0};
+        glm::vec3 skew{0};
+        glm::vec4 perspective{0};
+        const bool glmParts =
+            glm::decompose(reference, scale, orientation, translation, skew, perspective);
+        const auto parts = math::decompose(matrix);
+        REQUIRE(parts.has_value() == glmParts);
+        if (!parts)
+            continue;
+        check_near(math::Vec4f{parts->translation, 0}, glm::vec4{translation, 0}, 1e-3F);
+        check_near(math::Vec4f{parts->scale, 0}, glm::vec4{scale, 0}, 1e-3F);
+        check_near(math::Vec4f{parts->skew, 0}, glm::vec4{skew, 0}, 1e-3F);
+        check_near(parts->perspective, perspective, 1e-3F);
+        CHECK_THAT(std::abs(math::dot(parts->rotation, math::Quatf{orientation.w, orientation.x,
+                                                                   orientation.y, orientation.z})),
+                   WithinAbs(1, 1e-3F));
+
+        // GLM's recompose puts its own parts back as aest does
+        check_near(parts->matrix(),
+                   glm::recompose(scale, orientation, translation, skew, perspective), 1e-3F);
+        check_near(parts->matrix(), reference * (1 / reference[3][3]), 1e-3F);
     }
 }

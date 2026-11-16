@@ -1,5 +1,6 @@
 aest_add_benchmarks(math
     SOURCES Functions.bench.cpp
+        Geometry.bench.cpp
         Geometric.bench.cpp
         Matrix.bench.cpp
         Quaternion.bench.cpp

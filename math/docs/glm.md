@@ -122,7 +122,29 @@ Unlike GLM, every operation also accepts swizzle views.
 | `q1 * q2` | `q1 * q2`, or `q2 \| q1`: the pipe applies its left side first |
 | `glm::angleAxis(angle, axis)` | aest::math::angle_axis(): the axis needs no normalizing |
 | `glm::quatLookAt`, `glm::quatLookAtRH`, `glm::quatLookAtLH` | aest::math::look_rotation(), `look_rotation<LeftHanded>()` |
-| `glm::quat(eulerAngles)`, `glm::eulerAngles` | `Quatf::from_euler(angles)`, aest::math::euler_angles() |
+| `glm::quat(eulerAngles)`, `glm::eulerAngles` | `Quatf::from_euler<X, Y, Z>(x, y, z)`, `euler_angles<X, Y, Z>(q)` |
+| `glm::eulerAngleX(a)` ... `glm::eulerAngleZ(a)` (GTX) | `rotate<X>(a).matrix()` ... `rotate<Z>(a).matrix()` |
+| `glm::eulerAngleYXZ(y, x, z)` and the other orders (GTX) | `rotate<Z, X, Y>(z, x, y)`: GLM names the matrix product, which applies the last axis first; aest lists the axes in the order they apply |
+| `glm::yawPitchRoll(yaw, pitch, roll)` (GTX) | `rotate<Z, X, Y>(roll, pitch, yaw)` |
+| `glm::extractEulerAngleYXZ(m, y, x, z)` and the other orders (GTX) | `euler_angles<Z, X, Y>(m)`, which returns `(z, x, y)` |
+| `glm::intersectRayPlane(o, d, p, n, t)` (GTX) | `intersect(Rayf{o, d}, Planef::through(p, n))`: `std::optional<float>`, a hit at the origin included |
+| `glm::intersectRayTriangle(o, d, a, b, c, uv, t)` (GTX) | `intersect(Rayf{o, d}, Trianglef{a, b, c})`: `std::optional<TriangleHit>`; GLM also reports hits behind the origin |
+| `glm::intersectLineTriangle(o, d, a, b, c, tuv)` (GTX) | `intersect(Linef{o, d}, Trianglef{a, b, c})` |
+| `glm::intersectRaySphere(o, d, c, r * r, t)` (GTX) | `intersect(Rayf{o, d}, Spheref{c, r})`: the radius, and a direction of any length |
+| `glm::intersectLineSphere(p0, p1, c, r, ...)` (GTX) | `intersect(Linef{p0, p1 - p0}, Spheref{c, r})`: the parameters where it enters and leaves; the points are `line.at(t)` |
+| `glm::closestPointOnLine(p, a, b)` (GTX) | `closest_point(Segmentf{a, b}, p)`; also lines, rays and planes |
+| `glm::triangleNormal(a, b, c)` (GTX) | `triangle_normal(Trianglef{a, b, c})` |
+| `glm::angle(x, y)`, `glm::orientedAngle` (GTX) | aest::math::angle(), aest::math::oriented_angle(): any length, accurate near 0 and pi |
+| `glm::rotation(from, to)` (GTX) | aest::math::rotation(): any length |
+| `glm::orientation(normal, up)` (GTX) | `rotation(up, normal).matrix()` |
+| `glm::rotateX(v, a)` ... , `glm::rotate(v, a, axis)` (GTX `rotate_vector`) | The pipeline: `direction(v) \| rotate<X>(a)`, `direction(v) \| rotate(a, axis)` |
+| `glm::slerp(x, y, t)` (vectors, GTX) | aest::math::slerp(): linear for nearly equal vectors, where GLM divides by zero |
+| `glm::axisAngle(m, axis, angle)` (GTX) | `axis_angle(m)`, an aest::math::AxisAngle; +z for the identity, where GLM gives +x |
+| `glm::axisAngleMatrix(axis, angle)`, `glm::extractMatrixRotation(m)` (GTX) | `rotate(angle, axis).matrix()`, `Mat4f{Mat3f{m}}` |
+| `glm::interpolate(m1, m2, t)` (GTX) | aest::math::interpolate() |
+| `glm::orthonormalize`, `glm::proj`, `glm::perp` (GTX) | Same names; the second vector needs no unit length |
+| `glm::decompose(m, scale, rotation, translation, skew, perspective)` (GTX) | `decompose(m)`, a `std::optional<Decomposition>`; small scales do not make it fail |
+| `glm::recompose(...)` (GTX) | `Decomposition::matrix()` |
 | `glm::quat_cast(m)`, `glm::mat3_cast(q)`, `glm::mat4_cast(q)` | `Quatf::from_matrix(m)`, `q.basis()`, `q.matrix()` |
 | `glm::slerp` | aest::math::slerp(), with or without a spin count |
 | `glm::mix`, `glm::lerp` (quaternions) | aest::math::nlerp(): normalized and along the shorter arc; GLM's `mix` takes the longer one when the dot product is negative |
@@ -144,3 +166,8 @@ A call ported from GLM for OpenGL keeps its meaning as
 - Aligned and SIMD types: the types stay tightly packed.
 - `gtc/color_space`: use `aest.colors`.
 - GTX `io`, `string_cast` and the `fast_*` approximations.
+- From GTX `quaternion`: `squad`, `intermediate`, `exp`, `log`, `pow`,
+  `shortMix`, `fastMix` and `extractRealComponent`; `quat_identity` is
+  `Quatf::identity()`.
+- The derivatives of the Euler matrices, `derivedEulerAngleX` ... `Z`, and
+  `orientate2`/`3`/`4`.

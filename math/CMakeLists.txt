@@ -4,11 +4,14 @@ aest_add_library(math
         src/ClipSpace.cppm
         src/Common.cppm
         src/Constants.cppm
+        src/Decompose.cppm
         src/Epsilon.cppm
+        src/EulerAngles.cppm
         src/Exponential.cppm
         src/Geometric.cppm
         src/Hash.cppm
         src/Integer.cppm
+        src/Intersect.cppm
         src/Matrix.cppm
         src/MatrixFunctions.cppm
         src/Noise.cppm
@@ -17,6 +20,7 @@ aest_add_library(math
         src/Random.cppm
         src/Reciprocal.cppm
         src/Relational.cppm
+        src/Rotation.cppm
         src/Round.cppm
         src/Swizzle.cppm
         src/Transform.cppm

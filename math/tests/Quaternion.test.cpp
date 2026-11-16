@@ -158,16 +158,26 @@ TEST_CASE("quaternions convert to and from matrices and Euler angles", "[math][q
     // A 180 degree turn has w = 0: the matrix path picks another component
     check_same_rotation(Quatf::from_matrix(I.basis()), I);
 
+    using math::letters::X;
+    using math::letters::Y;
+    using math::letters::Z;
     const Vec3f angles{0.3F, -0.4F, 1.2F};
-    const Quatf fromEuler = Quatf::from_euler(angles);
-    check_near(math::euler_angles(fromEuler), angles);
+    const Quatf fromEuler = Quatf::from_euler<X, Y, Z>(angles.x, angles.y, angles.z);
+    check_near(math::euler_angles<X, Y, Z>(fromEuler), angles);
     CHECK_THAT(math::pitch(fromEuler), WithinAbs(0.3, 1e-5));
     CHECK_THAT(math::yaw(fromEuler), WithinAbs(-0.4, 1e-5));
     CHECK_THAT(math::roll(fromEuler), WithinAbs(1.2, 1e-5));
 
-    // Pitch alone turns about x
-    check_same_rotation(Quatf::from_euler(Vec3f{0.5F, 0, 0}),
-                        math::angle_axis(0.5F, Vec3f{1, 0, 0}));
+    // One axis turns about it alone
+    check_same_rotation(Quatf::from_euler<X>(0.5F), math::angle_axis(0.5F, Vec3f{1, 0, 0}));
+
+    // The quaternion and the matrix of the same order agree, in any order
+    check_same_rotation(Quatf::from_euler<Y, X, Z>(0.3F, -0.4F, 1.2F),
+                        Quatf::from_matrix(math::rotate<Y, X, Z>(0.3F, -0.4F, 1.2F).basis));
+    check_same_rotation(Quatf::from_euler<Z, X, Z>(0.3F, -0.4F, 1.2F),
+                        Quatf::from_matrix(math::rotate<Z, X, Z>(0.3F, -0.4F, 1.2F).basis));
+    check_same_rotation(Quatf::from_euler<X, Z>(0.3F, -0.4F),
+                        Quatf::from_matrix(math::rotate<X, Z>(0.3F, -0.4F).basis));
 }
 
 TEST_CASE("angle and axis take a rotation apart", "[math][quaternion]")

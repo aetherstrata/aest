@@ -29,4 +29,8 @@ export import :random;
 export import :hash;
 export import :transform;
 export import :clip_space;
+export import :euler_angles;
 export import :quaternion;
+export import :rotation;
+export import :decompose;
+export import :intersect;

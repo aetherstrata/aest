@@ -476,15 +476,112 @@ and gives the quaternion `b * a`. `q * v` rotates a vector too.
 | dot(), length2(), conjugate(), inverse() | As for vectors; inverse() is `conjugate() / length2()` | Yes |
 | length(), normalize() | normalize() of zero gives the identity, as in GLM | No |
 | `.basis()`, `.matrix()` | The 3x3 rotation matrix; the 4x4 one | Yes |
-| `Quatf::from_matrix(m)`, `Quatf::from_euler(angles)` | From a rotation matrix; from pitch, yaw and roll | No |
+| `Quatf::from_matrix(m)`, `Quatf::from_euler<Y, X, Z>(a, b, c)` | From a rotation matrix; from Euler angles in any order (see below) | No |
 | angle_axis(), look_rotation() | About an axis of any length; turning the forward axis to a direction | No |
-| angle(), axis(), euler_angles(), pitch(), yaw(), roll() | Take a rotation apart | No |
+| angle(), axis(), `euler_angles<Y, X, Z>(q)`, pitch(), yaw(), roll() | Take a rotation apart | No |
 | slerp(), nlerp() | Interpolate along the shorter arc; slerp() also takes a spin count | No |
 | equal(), not_equal() | Compare coefficient by coefficient, exactly or within a tolerance | Yes |
 
 slerp() turns at constant speed; nlerp() is cheaper, as smooth, and lands
 on the same ends and middle, but moves faster around the middle.
 `examples/orbit.cpp` orbits a camera with slerp().
+
+## Euler angles
+
+An order of Euler angles is a list of axes, the swizzle index constants
+`X`, `Y` and `Z` from `aest::math::letters`. The rotations turn about the
+fixed world axes in the listed order, as the pipeline reads, so
+`rotate<Y, X, Z>(a, b, c)` is `rotate(a, y) | rotate(b, x) | rotate(c, z)`.
+The arguments follow the axes. The same orientation, turned about the
+object's own axes instead, lists them in reverse.
+
+```cpp
+using namespace aest::math::letters;
+
+const auto turn  = rotate<Y, X, Z>(yaw, pitch, roll);         // a Rotation stage
+const Mat4f m    = turn.matrix();
+const Quatf q    = Quatf::from_euler<Y, X, Z>(yaw, pitch, roll);
+const Vec3f back = euler_angles<Y, X, Z>(m);                 // (yaw, pitch, roll); also from q
+```
+
+Any of the twelve orders of three axes works: the Tait-Bryan ones, three
+different axes such as `<X, Y, Z>`, and the proper Euler ones, the first
+axis again last, such as `<Z, X, Z>`. rotate() and `from_euler()` also take
+one or two axes. aest::math::EulerOrder rejects a list with an axis next to
+itself. euler_angles() returns the middle angle in [-pi/2, pi/2] for
+Tait-Bryan orders and in [0, pi] for proper ones; in gimbal lock, where the
+first and last axes line up, only their sum is fixed.
+
+| Function | Does | `constexpr` |
+|----------|------|-------------|
+| `rotate<A, B, C>(a, b, c)` | The rotation stage of Euler angles | No |
+| `Quatf::from_euler<A, B, C>(a, b, c)` | The same rotation as a quaternion | No |
+| `euler_angles<A, B, C>(m)` | The angles of a 3x3 or 4x4 matrix or a quaternion | No |
+
+## Angles and rotations
+
+Unlike GLM, these take vectors of any length, except slerp(), whose inputs
+are directions on the unit sphere.
+
+| Function | Does | `constexpr` |
+|----------|------|-------------|
+| angle() | The angle between two vectors, 0 to pi, accurate near both | No |
+| oriented_angle() | The signed angle, in 2D, or in 3D about a reference axis | No |
+| rotation() | The shortest rotation from one direction to another, a quaternion | No |
+| axis_angle() | The axis and the angle, 0 to pi, of a rotation matrix | No |
+| interpolate() | Between two rigid 4x4 transforms: slerp() and a linear translation | No |
+| slerp() | Between two unit vectors, at a steady turn | No |
+| proj(), perp() | The part of a vector along another, and the part across it | Yes |
+| orthonormalize() | One step of Gram-Schmidt; on a 3x3 matrix, all of it | No |
+
+## Intersections
+
+aest::math::Ray, aest::math::Line, aest::math::Segment, aest::math::Plane
+and aest::math::Sphere are aggregates in 3D by default, or 2D as
+`Ray<float, 2>`; aest::math::Triangle is 3D. `Rayf`, `Planed` and the like
+fix the element type. A ray and a line are `origin + t * direction`, `t >= 0`
+for a ray; the direction needs no unit length, and the parameters `t` the
+functions return are distances only when it has one. A plane holds the
+points `p` with `dot(normal, p) == distance`; `Planef::through(point, normal)`
+builds one.
+
+```cpp
+const Rayf ray{eye, direction};
+if (const auto hit = intersect(ray, Trianglef{a, b, c}))
+    shade(ray.at(hit->distance), hit->barycentric);   // u and v weigh b and c
+if (const auto t = intersect(ray, Spheref{center, radius}))
+    hits.push_back(*t);
+```
+
+| Function | Does | `constexpr` |
+|----------|------|-------------|
+| `intersect(ray, plane)`, `intersect(line, plane)` | The parameter `t` of the hit, or nothing | Yes |
+| `intersect(ray, sphere)` | The first `t >= 0`, where it leaves when the ray starts inside | No |
+| `intersect(line, sphere)` | aest::math::SphereHits: the `entry` and `exit` parameters | No |
+| `intersect(ray, triangle)`, `intersect(line, triangle)` | aest::math::TriangleHit: the parameter and the barycentric coordinates, from either side | Yes |
+| closest_point() | The point of a line, ray, segment or plane nearest another | Yes |
+| triangle_normal() | The unit normal, facing the side the corners turn counterclockwise from | No |
+
+## Decomposition
+
+decompose() takes a 4x4 transform apart into an
+aest::math::Decomposition: `perspective * translation * rotation * skew *
+scale`, applied right to left, with the rotation as a quaternion and a
+negative scale for a mirror image. It returns nothing for a singular
+matrix. `.matrix()` puts the parts back together, so parts can change in
+between:
+
+```cpp
+if (auto parts = decompose(model))
+{
+    parts->rotation = slerp(parts->rotation, target, 0.5f);
+    model           = parts->matrix();
+}
+```
+
+The matrix comes back divided by its element (3, 3), the same transform in
+homogeneous coordinates. For a transform with no skew or perspective, the
+parts also make a pipeline: `scale(s) | rotation | translate(t)`.
 
 ## Projections
 

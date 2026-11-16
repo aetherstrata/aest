@@ -15,6 +15,7 @@ export module aest.math:quaternion;
 
 import std;
 import :constants;
+import :euler_angles;
 import :geometric;
 import :matrix;
 import :matrix_functions;
@@ -111,18 +112,35 @@ struct Quaternion
     static constexpr Quaternion identity() { return {T{1}, T{0}, T{0}, T{0}}; }
 
     /**
-     * @brief The rotation of Euler angles, GLM's `quat(vec3)` constructor.
-     * @param[in] angles The pitch about x, yaw about y and roll about z, in
-     *                   radians, as euler_angles() gives them
+     * @brief The rotation of Euler angles, GLM's `quat(vec3)` constructor:
+     *        the quaternion of aest::math::rotate() with the same axes.
+     *
+     * `from_euler<Y, X, Z>(a, b, c)` turns by @p angle about the world y
+     * axis, then by `b` about x, then by `c` about z.
+     *
+     * @tparam Axes The axes, in the order they apply; see
+     *              aest::math::EulerOrder
+     * @tparam U The types of @p angles, each @p T
+     * @param[in] angle The angle about the first axis, in radians
+     * @param[in] angles The angles about the other axes, in radians
      * @return The rotation, unit length.
      */
-    static inline Quaternion from_euler(const Vec3<T>& angles)
+    template <std::size_t... Axes, std::same_as<T>... U>
+        requires(EulerOrder<Axes...> && sizeof...(Axes) == sizeof...(U) + 1)
+    static inline Quaternion from_euler(const T angle, const U... angles)
     {
-        const Vec3<T> half = angles * T{0.5};
-        const Vec3<T> c{std::cos(half.x), std::cos(half.y), std::cos(half.z)};
-        const Vec3<T> s{std::sin(half.x), std::sin(half.y), std::sin(half.z)};
-        return {c.x * c.y * c.z + s.x * s.y * s.z, s.x * c.y * c.z - c.x * s.y * s.z,
-                c.x * s.y * c.z + s.x * c.y * s.z, c.x * c.y * s.z - s.x * s.y * c.z};
+        constexpr std::array<std::size_t, sizeof...(Axes)> AXES{Axes...};
+        const std::array<T, sizeof...(Axes)> values{angle, angles...};
+        Quaternion result = identity();
+        for (std::size_t index = 0; index < AXES.size(); ++index)
+        {
+            const T half = values[index] * T{0.5};
+            const T sine = std::sin(half);
+            const Quaternion turn{std::cos(half), AXES[index] == 0 ? sine : T{0},
+                                  AXES[index] == 1 ? sine : T{0}, AXES[index] == 2 ? sine : T{0}};
+            result = turn * result;
+        }
+        return result;
     }
 
     /**
@@ -771,16 +789,22 @@ inline T roll(const Quaternion<T>& q)
 }
 
 /**
- * @brief The Euler angles of a rotation, GLM `eulerAngles`.
+ * @brief The Euler angles of a rotation, GLM `eulerAngles`: what
+ *        Quaternion::from_euler() turns back into it. GLM's `eulerAngles`
+ *        is `euler_angles<X, Y, Z>`.
+ * @tparam A The first axis to apply
+ * @tparam B The second axis
+ * @tparam C The third axis
  * @tparam T The element type
  * @param[in] q The rotation, unit length
- * @return The pitch, yaw and roll in radians, which Quaternion::from_euler()
- *         turns back into @p q.
+ * @return The angles about @p A, @p B and @p C, in radians, in the ranges
+ *         of euler_angles() for a matrix.
  */
-template <std::floating_point T>
+template <std::size_t A, std::size_t B, std::size_t C, std::floating_point T>
+    requires EulerOrder<A, B, C>
 inline Vec3<T> euler_angles(const Quaternion<T>& q)
 {
-    return {pitch(q), yaw(q), roll(q)};
+    return euler_angles<A, B, C>(q.basis());
 }
 /// @}
 
