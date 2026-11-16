@@ -377,7 +377,7 @@ template <std::floating_point T, VectorLike V>
     requires SameShape<V, Vec3<T>>
 constexpr Vec3<T> operator*(const Quaternion<T>& q, const V& v)
 {
-    return q.rotate_vector(detail::componentwise<T>(std::identity{}, v));
+    return q.rotate_vector(VectorOf<V>{v});
 }
 
 /**
@@ -669,8 +669,8 @@ template <HandednessTag Handedness = RightHanded, VectorLike D, VectorLike U>
     requires(std::floating_point<ValueTypeOf<D>> && SIZE_OF<D> == 3 && SameShape<D, U>)
 inline Quaternion<ValueTypeOf<D>> look_rotation(const D& direction, const U& up)
 {
-    using T                = ValueTypeOf<D>;
-    const Vec3<T> forward  = detail::componentwise<T>(std::identity{}, direction);
+    using T = ValueTypeOf<D>;
+    const Vec3<T> forward{direction};
     const Vec3<T> back     = std::same_as<Handedness, RightHanded> ? -forward : forward;
     const Vec3<T> right    = cross(up, back);
     const Vec3<T> unitSide = right * (T{1} / std::sqrt(std::max(T{0.00001}, dot(right, right))));

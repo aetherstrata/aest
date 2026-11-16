@@ -176,7 +176,7 @@ template <VectorLike V>
     requires(SIZE_OF<V> == 2 || SIZE_OF<V> == 3)
 constexpr Point<ValueTypeOf<V>, SIZE_OF<V>> point(const V& value)
 {
-    return {detail::componentwise<ValueTypeOf<V>>(std::identity{}, value)};
+    return {VectorOf<V>{value}};
 }
 
 /**
@@ -189,7 +189,7 @@ template <VectorLike V>
     requires(SIZE_OF<V> == 2 || SIZE_OF<V> == 3)
 constexpr Direction<ValueTypeOf<V>, SIZE_OF<V>> direction(const V& value)
 {
-    return {detail::componentwise<ValueTypeOf<V>>(std::identity{}, value)};
+    return {VectorOf<V>{value}};
 }
 
 /**
@@ -202,7 +202,7 @@ template <VectorLike V>
     requires(SIZE_OF<V> == 2 || SIZE_OF<V> == 3)
 constexpr Normal<ValueTypeOf<V>, SIZE_OF<V>> normal(const V& value)
 {
-    return {detail::componentwise<ValueTypeOf<V>>(std::identity{}, value)};
+    return {VectorOf<V>{value}};
 }
 
 /// @}
@@ -741,7 +741,7 @@ template <VectorLike V>
     requires((SIZE_OF<V> == 2 || SIZE_OF<V> == 3) && Arithmetic<ValueTypeOf<V>>)
 constexpr Translation<ValueTypeOf<V>, SIZE_OF<V>> translate(const V& offset)
 {
-    return {detail::componentwise<ValueTypeOf<V>>(std::identity{}, offset)};
+    return {VectorOf<V>{offset}};
 }
 
 /**
@@ -755,7 +755,7 @@ template <VectorLike V>
     requires((SIZE_OF<V> == 2 || SIZE_OF<V> == 3) && Arithmetic<ValueTypeOf<V>>)
 constexpr Scaling<ValueTypeOf<V>, SIZE_OF<V>> scale(const V& factors)
 {
-    return {detail::componentwise<ValueTypeOf<V>>(std::identity{}, factors)};
+    return {VectorOf<V>{factors}};
 }
 
 /**

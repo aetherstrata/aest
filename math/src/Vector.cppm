@@ -718,7 +718,7 @@ template <VectorLike V>
     requires Arithmetic<ValueTypeOf<V>>
 constexpr VectorOf<V> operator+(const V& vector)
 {
-    return detail::componentwise<ValueTypeOf<V>>(std::identity{}, vector);
+    return VectorOf<V>{vector};
 }
 
 /**
