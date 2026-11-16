@@ -1300,3 +1300,27 @@ using Vec3d = Vec3<double>;
 using Vec4d = Vec4<double>;
 /// @}
 } // namespace aest::math
+
+/**
+ * @brief The number of components of aest::math::Vector, for structured
+ *        bindings.
+ * @tparam T The element type
+ * @tparam Size The number of components
+ */
+template <typename T, std::size_t Size>
+struct std::tuple_size<aest::math::Vector<T, Size>> : std::integral_constant<std::size_t, Size>
+{};
+
+/**
+ * @brief The type of a component of aest::math::Vector, for structured
+ *        bindings.
+ * @tparam I The index of the component
+ * @tparam T The element type
+ * @tparam Size The number of components
+ */
+template <std::size_t I, typename T, std::size_t Size>
+struct std::tuple_element<I, aest::math::Vector<T, Size>>
+{
+    /** @brief The element type. */
+    using type = T;
+};

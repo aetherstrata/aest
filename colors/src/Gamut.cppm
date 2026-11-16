@@ -121,8 +121,7 @@ constexpr Matrix3 BRADFORD = Matrix3::from_rows(
  */
 constexpr Vector3 xyz_of(const Chromaticity& chromaticity)
 {
-    const double x = chromaticity[0];
-    const double y = chromaticity[1];
+    const auto [x, y] = chromaticity;
     return {x / y, 1, (1 - x - y) / y};
 }
 

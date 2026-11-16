@@ -798,13 +798,13 @@ inline Rotation<ValueTypeOf<V>, 3> rotate(const ValueTypeOf<V> angle, const V& a
     const Vec3<T> unit = normalize(axis);
     const Vec3<T> temp = (T{1} - cosine) * unit;
 
+    const auto [x, y, z]    = unit;
+    const auto [tx, ty, tz] = temp;
+
     // Columns of the rotation matrix, by Rodrigues' formula
-    return {Mat3<T>{Vec3<T>{cosine + temp.x() * unit.x(), temp.x() * unit.y() + sine * unit.z(),
-                            temp.x() * unit.z() - sine * unit.y()},
-                    Vec3<T>{temp.y() * unit.x() - sine * unit.z(), cosine + temp.y() * unit.y(),
-                            temp.y() * unit.z() + sine * unit.x()},
-                    Vec3<T>{temp.z() * unit.x() + sine * unit.y(),
-                            temp.z() * unit.y() - sine * unit.x(), cosine + temp.z() * unit.z()}}};
+    return {Mat3<T>{Vec3<T>{cosine + tx * x, tx * y + sine * z, tx * z - sine * y},
+                    Vec3<T>{ty * x - sine * z, cosine + ty * y, ty * z + sine * x},
+                    Vec3<T>{tz * x + sine * y, tz * y - sine * x, cosine + tz * z}}};
 }
 
 /**
@@ -837,16 +837,11 @@ constexpr Affine<ValueTypeOf<P>, 3> shear(const P& point,
                                           const Y& lambdaY,
                                           const Z& lambdaZ)
 {
-    using T    = ValueTypeOf<P>;
-    const T xy = lambdaX[0];
-    const T xz = lambdaX[1];
-    const T yx = lambdaY[0];
-    const T yz = lambdaY[1];
-    const T zx = lambdaZ[0];
-    const T zy = lambdaZ[1];
-    const T px = point[0];
-    const T py = point[1];
-    const T pz = point[2];
+    using T                 = ValueTypeOf<P>;
+    const auto [xy, xz]     = VectorOf<X>{lambdaX};
+    const auto [yx, yz]     = VectorOf<Y>{lambdaY};
+    const auto [zx, zy]     = VectorOf<Z>{lambdaZ};
+    const auto [px, py, pz] = VectorOf<P>{point};
 
     return {Mat3<T>::from_rows({T{1}, xy, xz}, {yx, T{1}, yz}, {zx, zy, T{1}}),
             Vec3<T>{static_cast<T>(-(xy * py + xz * pz)), static_cast<T>(-(yx * px + yz * pz)),
@@ -1130,3 +1125,75 @@ inline Mat4<ValueTypeOf<E>> look_at(const E& eye, const C& center, const U& up)
 
 /// @}
 } // namespace aest::math
+
+/**
+ * @brief The number of components of aest::math::Point, for structured
+ *        bindings.
+ * @tparam T The element type
+ * @tparam N The number of components
+ */
+template <typename T, std::size_t N>
+struct std::tuple_size<aest::math::Point<T, N>> : std::integral_constant<std::size_t, N>
+{};
+
+/**
+ * @brief The type of a component of aest::math::Point, for structured
+ *        bindings.
+ * @tparam I The index of the component
+ * @tparam T The element type
+ * @tparam N The number of components
+ */
+template <std::size_t I, typename T, std::size_t N>
+struct std::tuple_element<I, aest::math::Point<T, N>>
+{
+    /** @brief The element type. */
+    using type = T;
+};
+
+/**
+ * @brief The number of components of aest::math::Direction, for structured
+ *        bindings.
+ * @tparam T The element type
+ * @tparam N The number of components
+ */
+template <typename T, std::size_t N>
+struct std::tuple_size<aest::math::Direction<T, N>> : std::integral_constant<std::size_t, N>
+{};
+
+/**
+ * @brief The type of a component of aest::math::Direction, for structured
+ *        bindings.
+ * @tparam I The index of the component
+ * @tparam T The element type
+ * @tparam N The number of components
+ */
+template <std::size_t I, typename T, std::size_t N>
+struct std::tuple_element<I, aest::math::Direction<T, N>>
+{
+    /** @brief The element type. */
+    using type = T;
+};
+
+/**
+ * @brief The number of components of aest::math::Normal, for structured
+ *        bindings.
+ * @tparam T The element type
+ * @tparam N The number of components
+ */
+template <typename T, std::size_t N>
+struct std::tuple_size<aest::math::Normal<T, N>> : std::integral_constant<std::size_t, N>
+{};
+
+/**
+ * @brief The type of a component of aest::math::Normal, for structured
+ *        bindings.
+ * @tparam I The index of the component
+ * @tparam T The element type
+ * @tparam N The number of components
+ */
+template <std::size_t I, typename T, std::size_t N>
+struct std::tuple_element<I, aest::math::Normal<T, N>>
+{
+    /** @brief The element type. */
+    using type = T;
+};

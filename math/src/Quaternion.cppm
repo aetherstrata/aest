@@ -26,6 +26,34 @@ import :vector_like;
 
 export namespace aest::math
 {
+template <std::floating_point T>
+struct Quaternion;
+} // namespace aest::math
+
+/**
+ * @brief The number of components of aest::math::Quaternion, 4, for
+ *        structured bindings in memory order.
+ * @tparam T The element type
+ */
+template <typename T>
+struct std::tuple_size<aest::math::Quaternion<T>> : std::integral_constant<std::size_t, 4>
+{};
+
+/**
+ * @brief The type of a component of aest::math::Quaternion, for
+ *        structured bindings.
+ * @tparam I The index of the component, in memory order: `x`, `y`, `z`, `w`
+ * @tparam T The element type
+ */
+template <std::size_t I, typename T>
+struct std::tuple_element<I, aest::math::Quaternion<T>>
+{
+    /** @brief The element type. */
+    using type = T;
+};
+
+export namespace aest::math
+{
 /**
  * @brief A quaternion `w + xi + yj + zk`; a unit one is a rotation in 3D.
  *
@@ -192,8 +220,8 @@ struct Quaternion : Storage<T, 4>
     /** @brief Squared length. @return `dot(*this, *this)`. */
     constexpr T length2() const
     {
-        return (this->w() * this->w() + this->x() * this->x())
-             + (this->y() * this->y() + this->z() * this->z());
+        const auto [qx, qy, qz, qw] = *this;
+        return (qw * qw + qx * qx) + (qy * qy + qz * qz);
     }
 
     /** @brief Length. @return The square root of length2(). */
@@ -208,16 +236,17 @@ struct Quaternion : Storage<T, 4>
         const T len = length();
         if (len <= T{0})
             return identity();
-        const T inverseLength = T{1} / len;
-        return {this->w() * inverseLength, this->x() * inverseLength, this->y() * inverseLength,
-                this->z() * inverseLength};
+        const T inverseLength       = T{1} / len;
+        const auto [qx, qy, qz, qw] = *this;
+        return {qw * inverseLength, qx * inverseLength, qy * inverseLength, qz * inverseLength};
     }
 
     /** @brief Conjugate, GLM `conjugate`. @return `(w, -x, -y, -z)`: the inverse rotation of a unit
      * quaternion. */
     constexpr Quaternion conjugate() const
     {
-        return {this->w(), -this->x(), -this->y(), -this->z()};
+        const auto [qx, qy, qz, qw] = *this;
+        return {qw, -qx, -qy, -qz};
     }
 
     /**
@@ -226,8 +255,9 @@ struct Quaternion : Storage<T, 4>
      */
     constexpr Quaternion inverse() const
     {
-        const T scale = T{1} / length2();
-        return {this->w() * scale, -this->x() * scale, -this->y() * scale, -this->z() * scale};
+        const T scale               = T{1} / length2();
+        const auto [qx, qy, qz, qw] = *this;
+        return {qw * scale, -qx * scale, -qy * scale, -qz * scale};
     }
     /// @}
 
@@ -241,10 +271,11 @@ struct Quaternion : Storage<T, 4>
      */
     constexpr Vec3<T> rotate_vector(const Vec3<T>& v) const
     {
-        const Vec3<T> axisPart{this->x(), this->y(), this->z()};
+        const auto [qx, qy, qz, qw] = *this;
+        const Vec3<T> axisPart{qx, qy, qz};
         const Vec3<T> uv  = cross(axisPart, v);
         const Vec3<T> uuv = cross(axisPart, uv);
-        return v + ((uv * this->w()) + uuv) * T{2};
+        return v + ((uv * qw) + uuv) * T{2};
     }
 
     /** @brief Rotates a point. @param[in] p The point @return @p p turned. */
@@ -269,15 +300,16 @@ struct Quaternion : Storage<T, 4>
      */
     constexpr Mat3<T> basis() const
     {
-        const T qxx = this->x() * this->x();
-        const T qyy = this->y() * this->y();
-        const T qzz = this->z() * this->z();
-        const T qxz = this->x() * this->z();
-        const T qxy = this->x() * this->y();
-        const T qyz = this->y() * this->z();
-        const T qwx = this->w() * this->x();
-        const T qwy = this->w() * this->y();
-        const T qwz = this->w() * this->z();
+        const auto [qx, qy, qz, qw] = *this;
+        const T qxx                 = qx * qx;
+        const T qyy                 = qy * qy;
+        const T qzz                 = qz * qz;
+        const T qxz                 = qx * qz;
+        const T qxy                 = qx * qy;
+        const T qyz                 = qy * qz;
+        const T qwx                 = qw * qx;
+        const T qwy                 = qw * qy;
+        const T qwz                 = qw * qz;
         return {Vec3<T>{T{1} - T{2} * (qyy + qzz), T{2} * (qxy + qwz), T{2} * (qxz - qwy)},
                 Vec3<T>{T{2} * (qxy - qwz), T{1} - T{2} * (qxx + qzz), T{2} * (qyz + qwx)},
                 Vec3<T>{T{2} * (qxz + qwy), T{2} * (qyz - qwx), T{1} - T{2} * (qxx + qyy)}};
@@ -328,7 +360,7 @@ using Quatd = Quat<double>;
 template <std::floating_point T>
 constexpr bool operator==(const Quaternion<T>& lhs, const Quaternion<T>& rhs)
 {
-    return lhs.w() == rhs.w() && lhs.x() == rhs.x() && lhs.y() == rhs.y() && lhs.z() == rhs.z();
+    return std::ranges::equal(lhs, rhs);
 }
 
 /**
@@ -387,10 +419,10 @@ constexpr Quaternion<T> operator-(const Quaternion<T>& lhs, const Quaternion<T>&
 template <std::floating_point T>
 constexpr Quaternion<T> operator*(const Quaternion<T>& lhs, const Quaternion<T>& rhs)
 {
-    return {lhs.w() * rhs.w() - lhs.x() * rhs.x() - lhs.y() * rhs.y() - lhs.z() * rhs.z(),
-            lhs.w() * rhs.x() + lhs.x() * rhs.w() + lhs.y() * rhs.z() - lhs.z() * rhs.y(),
-            lhs.w() * rhs.y() + lhs.y() * rhs.w() + lhs.z() * rhs.x() - lhs.x() * rhs.z(),
-            lhs.w() * rhs.z() + lhs.z() * rhs.w() + lhs.x() * rhs.y() - lhs.y() * rhs.x()};
+    const auto [ax, ay, az, aw] = lhs;
+    const auto [bx, by, bz, bw] = rhs;
+    return {aw * bw - ax * bx - ay * by - az * bz, aw * bx + ax * bw + ay * bz - az * by,
+            aw * by + ay * bw + az * bx - ax * bz, aw * bz + az * bw + ax * by - ay * bx};
 }
 
 /**
@@ -534,7 +566,9 @@ constexpr Quaternion<T> operator|(const Quaternion<T>& first, const Quaternion<T
 template <std::floating_point T>
 constexpr T dot(const Quaternion<T>& lhs, const Quaternion<T>& rhs)
 {
-    return (lhs.w() * rhs.w() + lhs.x() * rhs.x()) + (lhs.y() * rhs.y() + lhs.z() * rhs.z());
+    const auto [ax, ay, az, aw] = lhs;
+    const auto [bx, by, bz, bw] = rhs;
+    return (aw * bw + ax * bx) + (ay * by + az * bz);
 }
 
 /**
@@ -715,12 +749,13 @@ inline Quaternion<ValueTypeOf<D>> look_rotation(const D& direction, const U& up)
 template <std::floating_point T>
 inline T angle(const Quaternion<T>& q)
 {
-    if (std::abs(q.w()) > COS_ONE_OVER_TWO<T>)
+    const auto [x, y, z, w] = q;
+    if (std::abs(w) > COS_ONE_OVER_TWO<T>)
     {
-        const T a = std::asin(std::sqrt(q.x() * q.x() + q.y() * q.y() + q.z() * q.z())) * T{2};
-        return q.w() < T{0} ? PI<T> * T{2} - a : a;
+        const T a = std::asin(std::sqrt(x * x + y * y + z * z)) * T{2};
+        return w < T{0} ? PI<T> * T{2} - a : a;
     }
-    return std::acos(q.w()) * T{2};
+    return std::acos(w) * T{2};
 }
 
 /**
@@ -732,11 +767,12 @@ inline T angle(const Quaternion<T>& q)
 template <std::floating_point T>
 inline Vec3<T> axis(const Quaternion<T>& q)
 {
-    const T sinSquared = T{1} - q.w() * q.w();
+    const auto [x, y, z, w] = q;
+    const T sinSquared      = T{1} - w * w;
     if (sinSquared <= T{0})
         return {T{0}, T{0}, T{1}};
     const T scale = T{1} / std::sqrt(sinSquared);
-    return {q.x() * scale, q.y() * scale, q.z() * scale};
+    return {x * scale, y * scale, z * scale};
 }
 
 /**
@@ -748,11 +784,12 @@ inline Vec3<T> axis(const Quaternion<T>& q)
 template <std::floating_point T>
 inline T pitch(const Quaternion<T>& q)
 {
-    const T y = T{2} * (q.y() * q.z() + q.w() * q.x());
-    const T x = q.w() * q.w() - q.x() * q.x() - q.y() * q.y() + q.z() * q.z();
-    if (std::abs(x) <= EPSILON<T> && std::abs(y) <= EPSILON<T>)
-        return T{2} * std::atan2(q.x(), q.w());
-    return std::atan2(y, x);
+    const auto [x, y, z, w] = q;
+    const T sine            = T{2} * (y * z + w * x);
+    const T cosine          = w * w - x * x - y * y + z * z;
+    if (std::abs(cosine) <= EPSILON<T> && std::abs(sine) <= EPSILON<T>)
+        return T{2} * std::atan2(x, w);
+    return std::atan2(sine, cosine);
 }
 
 /**
@@ -764,7 +801,8 @@ inline T pitch(const Quaternion<T>& q)
 template <std::floating_point T>
 inline T yaw(const Quaternion<T>& q)
 {
-    return std::asin(std::clamp(T{-2} * (q.x() * q.z() - q.w() * q.y()), T{-1}, T{1}));
+    const auto [x, y, z, w] = q;
+    return std::asin(std::clamp(T{-2} * (x * z - w * y), T{-1}, T{1}));
 }
 
 /**
@@ -776,11 +814,12 @@ inline T yaw(const Quaternion<T>& q)
 template <std::floating_point T>
 inline T roll(const Quaternion<T>& q)
 {
-    const T y = T{2} * (q.x() * q.y() + q.w() * q.z());
-    const T x = q.w() * q.w() + q.x() * q.x() - q.y() * q.y() - q.z() * q.z();
-    if (std::abs(x) <= EPSILON<T> && std::abs(y) <= EPSILON<T>)
+    const auto [x, y, z, w] = q;
+    const T sine            = T{2} * (x * y + w * z);
+    const T cosine          = w * w + x * x - y * y - z * z;
+    if (std::abs(cosine) <= EPSILON<T> && std::abs(sine) <= EPSILON<T>)
         return T{0};
-    return std::atan2(y, x);
+    return std::atan2(sine, cosine);
 }
 
 /**

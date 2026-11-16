@@ -419,16 +419,13 @@ constexpr Matrix<ValueTypeOf<C>, 4, 4> pick_matrix(const C& center,
                                                    const D& delta,
                                                    const V& viewport)
 {
-    using T        = ValueTypeOf<C>;
-    const T width  = delta[0];
-    const T height = delta[1];
+    using T                    = ValueTypeOf<C>;
+    const auto [width, height] = VectorOf<D>{delta};
     if (!(width > T{0} && height > T{0}))
         return Mat4<T>::identity();
 
-    const T viewportX      = static_cast<T>(viewport[0]);
-    const T viewportY      = static_cast<T>(viewport[1]);
-    const T viewportWidth  = static_cast<T>(viewport[2]);
-    const T viewportHeight = static_cast<T>(viewport[3]);
+    const auto [viewportX, viewportY, viewportWidth, viewportHeight] =
+        Vec4<T>{VectorOf<V>{viewport}};
     const Vec3<T> offset{(viewportWidth - T{2} * (center[0] - viewportX)) / width,
                          (viewportHeight - T{2} * (center[1] - viewportY)) / height, T{0}};
     // Scale the region up to the viewport, then move it to the center

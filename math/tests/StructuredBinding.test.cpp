@@ -2,7 +2,8 @@
  * @copyright Copyright (c) 2026 Davide Pierotti, MIT License (see LICENSE.md)
  * @author Davide Pierotti
  * @file StructuredBinding.test.cpp
- * @brief Unit tests for `aest.math:structured_binding`.
+ * @brief Unit tests for the structured bindings of vectors, points, directions, normals and
+ * quaternions.
  */
 
 #include <catch2/catch_test_macros.hpp>

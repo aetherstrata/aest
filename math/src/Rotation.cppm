@@ -119,11 +119,10 @@ inline Quaternion<ValueTypeOf<V>> rotation(const V& from, const U& to)
     // Opposite: any perpendicular axis will do. Cross with the coordinate
     // axis least aligned with `from`, which cannot be parallel to it.
     const Vec3<T> f{from};
-    const Vec3<T> magnitude = abs(f);
-    const Vec3<T> other     = magnitude.x() <= magnitude.y() && magnitude.x() <= magnitude.z()
-                                ? Vec3<T>{T{1}, T{0}, T{0}}
-                                : (magnitude.y() <= magnitude.z() ? Vec3<T>{T{0}, T{1}, T{0}}
-                                                                  : Vec3<T>{T{0}, T{0}, T{1}});
+    const auto [mx, my, mz] = abs(f);
+    const Vec3<T> other = mx <= my && mx <= mz
+                            ? Vec3<T>{T{1}, T{0}, T{0}}
+                            : (my <= mz ? Vec3<T>{T{0}, T{1}, T{0}} : Vec3<T>{T{0}, T{0}, T{1}});
     return Quaternion<T>{T{0}, normalize(cross(f, other))};
 }
 
