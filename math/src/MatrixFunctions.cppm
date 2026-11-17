@@ -28,7 +28,7 @@ namespace aest::math
  *         the sign of the element's position.
  */
 template <typename T>
-constexpr T cofactor3(const Matrix<T, 3, 3>& matrix,
+constexpr T cofactor3(const Mat3<T>& matrix,
                       const std::size_t row,
                       const std::size_t column)
 {
@@ -65,7 +65,7 @@ struct Minors4
      * @brief Computes the minors of a matrix.
      * @param[in] m The matrix
      */
-    explicit constexpr Minors4(const Matrix<T, 4, 4>& m) noexcept
+    explicit constexpr Minors4(const Mat4<T>& m) noexcept
     {
         const auto minor =
             [&m](const std::size_t row, const std::size_t first, const std::size_t second)
@@ -135,7 +135,7 @@ constexpr Matrix<ValueTypeOf<V>, SIZE_OF<V>, SIZE_OF<V>> diagonal(const V& vecto
  * @return The determinant of @p matrix.
  */
 template <Arithmetic T>
-constexpr T determinant(const Matrix<T, 2, 2>& matrix)
+constexpr T determinant(const Mat2<T>& matrix)
 {
     return static_cast<T>(matrix(0, 0) * matrix(1, 1) - matrix(0, 1) * matrix(1, 0));
 }
@@ -147,7 +147,7 @@ constexpr T determinant(const Matrix<T, 2, 2>& matrix)
  * @return The determinant of @p matrix.
  */
 template <typename T>
-constexpr T determinant(const Matrix<T, 3, 3>& matrix)
+constexpr T determinant(const Mat3<T>& matrix)
 {
     T result{};
     for (std::size_t column = 0; column < 3; ++column)
@@ -164,11 +164,11 @@ constexpr T determinant(const Matrix<T, 3, 3>& matrix)
  *      singular matrix fails to compile; at run time it gives infinities or NaN.
  */
 template <std::floating_point T>
-constexpr Matrix<T, 3, 3> inverse(const Matrix<T, 3, 3>& matrix)
+constexpr Mat3<T> inverse(const Mat3<T>& matrix)
 {
     const T matrixDeterminant = determinant(matrix);
 
-    Matrix<T, 3, 3> result;
+    Mat3<T> result;
     for (std::size_t row = 0; row < 3; ++row)
         for (std::size_t column = 0; column < 3; ++column)
             result(row, column) = cofactor3(matrix, column, row) / matrixDeterminant;
@@ -182,7 +182,7 @@ constexpr Matrix<T, 3, 3> inverse(const Matrix<T, 3, 3>& matrix)
  * @return The determinant of @p matrix.
  */
 template <Arithmetic T>
-constexpr T determinant(const Matrix<T, 4, 4>& matrix)
+constexpr T determinant(const Mat4<T>& matrix)
 {
     return detail::Minors4<T>{matrix}.determinant();
 }
@@ -196,10 +196,10 @@ constexpr T determinant(const Matrix<T, 4, 4>& matrix)
  *      singular matrix fails to compile; at run time it gives infinities or NaN.
  */
 template <std::floating_point T>
-constexpr Matrix<T, 2, 2> inverse(const Matrix<T, 2, 2>& matrix)
+constexpr Mat2<T> inverse(const Mat2<T>& matrix)
 {
     const T matrixDeterminant = determinant(matrix);
-    return Matrix<T, 2, 2>::from_rows(
+    return Mat2<T>::from_rows(
         {matrix(1, 1) / matrixDeterminant, -matrix(0, 1) / matrixDeterminant},
         {-matrix(1, 0) / matrixDeterminant, matrix(0, 0) / matrixDeterminant});
 }
@@ -218,33 +218,30 @@ constexpr Matrix<T, 2, 2> inverse(const Matrix<T, 2, 2>& matrix)
  *      singular matrix fails to compile; at run time it gives infinities or NaN.
  */
 template <std::floating_point T>
-constexpr Matrix<T, 4, 4> inverse(const Matrix<T, 4, 4>& matrix)
+constexpr Mat4<T> inverse(const Mat4<T>& matrix)
 {
     const detail::Minors4<T> minors{matrix};
     const auto& s = minors.top;
     const auto& c = minors.bottom;
     const T scale = T{1} / minors.determinant();
 
-    const auto m = [&matrix](const std::size_t row, const std::size_t column)
-    {
-        return matrix(row, column);
-    };
-    return Matrix<T, 4, 4>::from_rows({(m(1, 1) * c[5] - m(1, 2) * c[4] + m(1, 3) * c[3]) * scale,
-                                       (-m(0, 1) * c[5] + m(0, 2) * c[4] - m(0, 3) * c[3]) * scale,
-                                       (m(3, 1) * s[5] - m(3, 2) * s[4] + m(3, 3) * s[3]) * scale,
-                                       (-m(2, 1) * s[5] + m(2, 2) * s[4] - m(2, 3) * s[3]) * scale},
-                                      {(-m(1, 0) * c[5] + m(1, 2) * c[2] - m(1, 3) * c[1]) * scale,
-                                       (m(0, 0) * c[5] - m(0, 2) * c[2] + m(0, 3) * c[1]) * scale,
-                                       (-m(3, 0) * s[5] + m(3, 2) * s[2] - m(3, 3) * s[1]) * scale,
-                                       (m(2, 0) * s[5] - m(2, 2) * s[2] + m(2, 3) * s[1]) * scale},
-                                      {(m(1, 0) * c[4] - m(1, 1) * c[2] + m(1, 3) * c[0]) * scale,
-                                       (-m(0, 0) * c[4] + m(0, 1) * c[2] - m(0, 3) * c[0]) * scale,
-                                       (m(3, 0) * s[4] - m(3, 1) * s[2] + m(3, 3) * s[0]) * scale,
-                                       (-m(2, 0) * s[4] + m(2, 1) * s[2] - m(2, 3) * s[0]) * scale},
-                                      {(-m(1, 0) * c[3] + m(1, 1) * c[1] - m(1, 2) * c[0]) * scale,
-                                       (m(0, 0) * c[3] - m(0, 1) * c[1] + m(0, 2) * c[0]) * scale,
-                                       (-m(3, 0) * s[3] + m(3, 1) * s[1] - m(3, 2) * s[0]) * scale,
-                                       (m(2, 0) * s[3] - m(2, 1) * s[1] + m(2, 2) * s[0]) * scale});
+    return Mat4<T>::from_rows(
+        {(matrix(1, 1) * c[5] - matrix(1, 2) * c[4] + matrix(1, 3) * c[3]) * scale,
+         (-matrix(0, 1) * c[5] + matrix(0, 2) * c[4] - matrix(0, 3) * c[3]) * scale,
+         (matrix(3, 1) * s[5] - matrix(3, 2) * s[4] + matrix(3, 3) * s[3]) * scale,
+         (-matrix(2, 1) * s[5] + matrix(2, 2) * s[4] - matrix(2, 3) * s[3]) * scale},
+        {(-matrix(1, 0) * c[5] + matrix(1, 2) * c[2] - matrix(1, 3) * c[1]) * scale,
+         (matrix(0, 0) * c[5] - matrix(0, 2) * c[2] + matrix(0, 3) * c[1]) * scale,
+         (-matrix(3, 0) * s[5] + matrix(3, 2) * s[2] - matrix(3, 3) * s[1]) * scale,
+         (matrix(2, 0) * s[5] - matrix(2, 2) * s[2] + matrix(2, 3) * s[1]) * scale},
+        {(matrix(1, 0) * c[4] - matrix(1, 1) * c[2] + matrix(1, 3) * c[0]) * scale,
+         (-matrix(0, 0) * c[4] + matrix(0, 1) * c[2] - matrix(0, 3) * c[0]) * scale,
+         (matrix(3, 0) * s[4] - matrix(3, 1) * s[2] + matrix(3, 3) * s[0]) * scale,
+         (-matrix(2, 0) * s[4] + matrix(2, 1) * s[2] - matrix(2, 3) * s[0]) * scale},
+        {(-matrix(1, 0) * c[3] + matrix(1, 1) * c[1] - matrix(1, 2) * c[0]) * scale,
+         (matrix(0, 0) * c[3] - matrix(0, 1) * c[1] + matrix(0, 2) * c[0]) * scale,
+         (-matrix(3, 0) * s[3] + matrix(3, 1) * s[1] - matrix(3, 2) * s[0]) * scale,
+         (matrix(2, 0) * s[3] - matrix(2, 1) * s[1] + matrix(2, 2) * s[0]) * scale});
 }
 
 /**

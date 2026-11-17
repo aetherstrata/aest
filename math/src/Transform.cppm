@@ -830,7 +830,7 @@ inline Rotation<T, 2> rotate(const T angle)
 {
     const T cosine = std::cos(angle);
     const T sine   = std::sin(angle);
-    return {Matrix<T, 2, 2>{Vector<T, 2>{cosine, sine}, Vector<T, 2>{-sine, cosine}}};
+    return {Mat2<T>{Vec2<T>{cosine, sine}, Vec2<T>{-sine, cosine}}};
 }
 
 /**
