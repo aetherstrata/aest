@@ -902,6 +902,77 @@ constexpr Affine<ValueTypeOf<P>, 3> shear(const P& point,
 }
 
 /**
+ * @brief The 2D shear stage about a point, GLM `shearX2D` and `shearY2D`
+ *        (GTX transform2) in one.
+ *
+ * `x' = x + lambdaX (y - point.y)` and `y' = y + lambdaY (x - point.x)`, so
+ * @p point stays in place: GLM's `shearX2D(m, s)` is
+ * `shear(Vec2f{}, s, 0.0f)`.
+ *
+ * @tparam P The type of @p point, vector-like of 2 elements
+ * @param[in] point The point that stays in place
+ * @param[in] lambdaX The factor of y added to x
+ * @param[in] lambdaY The factor of x added to y
+ * @return The stage, an aest::math::Affine.
+ */
+template <VectorLike P>
+    requires(SIZE_OF<P> == 2 && Arithmetic<ValueTypeOf<P>>)
+constexpr Affine<ValueTypeOf<P>, 2> shear(const P& point,
+                                          const ValueTypeOf<P> lambdaX,
+                                          const ValueTypeOf<P> lambdaY)
+{
+    using T             = ValueTypeOf<P>;
+    const auto [px, py] = VectorOf<P>{point};
+    return {Mat2<T>::from_rows({T{1}, lambdaX}, {lambdaY, T{1}}),
+            Vec2<T>{static_cast<T>(-(lambdaX * py)), static_cast<T>(-(lambdaY * px))}};
+}
+
+/**
+ * @brief The stage that projects onto the line (2D) or plane (3D) through
+ *        the origin perpendicular to a normal, GLM `proj2D` and `proj3D`
+ *        (GTX transform2).
+ *
+ * Unlike GLM, the normal needs no normalizing. The stage is singular: its
+ * inverse() is not finite.
+ *
+ * @tparam V The type of @p normal, vector-like of 2 or 3 floating-point
+ *           elements
+ * @param[in] normal The normal of the line or plane, of any non-zero length
+ * @return The stage, an aest::math::Affine of linear part `I - n n^T`.
+ */
+template <VectorLike V>
+    requires((SIZE_OF<V> == 2 || SIZE_OF<V> == 3) && std::floating_point<ValueTypeOf<V>>)
+inline Affine<ValueTypeOf<V>, SIZE_OF<V>> flatten(const V& normal)
+{
+    using T                 = ValueTypeOf<V>;
+    constexpr std::size_t N = SIZE_OF<V>;
+    const Vector<T, N> unit = normalize(normal);
+    return {Matrix<T, N, N>::identity() - outer_product(unit, unit), Vector<T, N>{}};
+}
+
+/**
+ * @brief The stage that mirrors across the line (2D) or plane (3D) through
+ *        the origin perpendicular to a normal, GLM `reflect2D` and
+ *        `reflect3D` (GTX transform2).
+ *
+ * Unlike GLM, the normal needs no normalizing. The stage is its own inverse.
+ *
+ * @tparam V The type of @p normal, vector-like of 2 or 3 floating-point
+ *           elements
+ * @param[in] normal The normal of the mirror, of any non-zero length
+ * @return The stage, an aest::math::Affine of linear part `I - 2 n n^T`.
+ */
+template <VectorLike V>
+    requires((SIZE_OF<V> == 2 || SIZE_OF<V> == 3) && std::floating_point<ValueTypeOf<V>>)
+inline Affine<ValueTypeOf<V>, SIZE_OF<V>> mirror(const V& normal)
+{
+    using T                 = ValueTypeOf<V>;
+    constexpr std::size_t N = SIZE_OF<V>;
+    const Vector<T, N> unit = normalize(normal);
+    return {Matrix<T, N, N>::identity() - outer_product(unit, unit * T{2}), Vector<T, N>{}};
+}
+
+/**
  * @brief A matrix known to be affine, as a stage: it skips the division by
  *        `w` that a plain matrix in a chain makes.
  * @tparam T The element type

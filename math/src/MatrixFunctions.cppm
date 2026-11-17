@@ -28,9 +28,7 @@ namespace aest::math
  *         the sign of the element's position.
  */
 template <typename T>
-constexpr T cofactor3(const Mat3<T>& matrix,
-                      const std::size_t row,
-                      const std::size_t column)
+constexpr T cofactor3(const Mat3<T>& matrix, const std::size_t row, const std::size_t column)
 {
     // Taking the other rows and columns in cyclic order folds the sign in
     const std::size_t row1    = (row + 1) % 3;
@@ -90,6 +88,40 @@ struct Minors4
                               + top[3] * bottom[2] - top[4] * bottom[1] + top[5] * bottom[0]);
     }
 };
+
+/**
+ * @brief The adjugate of a 4x4 matrix times a factor, from the minors its
+ *        determinant uses: inverse() and adjugate() in one.
+ * @tparam T The element type
+ * @param[in] matrix The matrix
+ * @param[in] minors The minors of @p matrix
+ * @param[in] scale The factor of every element
+ * @return `adjugate(matrix) * scale`.
+ */
+template <typename T>
+constexpr Mat4<T> scaled_adjugate(const Mat4<T>& matrix, const Minors4<T>& minors, const T scale)
+{
+    const auto& s = minors.top;
+    const auto& c = minors.bottom;
+
+    return Mat4<T>::from_rows(
+        {(matrix(1, 1) * c[5] - matrix(1, 2) * c[4] + matrix(1, 3) * c[3]) * scale,
+         (-matrix(0, 1) * c[5] + matrix(0, 2) * c[4] - matrix(0, 3) * c[3]) * scale,
+         (matrix(3, 1) * s[5] - matrix(3, 2) * s[4] + matrix(3, 3) * s[3]) * scale,
+         (-matrix(2, 1) * s[5] + matrix(2, 2) * s[4] - matrix(2, 3) * s[3]) * scale},
+        {(-matrix(1, 0) * c[5] + matrix(1, 2) * c[2] - matrix(1, 3) * c[1]) * scale,
+         (matrix(0, 0) * c[5] - matrix(0, 2) * c[2] + matrix(0, 3) * c[1]) * scale,
+         (-matrix(3, 0) * s[5] + matrix(3, 2) * s[2] - matrix(3, 3) * s[1]) * scale,
+         (matrix(2, 0) * s[5] - matrix(2, 2) * s[2] + matrix(2, 3) * s[1]) * scale},
+        {(matrix(1, 0) * c[4] - matrix(1, 1) * c[2] + matrix(1, 3) * c[0]) * scale,
+         (-matrix(0, 0) * c[4] + matrix(0, 1) * c[2] - matrix(0, 3) * c[0]) * scale,
+         (matrix(3, 0) * s[4] - matrix(3, 1) * s[2] + matrix(3, 3) * s[0]) * scale,
+         (-matrix(2, 0) * s[4] + matrix(2, 1) * s[2] - matrix(2, 3) * s[0]) * scale},
+        {(-matrix(1, 0) * c[3] + matrix(1, 1) * c[1] - matrix(1, 2) * c[0]) * scale,
+         (matrix(0, 0) * c[3] - matrix(0, 1) * c[1] + matrix(0, 2) * c[0]) * scale,
+         (-matrix(3, 0) * s[3] + matrix(3, 1) * s[1] - matrix(3, 2) * s[0]) * scale,
+         (matrix(2, 0) * s[3] - matrix(2, 1) * s[1] + matrix(2, 2) * s[0]) * scale});
+}
 } // namespace aest::math::detail
 
 export namespace aest::math
@@ -221,27 +253,84 @@ template <std::floating_point T>
 constexpr Mat4<T> inverse(const Mat4<T>& matrix)
 {
     const detail::Minors4<T> minors{matrix};
-    const auto& s = minors.top;
-    const auto& c = minors.bottom;
-    const T scale = T{1} / minors.determinant();
+    return detail::scaled_adjugate(matrix, minors, T{1} / minors.determinant());
+}
 
-    return Mat4<T>::from_rows(
-        {(matrix(1, 1) * c[5] - matrix(1, 2) * c[4] + matrix(1, 3) * c[3]) * scale,
-         (-matrix(0, 1) * c[5] + matrix(0, 2) * c[4] - matrix(0, 3) * c[3]) * scale,
-         (matrix(3, 1) * s[5] - matrix(3, 2) * s[4] + matrix(3, 3) * s[3]) * scale,
-         (-matrix(2, 1) * s[5] + matrix(2, 2) * s[4] - matrix(2, 3) * s[3]) * scale},
-        {(-matrix(1, 0) * c[5] + matrix(1, 2) * c[2] - matrix(1, 3) * c[1]) * scale,
-         (matrix(0, 0) * c[5] - matrix(0, 2) * c[2] + matrix(0, 3) * c[1]) * scale,
-         (-matrix(3, 0) * s[5] + matrix(3, 2) * s[2] - matrix(3, 3) * s[1]) * scale,
-         (matrix(2, 0) * s[5] - matrix(2, 2) * s[2] + matrix(2, 3) * s[1]) * scale},
-        {(matrix(1, 0) * c[4] - matrix(1, 1) * c[2] + matrix(1, 3) * c[0]) * scale,
-         (-matrix(0, 0) * c[4] + matrix(0, 1) * c[2] - matrix(0, 3) * c[0]) * scale,
-         (matrix(3, 0) * s[4] - matrix(3, 1) * s[2] + matrix(3, 3) * s[0]) * scale,
-         (-matrix(2, 0) * s[4] + matrix(2, 1) * s[2] - matrix(2, 3) * s[0]) * scale},
-        {(-matrix(1, 0) * c[3] + matrix(1, 1) * c[1] - matrix(1, 2) * c[0]) * scale,
-         (matrix(0, 0) * c[3] - matrix(0, 1) * c[1] + matrix(0, 2) * c[0]) * scale,
-         (-matrix(3, 0) * s[3] + matrix(3, 1) * s[1] - matrix(3, 2) * s[0]) * scale,
-         (matrix(2, 0) * s[3] - matrix(2, 1) * s[1] + matrix(2, 2) * s[0]) * scale});
+/**
+ * @brief The adjugate of a 2x2 matrix, GLM `adjugate` (GTX
+ *        matrix_operation): the transpose of its cofactors.
+ * @tparam T The element type
+ * @param[in] matrix The matrix
+ * @return The matrix that times @p matrix gives `determinant(matrix)` times
+ *         the identity, defined even when @p matrix is singular.
+ */
+template <Arithmetic T>
+constexpr Mat2<T> adjugate(const Mat2<T>& matrix)
+{
+    return Mat2<T>::from_rows({matrix(1, 1), static_cast<T>(-matrix(0, 1))},
+                              {static_cast<T>(-matrix(1, 0)), matrix(0, 0)});
+}
+
+/**
+ * @brief The adjugate of a 3x3 matrix, GLM `adjugate` (GTX
+ *        matrix_operation): the transpose of its cofactors.
+ * @tparam T The element type
+ * @param[in] matrix The matrix
+ * @return The matrix that times @p matrix gives `determinant(matrix)` times
+ *         the identity, defined even when @p matrix is singular.
+ */
+template <Arithmetic T>
+constexpr Mat3<T> adjugate(const Mat3<T>& matrix)
+{
+    Mat3<T> result;
+    for (std::size_t row = 0; row < 3; ++row)
+        for (std::size_t column = 0; column < 3; ++column)
+            result(row, column) = static_cast<T>(cofactor3(matrix, column, row));
+    return result;
+}
+
+/**
+ * @brief The adjugate of a 4x4 matrix, GLM `adjugate` (GTX
+ *        matrix_operation): the transpose of its cofactors.
+ * @tparam T The element type
+ * @param[in] matrix The matrix
+ * @return The matrix that times @p matrix gives `determinant(matrix)` times
+ *         the identity, defined even when @p matrix is singular.
+ */
+template <Arithmetic T>
+constexpr Mat4<T> adjugate(const Mat4<T>& matrix)
+{
+    return detail::scaled_adjugate(matrix, detail::Minors4<T>{matrix}, T{1});
+}
+
+/**
+ * @brief The matrix of the cross product with a vector, GLM `matrixCross3`
+ *        and `matrixCross4` (GTX matrix_cross_product).
+ *
+ * `matrix_cross(a) * b == cross(a, b)`: the skew-symmetric matrix of @p a.
+ *
+ * @tparam Size The size of the result: 3, the default, or 4 for the same
+ *              matrix padded with zeros
+ * @tparam V The type of @p vector, vector-like of 3 elements
+ * @param[in] vector The vector
+ * @return The skew-symmetric matrix of @p vector.
+ */
+template <std::size_t Size = 3, VectorLike V>
+    requires((Size == 3 || Size == 4) && SIZE_OF<V> == 3 && Arithmetic<ValueTypeOf<V>>)
+constexpr Matrix<ValueTypeOf<V>, Size, Size> matrix_cross(const V& vector)
+{
+    using T   = ValueTypeOf<V>;
+    const T x = vector[0];
+    const T y = vector[1];
+    const T z = vector[2];
+    Matrix<T, Size, Size> result;
+    result(1, 0) = z;
+    result(0, 1) = static_cast<T>(-z);
+    result(2, 0) = static_cast<T>(-y);
+    result(0, 2) = y;
+    result(2, 1) = x;
+    result(1, 2) = static_cast<T>(-x);
+    return result;
 }
 
 /**

@@ -62,7 +62,8 @@ TEST_CASE("geometric functions take the types GLSL allows", "[math][geometric]")
 
     STATIC_REQUIRE(HasCross<Vec3f, math::Swizzle<Vec4f, 0, 1, 2>>);
     STATIC_REQUIRE(HasCross<Vec3<std::int32_t>, Vec3<std::int32_t>>);
-    STATIC_REQUIRE(!HasCross<Vec2f, Vec2f>);
+    STATIC_REQUIRE(HasCross<Vec2f, Vec2f>);
+    STATIC_REQUIRE(!HasCross<Vec4f, Vec4f>);
     STATIC_REQUIRE(!HasCross<Vec3f, Vec3d>);
 
     STATIC_REQUIRE(std::is_same_v<decltype(math::dot(Vec3f{}, Vec3f{})), float>);

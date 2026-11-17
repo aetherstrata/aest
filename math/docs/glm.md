@@ -149,6 +149,31 @@ Unlike GLM, every operation also accepts swizzle views.
 | `glm::quat_cast(m)`, `glm::mat3_cast(q)`, `glm::mat4_cast(q)` | `Quatf::from_matrix(m)`, `q.basis()`, `q.matrix()` |
 | `glm::slerp` | aest::math::slerp(), with or without a spin count |
 | `glm::mix`, `glm::lerp` (quaternions) | aest::math::nlerp(): normalized and along the shorter arc; GLM's `mix` takes the longer one when the dot product is negative |
+| `glm::dualquat`, `glm::ddualquat` (GTX) | `DualQuatf` or `DualQuat<>`, `DualQuatd`: the same layout, `real` then `dual`; zero by default |
+| `glm::dual_quat_identity<float>()` | `DualQuatf::identity()` |
+| `glm::dualquat(q, t)`, `glm::dualquat(real, dual)` | `DualQuatf{q, t}`, `DualQuatf{real, dual}` |
+| `dq * v`, `dq1 * dq2` | `dq * v` or `point(v) \| dq`; `dq1 * dq2` or `dq2 \| dq1` |
+| `glm::inverse(dq)`, `glm::normalize(dq)` | Same names |
+| `glm::lerp(x, y, a)` (dual quaternions) | aest::math::nlerp(), normalized; aest::math::dlb() blends many with weights |
+| `glm::mat2x4_cast(dq)`, `glm::dualquat_cast(mat2x4)` | `dq.columns()`, `DualQuatf{columns}` |
+| `glm::mat3x4_cast(dq)`, `glm::dualquat_cast(mat3x4)` | `dq.matrix()`, a 4x4 transform, and `DualQuatf::from_matrix(m)`; `glm::transpose(mat3x4_cast(dq))` is its upper 3 rows |
+| `glm::catmullRom`, `glm::hermite`, `glm::cubic` (GTX `spline`) | catmull_rom(), hermite(), cubic(), also on scalars; bezier() and the curve types aest::math::CatmullRom and the like are new |
+| `glm::compAdd`, `glm::compMul` (GTX `component_wise`) | aest::math::sum(), aest::math::product() |
+| `glm::compMin`, `glm::compMax` (GTX) | `std::ranges::min(v)`, `std::ranges::max(v)` |
+| `glm::compNormalize<float>(v)`, `glm::compScale<std::uint8_t>(v)` (GTX) | `unpack_unorm<float>(v)` or `unpack_snorm<float>(v)`, `pack_unorm<std::uint8_t>(v)` or `pack_snorm<std::int8_t>(v)`: the same conversions, which round to nearest where GLM's compScale truncates |
+| `glm::min(a, b, c)`, `glm::max(a, b, c, d)` (GTX `extended_min_max`) | min(), max() of three or more vectors; `std::min({a, b, c})` for scalars |
+| `glm::l1Norm(v)`, `glm::l2Norm(v)`, `glm::lMaxNorm(v)` (GTX `norm`) | aest::math::l1_norm(), l2_norm(), linf_norm(), on any size; the distance forms are `l1_norm(b - a)` and the like |
+| `glm::lxNorm(v, depth)` (GTX) | `lx_norm<depth>(v)`: the power is a template argument |
+| `glm::polar(v)`, `glm::euclidean(angles)` (GTX) | aest::math::polar(), aest::math::euclidean(): polar() gives the distance third, where GLM gives the xz distance of the unit vector; euclidean() also takes the three back |
+| `glm::cross(vec2, vec2)` (GTX `exterior_product`) | aest::math::cross() of two `Vec2`, a scalar |
+| `glm::matrixCross3(v)`, `glm::matrixCross4(v)` (GTX) | `matrix_cross(v)`, `matrix_cross<4>(v)` |
+| `glm::adjugate(m)` (GTX `matrix_operation`) | aest::math::adjugate() |
+| `glm::diagonal4x4(v)` and the other square sizes (GTX) | aest::math::diagonal() |
+| `glm::shearX2D(m, s)`, `glm::shearY2D(m, s)` (GTX `transform2`) | `shear(Vec2f{}, s, 0.0f)`, `shear(Vec2f{}, 0.0f, s)`: one stage, about a point |
+| `glm::shearX3D(m, s, t)` ... `glm::shearZ3D` (GTX) | shear() of 3D, whose factors name the axis they move: `shearX3D(m, s, t)` is `shear(p, Vec2f{}, Vec2f{s, 0}, Vec2f{t, 0})` |
+| `glm::proj2D(m, n)`, `glm::proj3D(m, n)` (GTX) | `flatten(n)`: a stage, the normal of any length |
+| `glm::reflect2D(m, n, d)`, `glm::reflect3D(m, n, d)` (GTX) | `mirror(n)` across the origin; for a distance, `translate(d * n) \| mirror(n) \| translate(-d * n)` for a unit `n` |
+| `glm::scaleBias(scale, bias)` (GTX) | `scale(Vec3f{scale}) \| translate(Vec3f{bias})` |
 
 ## Conventions
 

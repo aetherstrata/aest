@@ -293,3 +293,25 @@ TEST_CASE("look_at moves the camera to the origin", "[math][transform]")
     check_near(point(center) | left, Vec3f{0, 0, 10});
     check_near(point(Vec3f{0, 2, 3}) | left, Vec3f{1, 0, 0});
 }
+
+TEST_CASE("2D shears, flattening and mirrors", "[math][transform]")
+{
+    // A 2D shear keeps its point in place, as the 3D one does
+    constexpr auto slant = math::shear(Vec2f{1, 2}, 0.5F, -1.F);
+    STATIC_REQUIRE((point(Vec2f{1, 2}) | slant) == Vec2f{1, 2});
+    STATIC_REQUIRE((point(Vec2f{1, 4}) | slant) == Vec2f{2, 4});
+    STATIC_REQUIRE((point(Vec2f{3, 2}) | slant) == Vec2f{3, 0});
+    STATIC_REQUIRE((direction(Vec2f{0, 2}) | slant) == Vec2f{1, 2});
+
+    // Flattening drops the part along the normal, of any length
+    const auto onto = math::flatten(Vec3f{0, 0, 5});
+    check_near(point(Vec3f{1, 2, 3}) | onto, Vec3f{1, 2, 0});
+    check_near(point(Vec2f{3, 4}) | math::flatten(Vec2f{1, 1}), Vec2f{-0.5F, 0.5F});
+
+    // A mirror flips the part along the normal and undoes itself
+    const auto across = math::mirror(Vec3f{0, 2, 0});
+    check_near(point(Vec3f{1, 2, 3}) | across, Vec3f{1, -2, 3});
+    check_near(point(Vec3f{1, 2, 3}) | across | across, Vec3f{1, 2, 3});
+    check_near(point(Vec2f{1, 0}) | math::mirror(Vec2f{1, -1}), Vec2f{0, 1});
+    check_near(normal(Vec3f{0, 1, 0}) | across, Vec3f{0, -1, 0});
+}

@@ -389,6 +389,44 @@ constexpr VectorOf<V> max(const V& x, const Y& y)
 }
 
 /**
+ * @brief The smallest of three or more values, GLM `min` of 3 and 4
+ *        arguments (GTX extended_min_max); for scalars, `std::min({a, b, c})`.
+ * @tparam V A vector-like type of integer or floating-point elements
+ * @tparam Y The type of @p y: like @p V, or a scalar
+ * @tparam Z The type of @p z: like @p V, or a scalar
+ * @tparam Rest The types of @p rest: like @p V, or scalars
+ * @param[in] x The first value
+ * @param[in] y The second value
+ * @param[in] z The third value
+ * @param[in] rest The other values
+ * @return `min(min(x, y), z, rest...)`, per component.
+ */
+template <ArithmeticVectorLike V, OperandOf<V> Y, OperandOf<V> Z, OperandOf<V>... Rest>
+constexpr VectorOf<V> min(const V& x, const Y& y, const Z& z, const Rest&... rest)
+{
+    return min(min(x, y), z, rest...);
+}
+
+/**
+ * @brief The largest of three or more values, GLM `max` of 3 and 4
+ *        arguments (GTX extended_min_max); for scalars, `std::max({a, b, c})`.
+ * @tparam V A vector-like type of integer or floating-point elements
+ * @tparam Y The type of @p y: like @p V, or a scalar
+ * @tparam Z The type of @p z: like @p V, or a scalar
+ * @tparam Rest The types of @p rest: like @p V, or scalars
+ * @param[in] x The first value
+ * @param[in] y The second value
+ * @param[in] z The third value
+ * @param[in] rest The other values
+ * @return `max(max(x, y), z, rest...)`, per component.
+ */
+template <ArithmeticVectorLike V, OperandOf<V> Y, OperandOf<V> Z, OperandOf<V>... Rest>
+constexpr VectorOf<V> max(const V& x, const Y& y, const Z& z, const Rest&... rest)
+{
+    return max(max(x, y), z, rest...);
+}
+
+/**
  * @brief Limits to a range.
  * @tparam V A vector-like type of integer or floating-point elements
  * @tparam L The type of @p low: like @p V, or a scalar

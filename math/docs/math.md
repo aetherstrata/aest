@@ -232,12 +232,12 @@ never stands in for a scalar.
 
 | Partition | Functions | `constexpr` |
 |-----------|-----------|-------------|
-| `:common` | abs, sign, min, max, clamp, lerp, mix, step, smoothstep, isnan, isinf, float_bits_to_int/uint, int/uint_bits_to_float | Yes |
+| `:common` | abs, sign, min, max (also of 3 or more values), clamp, lerp, mix, step, smoothstep, isnan, isinf, float_bits_to_int/uint, int/uint_bits_to_float | Yes |
 | `:common` | floor, trunc, round, round_even, ceil, fract, mod, modf, fma, frexp, ldexp | No |
 | `:exponential` | pow, exp, log, exp2, log2, sqrt, inverse_sqrt | No |
 | `:trigonometric` | radians, degrees | Yes |
 | `:trigonometric` | sin, cos, tan, asin, acos, atan (also atan(y, x)), sinh, cosh, tanh, asinh, acosh, atanh | No |
-| `:geometric` | dot, cross, length2, distance2, face_forward, reflect | Yes |
+| `:geometric` | dot, cross (also 2D, a scalar), length2, distance2, face_forward, reflect | Yes |
 | `:geometric` | length, distance, normalize, refract | No |
 | `:relational` | less_than(_equal), greater_than(_equal), equal, not_equal, any, all, logical_not | Yes |
 | `:epsilon` | epsilon_equal, epsilon_not_equal, next_float, prev_float, float_distance | Yes |
@@ -407,6 +407,8 @@ the value or a power-of-2 multiple of it.
 | aest::math::inverse() | Inverse, through the adjugate; floating-point only | 2×2 to 4×4 |
 | aest::math::affine_inverse() | Inverse of an affine transform: the linear part inverted, the translation moved through it | 3×3 (2D), 4×4 (3D) |
 | aest::math::inverse_transpose() | `transpose(inverse(m))`, the matrix for normals | 2×2 to 4×4 |
+| aest::math::adjugate() | The transpose of the cofactors, defined for singular and integer matrices too | 2×2 to 4×4 |
+| aest::math::matrix_cross() | The matrix of the cross product: `matrix_cross(a) * b == cross(a, b)`; `matrix_cross<4>(a)` pads it to 4×4 | 3×3, 4×4 |
 | aest::math::outer_product() | `column * row`, element `(i, j)` = `c[i] * r[j]` | Any |
 | aest::math::matrix_comp_mult() | Element-wise product; `*` is the matrix product | Any |
 | aest::math::row(), aest::math::column() | Read a row or column, or return a copy with one replaced | Any |
@@ -466,7 +468,8 @@ coordinates, though it is a `Vec3`.
 | aest::math::Translation | translate(), 2D or 3D | Yes |
 | aest::math::Scaling | scale(), per axis | Yes |
 | aest::math::Rotation | rotate(angle) in 2D, rotate(angle, axis) in 3D | No: sin and cos |
-| aest::math::Affine | shear(), about a point that stays in place; affine(m) for a matrix known to be affine | Yes |
+| aest::math::Affine | shear() in 2D or 3D, about a point that stays in place; affine(m) for a matrix known to be affine | Yes |
+| aest::math::Affine | flatten(normal), projecting onto the line or plane through the origin across it; mirror(normal), reflecting across it | No: normalizes |
 | aest::math::Homogeneous | any matrix in a chain, such as a projection: points divide by `w` | Yes |
 | aest::math::Chain | `a \| b` | As its stages |
 | The inverse of any of them | inverse(stage): `point(p) \| inverse(model)` | As its stages |
@@ -536,6 +539,38 @@ and gives the quaternion `b * a`. `q * v` rotates a vector too.
 slerp() turns at constant speed; nlerp() is cheaper, as smooth, and lands
 on the same ends and middle, but moves faster around the middle.
 `examples/orbit.cpp` orbits a camera with slerp().
+
+## Dual quaternions
+
+aest::math::DualQuaternion `<T>` is a rigid transform, a rotation then a
+translation, as two quaternions: `real`, the rotation, and `dual`, half the
+translation times the rotation. `DualQuatf` and `DualQuatd` fix the element
+type, and `DualQuat<T>` defaults it to `float`. Like quaternions it starts
+at zero, and `DualQuatf::identity()` does nothing.
+
+```cpp
+const DualQuatf bone{rotation, translation};     // turns by rotation, then moves
+const Vec3f moved = point(p) | bone;             // == point(p) | rotation | translate(translation)
+const DualQuatf both = parent * bone;            // bone first, as for quaternions
+const DualQuatf skin = dlb<float>(bones, weights); // blend a vertex's bones
+```
+
+It is a transform stage: it turns and moves points, turns directions and
+normals, folds into `.matrix()`, and inverts with inverse(). Blends of
+dual quaternions stay rigid, where blended matrices shrink a joint, which
+makes them the transform of dual quaternion skinning. `.columns()` gives the
+2x4 matrix skinning shaders take, and the constructor from a `Mat2x4`
+reads one back.
+
+| Function | Does | `constexpr` |
+|----------|------|-------------|
+| `*`, `+`, `-`, `/`, `==`, `\|` | Product (the right one applies first), part-wise sum, difference and scaling, exact comparison; `a \| b` is `b * a` | Yes |
+| `dq * p` | Turns and moves a point, as `point(p) \| dq` | Yes |
+| `.translation()`, `.columns()`, `.matrix()` | The translation; the 2x4 matrix of the parts; the 4x4 transform | Yes |
+| inverse() | The transform that undoes it | Yes |
+| `DualQuatf::from_matrix(m)` | From a 4x4 rotation and translation | No |
+| normalize() | Both parts divided by the length of the real one | No |
+| nlerp(), dlb() | Normalized blend of two, along the shorter arc; of many, with weights | No |
 
 ## Euler angles
 
@@ -633,6 +668,43 @@ if (auto parts = decompose(model))
 The matrix comes back divided by its element (3, 3), the same transform in
 homogeneous coordinates. For a transform with no skew or perspective, the
 parts also make a pipeline: `scale(s) | rotation | translate(t)`.
+
+## Splines
+
+Each cubic curve is a free function on scalars or vector-like values of
+floating-point elements, and a small aggregate that keeps the control points:
+
+```cpp
+const Vec3f p = catmull_rom(p0, p1, p2, p3, t);  // from p1 at 0 to p2 at 1
+constexpr CatmullRom path{p0, p1, p2, p3};       // CatmullRom<Vec3f>
+const Vec3f q = path(0.5f);
+const float h = hermite(0.f, 1.f, 1.f, 0.f, t);  // point, tangent, point, tangent
+```
+
+| Function | Type | Curve |
+|----------|------|-------|
+| catmull_rom() | aest::math::CatmullRom | Through the middle two points, tangents from the neighbours |
+| hermite() | aest::math::Hermite | Between two points with given tangents |
+| bezier() | aest::math::Bezier | From the first point to the last, pulled toward the middle two |
+| cubic() | aest::math::Cubic | The polynomial `a t^3 + b t^2 + c t + d` |
+
+All are `constexpr`. The types take scalars or aest::math::Vector, as
+aest::math::CurveValue describes; the functions also take swizzles.
+
+## Components and norms
+
+The `:misc` partition sums the components and measures vectors by other
+norms than the Euclidean one:
+
+| Function | Does | `constexpr` |
+|----------|------|-------------|
+| sum(), product() | The sum and the product of the components | Yes |
+| l1_norm(), linf_norm() | The taxicab length, and the largest magnitude | Yes |
+| l2_norm(), `lx_norm<P>()` | The Euclidean length, as length(); the Lp norm for an integer `P` | No |
+| polar(), euclidean() | Latitude, longitude and distance of a 3D point; back from them, or from the angles alone to the unit sphere | No |
+
+The smallest and largest components are `std::ranges::min(v)` and
+`std::ranges::max(v)`: vectors and swizzles are ranges.
 
 ## Projections
 

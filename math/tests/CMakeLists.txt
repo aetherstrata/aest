@@ -4,6 +4,7 @@ aest_add_tests(math
         Common.test.cpp
         Constants.test.cpp
         Decompose.test.cpp
+        DualQuaternion.test.cpp
         Epsilon.test.cpp
         EulerAngles.test.cpp
         Exponential.test.cpp
@@ -14,6 +15,7 @@ aest_add_tests(math
         Intersect.test.cpp
         Matrix.test.cpp
         MatrixFunctions.test.cpp
+        Misc.test.cpp
         Noise.test.cpp
         Packing.test.cpp
         Quaternion.test.cpp
@@ -22,6 +24,7 @@ aest_add_tests(math
         Relational.test.cpp
         Rotation.test.cpp
         Round.test.cpp
+        Spline.test.cpp
         StructuredBinding.test.cpp
         Swizzle.test.cpp
         Transform.test.cpp

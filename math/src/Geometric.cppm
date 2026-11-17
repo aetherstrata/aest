@@ -51,6 +51,23 @@ constexpr VectorOf<L> cross(const L& x, const R& y)
 }
 
 /**
+ * @brief Cross product of two 2-component vectors, GLM `cross` (GTX
+ *        exterior_product): the z of the 3D cross product.
+ * @tparam L The type of @p x, vector-like of 2 components
+ * @tparam R The type of @p y, of the same shape
+ * @param[in] x The first vector
+ * @param[in] y The second vector
+ * @return `x.x * y.y - x.y * y.x`: the signed area of the parallelogram they
+ *         span, positive when @p y lies counterclockwise of @p x.
+ */
+template <VectorLike L, VectorLike R>
+    requires(SameShape<L, R> && SIZE_OF<L> == 2 && Arithmetic<ValueTypeOf<L>>)
+constexpr ValueTypeOf<L> cross(const L& x, const R& y)
+{
+    return static_cast<ValueTypeOf<L>>(x[0] * y[1] - y[0] * x[1]);
+}
+
+/**
  * @brief Squared length, GLM `length2` (GTX norm).
  *
  * Cheaper than length() when only comparing lengths.

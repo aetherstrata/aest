@@ -7,6 +7,7 @@ aest_add_library(math
         src/ComponentIterator.cppm
         src/Constants.cppm
         src/Decompose.cppm
+        src/DualQuaternion.cppm
         src/Epsilon.cppm
         src/EulerAngles.cppm
         src/Exponential.cppm
@@ -15,6 +16,7 @@ aest_add_library(math
         src/Integer.cppm
         src/Intersect.cppm
         src/Matrix.cppm
+        src/Misc.cppm
         src/MatrixFunctions.cppm
         src/Noise.cppm
         src/Packing.cppm
@@ -24,6 +26,7 @@ aest_add_library(math
         src/Relational.cppm
         src/Rotation.cppm
         src/Round.cppm
+        src/Spline.cppm
         src/Storage.cppm
         src/Swizzle.cppm
         src/Transform.cppm
