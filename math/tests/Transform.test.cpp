@@ -315,3 +315,21 @@ TEST_CASE("2D shears, flattening and mirrors", "[math][transform]")
     check_near(point(Vec2f{1, 0}) | math::mirror(Vec2f{1, -1}), Vec2f{0, 1});
     check_near(normal(Vec3f{0, 1, 0}) | across, Vec3f{0, -1, 0});
 }
+
+TEST_CASE("stages take their components", "[math][transform]")
+{
+    // The element type is the common type: one float makes a float stage
+    STATIC_REQUIRE(std::same_as<decltype(math::translate(0, 0, 2.F)), Move3>);
+    STATIC_REQUIRE(std::same_as<decltype(math::translate(1.F, 2)), Move2>);
+    STATIC_REQUIRE(std::same_as<decltype(math::translate(1, 2, 3)), MoveInt>);
+    STATIC_REQUIRE(math::translate(0, 0, 2.F).offset == Vec3f{0, 0, 2});
+    STATIC_REQUIRE(std::same_as<decltype(math::translate<float>(0, 0, -5)), Move3>);
+    STATIC_REQUIRE(std::same_as<decltype(math::scale<double>(2, 1.F)), math::Scaling<double, 2>>);
+    STATIC_REQUIRE(math::scale(2.F, 1, 3).factors == Vec3f{2, 1, 3});
+    STATIC_REQUIRE(std::same_as<decltype(math::scale(2.F, 3.F)), math::Scaling<float, 2>>);
+    STATIC_REQUIRE((point(Vec3f{1, 1, 1}) | math::translate(0, 0, 2.F)) == Vec3f{1, 1, 3});
+
+    const float quarter = math::radians(90.F);
+    check_near(point(Vec3f{1, 0, 0}) | math::rotate(quarter, 0, 0, 5),
+               point(Vec3f{1, 0, 0}) | math::rotate(quarter, Vec3f{0, 0, 1}));
+}

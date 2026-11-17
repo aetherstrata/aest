@@ -219,6 +219,15 @@ constexpr Normal<ValueTypeOf<V>, SIZE_OF<V>> normal(const V& value)
 namespace aest::math::detail
 {
 /**
+ * @brief The element type of a stage built from components: @p T when the
+ *        caller names it, otherwise the common type of the components.
+ * @tparam T The element type the caller chose, or `void` to deduce it
+ * @tparam A The types of the components
+ */
+template <typename T, typename... A>
+using DeducedType = std::conditional_t<std::is_void_v<T>, std::common_type_t<A...>, T>;
+
+/**
  * @brief Whether a type is a kind of the pipeline: aest::math::Point,
  *        aest::math::Direction or aest::math::Normal.
  * @tparam K The type
@@ -806,6 +815,34 @@ constexpr Translation<ValueTypeOf<V>, SIZE_OF<V>> translate(const V& offset)
 }
 
 /**
+ * @brief The translation stage from its components: `translate(0, 0, radius)`
+ *        is `translate(Vec3f{0, 0, radius})`.
+ *
+ * The element type is @p T when named, `translate<float>(0, 0, 5)`,
+ * otherwise the common type of the components, so `0` and `1` join a
+ * `float` as `float`; integers alone give an integer stage.
+ *
+ * @tparam T The element type, or `void`, the default, for the common type
+ *           of the components
+ * @tparam X The type of @p x, an integer or floating-point type
+ * @tparam Y The type of @p y, likewise
+ * @tparam Z The type of @p z, likewise: none for 2D, one for 3D
+ * @param[in] x How far to move along x
+ * @param[in] y How far to move along y
+ * @param[in] z How far to move along z, in 3D
+ * @return The stage, 2D or 3D.
+ */
+template <typename T = void, Arithmetic X, Arithmetic Y, Arithmetic... Z>
+    requires((std::is_void_v<T> || Arithmetic<T>) && sizeof...(Z) <= 1)
+constexpr Translation<detail::DeducedType<T, X, Y, Z...>, 2 + sizeof...(Z)> translate(
+    const X x, const Y y, const Z... z)
+{
+    using E = detail::DeducedType<T, X, Y, Z...>;
+    return {
+        Vector<E, 2 + sizeof...(Z)>{static_cast<E>(x), static_cast<E>(y), static_cast<E>(z)...}};
+}
+
+/**
  * @brief The scale stage, GLM `scale`: `point(p) | scale(s)`.
  * @tparam V The type of @p factors, vector-like of 2 components for 2D or
  *           3 for 3D
@@ -817,6 +854,31 @@ template <VectorLike V>
 constexpr Scaling<ValueTypeOf<V>, SIZE_OF<V>> scale(const V& factors)
 {
     return {VectorOf<V>{factors}};
+}
+
+/**
+ * @brief The scale stage from its factors: `scale(2, 1, 1)` is
+ *        `scale(Vec3f{2, 1, 1})`, with the element type @p T or the common
+ *        type of the factors, as for translate().
+ * @tparam T The element type, or `void`, the default, for the common type
+ *           of the factors
+ * @tparam X The type of @p x, an integer or floating-point type
+ * @tparam Y The type of @p y, likewise
+ * @tparam Z The type of @p z, likewise: none for 2D, one for 3D
+ * @param[in] x The scale factor of x
+ * @param[in] y The scale factor of y
+ * @param[in] z The scale factor of z, in 3D
+ * @return The stage, 2D or 3D.
+ */
+template <typename T = void, Arithmetic X, Arithmetic Y, Arithmetic... Z>
+    requires((std::is_void_v<T> || Arithmetic<T>) && sizeof...(Z) <= 1)
+constexpr Scaling<detail::DeducedType<T, X, Y, Z...>, 2 + sizeof...(Z)> scale(const X x,
+                                                                                const Y y,
+                                                                                const Z... z)
+{
+    using E = detail::DeducedType<T, X, Y, Z...>;
+    return {
+        Vector<E, 2 + sizeof...(Z)>{static_cast<E>(x), static_cast<E>(y), static_cast<E>(z)...}};
 }
 
 /**
@@ -858,6 +920,26 @@ inline Rotation<ValueTypeOf<V>, 3> rotate(const ValueTypeOf<V> angle, const V& a
     return {Mat3<T>{Vec3<T>{cosine + tx * x, tx * y + sine * z, tx * z - sine * y},
                     Vec3<T>{ty * x - sine * z, cosine + ty * y, ty * z + sine * x},
                     Vec3<T>{tz * x + sine * y, tz * y - sine * x, cosine + tz * z}}};
+}
+
+/**
+ * @brief The 3D rotation stage about an axis given by its components:
+ *        `rotate(angle, 0, 1, 0)` is `rotate(angle, Vec3f{0, 1, 0})`.
+ * @tparam T The element type, the floating-point type of @p angle
+ * @tparam X The type of @p x, an integer or floating-point type
+ * @tparam Y The type of @p y, likewise
+ * @tparam Z The type of @p z, likewise
+ * @param[in] angle The angle in radians, counterclockwise looking down the
+ *                  axis toward the origin
+ * @param[in] x The x of the axis
+ * @param[in] y The y of the axis
+ * @param[in] z The z of the axis; the axis may have any non-zero length
+ * @return The stage.
+ */
+template <std::floating_point T, Arithmetic X, Arithmetic Y, Arithmetic Z>
+inline Rotation<T, 3> rotate(const T angle, const X x, const Y y, const Z z)
+{
+    return rotate(angle, Vec3<T>{static_cast<T>(x), static_cast<T>(y), static_cast<T>(z)});
 }
 
 /**

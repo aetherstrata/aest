@@ -31,8 +31,7 @@ int main()
         const Quatf orientation = math::slerp(start, end, t);
 
         // The camera sits on a sphere around the target, looking at it
-        const auto camera =
-            math::translate(Vec3f{0, 0, radius}) | orientation | math::translate(target);
+        const auto camera = math::translate(0, 0, radius) | orientation | math::translate(target);
         const Vec3f eye   = math::point(Vec3f{0, 0, 0}) | camera;
         const Vec3f ahead = math::direction(Vec3f{0, 0, -1}) | orientation;
 
