@@ -19,8 +19,7 @@ int main()
 
     // The model, read in the order it applies: a quarter turn about y, then
     // out to (0, 0, -5). Build it once; the rotation's sin and cos are paid here.
-    const auto model =
-        math::rotate(math::radians(90.F), 0, 1, 0) | math::translate<float>(0, 0, -5);
+    const auto model = math::rotate(math::radians(90.F), 0, 1, 0) | math::translate(0, 0, -5);
 
     // The camera, above and behind the origin, looking at the object
     const Mat4f view = math::look_at(Vec3f{0, 2, 3}, Vec3f{0, 0, -5}, Vec3f{0, 1, 0});

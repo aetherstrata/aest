@@ -220,12 +220,13 @@ namespace aest::math::detail
 {
 /**
  * @brief The element type of a stage built from components: @p T when the
- *        caller names it, otherwise the common type of the components.
+ *        caller names it, otherwise the common type of the components and
+ *        `float`, so integers give `float` and a `double` gives `double`.
  * @tparam T The element type the caller chose, or `void` to deduce it
  * @tparam A The types of the components
  */
 template <typename T, typename... A>
-using DeducedType = std::conditional_t<std::is_void_v<T>, std::common_type_t<A...>, T>;
+using DeducedType = std::conditional_t<std::is_void_v<T>, std::common_type_t<float, A...>, T>;
 
 /**
  * @brief Whether a type is a kind of the pipeline: aest::math::Point,
@@ -818,12 +819,11 @@ constexpr Translation<ValueTypeOf<V>, SIZE_OF<V>> translate(const V& offset)
  * @brief The translation stage from its components: `translate(0, 0, radius)`
  *        is `translate(Vec3f{0, 0, radius})`.
  *
- * The element type is @p T when named, `translate<float>(0, 0, 5)`,
- * otherwise the common type of the components, so `0` and `1` join a
- * `float` as `float`; integers alone give an integer stage.
+ * The element type is @p T when named, `translate<std::int32_t>(1, 2, 3)`
+ * for an integer stage, otherwise the common type of the components and
+ * `float`: `float` for integers and `float`, `double` when one is `double`.
  *
- * @tparam T The element type, or `void`, the default, for the common type
- *           of the components
+ * @tparam T The element type, or `void`, the default, to deduce it
  * @tparam X The type of @p x, an integer or floating-point type
  * @tparam Y The type of @p y, likewise
  * @tparam Z The type of @p z, likewise: none for 2D, one for 3D
@@ -834,8 +834,9 @@ constexpr Translation<ValueTypeOf<V>, SIZE_OF<V>> translate(const V& offset)
  */
 template <typename T = void, Arithmetic X, Arithmetic Y, Arithmetic... Z>
     requires((std::is_void_v<T> || Arithmetic<T>) && sizeof...(Z) <= 1)
-constexpr Translation<detail::DeducedType<T, X, Y, Z...>, 2 + sizeof...(Z)> translate(
-    const X x, const Y y, const Z... z)
+constexpr Translation<detail::DeducedType<T, X, Y, Z...>, 2 + sizeof...(Z)> translate(const X x,
+                                                                                      const Y y,
+                                                                                      const Z... z)
 {
     using E = detail::DeducedType<T, X, Y, Z...>;
     return {
@@ -858,10 +859,9 @@ constexpr Scaling<ValueTypeOf<V>, SIZE_OF<V>> scale(const V& factors)
 
 /**
  * @brief The scale stage from its factors: `scale(2, 1, 1)` is
- *        `scale(Vec3f{2, 1, 1})`, with the element type @p T or the common
- *        type of the factors, as for translate().
- * @tparam T The element type, or `void`, the default, for the common type
- *           of the factors
+ *        `scale(Vec3f{2, 1, 1})`, with the element type @p T or deduced as
+ *        for translate().
+ * @tparam T The element type, or `void`, the default, to deduce it
  * @tparam X The type of @p x, an integer or floating-point type
  * @tparam Y The type of @p y, likewise
  * @tparam Z The type of @p z, likewise: none for 2D, one for 3D
@@ -873,8 +873,8 @@ constexpr Scaling<ValueTypeOf<V>, SIZE_OF<V>> scale(const V& factors)
 template <typename T = void, Arithmetic X, Arithmetic Y, Arithmetic... Z>
     requires((std::is_void_v<T> || Arithmetic<T>) && sizeof...(Z) <= 1)
 constexpr Scaling<detail::DeducedType<T, X, Y, Z...>, 2 + sizeof...(Z)> scale(const X x,
-                                                                                const Y y,
-                                                                                const Z... z)
+                                                                              const Y y,
+                                                                              const Z... z)
 {
     using E = detail::DeducedType<T, X, Y, Z...>;
     return {
@@ -1010,6 +1010,36 @@ constexpr Affine<ValueTypeOf<P>, 2> shear(const P& point,
 }
 
 /**
+ * @brief The 2D shear stage from components: `shear(px, py, lambdaX,
+ *        lambdaY)` is `shear(Vec2f{px, py}, lambdaX, lambdaY)`.
+ *
+ * The element type is @p T when named, otherwise deduced as for
+ * translate().
+ *
+ * @tparam T The element type, or `void`, the default, to deduce it
+ * @tparam X The type of @p pointX, an integer or floating-point type
+ * @tparam Y The type of @p pointY, likewise
+ * @tparam LX The type of @p lambdaX, likewise
+ * @tparam LY The type of @p lambdaY, likewise
+ * @param[in] pointX The x of the point that stays in place
+ * @param[in] pointY The y of the point that stays in place
+ * @param[in] lambdaX The factor of y added to x
+ * @param[in] lambdaY The factor of x added to y
+ * @return The stage, an aest::math::Affine.
+ */
+template <typename T = void, Arithmetic X, Arithmetic Y, Arithmetic LX, Arithmetic LY>
+    requires(std::is_void_v<T> || Arithmetic<T>)
+constexpr Affine<detail::DeducedType<T, X, Y, LX, LY>, 2> shear(const X pointX,
+                                                                const Y pointY,
+                                                                const LX lambdaX,
+                                                                const LY lambdaY)
+{
+    using E = detail::DeducedType<T, X, Y, LX, LY>;
+    return shear(Vec2<E>{static_cast<E>(pointX), static_cast<E>(pointY)}, static_cast<E>(lambdaX),
+                 static_cast<E>(lambdaY));
+}
+
+/**
  * @brief The stage that projects onto the line (2D) or plane (3D) through
  *        the origin perpendicular to a normal, GLM `proj2D` and `proj3D`
  *        (GTX transform2).
@@ -1033,6 +1063,35 @@ inline Affine<ValueTypeOf<V>, SIZE_OF<V>> flatten(const V& normal)
 }
 
 /**
+ * @brief The flatten() stage from the components of the normal:
+ *        `flatten(0, 0, 1)` is `flatten(Vec3f{0, 0, 1})`.
+ *
+ * The element type is @p T when named, otherwise deduced as for
+ * translate().
+ *
+ * @tparam T The element type, a floating-point type, or `void`, the
+ *           default, to deduce it
+ * @tparam X The type of @p x, an integer or floating-point type
+ * @tparam Y The type of @p y, likewise
+ * @tparam Z The type of @p z, likewise: none for 2D, one for 3D
+ * @param[in] x The x of the normal
+ * @param[in] y The y of the normal
+ * @param[in] z The z of the normal, in 3D; the normal may have any non-zero
+ *              length
+ * @return The stage, 2D or 3D, that projects onto the line or plane across it.
+ */
+template <typename T = void, Arithmetic X, Arithmetic Y, Arithmetic... Z>
+    requires((std::is_void_v<T> || std::floating_point<T>) && sizeof...(Z) <= 1)
+inline Affine<detail::DeducedType<T, X, Y, Z...>, 2 + sizeof...(Z)> flatten(const X x,
+                                                                            const Y y,
+                                                                            const Z... z)
+{
+    using E = detail::DeducedType<T, X, Y, Z...>;
+    return flatten(
+        Vector<E, 2 + sizeof...(Z)>{static_cast<E>(x), static_cast<E>(y), static_cast<E>(z)...});
+}
+
+/**
  * @brief The stage that mirrors across the line (2D) or plane (3D) through
  *        the origin perpendicular to a normal, GLM `reflect2D` and
  *        `reflect3D` (GTX transform2).
@@ -1052,6 +1111,35 @@ inline Affine<ValueTypeOf<V>, SIZE_OF<V>> mirror(const V& normal)
     constexpr std::size_t N = SIZE_OF<V>;
     const Vector<T, N> unit = normalize(normal);
     return {Matrix<T, N, N>::identity() - outer_product(unit, unit * T{2}), Vector<T, N>{}};
+}
+
+/**
+ * @brief The mirror() stage from the components of the normal:
+ *        `mirror(0, 0, 1)` is `mirror(Vec3f{0, 0, 1})`.
+ *
+ * The element type is @p T when named, otherwise deduced as for
+ * translate().
+ *
+ * @tparam T The element type, a floating-point type, or `void`, the
+ *           default, to deduce it
+ * @tparam X The type of @p x, an integer or floating-point type
+ * @tparam Y The type of @p y, likewise
+ * @tparam Z The type of @p z, likewise: none for 2D, one for 3D
+ * @param[in] x The x of the normal
+ * @param[in] y The y of the normal
+ * @param[in] z The z of the normal, in 3D; the normal may have any non-zero
+ *              length
+ * @return The stage, 2D or 3D, that mirrors across the line or plane across it.
+ */
+template <typename T = void, Arithmetic X, Arithmetic Y, Arithmetic... Z>
+    requires((std::is_void_v<T> || std::floating_point<T>) && sizeof...(Z) <= 1)
+inline Affine<detail::DeducedType<T, X, Y, Z...>, 2 + sizeof...(Z)> mirror(const X x,
+                                                                           const Y y,
+                                                                           const Z... z)
+{
+    using E = detail::DeducedType<T, X, Y, Z...>;
+    return mirror(
+        Vector<E, 2 + sizeof...(Z)>{static_cast<E>(x), static_cast<E>(y), static_cast<E>(z)...});
 }
 
 /**

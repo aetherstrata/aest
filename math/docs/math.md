@@ -429,8 +429,9 @@ applies `a`, then `b`.
 ```cpp
 using namespace aest::math; // radians() takes a scalar, which brings no namespace
 
-const auto model = rotate(radians(90.f), 0, 1, 0) | translate<float>(0, 0, -5);
-const Vec3f moved  = point(Vec3f{1, 0, 0}) | model;            // turned, then moved
+const Vec3f position{1, 0, 0};
+const auto model = rotate(radians(90.f), 0, 1, 0) | translate(0, 0, -5);
+const Vec3f moved  = point(position) | model;            // turned, then moved
 const Vec3f back   = point(moved) | inverse(model);            // exact, no 4x4 inverse
 const Mat4f matrix = model.matrix();                           // one matrix for the GPU
 ```
@@ -474,13 +475,12 @@ coordinates, though it is a `Vec3`.
 | aest::math::Chain | `a \| b` | As its stages |
 | The inverse of any of them | inverse(stage): `point(p) \| inverse(model)` | As its stages |
 
-translate(), scale() and the 3D rotate() also take the components of
-their vector: `translate(0, 0, radius)`, `scale(2.f, 1, 1)`,
-`rotate(angle, 0, 1, 0)`. The element type is the common type of the
-components, so a single `float` among them makes a `float` stage, while
-`translate(0, 0, -5)`, all integers, is an integer one, which a `float`
-point does not pipe through. Name the type to choose it:
-`translate<float>(0, 0, -5)`.
+translate(), scale(), the 3D rotate(), the 2D shear(), flatten() and
+mirror() also take the components of their vectors: `translate(0, 0, radius)`,
+`scale(2, 1, 1)`, `rotate(angle, 0, 1, 0)`, `shear(px, py, lambdaX,
+lambdaY)`, `mirror(0, 1, 0)`. Their element type is `float`, or `double`
+when a component is one; name it for another, `translate<std::int32_t>(1, 2,
+3)` for an integer stage. rotate() takes the type of its angle.
 
 A chain keeps each stage, so it applies, inverts and folds each by its own
 rule: inverse() undoes the steps exactly, in reverse order, where

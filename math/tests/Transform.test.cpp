@@ -318,10 +318,12 @@ TEST_CASE("2D shears, flattening and mirrors", "[math][transform]")
 
 TEST_CASE("stages take their components", "[math][transform]")
 {
-    // The element type is the common type: one float makes a float stage
+    // The element type is float unless a double or a named type says otherwise
     STATIC_REQUIRE(std::same_as<decltype(math::translate(0, 0, 2.F)), Move3>);
-    STATIC_REQUIRE(std::same_as<decltype(math::translate(1.F, 2)), Move2>);
-    STATIC_REQUIRE(std::same_as<decltype(math::translate(1, 2, 3)), MoveInt>);
+    STATIC_REQUIRE(std::same_as<decltype(math::translate(1, 2)), Move2>);
+    STATIC_REQUIRE(
+        std::same_as<decltype(math::translate(1, 2, 3.0)), math::Translation<double, 3>>);
+    STATIC_REQUIRE(std::same_as<decltype(math::translate<std::int32_t>(1, 2, 3)), MoveInt>);
     STATIC_REQUIRE(math::translate(0, 0, 2.F).offset == Vec3f{0, 0, 2});
     STATIC_REQUIRE(std::same_as<decltype(math::translate<float>(0, 0, -5)), Move3>);
     STATIC_REQUIRE(std::same_as<decltype(math::scale<double>(2, 1.F)), math::Scaling<double, 2>>);
@@ -332,4 +334,15 @@ TEST_CASE("stages take their components", "[math][transform]")
     const float quarter = math::radians(90.F);
     check_near(point(Vec3f{1, 0, 0}) | math::rotate(quarter, 0, 0, 5),
                point(Vec3f{1, 0, 0}) | math::rotate(quarter, Vec3f{0, 0, 1}));
+
+    // shear(), flatten() and mirror() too
+    STATIC_REQUIRE(math::shear(1, 2, 0.5F, -1).matrix()
+                   == math::shear(Vec2f{1, 2}, 0.5F, -1.F).matrix());
+    STATIC_REQUIRE(
+        std::same_as<decltype(math::shear<double>(1, 2, 3, 4)), math::Affine<double, 2>>);
+    STATIC_REQUIRE(std::same_as<decltype(math::flatten(0, 0, 1)), math::Affine<float, 3>>);
+    STATIC_REQUIRE(std::same_as<decltype(math::mirror<double>(1, 0)), math::Affine<double, 2>>);
+    check_near(point(Vec3f{1, 2, 3}) | math::flatten(0, 0, 5), Vec3f{1, 2, 0});
+    check_near(point(Vec3f{1, 2, 3}) | math::mirror(0, 2, 0), Vec3f{1, -2, 3});
+    check_near(point(Vec2f{1, 0}) | math::mirror(1, -1), Vec2f{0, 1});
 }
