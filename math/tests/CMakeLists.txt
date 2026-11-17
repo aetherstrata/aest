@@ -8,6 +8,7 @@ aest_add_tests(math
         Epsilon.test.cpp
         EulerAngles.test.cpp
         Exponential.test.cpp
+        Format.test.cpp
         Geometric.test.cpp
         Glm.test.cpp
         Hash.test.cpp

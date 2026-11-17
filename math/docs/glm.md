@@ -75,6 +75,7 @@ Unlike GLM, every operation also accepts swizzle views.
 | `glm::packF3x9_E1x5` and the other layouts (GTC) | Same names in snake_case: pack_f3x9_e1x5(), pack_unorm1x5_1x6_1x5() ... |
 | `glm::packRGBM`, `glm::unpackRGBM` (GTC) | aest::colors::pack_rgbm(), unpack_rgbm(): on linear colors, into RGBA8 bytes, with the range as an argument, 6 by default |
 | `glm::packUint4x8`, `glm::packInt2x16`, `glm::packDouble2x32` ... | `std::bit_cast`: `std::bit_cast<std::uint32_t>(Vec4<std::uint8_t>{...})` |
+| `glm::to_string(v)`, `glm::to_string(q)` (GTX `string_cast`) | `std::format("{}", v)`: `(1, 2, 3)`, with the format spec applied to each component, `std::format("{:.2f}", v)`; quaternions write `w` first; matrices write their columns, `((1, 0), (0, 1))`, without GLM's `mat2x2` prefix, as vectors drop `vec3` |
 | `std::hash<glm::vec3>` ... (GTX `hash`) | `std::hash<Vec3f>`, `std::hash<Mat4f>`, `std::hash<Quatf>`: no macro or extra header, they come with `import aest.math` |
 | `glm::value_ptr(v)`, `glm::value_ptr(m)` (GTC `type_ptr`) | `v.data()` for vectors and quaternions; `reinterpret_cast<const float*>(&m)` for matrices: the types are tightly packed, with GLM's layout |
 | `glm::make_vec3(p)`, `glm::make_mat4(p)`, `glm::make_quat(p)` (GTC `type_ptr`) | The span constructors: `Vec3f{std::span<const float, 3>{p, 3}}`, or `Vec3f{array}` from a `std::array` or a C array; `std::bit_cast<Mat4f>(array)` also works |
@@ -191,7 +192,7 @@ A call ported from GLM for OpenGL keeps its meaning as
   arguments instead.
 - Aligned and SIMD types: the types stay tightly packed.
 - `gtc/color_space`: use `aest.colors`.
-- GTX `io`, `string_cast` and the `fast_*` approximations.
+- GTX `io` and the `fast_*` approximations.
 - From GTX `quaternion`: `squad`, `intermediate`, `exp`, `log`, `pow`,
   `shortMix`, `fastMix` and `extractRealComponent`; `quat_identity` is
   `Quatf::identity()`.

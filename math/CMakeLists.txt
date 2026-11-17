@@ -11,6 +11,7 @@ aest_add_library(math
         src/Epsilon.cppm
         src/EulerAngles.cppm
         src/Exponential.cppm
+        src/Format.cppm
         src/Geometric.cppm
         src/Hash.cppm
         src/Integer.cppm

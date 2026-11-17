@@ -198,6 +198,23 @@ combined in order, so equal values hash alike, `0.0` and `-0.0` included,
 and permuted components hash apart. Like `std::hash`, the values depend on
 the standard library.
 
+## Formatting
+
+`std::format` and `std::print` write vectors, points, directions, normals,
+swizzles, matrices, quaternions and dual quaternions, with no extra import. The
+components go in parentheses, and the format spec applies to each one:
+
+```cpp
+std::println("{}", Vec3f{1, 2.5f, -3});           // (1, 2.5, -3)
+std::println("{:.2f}", point(p) | model);         // (1.00, 2.00, 3.00)
+std::println("{:x}", Vec2<std::uint8_t>{255, 16}); // (ff, 10)
+std::println("{}", Quatf::identity());             // (1, 0, 0, 0): w first, as the constructor
+```
+
+A dual quaternion writes its two parts as quaternions,
+`((1, 0, 0, 0), (0, 1, 0, 0))`, and a matrix its columns, as GLM's
+`to_string` does: `((1, 0), (0, 1))`.
+
 ## GLSL functions
 
 The GLSL functions apply component by component to any vector-like

@@ -39,3 +39,4 @@ export import :decompose;
 export import :intersect;
 export import :spline;
 export import :misc;
+export import :format;
