@@ -915,7 +915,7 @@ constexpr Vec4<bool> not_equal(const Quaternion<T>& lhs,
                                const Quaternion<T>& rhs,
                                const std::type_identity_t<T> epsilon)
 {
-    const Vec4<bool> close = equal(lhs, rhs, epsilon);
+    const Vec4 close = equal(lhs, rhs, epsilon);
     return {!close.x(), !close.y(), !close.z(), !close.w()};
 }
 /// @}

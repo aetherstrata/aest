@@ -148,7 +148,7 @@ TEST_CASE("swizzles of non-const vectors write through", "[math][swizzle]")
 
 TEST_CASE("integer compound assignment and increments write through views", "[math][swizzle]")
 {
-    Vec3<std::int32_t> vector{7, 12, 5};
+    Vec3 vector{7, 12, 5};
     swizzle<X, Z>(vector) %= 4;
     CHECK(vector == Vec3<std::int32_t>{3, 12, 1});
     swizzle<Y, X>(vector) &= Vec2<std::int32_t>{4, 1};
@@ -193,9 +193,9 @@ TEST_CASE("views work in every operation", "[math][swizzle]")
     CHECK(vector.swizzle<X, Y>() * Mat2<float>{3} == Vec2<float>{3, 6});
     CHECK(diagonal(vector.swizzle<X, Y, Z>()) == diagonal(Vec3<float>{1, 2, 3}));
 
-    Vec3<std::int32_t> integers{1, 2, 3};
+    Vec3 integers{1, 2, 3};
     CHECK((swizzle<X, Y>(integers) << swizzle<Y, X>(integers)) == Vec2<std::int32_t>{4, 4});
-    Vec3<bool> flags{true, false, true};
+    Vec3 flags{true, false, true};
     CHECK((swizzle<X, Y>(flags) && swizzle<Z, X>(flags)) == Vec2<bool>{true, false});
 
     // Views convert to vectors, in constructors too

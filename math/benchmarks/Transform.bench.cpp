@@ -66,7 +66,7 @@ void point_through_chain(benchmark::State& state)
  */
 void point_through_folded(benchmark::State& state)
 {
-    const math::Mat4<float> model =
+    const math::Mat4 model =
         aest_model(Vec3<float>{0.5F, -1, 2}, Vec3<float>{ANGLE, 1, 0.2F}).matrix();
     benchmark::DoNotOptimize(&model);
     measure(state, [&model](const Vec3<float>& p)

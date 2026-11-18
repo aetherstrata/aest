@@ -96,9 +96,9 @@ TEST_CASE("axis_angle and interpolate take rotations apart", "[math][rotation]")
     check_near(over.axis, Vec3<float>{-1, 0, 0});
     CHECK_THAT(over.angle, WithinAbs(TWO_PI<float> - 4, 1e-5));
 
-    const Mat4<float> from =
+    const Mat4 from =
         (rotate(0.4F, Vec3<float>{0, 1, 0}) | translate(Vec3<float>{1, 2, 3})).matrix();
-    const Mat4<float> to =
+    const Mat4 to =
         (rotate(1.6F, Vec3<float>{0, 1, 0}) | translate(Vec3<float>{5, 2, -1})).matrix();
     check_near(interpolate(from, to, 0.F), from);
     check_near(interpolate(from, to, 1.F), to);
@@ -124,11 +124,11 @@ TEST_CASE("proj, perp and orthonormalize split vectors", "[math][rotation]")
     STATIC_REQUIRE(perp(Vec3<float>{3, 4, 5}, Vec3<float>{0, 2, 0}) == Vec3<float>{3, 0, 5});
     check_near(orthonormalize(Vec3<float>{1, 1, 0}, Vec3<float>{2, 0, 0}), Vec3<float>{0, 1, 0});
 
-    const Mat3<float> skewed{Vec3<float>{2, 0, 0}, Vec3<float>{1, 3, 0}, Vec3<float>{1, 1, 5}};
-    const Mat3<float> basis = orthonormalize(skewed);
+    const Mat3 skewed{Vec3<float>{2, 0, 0}, Vec3<float>{1, 3, 0}, Vec3<float>{1, 1, 5}};
+    const Mat3 basis = orthonormalize(skewed);
     check_near(basis, Mat3<float>::identity());
 
-    const Mat3<float> rotated = rotate(0.7F, Vec3<float>{1, 2, 3}).basis;
+    const Mat3 rotated = rotate(0.7F, Vec3<float>{1, 2, 3}).basis;
     check_near(orthonormalize(rotated * 1.5F), rotated);
 }
 } // namespace aest::math::tests

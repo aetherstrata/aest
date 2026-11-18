@@ -72,7 +72,7 @@ TEST_CASE("atan of two arguments finds the quadrant", "[math][trigonometric]")
     const Vec4<float> y{1, 1, -1, -1};
     const Vec4<float> x{1, -1, -1, 1};
     const Vec4<float> angles = atan(y, x);
-    const Vec4<float> expected{QUARTER_PI<>, 3 * QUARTER_PI<>, -3 * QUARTER_PI<>, -QUARTER_PI<>};
+    const Vec4 expected{QUARTER_PI<>, 3 * QUARTER_PI<>, -3 * QUARTER_PI<>, -QUARTER_PI<>};
     for (const auto [angle, expectedAngle] : std::views::zip(angles, expected))
         CHECK_THAT(angle, WithinAbs(expectedAngle, 1e-6));
     CHECK(atan(Vec2<float>{0, 0}, Vec2<float>{-1, -1}) == Vec2<float>{PI<>, PI<>});

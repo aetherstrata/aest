@@ -25,7 +25,7 @@ namespace
  */
 double depth_at(const Mat4<double>& projection, const double z)
 {
-    const Vec4<double> clip = projection * Vec4<double>{0, 0, z, 1};
+    const Vec4 clip = projection * Vec4<double>{0, 0, z, 1};
     return clip.z() / clip.w();
 }
 
@@ -60,8 +60,8 @@ TEST_CASE("perspective maps the planes to the chosen depth range", "[math][clip_
     check(map(perspective_fov(fov, 300.0, 200.0, NEAR_PLANE, FAR_PLANE), -1), 0, 1);
 
     // The top edge of the field of view lands on y = 1
-    const Mat4<double> projection = perspective(fov, 1.5, NEAR_PLANE, FAR_PLANE);
-    const Vec4<double> top        = projection * Vec4<double>{0, std::tan(fov / 2) * 10, -10, 1};
+    const Mat4 projection = perspective(fov, 1.5, NEAR_PLANE, FAR_PLANE);
+    const Vec4 top        = projection * Vec4<double>{0, std::tan(fov / 2) * 10, -10, 1};
     CHECK_THAT(top.y() / top.w(), WithinAbs(1, 1e-12));
     CHECK_THAT(perspective_fov(fov, 300.0, 200.0, NEAR_PLANE, FAR_PLANE)(0, 0),
                WithinAbs(projection(0, 0), 1e-12));
@@ -69,7 +69,7 @@ TEST_CASE("perspective maps the planes to the chosen depth range", "[math][clip_
 
 TEST_CASE("ortho and frustum map their boxes onto clip space", "[math][clip_space]")
 {
-    constexpr Mat4<double> box = ortho(-2.0, 2.0, -1.0, 1.0, NEAR_PLANE, FAR_PLANE);
+    constexpr Mat4 box = ortho(-2.0, 2.0, -1.0, 1.0, NEAR_PLANE, FAR_PLANE);
     STATIC_REQUIRE(box * Vec4<double>{2, 1, -NEAR_PLANE, 1} == Vec4<double>{1, 1, 0, 1});
     STATIC_REQUIRE(box * Vec4<double>{-2, -1, -FAR_PLANE, 1} == Vec4<double>{-1, -1, 1, 1});
 
@@ -82,9 +82,9 @@ TEST_CASE("ortho and frustum map their boxes onto clip space", "[math][clip_spac
                    == Vec4<double>{1, 1, -0.5, 1});
 
     // A symmetric frustum is a perspective
-    const double fov              = radians(90.0);
-    const Mat4<double> symmetric  = frustum(-1.0, 1.0, -1.0, 1.0, 1.0, FAR_PLANE);
-    const Mat4<double> projection = perspective(fov, 1.0, 1.0, FAR_PLANE);
+    const double fov      = radians(90.0);
+    const Mat4 symmetric  = frustum(-1.0, 1.0, -1.0, 1.0, 1.0, FAR_PLANE);
+    const Mat4 projection = perspective(fov, 1.0, 1.0, FAR_PLANE);
     for (const auto [column, expectedColumn] : std::views::zip(symmetric, projection))
         for (const auto [element, expected] : std::views::zip(column, expectedColumn))
             CHECK_THAT(element, WithinAbs(expected, 1e-12));
@@ -110,15 +110,15 @@ TEST_CASE("infinite_perspective puts the far plane at infinity", "[math][clip_sp
     CHECK_THAT(depth_at(reversed, 1e12), WithinAbs(0, 1e-9));
 
     // The tweak keeps infinity just inside the clip volume
-    const Mat4<double> tweaked = tweaked_infinite_perspective(fov, 1.0, NEAR_PLANE);
+    const Mat4 tweaked = tweaked_infinite_perspective(fov, 1.0, NEAR_PLANE);
     CHECK(depth_at(tweaked, -1e300) < 1);
 }
 
 TEST_CASE("project and un_project map to the window and back", "[math][clip_space]")
 {
-    constexpr Mat4<double> model      = Mat4<double>::identity();
-    constexpr Mat4<double> projection = ortho(-1.0, 1.0, -1.0, 1.0, 0.0, 2.0);
-    constexpr Vec4<std::int32_t> viewport{0, 0, 800, 600};
+    constexpr Mat4 model      = Mat4<double>::identity();
+    constexpr Mat4 projection = ortho(-1.0, 1.0, -1.0, 1.0, 0.0, 2.0);
+    constexpr Vec4 viewport{0, 0, 800, 600};
 
     STATIC_REQUIRE(project(Vec3<double>{1, 1, -1}, model, projection, viewport)
                    == Vec3<double>{800, 600, 0.5});
@@ -133,7 +133,7 @@ TEST_CASE("project and un_project map to the window and back", "[math][clip_spac
     STATIC_REQUIRE(un_project<NegativeOneToOne>(Vec3<double>{400, 300, 1}, model, opengl, viewport)
                    == Vec3<double>{0, 0, -2});
 
-    const Mat4<double> lens = perspective(radians(60.0), 4.0 / 3, NEAR_PLANE, FAR_PLANE);
+    const Mat4 lens = perspective(radians(60.0), 4.0 / 3, NEAR_PLANE, FAR_PLANE);
     const Vec3<double> point{1, -2, -9};
     const Vec3<double> back =
         un_project(project(point, model, lens, viewport), model, lens, viewport);
@@ -144,8 +144,7 @@ TEST_CASE("project and un_project map to the window and back", "[math][clip_spac
 TEST_CASE("pick_matrix maps a region to the whole viewport", "[math][clip_space]")
 {
     constexpr Vec4<double> viewport{0, 0, 800, 600};
-    constexpr Mat4<double> pick =
-        pick_matrix(Vec2<double>{600, 450}, Vec2<double>{400, 300}, viewport);
+    constexpr Mat4 pick = pick_matrix(Vec2<double>{600, 450}, Vec2<double>{400, 300}, viewport);
     // The region's corners, in normalized device coordinates, go to the corners
     STATIC_REQUIRE(pick * Vec4<double>{0, 0, 0, 1} == Vec4<double>{-1, -1, 0, 1});
     STATIC_REQUIRE(pick * Vec4<double>{1, 1, 0, 1} == Vec4<double>{1, 1, 0, 1});

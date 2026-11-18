@@ -134,7 +134,7 @@ TEST_CASE("matrix products match GLM", "[math][glm]")
         fill(generator, a, referenceA);
         fill(generator, b, referenceB);
 
-        const math::Mat4<float> product  = a * b;
+        const math::Mat4 product         = a * b;
         const glm::mat4 referenceProduct = referenceA * referenceB;
         const math::Vec4<float> vector{0.5F, -1, 2, 1};
         const math::Vec4<float> transformed     = a * vector;
@@ -167,7 +167,7 @@ TEST_CASE("non-square products and transpose match GLM", "[math][glm]")
 
     CHECK(same_bytes(math::transpose(a), glm::transpose(referenceA)));
 
-    const math::Mat3<float> product  = a * b;
+    const math::Mat3 product         = a * b;
     const glm::mat3 referenceProduct = referenceA * referenceB;
     for (std::size_t column = 0; column < 3; ++column)
         for (std::size_t row = 0; row < 3; ++row)
@@ -190,7 +190,7 @@ TEST_CASE("3x3 determinant and inverse match GLM", "[math][glm]")
             continue; // too close to singular for a relative comparison
 
         CHECK_THAT(math::determinant(matrix), WithinRel(referenceDeterminant, 1e-4F));
-        const math::Mat3<float> inverted  = math::inverse(matrix);
+        const math::Mat3 inverted         = math::inverse(matrix);
         const glm::mat3 referenceInverted = glm::inverse(reference);
         for (std::size_t column = 0; column < 3; ++column)
             for (std::size_t row = 0; row < 3; ++row)
@@ -251,9 +251,9 @@ TEST_CASE("common functions match GLM", "[math][glm]")
         glm::vec4 x;
         glm::vec4 y;
         glm::vec4 a;
-        const math::Vec4<float> vx = draw(generator, -8, 8, x);
-        const math::Vec4<float> vy = draw(generator, 0.5F, 4, y);
-        const math::Vec4<float> va = draw(generator, 0, 1, a);
+        const math::Vec4 vx = draw(generator, -8, 8, x);
+        const math::Vec4 vy = draw(generator, 0.5F, 4, y);
+        const math::Vec4 va = draw(generator, 0, 1, a);
 
         check_near(math::abs(vx), glm::abs(x), 0);
         check_near(math::sign(vx), glm::sign(x), 0);
@@ -300,8 +300,8 @@ TEST_CASE("exponential functions match GLM", "[math][glm]")
     {
         glm::vec4 x;
         glm::vec4 y;
-        const math::Vec4<float> vx = draw(generator, 0.01F, 10, x);
-        const math::Vec4<float> vy = draw(generator, -3, 3, y);
+        const math::Vec4 vx = draw(generator, 0.01F, 10, x);
+        const math::Vec4 vy = draw(generator, -3, 3, y);
 
         check_near(math::pow(vx, vy), glm::pow(x, y), 1e-6F);
         check_near(math::exp(vy), glm::exp(y), 1e-6F);
@@ -321,9 +321,9 @@ TEST_CASE("trigonometric functions match GLM", "[math][glm]")
         glm::vec4 angle;
         glm::vec4 unit;
         glm::vec4 large;
-        const math::Vec4<float> vangle = draw(generator, -6, 6, angle);
-        const math::Vec4<float> vunit  = draw(generator, -0.99F, 0.99F, unit);
-        const math::Vec4<float> vlarge = draw(generator, 1, 8, large);
+        const math::Vec4 vangle = draw(generator, -6, 6, angle);
+        const math::Vec4 vunit  = draw(generator, -0.99F, 0.99F, unit);
+        const math::Vec4 vlarge = draw(generator, 1, 8, large);
 
         check_near(math::radians(vangle * 30), glm::radians(angle * 30.F), 1e-6F);
         check_near(math::degrees(vangle), glm::degrees(angle), 1e-6F);
@@ -404,8 +404,8 @@ TEST_CASE("geometric functions match GLM", "[math][glm]")
     {
         glm::vec4 x;
         glm::vec4 y;
-        const math::Vec4<float> vx = draw(generator, -4, 4, x);
-        const math::Vec4<float> vy = draw(generator, -4, 4, y);
+        const math::Vec4 vx = draw(generator, -4, 4, x);
+        const math::Vec4 vy = draw(generator, -4, 4, y);
 
         CHECK_THAT(math::dot(vx, vy), WithinRel(glm::dot(x, y), 1e-6F) || WithinAbs(0, 1e-5F));
         CHECK_THAT(math::length(vx), WithinRel(glm::length(x), 1e-6F));
@@ -419,10 +419,10 @@ TEST_CASE("geometric functions match GLM", "[math][glm]")
         check_near(math::Vec4<float>{math::cross(vx3, vy3), 0}, glm::vec4{glm::cross(x3, y3), 0},
                    0);
 
-        const math::Vec4<float> normal = math::normalize(vy);
-        const glm::vec4 glmNormal      = glm::normalize(y);
-        const math::Vec4<float> unit   = math::normalize(vx);
-        const glm::vec4 glmUnit        = glm::normalize(x);
+        const math::Vec4 normal   = math::normalize(vy);
+        const glm::vec4 glmNormal = glm::normalize(y);
+        const math::Vec4 unit     = math::normalize(vx);
+        const glm::vec4 glmUnit   = glm::normalize(x);
         check_near(math::face_forward(vx, vy, normal), glm::faceforward(x, y, glmNormal), 0);
         check_near(math::reflect(vx, normal), glm::reflect(x, glmNormal), 1e-5F);
         check_near(math::refract(unit, normal, 0.75F), glm::refract(glmUnit, glmNormal, 0.75F),
@@ -439,8 +439,8 @@ TEST_CASE("relational and epsilon functions match GLM", "[math][glm]")
     {
         glm::vec4 x;
         glm::vec4 y;
-        const math::Vec4<float> vx = draw(generator, -2, 2, x);
-        const math::Vec4<float> vy = draw(generator, -2, 2, y);
+        const math::Vec4 vx = draw(generator, -2, 2, x);
+        const math::Vec4 vy = draw(generator, -2, 2, y);
 
         check_same(math::less_than(vx, vy), glm::lessThan(x, y));
         check_same(math::less_than_equal(vx, vy), glm::lessThanEqual(x, y));
@@ -546,7 +546,7 @@ TEST_CASE("affine inverse, outer product and matrix access match GLM", "[math][g
 
         // An affine transform: a linear part and a translation
         glm::vec4 translation;
-        const math::Vec4<float> vtranslation = draw(generator, -5, 5, translation);
+        const math::Vec4 vtranslation = draw(generator, -5, 5, translation);
         math::Mat4<float> transform{linear};
         transform[3] = math::Vec4<float>{math::Vec3<float>{vtranslation}, 1};
         glm::mat4 transformReference{linearReference};
@@ -554,7 +554,7 @@ TEST_CASE("affine inverse, outer product and matrix access match GLM", "[math][g
         check_near(math::affine_inverse(transform), glm::affineInverse(transformReference), 1e-3F);
 
         glm::vec4 x;
-        const math::Vec4<float> vx = draw(generator, -2, 2, x);
+        const math::Vec4 vx = draw(generator, -2, 2, x);
         check_near(math::outer_product(vx, math::Vec3<float>{vtranslation}),
                    glm::outerProduct(x, glm::vec3{translation}), 0);
         check_near(math::matrix_comp_mult(transform, transform),
@@ -582,9 +582,9 @@ TEST_CASE("transform chains match GLM", "[math][glm]")
         glm::vec4 a;
         glm::vec4 b;
         glm::vec4 c;
-        const math::Vec4<float> va = draw(generator, -3, 3, a);
-        const math::Vec4<float> vb = draw(generator, -3, 3, b);
-        const math::Vec4<float> vc = draw(generator, 0.5F, 2, c);
+        const math::Vec4 va = draw(generator, -3, 3, a);
+        const math::Vec4 vb = draw(generator, -3, 3, b);
+        const math::Vec4 vc = draw(generator, 0.5F, 2, c);
         const math::Vec3<float> va3{va};
         const math::Vec3<float> vc3{vc};
         const glm::vec3 a3{a};
@@ -701,7 +701,7 @@ TEST_CASE("projections match GLM in every convention", "[math][glm]")
 
 TEST_CASE("project, unProject and pickMatrix match GLM", "[math][glm]")
 {
-    const math::Mat4<float> model =
+    const math::Mat4 model =
         math::look_at(math::Vec3<float>{1, 2, 5}, math::Vec3<float>{}, math::Vec3<float>{0, 1, 0});
     const glm::mat4 glmModel = glm::lookAt(glm::vec3{1, 2, 5}, glm::vec3{}, glm::vec3{0, 1, 0});
     const math::Mat4<float> zo =
@@ -710,7 +710,7 @@ TEST_CASE("project, unProject and pickMatrix match GLM", "[math][glm]")
     const math::Mat4<float> no =
         math::perspective<math::RightHanded, math::NegativeOneToOne>(1.F, 1.5F, 0.5F, 50);
     const glm::mat4 glmNo = glm::perspectiveRH_NO(1.F, 1.5F, 0.5F, 50.F);
-    const math::Vec4<std::int32_t> viewport{10, 20, 640, 480};
+    const math::Vec4 viewport{10, 20, 640, 480};
     const glm::ivec4 glmViewport{10, 20, 640, 480};
 
     const auto check3 = [](const math::Vec3<float>& value, const glm::vec3& reference)
@@ -780,7 +780,7 @@ TEST_CASE("quaternions match GLM", "[math][glm]")
         const math::Quat<float> a = draw_rotation(generator, ga);
         const math::Quat<float> b = draw_rotation(generator, gb);
         glm::vec4 v;
-        const math::Vec4<float> vv = draw(generator, -3, 3, v);
+        const math::Vec4 vv = draw(generator, -3, 3, v);
         const math::Vec3<float> v3{vv};
         const glm::vec3 g3{v};
 
@@ -807,7 +807,7 @@ TEST_CASE("quaternions match GLM", "[math][glm]")
         const glm::vec3 unitAxis = glm::normalize(g3);
         check_near(math::angle_axis(vv.w(), v3), glm::angleAxis(v.w, unitAxis), 1e-5F);
 
-        const math::Vec3<float> euler{vv.x() * 0.4F, vv.y() * 0.4F, vv.z() * 0.4F};
+        const math::Vec3 euler{vv.x() * 0.4F, vv.y() * 0.4F, vv.z() * 0.4F};
         const glm::vec3 glmEuler{v.x * 0.4F, v.y * 0.4F, v.z * 0.4F};
         // GLM's quat(vec3) and eulerAngles turn about x, then y, then z
         using math::letters::X;
@@ -880,11 +880,11 @@ TEST_CASE("integer functions match GLM", "[math][glm]")
         glm::uvec4 y;
         glm::ivec4 i;
         glm::ivec4 j;
-        const math::Vec4<std::uint32_t> vx = draw_integers(generator, 0U, MAX, x);
-        const math::Vec4<std::uint32_t> vy = draw_integers(generator, 0U, MAX, y);
-        const math::Vec4<std::int32_t> vi  = draw_integers(generator, -(1 << 30), 1 << 30, i);
-        const math::Vec4<std::int32_t> vj  = draw_integers(generator, -(1 << 30), 1 << 30, j);
-        const std::int32_t offset          = offsets(generator);
+        const math::Vec4 vx       = draw_integers(generator, 0U, MAX, x);
+        const math::Vec4 vy       = draw_integers(generator, 0U, MAX, y);
+        const math::Vec4 vi       = draw_integers(generator, -(1 << 30), 1 << 30, i);
+        const math::Vec4 vj       = draw_integers(generator, -(1 << 30), 1 << 30, j);
+        const std::int32_t offset = offsets(generator);
         const std::int32_t bits =
             std::uniform_int_distribution<std::int32_t>(0, 32 - offset)(generator);
 
@@ -938,9 +938,9 @@ TEST_CASE("bitfield functions match GLM", "[math][glm]")
     {
         glm::uvec4 x;
         glm::uvec4 counts;
-        const math::Vec4<std::uint32_t> vx      = draw_integers(generator, 0U, MAX, x);
-        const math::Vec4<std::uint32_t> vcounts = draw_integers(generator, 0U, 32U, counts);
-        const std::int32_t first                = offsets(generator);
+        const math::Vec4 vx      = draw_integers(generator, 0U, MAX, x);
+        const math::Vec4 vcounts = draw_integers(generator, 0U, 32U, counts);
+        const std::int32_t first = offsets(generator);
         const std::int32_t count =
             std::uniform_int_distribution<std::int32_t>(0, 32 - first)(generator);
         // GLM shifts by the width for a rotation of 0
@@ -1007,11 +1007,11 @@ TEST_CASE("rounding functions match GLM", "[math][glm]")
         glm::ivec4 m;
         glm::vec4 f;
         glm::vec4 g;
-        const math::Vec4<std::uint32_t> vx = draw_integers(generator, 1U, 1U << 30U, x);
-        const math::Vec4<std::int32_t> vi  = draw_integers(generator, -(1 << 20), 1 << 20, i);
-        const math::Vec4<std::int32_t> vm  = draw_integers(generator, 1, 1000, m);
-        const math::Vec4<float> vf         = draw(generator, -100, 100, f);
-        const math::Vec4<float> vg         = draw(generator, 0.5F, 10, g);
+        const math::Vec4 vx = draw_integers(generator, 1U, 1U << 30U, x);
+        const math::Vec4 vi = draw_integers(generator, -(1 << 20), 1 << 20, i);
+        const math::Vec4 vm = draw_integers(generator, 1, 1000, m);
+        const math::Vec4 vf = draw(generator, -100, 100, f);
+        const math::Vec4 vg = draw(generator, 0.5F, 10, g);
 
         check_same(math::has_single_bit(vx), glm::isPowerOfTwo(x));
         check_same(math::has_single_bit(vx & ~(vx - 1U)), glm::isPowerOfTwo(x & ~(x - 1U)));
@@ -1037,9 +1037,9 @@ TEST_CASE("reciprocal functions match GLM", "[math][glm]")
         glm::vec4 angle;
         glm::vec4 large;
         glm::vec4 unit;
-        const math::Vec4<float> vangle = draw(generator, 0.1F, 1.4F, angle);
-        const math::Vec4<float> vlarge = draw(generator, 1.1F, 8, large);
-        const math::Vec4<float> vunit  = draw(generator, 0.1F, 0.9F, unit);
+        const math::Vec4 vangle = draw(generator, 0.1F, 1.4F, angle);
+        const math::Vec4 vlarge = draw(generator, 1.1F, 8, large);
+        const math::Vec4 vunit  = draw(generator, 0.1F, 0.9F, unit);
 
         check_near(math::sec(vangle), glm::sec(angle), 1e-5F);
         check_near(math::csc(vangle), glm::csc(angle), 1e-5F);
@@ -1096,26 +1096,26 @@ TEST_CASE("packing matches GLM", "[math][glm]")
         glm::vec4 n;
         glm::vec4 h;
         glm::vec4 p;
-        const math::Vec4<float> vu = draw(generator, -0.2F, 1.2F, u);
-        const math::Vec4<float> vn = draw(generator, -1.2F, 1.2F, n);
-        const math::Vec4<float> vh = draw(generator, -70000, 70000, h);
-        const math::Vec4<float> vp = draw(generator, 0, 1000, p);
+        const math::Vec4 vu = draw(generator, -0.2F, 1.2F, u);
+        const math::Vec4 vn = draw(generator, -1.2F, 1.2F, n);
+        const math::Vec4 vh = draw(generator, -70000, 70000, h);
+        const math::Vec4 vp = draw(generator, 0, 1000, p);
         const glm::vec2 u2{u.x, u.y};
         const glm::vec2 n2{n.x, n.y};
         const glm::vec3 u3{u};
         const glm::vec3 p3{p};
-        const math::Vec2<float> vu2{vu.x(), vu.y()};
-        const math::Vec2<float> vn2{vn.x(), vn.y()};
-        const math::Vec3<float> vu3{vu.x(), vu.y(), vu.z()};
-        const math::Vec3<float> vp3{vp.x(), vp.y(), vp.z()};
+        const math::Vec2 vu2{vu.x(), vu.y()};
+        const math::Vec2 vn2{vn.x(), vn.y()};
+        const math::Vec3 vu3{vu.x(), vu.y(), vu.z()};
+        const math::Vec3 vp3{vp.x(), vp.y(), vp.z()};
 
         check_same(math::pack_unorm<std::uint8_t>(vu), glm::packUnorm<std::uint8_t>(u));
         check_same(math::pack_unorm<std::uint16_t>(vu), glm::packUnorm<std::uint16_t>(u));
         check_same(math::pack_snorm<std::int8_t>(vn), glm::packSnorm<std::int8_t>(n));
         check_same(math::pack_snorm<std::int16_t>(vn), glm::packSnorm<std::int16_t>(n));
-        const math::Vec4<float> halves       = math::unpack_half(math::pack_half(vh));
+        const math::Vec4 halves              = math::unpack_half(math::pack_half(vh));
         const glm::vec4 referenceHalves      = glm::unpackHalf(glm::packHalf(h));
-        const math::Vec4<float> smallHalves  = math::unpack_half(math::pack_half(vu));
+        const math::Vec4 smallHalves         = math::unpack_half(math::pack_half(vu));
         const glm::vec4 referenceSmallHalves = glm::unpackHalf(glm::packHalf(u));
         for (std::size_t index = 0; index < 4; ++index)
         {
@@ -1125,11 +1125,10 @@ TEST_CASE("packing matches GLM", "[math][glm]")
         }
 
         const glm::u8vec4 bytes = glm::packUnorm<std::uint8_t>(u);
-        const math::Vec4<std::uint8_t> vbytes{bytes.x, bytes.y, bytes.z, bytes.w};
+        const math::Vec4 vbytes{bytes.x, bytes.y, bytes.z, bytes.w};
         check_near(math::unpack_unorm(vbytes), glm::unpackUnorm<float>(bytes), 1e-6F);
         const glm::i8vec4 signedBytes = glm::packSnorm<std::int8_t>(n);
-        const math::Vec4<std::int8_t> vsignedBytes{signedBytes.x, signedBytes.y, signedBytes.z,
-                                                   signedBytes.w};
+        const math::Vec4 vsignedBytes{signedBytes.x, signedBytes.y, signedBytes.z, signedBytes.w};
         check_near(math::unpack_snorm(vsignedBytes), glm::unpackSnorm<float>(signedBytes), 1e-6F);
 
         CHECK(math::pack_unorm4x8(vu) == glm::packUnorm4x8(u));
@@ -1141,7 +1140,7 @@ TEST_CASE("packing matches GLM", "[math][glm]")
         const std::uint32_t word = glm::packUnorm4x8(u);
         check_near(math::unpack_unorm4x8(word), glm::unpackUnorm4x8(word), 1e-6F);
         check_near(math::unpack_snorm4x8(word), glm::unpackSnorm4x8(word), 1e-6F);
-        const math::Vec2<float> half2  = math::unpack_half2x16(word);
+        const math::Vec2 half2         = math::unpack_half2x16(word);
         const glm::vec2 referenceHalf2 = glm::unpackHalf2x16(word);
         check_same_or_nan(half2.x(), referenceHalf2.x);
         check_same_or_nan(half2.y(), referenceHalf2.y);
@@ -1155,27 +1154,27 @@ TEST_CASE("packing matches GLM", "[math][glm]")
         CHECK(math::pack_snorm3x10_1x2(vn) == glm::packSnorm3x10_1x2(n));
         check_near(math::unpack_unorm3x10_1x2(word), glm::unpackUnorm3x10_1x2(word), 1e-6F);
         check_near(math::unpack_snorm3x10_1x2(word), glm::unpackSnorm3x10_1x2(word), 1e-6F);
-        const math::Vec4<std::uint32_t> fields = math::unpack_u3x10_1x2(word);
-        const glm::uvec4 referenceFields       = glm::unpackU3x10_1x2(word);
+        const math::Vec4 fields          = math::unpack_u3x10_1x2(word);
+        const glm::uvec4 referenceFields = glm::unpackU3x10_1x2(word);
         check_same(fields, referenceFields);
         CHECK(math::pack_u3x10_1x2(fields) == glm::packU3x10_1x2(referenceFields));
-        const math::Vec4<std::int32_t> signedFields = math::unpack_i3x10_1x2(word);
-        const glm::ivec4 referenceSignedFields      = glm::unpackI3x10_1x2(word);
+        const math::Vec4 signedFields          = math::unpack_i3x10_1x2(word);
+        const glm::ivec4 referenceSignedFields = glm::unpackI3x10_1x2(word);
         check_same(signedFields, referenceSignedFields);
         CHECK(math::pack_i3x10_1x2(signedFields) == glm::packI3x10_1x2(referenceSignedFields));
 
         CHECK(math::pack_f3x9_e1x5(vp3) == glm::packF3x9_E1x5(p3));
         // GLM truncates the mantissas; aest rounds them to nearest even
-        const math::Vec3<float> floats  = math::unpack_f2x11_1x10(math::pack_f2x11_1x10(vp3));
+        const math::Vec3 floats         = math::unpack_f2x11_1x10(math::pack_f2x11_1x10(vp3));
         const glm::vec3 referenceFloats = glm::unpackF2x11_1x10(glm::packF2x11_1x10(p3));
         for (std::size_t index = 0; index < 3; ++index)
             check_closer(vp3[index], floats[index],
                          referenceFloats[static_cast<glm::length_t>(index)]);
-        const std::uint32_t packedFloats      = glm::packF2x11_1x10(p3);
-        const math::Vec3<float> decodedFloats = math::unpack_f2x11_1x10(packedFloats);
-        const glm::vec3 glmDecoded            = glm::unpackF2x11_1x10(packedFloats);
+        const std::uint32_t packedFloats = glm::packF2x11_1x10(p3);
+        const math::Vec3 decodedFloats   = math::unpack_f2x11_1x10(packedFloats);
+        const glm::vec3 glmDecoded       = glm::unpackF2x11_1x10(packedFloats);
         CHECK(std::memcmp(&decodedFloats, &glmDecoded, sizeof decodedFloats) == 0);
-        const math::Vec3<float> shared  = math::unpack_f3x9_e1x5(glm::packF3x9_E1x5(p3));
+        const math::Vec3 shared         = math::unpack_f3x9_e1x5(glm::packF3x9_E1x5(p3));
         const glm::vec3 referenceShared = glm::unpackF3x9_E1x5(glm::packF3x9_E1x5(p3));
         CHECK(std::memcmp(&shared, &referenceShared, sizeof shared) == 0);
     }
@@ -1188,17 +1187,17 @@ TEST_CASE("noise matches GLM", "[math][glm]")
     {
         glm::vec4 p;
         glm::vec4 period;
-        const math::Vec4<float> vp      = draw(generator, -50, 50, p);
-        const math::Vec4<float> vperiod = math::floor(draw(generator, 1, 16, period));
-        period                          = glm::floor(period);
+        const math::Vec4 vp      = draw(generator, -50, 50, p);
+        const math::Vec4 vperiod = math::floor(draw(generator, 1, 16, period));
+        period                   = glm::floor(period);
         const glm::vec2 p2{p};
         const glm::vec3 p3{p};
         const glm::vec2 period2{period};
         const glm::vec3 period3{period};
-        const math::Vec2<float> vp2{vp.x(), vp.y()};
-        const math::Vec3<float> vp3{vp.x(), vp.y(), vp.z()};
-        const math::Vec2<float> vperiod2{vperiod.x(), vperiod.y()};
-        const math::Vec3<float> vperiod3{vperiod.x(), vperiod.y(), vperiod.z()};
+        const math::Vec2 vp2{vp.x(), vp.y()};
+        const math::Vec3 vp3{vp.x(), vp.y(), vp.z()};
+        const math::Vec2 vperiod2{vperiod.x(), vperiod.y()};
+        const math::Vec3 vperiod3{vperiod.x(), vperiod.y(), vperiod.z()};
 
         CHECK(math::perlin(vp2) == glm::perlin(p2));
         CHECK(math::perlin(vp3) == glm::perlin(p3));
@@ -1293,8 +1292,7 @@ TEST_CASE("intersections and closest points match GLM", "[math][glm]")
         glm::vec4 b;
         glm::vec4 c;
         const math::Vec3<float> origin{draw(generator, -3, 3, o)};
-        const math::Vec3<float> direction =
-            math::normalize(math::Vec3<float>{draw(generator, -1, 1, d)});
+        const math::Vec3 direction = math::normalize(math::Vec3<float>{draw(generator, -1, 1, d)});
         const math::Vec3<float> va{draw(generator, -2, 2, a)};
         const math::Vec3<float> vb{draw(generator, -2, 2, b)};
         const math::Vec3<float> vc{draw(generator, -2, 2, c)};
@@ -1397,8 +1395,8 @@ TEST_CASE("angles, rotations and projections match GLM", "[math][glm]")
         glm::vec4 x;
         glm::vec4 y;
         glm::vec4 r;
-        const math::Vec3<float> vx = math::normalize(math::Vec3<float>{draw(generator, -1, 1, x)});
-        const math::Vec3<float> vy = math::normalize(math::Vec3<float>{draw(generator, -1, 1, y)});
+        const math::Vec3 vx = math::normalize(math::Vec3<float>{draw(generator, -1, 1, x)});
+        const math::Vec3 vy = math::normalize(math::Vec3<float>{draw(generator, -1, 1, y)});
         const math::Vec3<float> vr{draw(generator, -1, 1, r)};
         const glm::vec3 gx = glm::normalize(glm::vec3{x});
         const glm::vec3 gy = glm::normalize(glm::vec3{y});
@@ -1408,8 +1406,8 @@ TEST_CASE("angles, rotations and projections match GLM", "[math][glm]")
         CHECK_THAT(math::angle(vx, vy), WithinAbs(glm::angle(gx, gy), 1e-3F));
         CHECK_THAT(math::oriented_angle(vx, vy, vr),
                    WithinAbs(glm::orientedAngle(gx, gy, gr), 1e-3F));
-        const math::Vec2<float> vx2 = math::normalize(math::Vec2<float>{vx});
-        const math::Vec2<float> vy2 = math::normalize(math::Vec2<float>{vy});
+        const math::Vec2 vx2 = math::normalize(math::Vec2<float>{vx});
+        const math::Vec2 vy2 = math::normalize(math::Vec2<float>{vy});
         CHECK_THAT(math::oriented_angle(vx2, vy2),
                    WithinAbs(glm::orientedAngle(glm::normalize(glm::vec2{gx}),
                                                 glm::normalize(glm::vec2{gy})),
@@ -1436,9 +1434,9 @@ TEST_CASE("angles, rotations and projections match GLM", "[math][glm]")
         check_near(math::orthonormalize(skewed), glm::orthonormalize(glmSkewed), 1e-3F);
 
         // Rotations by angles under pi, where the axis is unambiguous
-        const float angle                = (t + 0.05F) * 2.8F;
-        const glm::mat4 glmRotation      = glm::rotate(glm::mat4{1}, angle, gx);
-        const math::Mat4<float> rotation = math::rotate(angle, vx).matrix();
+        const float angle           = (t + 0.05F) * 2.8F;
+        const glm::mat4 glmRotation = glm::rotate(glm::mat4{1}, angle, gx);
+        const math::Mat4 rotation   = math::rotate(angle, vx).matrix();
         glm::vec3 glmAxis{0};
         float glmAngle = 0;
         glm::axisAngle(glmRotation, glmAxis, glmAngle);
@@ -1451,7 +1449,7 @@ TEST_CASE("angles, rotations and projections match GLM", "[math][glm]")
         const glm::mat4 glmTo =
             glm::translate(glm::mat4{1}, gx) * glm::rotate(glm::mat4{1}, angle, gy);
         const math::Mat4<float> from = (math::rotation(vx, vy) | math::translate(vr)).matrix();
-        const math::Mat4<float> to   = (math::rotate(angle, vy) | math::translate(vx)).matrix();
+        const math::Mat4 to          = (math::rotate(angle, vy) | math::translate(vx)).matrix();
         check_near(math::interpolate(from, to, t), glm::interpolate(glmFrom, glmTo, t), 1e-3F);
     }
 }
@@ -1509,9 +1507,9 @@ TEST_CASE("dual quaternions match GLM", "[math][glm]")
         const math::Quat<float> qa = draw_rotation(generator, ga);
         const math::Quat<float> qb = draw_rotation(generator, gb);
         glm::vec4 v;
-        const math::Vec4<float> vv = draw(generator, -3, 3, v);
+        const math::Vec4 vv = draw(generator, -3, 3, v);
         glm::vec4 u;
-        const math::Vec4<float> uu = draw(generator, -3, 3, u);
+        const math::Vec4 uu = draw(generator, -3, 3, u);
         const math::Vec3<float> ta{vv};
         const math::Vec3<float> tb{uu};
 
@@ -1558,11 +1556,11 @@ TEST_CASE("splines match GLM", "[math][glm]")
         glm::vec4 g1;
         glm::vec4 g2;
         glm::vec4 g3;
-        const math::Vec4<float> p0 = draw(generator, -3, 3, g0);
-        const math::Vec4<float> p1 = draw(generator, -3, 3, g1);
-        const math::Vec4<float> p2 = draw(generator, -3, 3, g2);
-        const math::Vec4<float> p3 = draw(generator, -3, 3, g3);
-        const float t              = (p0.x() + 3) / 6;
+        const math::Vec4 p0 = draw(generator, -3, 3, g0);
+        const math::Vec4 p1 = draw(generator, -3, 3, g1);
+        const math::Vec4 p2 = draw(generator, -3, 3, g2);
+        const math::Vec4 p3 = draw(generator, -3, 3, g3);
+        const float t       = (p0.x() + 3) / 6;
 
         check_near(math::catmull_rom(p0, p1, p2, p3, t), glm::catmullRom(g0, g1, g2, g3, t), 1e-5F);
         check_near(math::hermite(p0, p1, p2, p3, t), glm::hermite(g0, g1, g2, g3, t), 1e-5F);
@@ -1579,10 +1577,10 @@ TEST_CASE("component-wise functions, norms and extras match GLM", "[math][glm]")
         glm::vec4 y;
         glm::vec4 z;
         glm::vec4 w;
-        const math::Vec4<float> vx = draw(generator, -3, 3, x);
-        const math::Vec4<float> vy = draw(generator, -3, 3, y);
-        const math::Vec4<float> vz = draw(generator, -3, 3, z);
-        const math::Vec4<float> vw = draw(generator, -3, 3, w);
+        const math::Vec4 vx = draw(generator, -3, 3, x);
+        const math::Vec4 vy = draw(generator, -3, 3, y);
+        const math::Vec4 vz = draw(generator, -3, 3, z);
+        const math::Vec4 vw = draw(generator, -3, 3, w);
         const math::Vec3<float> v3{vx};
         const glm::vec3 g3{x};
 
@@ -1631,13 +1629,13 @@ TEST_CASE("2D shears, projections and mirrors match GLM", "[math][glm]")
                glm::shearY2D(identity3, -2.F), 0);
 
     // GLM's proj2D takes a 3D normal, and its reflections a distance from the origin
-    const math::Vec2<float> n2 = math::normalize(math::Vec2<float>{1, 2});
-    const glm::vec2 g2         = glm::normalize(glm::vec2{1, 2});
+    const math::Vec2 n2 = math::normalize(math::Vec2<float>{1, 2});
+    const glm::vec2 g2  = glm::normalize(glm::vec2{1, 2});
     check_near(math::flatten(n2).matrix(), glm::proj2D(identity3, glm::vec3{g2, 0}), 1e-6F);
     check_near(math::mirror(n2).matrix(), glm::reflect2D(identity3, g2, 0.F), 1e-6F);
 
-    const math::Vec3<float> n3 = math::normalize(math::Vec3<float>{1, -2, 3});
-    const glm::vec3 g3         = glm::normalize(glm::vec3{1, -2, 3});
+    const math::Vec3 n3 = math::normalize(math::Vec3<float>{1, -2, 3});
+    const glm::vec3 g3  = glm::normalize(glm::vec3{1, -2, 3});
     check_near(math::flatten(n3).matrix(), glm::proj3D(identity4, g3), 1e-6F);
     check_near(math::mirror(n3).matrix(), glm::reflect3D(identity4, g3, 0.F), 1e-6F);
 }

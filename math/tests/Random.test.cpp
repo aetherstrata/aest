@@ -84,7 +84,7 @@ TEST_CASE("linear_rand draws uniformly between the bounds", "[math][random]")
     for (const std::int32_t count : counts)
         CHECK(std::abs(count - 10000) < 400);
 
-    const Vec4<float> vector = linear_rand(Vec4<float>{0}, Vec4<float>{1, 2, 3, 4}, generator);
+    const Vec4 vector = linear_rand(Vec4<float>{0}, Vec4<float>{1, 2, 3, 4}, generator);
     for (const auto [component, high] : std::views::zip(vector, Vec4<float>{1, 2, 3, 4}))
     {
         CHECK(component >= 0);
@@ -136,7 +136,7 @@ TEST_CASE("gauss_rand has the mean and deviation it is given", "[math][random]")
     CHECK_THAT(mean, WithinAbs(10, 0.05));
     CHECK_THAT(std::sqrt(squares / COUNT - mean * mean), WithinAbs(3, 0.05));
 
-    const Vec2<float> pair = gauss_rand(Vec2<float>{0, 100}, Vec2<float>{1, 0}, generator);
+    const Vec2 pair = gauss_rand(Vec2<float>{0, 100}, Vec2<float>{1, 0}, generator);
     CHECK(pair.y() == 100);
 }
 
@@ -150,11 +150,11 @@ TEST_CASE("the geometric draws land where they belong", "[math][random]")
         CHECK_THAT(length(circular_rand(2.F, generator)), WithinAbs(2, 1e-5));
         CHECK(length2(disk_rand(2.F, generator)) <= 4.F);
 
-        const Vec3<float> surface = spherical_rand(3.F, generator);
+        const Vec3 surface = spherical_rand(3.F, generator);
         CHECK_THAT(length(surface), WithinAbs(3, 1e-5));
         sphereSum += surface;
 
-        const Vec3<float> inside = ball_rand(3.F, generator);
+        const Vec3 inside = ball_rand(3.F, generator);
         CHECK(length2(inside) <= 9.F);
         ballSum += inside;
     }

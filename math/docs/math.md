@@ -24,10 +24,10 @@ type works: `Vec3<double>`, `Vec3<std::int32_t>`, `Vec2<bool>`.
 
 ```cpp
 constexpr Vec3<float> position{1, 2, 3};
-constexpr Vec4<float> point{position, 1};           // (1, 2, 3, 1)
-constexpr Vec3<float> gray{0.5F};                   // (0.5, 0.5, 0.5)
-constexpr Vec3<std::int32_t> cell{position};       // explicit conversion
-constexpr Vec2<float> xy{point};                    // explicit truncation
+constexpr Vec4<float> point{position, 1};     // (1, 2, 3, 1)
+constexpr Vec3 gray{0.5F};                    // (0.5, 0.5, 0.5)
+constexpr Vec3<std::int32_t> cell{position};  // explicit conversion
+constexpr Vec2<float> xy{point};              // explicit truncation
 ```
 
 The constructors follow GLSL: one scalar for every component, all
@@ -56,8 +56,8 @@ ranged-for, the standard algorithms and `std::span` work on it, in
 ```cpp
 Vec4<float> v{4, 1, 3, 2};
 for (float& c : v)
-    c *= 2;                              // writes the components
-std::ranges::sort(v);                    // (2, 4, 6, 8)
+    c *= 2;            // writes the components
+std::ranges::sort(v);  // (2, 4, 6, 8)
 const float largest = std::ranges::max(v);
 const std::span<const float, 4> view{v.data(), 4};
 ```
@@ -91,14 +91,14 @@ examples below use the letters:
 
 ```cpp
 constexpr Vec4<float> color{1, 2, 3, 4};
-constexpr Vec3<float> bgr = color.swizzle<B,G,R>();          // (3, 2, 1), a copy
-constexpr Vec4<float> wide = swizzle<X,Y,X,Y>(color);        // (1, 2, 1, 2)
+constexpr Vec3 bgr = color.swizzle<B,G,R>();    // (3, 2, 1), a copy
+constexpr Vec4 wide = swizzle<X,Y,X,Y>(color);  // (1, 2, 1, 2)
 
 Vec4<float> v{1, 2, 3, 4};
-v.swizzle<X,Z>() = Vec2<float>{9, 8};                // v = (9, 2, 8, 4)
-swizzle<X, Y>(v) = swizzle<Y,X>(v);            // swap: (2, 9, 8, 4)
-v.swizzle<Z,W>() *= 2;                         // (2, 9, 16, 8)
-const Vec2<float> scaled = v.swizzle<X,Y>() * 2;     // views work in every operation
+v.swizzle<X,Z>() = Vec2<float>{9, 8};      // v = (9, 2, 8, 4)
+swizzle<X, Y>(v) = swizzle<Y,X>(v);        // swap: (2, 9, 8, 4)
+v.swizzle<Z,W>() *= 2;                     // (2, 9, 16, 8)
+const Vec2 scaled = v.swizzle<X,Y>() * 2;  // views work in every operation
 ```
 
 On a non-const vector, a swizzle whose components are all different
@@ -141,12 +141,12 @@ and 3 rows, so it is `Matrix<T, 3, 2>`.
 | `MatCxR<T>`            | `Matrix<T, R, C>` |
 
 ```cpp
-constexpr Mat3<float> identity = Mat3<float>::identity();                // 1 on the diagonal
-constexpr Mat3<float> doubled{2};                                   // 2 on the diagonal
-constexpr Mat2<float> columns{Vec2<float>{1, 2}, Vec2<float>{3, 4}};            // columns (1, 2), (3, 4)
-constexpr Mat2<float> scalars{1, 2, 3, 4};                          // same, listed column-major
-constexpr Mat2<float> rows = Mat2<float>::from_rows({1, 3}, {2, 4});      // same, written as on paper
-constexpr Mat4<float> widened{identity};                            // the rest from the identity
+constexpr Mat3 identity = Mat3<float>::identity();             // 1 on the diagonal
+constexpr Mat3<float> doubled{2};                              // 2 on the diagonal
+constexpr Mat2 columns{Vec2<float>{1, 2}, Vec2<float>{3, 4}};  // columns (1, 2), (3, 4)
+constexpr Mat2<float> scalars{1, 2, 3, 4};                     // same, listed column-major
+constexpr Mat2 rows = Mat2<float>::from_rows({1, 3}, {2, 4});  // same, written as on paper
+constexpr Mat4<float> widened{identity};                       // the rest from the identity
 ```
 
 Vectors are columns: `m * v` transforms `v`, and `a * b` applies `b` first.
@@ -166,14 +166,14 @@ and standard-layout, with the bytes of GLM's types: `Vec3<float>` is 12 bytes,
 explicit constructor reads a `std::span` of the right size, as stored:
 
 ```cpp
-std::memcpy(mapped, &model, sizeof model);                     // into a GPU buffer
-glUniform3fv(location, 1, position.data());                    // a vector or quaternion
+std::memcpy(mapped, &model, sizeof model);   // into a GPU buffer
+glUniform3fv(location, 1, position.data());  // a vector or quaternion
 glUniformMatrix4fv(location, 1, GL_FALSE, reinterpret_cast<const float*>(&model));
 const auto bytes = std::as_bytes(std::span{&model, 1});
 
-const Mat4<float> loaded{std::span<const float, 16>{file.data(), 16}}; // column-major
-const Vec3<float> position{node.translation};                         // std::array<float, 3>
-const Quat<float> rotation{node.rotation};                            // x, y, z, w, as glTF
+const Mat4 loaded{std::span<const float, 16>{file.data(), 16}}; // column-major
+const Vec3<float> position{node.translation};  // std::array<float, 3>
+const Quat<float> rotation{node.rotation};     // x, y, z, w, as glTF
 ```
 
 The span's size is part of its type, so a wrong size does not compile; a
@@ -203,8 +203,8 @@ swizzles, matrices, quaternions and dual quaternions, with no extra import. The
 components go in parentheses, and the format spec applies to each one:
 
 ```cpp
-std::println("{}", Vec3<float>{1, 2.5f, -3});           // (1, 2.5, -3)
-std::println("{:.2f}", point(p) | model);         // (1.00, 2.00, 3.00)
+std::println("{}", Vec3<float>{1, 2.5f, -3});  // (1, 2.5, -3)
+std::println("{:.2f}", point(p) | model);      // (1.00, 2.00, 3.00)
 std::println("{:x}", Vec2<std::uint8_t>{255, 16}); // (ff, 10)
 std::println("{}", Quat<float>::identity());             // (1, 0, 0, 0): w first, as the constructor
 ```
@@ -232,10 +232,10 @@ radians() and degrees(), and the relational, epsilon, integer, bitfield
 and rounding functions.
 
 ```cpp
-constexpr Vec3<float> c = clamp(Vec3<float>{-1, 0.5f, 2}, 0, 1);              // (0, 0.5, 1)
-constexpr Vec2<float> m = lerp(Vec2<float>{0, 10}, Vec2<float>{10, 20}, 0.25f);      // (2.5, 12.5)
-constexpr float e = aest::math::smoothstep(0.f, 1.f, 0.5f);        // 0.5
-const Vec2<float> s     = sin(radians(Vec2<float>{90, 180}));                 // (1, 0)
+constexpr Vec3 c  = clamp(Vec3<float>{-1, 0.5f, 2}, 0, 1);                 // (0, 0.5, 1)
+constexpr Vec2 m  = lerp(Vec2<float>{0, 10}, Vec2<float>{10, 20}, 0.25f);  // (2.5, 12.5)
+constexpr float e = aest::math::smoothstep(0.f, 1.f, 0.5f);                // 0.5
+const Vec2 s      = sin(radians(Vec2<float>{90, 180}));                    // (1, 0)
 ```
 
 Arguments follow GLSL's genType: floor() and the other floating-point
@@ -273,8 +273,8 @@ the rest to an output argument:
 
 ```cpp
 Vec2<std::uint32_t> carry;
-const Vec2<std::uint32_t> sum = uadd_carry(a, b, carry);  // a + b, mod 2^32
-const std::uint64_t code      = bitfield_interleave(Vec2<std::uint32_t>{x, y});  // Morton code
+const Vec2 sum           = uadd_carry(a, b, carry);                         // a + b, mod 2^32
+const std::uint64_t code = bitfield_interleave(Vec2<std::uint32_t>{x, y});  // Morton code
 ```
 
 round_power_of_two() and the multiples round signed values by magnitude
@@ -292,8 +292,8 @@ For chaining, aest::math::Vector also has the members `length()`,
 the same name:
 
 ```cpp
-const Vec3<float> unit = (target - eye).normalize();
-const Vec3<bool> lit = normal.map([](float c) { return c > 0; });
+const Vec3 unit = (target - eye).normalize();
+const Vec3 lit = normal.map([](float c) { return c > 0; });
 ```
 
 aest::math::map() applies a function to each component; the element type
@@ -311,7 +311,7 @@ comparisons work component by component and give a `bool` vector, which
 any(), all() and logical_not() (GLSL `not`, a C++ keyword) take:
 
 ```cpp
-constexpr Vec3<bool> below = less_than(Vec3<float>{1, 5, 2}, Vec3<float>{3}); // (true, false, true)
+constexpr Vec3 below = less_than(Vec3<float>{1, 5, 2}, Vec3<float>{3}); // (true, false, true)
 static_assert(any(below) && !all(below));
 ```
 
@@ -340,9 +340,9 @@ word, since vectors are tightly packed:
 
 ```cpp
 const auto bytes      = pack_unorm<std::uint8_t>(Vec4<float>{1, 0.5f, 0, 1}); // Vec4<std::uint8_t>{255, 128, 0, 255}
-const auto halves     = pack_half(Vec4<float>{1, 2, 3, 4});                  // Vec4<std::uint16_t>
-const std::uint64_t w = std::bit_cast<std::uint64_t>(halves);           // RGBA16F
-const Vec4<float> back      = unpack_half(halves);
+const auto halves     = pack_half(Vec4<float>{1, 2, 3, 4});    // Vec4<std::uint16_t>
+const std::uint64_t w = std::bit_cast<std::uint64_t>(halves);  // RGBA16F
+const Vec4 back       = unpack_half(halves);
 ```
 
 GLSL's own functions pack into one word, the first component in the
@@ -375,9 +375,9 @@ webgl-noise, to the bit when the floating-point flags match (fused
 multiply-adds, as `-march=x86-64-v3` allows, can change the last bits).
 
 ```cpp
-const float height = perlin(Vec2<float>{x, y} * 0.05f);               // terrain
-const float tile   = perlin(Vec2<float>{u, v} * 8.f, Vec2<float>{8, 8});     // seamless 8x8 tile
-const float cloud  = simplex(Vec3<float>{x, y, time} * 0.1f);         // animated
+const float height = perlin(Vec2<float>{x, y} * 0.05f);                   // terrain
+const float tile   = perlin(Vec2<float>{u, v} * 8.f, Vec2<float>{8, 8});  // seamless 8x8 tile
+const float cloud  = simplex(Vec3<float>{x, y, time} * 0.1f);             // animated
 ```
 
 ## Random
@@ -397,8 +397,8 @@ libraries: one seed gives the same values with every compiler.
 
 ```cpp
 std::mt19937 generator(seed);
-const Vec3<float> velocity = ball_rand(2.f, generator);
-const Vec4<float> color    = linear_rand(Vec4<float>{0}, Vec4<float>{1}, generator);
+const Vec3 velocity = ball_rand(2.f, generator);
+const Vec4 color    = linear_rand(Vec4<float>{0}, Vec4<float>{1}, generator);
 ```
 
 linear_rand(), disk_rand() and ball_rand() are `constexpr` with a
@@ -445,10 +445,10 @@ applies `a`, then `b`.
 using namespace aest::math; // radians() takes a scalar, which brings no namespace
 
 const Vec3<float> position{1, 0, 0};
-const auto model = rotate(radians(90.f), 0, 1, 0) | translate(0, 0, -5);
-const Vec3<float> moved  = point(position) | model;            // turned, then moved
-const Vec3<float> back   = point(moved) | inverse(model);            // exact, no 4x4 inverse
-const Mat4<float> matrix = model.matrix();                           // one matrix for the GPU
+const auto model  = rotate(radians(90.f), 0, 1, 0) | translate(0, 0, -5);
+const Vec3 moved  = point(position) | model;        // turned, then moved
+const Vec3 back   = point(moved) | inverse(model);  // exact, no 4x4 inverse
+const Mat4 matrix = model.matrix();                 // one matrix for the GPU
 ```
 
 A vector says what it stands for, since transforms treat each kind
@@ -533,11 +533,11 @@ as in GLM and glTF, so a quaternion copies to a GPU buffer as a `vec4`.
 ```cpp
 using namespace aest::math; // radians() takes a scalar, which brings no namespace
 
-const Quat<float> swing = angle_axis(radians(90.f), Vec3<float>{0, 1, 0});
-const Quat<float> tilt  = angle_axis(radians(-30.f), Vec3<float>{1, 0, 0});
-const Quat<float> both  = tilt | swing;                      // tilt, then swing: still a quaternion
-const Vec3<float> moved = point(p) | translate(t) | both;   // a rotation stage in any chain
-const Vec3<float> turned = both * v;                        // or rotate a vector directly
+const Quat<float> swing  = angle_axis(radians(90.f), Vec3<float>{0, 1, 0});
+const Quat<float> tilt   = angle_axis(radians(-30.f), Vec3<float>{1, 0, 0});
+const Quat<float> both   = tilt | swing;                    // tilt, then swing: still a quaternion
+const Vec3 moved         = point(p) | translate(t) | both;  // a rotation stage in any chain
+const Vec3 turned        = both * v;                        // or rotate a vector directly
 const Quat<float> middle = slerp(Quat<float>::identity(), both, 0.5f);
 ```
 
@@ -570,9 +570,9 @@ translation times the rotation, and `DualQuat<T>` is its alias. Like quaternions
 at zero, and `DualQuat<float>::identity()` does nothing.
 
 ```cpp
-const DualQuat<float> bone{rotation, translation};     // turns by rotation, then moves
-const Vec3<float> moved = point(p) | bone;             // == point(p) | rotation | translate(translation)
-const DualQuat<float> both = parent * bone;            // bone first, as for quaternions
+const DualQuat<float> bone{rotation, translation};  // turns by rotation, then moves
+const Vec3 moved = point(p) | bone;                 // == point(p) | rotation | translate(translation)
+const DualQuat<float> both = parent * bone;         // bone first, as for quaternions
 const DualQuat<float> skin = dlb<float>(bones, weights); // blend a vertex's bones
 ```
 
@@ -605,10 +605,10 @@ object's own axes instead, lists them in reverse.
 ```cpp
 using namespace aest::math::letters;
 
-const auto turn  = rotate<Y, X, Z>(yaw, pitch, roll);         // a Rotation stage
-const Mat4<float> m    = turn.matrix();
-const Quat<float> q    = Quat<float>::from_euler<Y, X, Z>(yaw, pitch, roll);
-const Vec3<float> back = euler_angles<Y, X, Z>(m);                 // (yaw, pitch, roll); also from q
+const auto turn     = rotate<Y, X, Z>(yaw, pitch, roll);         // a Rotation stage
+const Mat4 m        = turn.matrix();
+const Quat<float> q = Quat<float>::from_euler<Y, X, Z>(yaw, pitch, roll);
+const Vec3 back     = euler_angles<Y, X, Z>(m);                 // (yaw, pitch, roll); also from q
 ```
 
 Any of the twelve orders of three axes works: the Tait-Bryan ones, three
@@ -696,9 +696,9 @@ Each cubic curve is a free function on scalars or vector-like values of
 floating-point elements, and a small aggregate that keeps the control points:
 
 ```cpp
-const Vec3<float> p = catmull_rom(p0, p1, p2, p3, t);  // from p1 at 0 to p2 at 1
-constexpr CatmullRom path{p0, p1, p2, p3};       // CatmullRom<Vec3<float>>
-const Vec3<float> q = path(0.5f);
+const Vec3 p = catmull_rom(p0, p1, p2, p3, t);  // from p1 at 0 to p2 at 1
+constexpr CatmullRom path{p0, p1, p2, p3};      // CatmullRom<Vec3<float>>
+const Vec3 q = path(0.5f);
 const float h = hermite(0.f, 1.f, 1.f, 0.f, t);  // point, tangent, point, tangent
 ```
 
@@ -743,9 +743,9 @@ arguments, the handedness then the depth range:
 ```cpp
 using namespace aest::math; // the projections take scalars
 
-const Mat4<float> vulkan  = perspective(radians(60.f), 16.f / 9, 0.1f, 100);
-const Mat4<float> opengl  = perspective<RightHanded, NegativeOneToOne>(radians(60.f), 16.f / 9, 0.1f, 100);
-const Mat4<float> reverse = infinite_perspective<RightHanded, ReversedZ>(radians(60.f), 16.f / 9, 0.1f);
+const Mat4 vulkan  = perspective(radians(60.f), 16.f / 9, 0.1f, 100);
+const Mat4 opengl  = perspective<RightHanded, NegativeOneToOne>(radians(60.f), 16.f / 9, 0.1f, 100);
+const Mat4 reverse = infinite_perspective<RightHanded, ReversedZ>(radians(60.f), 16.f / 9, 0.1f);
 ```
 
 Reversed Z, with a greater-than depth test, spreads the precision of a

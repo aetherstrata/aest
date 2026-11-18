@@ -97,7 +97,7 @@ TEST_CASE("values say what they stand for", "[math][transform]")
     STATIC_REQUIRE(std::is_same_v<decltype(moved), const Point<float, 3>>);
     STATIC_REQUIRE(moved == Vec3<float>{4, 6, 8});
     STATIC_REQUIRE(length2(moved) == 116);
-    constexpr Vec3<float> plain = moved;
+    constexpr Vec3 plain = moved;
     STATIC_REQUIRE(plain == Vec3<float>{4, 6, 8});
 }
 
@@ -261,9 +261,8 @@ TEST_CASE("matrices join chains", "[math][transform]")
 {
     constexpr Vec3<float> p{1, 2, 3};
     const auto model = translate(Vec3<float>{0, 0, -5}) | rotate(0.5F, Vec3<float>{0, 1, 0});
-    const Mat4<float> view =
-        look_at(Vec3<float>{0, 2, 3}, Vec3<float>{0, 0, -5}, Vec3<float>{0, 1, 0});
-    const Mat4<float> projection = perspective(radians(60.F), 1.5F, 0.1F, 100);
+    const Mat4 view  = look_at(Vec3<float>{0, 2, 3}, Vec3<float>{0, 0, -5}, Vec3<float>{0, 1, 0});
+    const Mat4 projection = perspective(radians(60.F), 1.5F, 0.1F, 100);
 
     // Homogeneous coordinates through model, view and projection: clip space
     const Vec4<float> clip = Vec4<float>{p, 1} | model | view | projection;

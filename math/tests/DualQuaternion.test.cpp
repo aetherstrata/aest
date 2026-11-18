@@ -77,7 +77,7 @@ TEST_CASE("dual quaternions turn, then move", "[math][dual_quaternion]")
     check_near(Vec4<float>{1, 0, 0, 1} | transform, Vec4<float>{10, 1, 0, 1});
 
     // Its matrix, its affine form and a chain agree
-    const Mat4<float> matrix = transform.matrix();
+    const Mat4 matrix = transform.matrix();
     check_near(matrix * Vec4<float>{1, 0, 0, 1}, Vec4<float>{10, 1, 0, 1});
     check_near(point(p) | (transform | scale(Vec3<float>{2})), Vec3<float>{20, 2, 0});
     check_near((translate(Vec3<float>{0, 0, 5}) | transform).matrix() * Vec4<float>{p, 1},

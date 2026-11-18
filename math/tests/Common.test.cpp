@@ -93,7 +93,7 @@ TEST_CASE("abs and sign work on every arithmetic type", "[math][common]")
 
 TEST_CASE("rounding functions round as GLSL does", "[math][common]")
 {
-    const Vec4<float> values{-1.5F, -0.25F, 0.5F, 2.5F};
+    const Vec4 values{-1.5F, -0.25F, 0.5F, 2.5F};
     CHECK(floor(values) == Vec4<float>{-2, -1, 0, 2});
     CHECK(ceil(values) == Vec4<float>{-1, -0.F, 1, 3});
     CHECK(trunc(values) == Vec4<float>{-1, -0.F, 0, 2});
@@ -184,7 +184,7 @@ TEST_CASE("fma, frexp and ldexp decompose floating-point values", "[math][common
     CHECK(fma(Vec2<float>{1, 2}, Vec2<float>{3, 4}, Vec2<float>{5, 6}) == Vec2<float>{8, 14});
 
     Vec3<std::int32_t> exponent;
-    const Vec3<float> significand = frexp(Vec3<float>{8, 0.75F, -3}, exponent);
+    const Vec3 significand = frexp(Vec3<float>{8, 0.75F, -3}, exponent);
     CHECK(significand == Vec3<float>{0.5F, 0.75F, -0.75F});
     CHECK(exponent == Vec3<std::int32_t>{4, 0, 2});
     CHECK(ldexp(significand, exponent) == Vec3<float>{8, 0.75F, -3});

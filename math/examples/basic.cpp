@@ -16,13 +16,13 @@ int main()
     using aest::math::Vec4;
 
     // Matrices are column-major; from_rows() writes them as on paper
-    constexpr Mat4<float> translate =
+    constexpr Mat4 translate =
         Mat4<float>::from_rows({1, 0, 0, 5}, {0, 1, 0, 6}, {0, 0, 1, 7}, {0, 0, 0, 1});
-    constexpr Mat4<float> scale{Vec4<float>{2, 0, 0, 0}, Vec4<float>{0, 4, 0, 0},
-                                Vec4<float>{0, 0, 8, 0}, Vec4<float>{0, 0, 0, 1}};
+    constexpr Mat4 scale{Vec4<float>{2, 0, 0, 0}, Vec4<float>{0, 4, 0, 0}, Vec4<float>{0, 0, 8, 0},
+                         Vec4<float>{0, 0, 0, 1}};
 
     // Column vectors: scale first, then translate
-    constexpr Vec4<float> point = translate * scale * Vec4<float>{Vec3<float>{1}, 1};
+    constexpr Vec4 point = translate * scale * Vec4<float>{Vec3<float>{1}, 1};
     std::printf("%g %g %g\n", point.x(), point.y(), point.z()); // 7 10 15
 
     // Undo the scaling: inverse(scale) * (scale * point) == point

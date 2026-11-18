@@ -47,7 +47,7 @@ TEST_CASE("the reciprocal functions take vectors only", "[math][reciprocal]")
 
 TEST_CASE("the reciprocal functions invert the trigonometric ones", "[math][reciprocal]")
 {
-    const Vec2<double> angles{0.5, 1.2};
+    const Vec2 angles{0.5, 1.2};
     check_near(sec(angles) * cos(angles), Vec2<double>{1, 1});
     check_near(csc(angles) * sin(angles), Vec2<double>{1, 1});
     check_near(cot(angles) * tan(angles), Vec2<double>{1, 1});
@@ -63,7 +63,7 @@ TEST_CASE("the reciprocal functions invert the trigonometric ones", "[math][reci
 
 TEST_CASE("the hyperbolic reciprocal functions invert each other", "[math][reciprocal]")
 {
-    const Vec2<double> values{0.5, 1.5};
+    const Vec2 values{0.5, 1.5};
     check_near(sech(values) * cosh(values), Vec2<double>{1, 1});
     check_near(csch(values) * sinh(values), Vec2<double>{1, 1});
     check_near(coth(values) * tanh(values), Vec2<double>{1, 1});

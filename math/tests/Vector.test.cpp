@@ -53,7 +53,7 @@ TEST_CASE("vector constructors follow GLSL", "[math][vector]")
 
 TEST_CASE("vector conversions change the type or truncate", "[math][vector]")
 {
-    constexpr Vec4<double> wide{1.5, 2.5, 3.5, 4.5};
+    constexpr Vec4 wide{1.5, 2.5, 3.5, 4.5};
     STATIC_REQUIRE(Vec4<std::int32_t>{wide} == Vec4<std::int32_t>{1, 2, 3, 4});
     STATIC_REQUIRE(Vec3<float>{wide} == Vec3<float>{1.5F, 2.5F, 3.5F});
     STATIC_REQUIRE(Vec2<float>{wide} == Vec2<float>{1.5F, 2.5F});
@@ -68,7 +68,7 @@ TEST_CASE("vector conversions change the type or truncate", "[math][vector]")
 
 TEST_CASE("vector components are members and indices", "[math][vector]")
 {
-    constexpr Vec4<std::int32_t> vector{1, 2, 3, 4};
+    constexpr Vec4 vector{1, 2, 3, 4};
     STATIC_REQUIRE(vector.x() == 1);
     STATIC_REQUIRE(vector.y() == 2);
     STATIC_REQUIRE(vector.z() == 3);
@@ -111,7 +111,7 @@ TEST_CASE("vector arithmetic is component-wise", "[math][vector]")
 
 TEST_CASE("vector compound assignment and increments", "[math][vector]")
 {
-    Vec2<std::int32_t> vector{1, 2};
+    Vec2 vector{1, 2};
     vector += Vec2<std::int32_t>{1, 1};
     CHECK(vector == Vec2<std::int32_t>{2, 3});
     vector -= 1;
@@ -163,7 +163,7 @@ TEST_CASE("integer vectors have remainder and bitwise operators", "[math][vector
     STATIC_REQUIRE((0b1000 | UVec4{1, 2, 4, 8}) == UVec4{9, 10, 12, 8});
     STATIC_REQUIRE((0b1111 ^ UVec4{1, 2, 4, 8}) == UVec4{14, 13, 11, 7});
 
-    Vec2<std::int32_t> vector{13, 6};
+    Vec2 vector{13, 6};
     vector %= Vec2<std::int32_t>{5, 4};
     CHECK(vector == Vec2<std::int32_t>{3, 2});
     vector <<= 2;
@@ -192,8 +192,8 @@ TEST_CASE("integer vectors have remainder and bitwise operators", "[math][vector
 
 TEST_CASE("boolean vectors have logical operators", "[math][vector]")
 {
-    constexpr Vec4<bool> a{true, true, false, false};
-    constexpr Vec4<bool> b{true, false, true, false};
+    constexpr Vec4 a{true, true, false, false};
+    constexpr Vec4 b{true, false, true, false};
     STATIC_REQUIRE((a && b) == Vec4<bool>{true, false, false, false});
     STATIC_REQUIRE((a || b) == Vec4<bool>{true, true, true, false});
     STATIC_REQUIRE(Vec3<bool>{} == Vec3<bool>{false});
@@ -340,7 +340,7 @@ TEST_CASE("vectors are contiguous ranges of their components", "[math][vector]")
     CHECK(v.end() - it == 4);
     CHECK(it < v.end());
 
-    const Vec3<bool> flags{true, false, true};
+    const Vec3 flags{true, false, true};
     CHECK(std::ranges::count(flags, true) == 2);
 }
 } // namespace aest::math::tests

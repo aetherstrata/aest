@@ -49,7 +49,7 @@ TEST_CASE("matrices are column-major and tightly packed", "[math][matrix]")
     STATIC_REQUIRE(std::is_standard_layout_v<Mat3<double>>);
 
     // m[c] is a column; m(r, c) reads in mathematical order
-    constexpr Mat2x3<std::int32_t> matrix{Vec3<std::int32_t>{1, 2, 3}, Vec3<std::int32_t>{4, 5, 6}};
+    constexpr Mat2x3 matrix{Vec3<std::int32_t>{1, 2, 3}, Vec3<std::int32_t>{4, 5, 6}};
     STATIC_REQUIRE(matrix[1] == Vec3<std::int32_t>{4, 5, 6});
     STATIC_REQUIRE(matrix[1][0] == 4);
     STATIC_REQUIRE(matrix(0, 1) == 4);
@@ -140,12 +140,12 @@ TEST_CASE("matrix arithmetic is element-wise", "[math][matrix]")
 TEST_CASE("matrix products use column vectors", "[math][matrix]")
 {
     // Translation by (5, 6, 7) in homogeneous coordinates
-    constexpr Mat4<float> translation =
+    constexpr Mat4 translation =
         Mat4<float>::from_rows({1, 0, 0, 5}, {0, 1, 0, 6}, {0, 0, 1, 7}, {0, 0, 0, 1});
     STATIC_REQUIRE(translation * Vec4<float>{1, 2, 3, 1} == Vec4<float>{6, 8, 10, 1});
     STATIC_REQUIRE(translation * Vec4<float>{1, 2, 3, 0} == Vec4<float>{1, 2, 3, 0});
 
-    constexpr Mat2x3<std::int32_t> wide = Mat2x3<std::int32_t>::from_rows({1, 4}, {2, 5}, {3, 6});
+    constexpr Mat2x3 wide = Mat2x3<std::int32_t>::from_rows({1, 4}, {2, 5}, {3, 6});
     STATIC_REQUIRE(wide * Vec2<std::int32_t>{1, 1} == Vec3<std::int32_t>{5, 7, 9});
 
     // A row vector times a matrix is the transpose applied
@@ -156,12 +156,12 @@ TEST_CASE("matrix products use column vectors", "[math][matrix]")
     STATIC_REQUIRE(lhs * rhs == Mat2<std::int32_t>::from_rows({58, 64}, {139, 154}));
 
     // The product applies the right-hand matrix first
-    constexpr Mat2<std::int32_t> swap  = Mat2<std::int32_t>::from_rows({0, 1}, {1, 0});
-    constexpr Mat2<std::int32_t> twice = Mat2<std::int32_t>{2};
-    constexpr Vec2<std::int32_t> point{1, 3};
+    constexpr Mat2 swap  = Mat2<std::int32_t>::from_rows({0, 1}, {1, 0});
+    constexpr Mat2 twice = Mat2<std::int32_t>{2};
+    constexpr Vec2 point{1, 3};
     STATIC_REQUIRE((swap * twice) * point == swap * (twice * point));
 
-    Mat2<std::int32_t> matrix = swap;
+    Mat2 matrix = swap;
     matrix *= twice;
     CHECK(matrix == swap * twice);
 }

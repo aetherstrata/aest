@@ -55,9 +55,9 @@ TEST_CASE("perlin is zero on the lattice and repeats with its period", "[math][n
     const Vec2<float> period2{4, 6};
     const Vec3<float> period3{3, 5, 2};
     const Vec4<float> period4{2, 3, 4, 5};
-    const Vec4<float> point{0.3F, 1.7F, 2.2F, 0.6F};
-    const Vec2<float> point2{point.x(), point.y()};
-    const Vec3<float> point3{point.x(), point.y(), point.z()};
+    const Vec4 point{0.3F, 1.7F, 2.2F, 0.6F};
+    const Vec2 point2{point.x(), point.y()};
+    const Vec3 point3{point.x(), point.y(), point.z()};
     CHECK_THAT(perlin(point2 + period2, period2), WithinAbs(perlin(point2, period2), 1e-5));
     CHECK_THAT(perlin(point3 + Vec3<float>{0, period3.y(), 0}, period3),
                WithinAbs(perlin(point3, period3), 1e-5));
@@ -73,10 +73,10 @@ TEST_CASE("noise stays in range and varies smoothly", "[math][noise]")
     float largest  = 0;
     for (std::int32_t trial = 0; trial < 10000; ++trial)
     {
-        const Vec4<float> point{distribution(generator), distribution(generator),
-                                distribution(generator), distribution(generator)};
-        const Vec3<float> point3{point.x(), point.y(), point.z()};
-        const Vec2<float> point2{point.x(), point.y()};
+        const Vec4 point{distribution(generator), distribution(generator), distribution(generator),
+                         distribution(generator)};
+        const Vec3 point3{point.x(), point.y(), point.z()};
+        const Vec2 point2{point.x(), point.y()};
         for (const float value : {perlin(point2), perlin(point3), perlin(point), simplex(point2),
                                   simplex(point3), simplex(point)})
         {

@@ -66,7 +66,7 @@ void check_order()
 {
     // The middle angle in the range euler_angles() returns
     constexpr bool PROPER = A == C;
-    const Vec3<double> angles{0.3, PROPER ? 1.9 : -0.7, -2.6};
+    const Vec3 angles{0.3, PROPER ? 1.9 : -0.7, -2.6};
     const auto euler = rotate<A, B, C>(angles.x(), angles.y(), angles.z());
     const auto chain =
         rotate(angles.x(), unit(A)) | rotate(angles.y(), unit(B)) | rotate(angles.z(), unit(C));
@@ -75,7 +75,7 @@ void check_order()
     check_near(euler_angles<A, B, C>(euler.matrix()), angles);
 
     // Any angles give some that make the same matrix
-    const Vec3<double> wide{2.8, -2.9, 1.7};
+    const Vec3 wide{2.8, -2.9, 1.7};
     const Mat3<double> basis = rotate<A, B, C>(wide.x(), wide.y(), wide.z()).basis;
     const Vec3<double> found = euler_angles<A, B, C>(basis);
     check_near(rotate<A, B, C>(found.x(), found.y(), found.z()).basis, basis);

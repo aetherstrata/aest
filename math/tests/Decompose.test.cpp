@@ -61,7 +61,7 @@ TEST_CASE("a value-initialized decomposition is the identity", "[math][decompose
 TEST_CASE("decompose takes translation, rotation and scale apart", "[math][decompose]")
 {
     const Quat<float> turn = angle_axis(1.1F, Vec3<float>{1, -2, 0.5F});
-    const Mat4<float> model =
+    const Mat4 model =
         (scale(Vec3<float>{2, 0.5F, 3}) | turn | translate(Vec3<float>{4, -5, 6})).matrix();
     const auto parts = decompose(model);
     REQUIRE(parts);
@@ -76,7 +76,7 @@ TEST_CASE("decompose takes translation, rotation and scale apart", "[math][decom
 TEST_CASE("decompose keeps mirror images, skew and perspective", "[math][decompose]")
 {
     // A mirror image: the scales turn negative, the rest stays a rotation
-    const Mat4<float> mirrored =
+    const Mat4 mirrored =
         (scale(Vec3<float>{-1, 2, 2}) | rotate(0.5F, Vec3<float>{0, 0, 1})).matrix();
     const auto flipped = decompose(mirrored);
     REQUIRE(flipped);
@@ -85,14 +85,14 @@ TEST_CASE("decompose keeps mirror images, skew and perspective", "[math][decompo
     check_near(flipped->matrix(), mirrored);
 
     // Any invertible affine matrix, sheared too, comes back
-    const Mat4<float> sheared{Vec4<float>{2, 0.3F, -0.1F, 0}, Vec4<float>{0.7F, 1.5F, 0.2F, 0},
-                              Vec4<float>{-0.4F, 0.6F, 2.5F, 0}, Vec4<float>{1, 2, 3, 1}};
+    const Mat4 sheared{Vec4<float>{2, 0.3F, -0.1F, 0}, Vec4<float>{0.7F, 1.5F, 0.2F, 0},
+                       Vec4<float>{-0.4F, 0.6F, 2.5F, 0}, Vec4<float>{1, 2, 3, 1}};
     const auto skewed = decompose(sheared);
     REQUIRE(skewed);
     check_near(skewed->matrix(), sheared);
 
     // A perspective matrix comes back divided by its element (3, 3)
-    Mat4<float> projective     = sheared;
+    Mat4 projective            = sheared;
     projective(3, 0)           = 0.1F;
     projective(3, 1)           = -0.2F;
     projective(3, 2)           = 0.05F;
@@ -106,8 +106,8 @@ TEST_CASE("decompose rejects singular matrices", "[math][decompose]")
 {
     CHECK(!decompose(Mat4<float>{}));
     CHECK(!decompose((scale(Vec3<float>{1, 0, 1})).matrix()));
-    Mat4<float> noW = Mat4<float>::identity();
-    noW(3, 3)       = 0;
+    Mat4 noW  = Mat4<float>::identity();
+    noW(3, 3) = 0;
     CHECK(!decompose(noW));
 
     // Small scales are no reason to fail

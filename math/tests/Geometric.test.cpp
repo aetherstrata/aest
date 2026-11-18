@@ -105,13 +105,13 @@ TEST_CASE("face_forward, reflect and refract follow GLSL", "[math][geometric]")
     STATIC_REQUIRE(reflect(Vec3<float>{1, -2, 3}, up) == Vec3<float>{1, 2, 3});
 
     // Without a change of medium, the ray goes straight on
-    const Vec2<float> incident = normalize(Vec2<float>{1, -1});
-    const Vec2<float> straight = refract(incident, Vec2<float>{0, 1}, 1.F);
+    const Vec2 incident = normalize(Vec2<float>{1, -1});
+    const Vec2 straight = refract(incident, Vec2<float>{0, 1}, 1.F);
     CHECK_THAT(straight.x(), WithinRel(incident.x(), 1e-6F));
     CHECK_THAT(straight.y(), WithinRel(incident.y(), 1e-6F));
 
     // Into a denser medium, it bends toward the normal: sin θt = η sin θi
-    const Vec2<float> bent = refract(incident, Vec2<float>{0, 1}, 1.F / 1.5F);
+    const Vec2 bent = refract(incident, Vec2<float>{0, 1}, 1.F / 1.5F);
     CHECK_THAT(bent.x(), WithinRel(incident.x() / 1.5F, 1e-6F));
     CHECK_THAT(length(bent), WithinRel(1.F, 1e-6F));
 

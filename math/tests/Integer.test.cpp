@@ -45,7 +45,7 @@ constexpr std::pair<Vec2<std::uint32_t>, Vec2<std::uint32_t>> add(const Vec2<std
                                                                   const Vec2<std::uint32_t>& y)
 {
     Vec2<std::uint32_t> carry;
-    const Vec2<std::uint32_t> sum = uadd_carry(x, y, carry);
+    const Vec2 sum = uadd_carry(x, y, carry);
     return {sum, carry};
 }
 

@@ -157,7 +157,7 @@ TEST_CASE("quaternions convert to and from matrices and Euler angles", "[math][q
     using letters::X;
     using letters::Y;
     using letters::Z;
-    const Vec3<float> angles{0.3F, -0.4F, 1.2F};
+    const Vec3 angles{0.3F, -0.4F, 1.2F};
     const Quat<float> fromEuler =
         Quat<float>::from_euler<X, Y, Z>(angles.x(), angles.y(), angles.z());
     check_near(euler_angles<X, Y, Z>(fromEuler), angles);
@@ -210,7 +210,7 @@ TEST_CASE("slerp and nlerp interpolate along the shorter arc", "[math][quaternio
 
 TEST_CASE("look_rotation turns the forward axis to a direction", "[math][quaternion]")
 {
-    const Vec3<float> target = normalize(Vec3<float>{1, 0, -1});
+    const Vec3 target = normalize(Vec3<float>{1, 0, -1});
     const Vec3<float> up{0, 1, 0};
     check_near(look_rotation(target, up) * Vec3<float>{0, 0, -1}, target);
     check_near(look_rotation<LeftHanded>(target, up) * Vec3<float>{0, 0, 1}, target);

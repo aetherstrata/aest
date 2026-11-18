@@ -101,7 +101,7 @@ TEST_CASE("bitfield_deinterleave undoes a code of two components", "[math][bitfi
         std::is_same_v<decltype(bitfield_deinterleave(std::uint32_t{})), Vec2<std::uint16_t>>);
     STATIC_REQUIRE(bitfield_deinterleave(std::uint16_t{0b1010}) == Vec2<std::uint8_t>{0, 0b11});
 
-    constexpr Vec2<std::uint32_t> pair{0xDEAD'BEEFU, 0x1234'5678U};
+    constexpr Vec2 pair{0xDEAD'BEEFU, 0x1234'5678U};
     STATIC_REQUIRE(bitfield_deinterleave(bitfield_interleave(pair)) == pair);
     constexpr Vec2<std::uint8_t> small{0xA5, 0x3C};
     STATIC_REQUIRE(bitfield_deinterleave(bitfield_interleave(small)) == small);
