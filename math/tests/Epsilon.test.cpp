@@ -12,10 +12,7 @@ import aest.math;
 
 namespace math = aest::math;
 using math::Vec2;
-using math::Vec2d;
-using math::Vec2f;
 using math::Vec3;
-using math::Vec3f;
 
 namespace
 {
@@ -49,9 +46,11 @@ TEST_CASE("next_float and prev_float step one ULP", "[math][epsilon]")
     STATIC_REQUIRE(math::next_float(INFINITY_F) == INFINITY_F);
     STATIC_REQUIRE(math::prev_float(INFINITY_F) == MAX_F);
     STATIC_REQUIRE(math::next_float(-INFINITY_F) == -MAX_F);
-    STATIC_REQUIRE(math::isnan(math::next_float(Vec2f{NAN_F, 0})) == math::Vec2<bool>{true, false});
+    STATIC_REQUIRE(math::isnan(math::next_float(Vec2<float>{NAN_F, 0}))
+                   == math::Vec2<bool>{true, false});
 
-    STATIC_REQUIRE(math::next_float(Vec2f{1, 0}) == Vec2f{1.F + math::EPSILON<>, DENORM_F});
+    STATIC_REQUIRE(math::next_float(Vec2<float>{1, 0})
+                   == Vec2<float>{1.F + math::EPSILON<>, DENORM_F});
     CHECK(math::next_float(1.5F) == std::nextafter(1.5F, INFINITY_F));
     CHECK(math::prev_float(-3.25) == std::nextafter(-3.25, -1e300));
 }
@@ -67,15 +66,15 @@ TEST_CASE("next_float and prev_float step several ULPs", "[math][epsilon]")
     STATIC_REQUIRE(math::prev_float(0.F, std::numeric_limits<std::int32_t>::min()) > 0);
 
     // A vector of steps, one per component
-    STATIC_REQUIRE(math::next_float(Vec2f{1, 1}, Vec2<std::int32_t>{0, 2})
-                   == Vec2f{1, 1.F + 2 * math::EPSILON<>});
+    STATIC_REQUIRE(math::next_float(Vec2<float>{1, 1}, Vec2<std::int32_t>{0, 2})
+                   == Vec2<float>{1, 1.F + 2 * math::EPSILON<>});
 
     STATIC_REQUIRE(HasNextFloat<float, std::int32_t>);
-    STATIC_REQUIRE(HasNextFloat<Vec3f, std::int32_t>);
-    STATIC_REQUIRE(HasNextFloat<Vec3f, Vec3<std::int32_t>>);
+    STATIC_REQUIRE(HasNextFloat<Vec3<float>, std::int32_t>);
+    STATIC_REQUIRE(HasNextFloat<Vec3<float>, Vec3<std::int32_t>>);
     STATIC_REQUIRE(!HasNextFloat<float, Vec3<std::int32_t>>);
-    STATIC_REQUIRE(!HasNextFloat<Vec3f, Vec2<std::int32_t>>);
-    STATIC_REQUIRE(!HasNextFloat<Vec3f, float>);
+    STATIC_REQUIRE(!HasNextFloat<Vec3<float>, Vec2<std::int32_t>>);
+    STATIC_REQUIRE(!HasNextFloat<Vec3<float>, float>);
 }
 
 TEST_CASE("float_distance counts the ULPs between two numbers", "[math][epsilon]")
@@ -94,7 +93,7 @@ TEST_CASE("float_distance counts the ULPs between two numbers", "[math][epsilon]
                                         std::numeric_limits<double>::infinity())
                    == 0xFFE0'0000'0000'0000U);
 
-    STATIC_REQUIRE(math::float_distance(Vec2d{1, 0}, Vec2d{math::next_float(1.0), 0})
+    STATIC_REQUIRE(math::float_distance(Vec2<double>{1, 0}, Vec2<double>{math::next_float(1.0), 0})
                    == Vec2<std::uint64_t>{1, 0});
 }
 
@@ -109,9 +108,10 @@ TEST_CASE("epsilon_equal compares within a strict tolerance", "[math][epsilon]")
     CHECK(!math::epsilon_equal(NAN_F, NAN_F, 1.F));
     CHECK(!math::epsilon_not_equal(NAN_F, 0.F, 1.F));
 
-    STATIC_REQUIRE(math::epsilon_equal(Vec2f{1, 2}, Vec2f{1.05F, 3}, 0.1F)
+    STATIC_REQUIRE(math::epsilon_equal(Vec2<float>{1, 2}, Vec2<float>{1.05F, 3}, 0.1F)
                    == Vec2<bool>{true, false});
-    STATIC_REQUIRE(math::epsilon_equal(Vec2f{1, 2}, Vec2f{1.05F, 3}, Vec2f{0.01F, 2})
-                   == Vec2<bool>{false, true});
+    STATIC_REQUIRE(
+        math::epsilon_equal(Vec2<float>{1, 2}, Vec2<float>{1.05F, 3}, Vec2<float>{0.01F, 2})
+        == Vec2<bool>{false, true});
     STATIC_REQUIRE(std::is_same_v<decltype(math::epsilon_equal(1.0, 1.0, 0.0)), bool>);
 }

@@ -350,15 +350,10 @@ struct Quaternion : Storage<T, 4>
 
 /**
  * @brief A quaternion, GLM `quat`.
- * @tparam T The element type, `float` by default
+ * @tparam T The element type
  */
-template <std::floating_point T = float>
+template <std::floating_point T>
 using Quat = Quaternion<T>;
-
-/** @brief A `float` quaternion, GLM `quat`. */
-using Quatf = Quat<float>;
-/** @brief A `double` quaternion, GLM `dquat`. */
-using Quatd = Quat<double>;
 
 /// @name Operators
 /// @{

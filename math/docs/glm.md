@@ -10,22 +10,22 @@ the rest carries over unchanged.
 | GLM | aest | Notes |
 |-----|------|-------|
 | `glm::vec<N, T>` | aest::math::Vector `<T, N>` | Element type first, like `std::array` |
-| `glm::vec3`, `glm::dvec3` | `Vec3f` or `Vec3<>`, `Vec3d` or `Vec3<double>` | Also `Vec1`, `Vec2`, `Vec4` |
+| `glm::vec3`, `glm::dvec3` | `Vec3<float>`, `Vec3<double>` | Also `Vec2`, `Vec4`; `Vector<T, 1>` for `vec1` |
 | `glm::ivec3`, `glm::uvec3`, `glm::bvec3` | `Vec3<std::int32_t>`, `Vec3<std::uint32_t>`, `Vec3<bool>` | |
 | `glm::u8vec4`, `glm::i16vec2` ... | `Vec4<std::uint8_t>`, `Vec2<std::int16_t>` ... | |
 | `glm::mat<C, R, T>` | aest::math::Matrix `<T, R, C>` | Rows first, as in mathematical notation |
-| `glm::mat4`, `glm::dmat4` | `Mat4f` or `Mat4<>`, `Mat4d` or `Mat4<double>` | |
-| `glm::mat2x3` | `Mat2x3f` or `Mat2x3<>` | Same meaning: 2 columns, 3 rows |
+| `glm::mat4`, `glm::dmat4` | `Mat4<float>`, `Mat4<double>` | |
+| `glm::mat2x3` | `Mat2x3<float>` | Same meaning: 2 columns, 3 rows |
 
 ## Construction and access
 
 | GLM | aest | Notes |
 |-----|------|-------|
-| `glm::vec3 v;` | `Vec3f v;` | aest starts at 0; GLM leaves the components uninitialized |
-| `glm::mat4 m;` | `Mat4f m;` | aest starts at 0; GLM leaves it uninitialized |
-| `glm::mat4(1.0f)`, `glm::identity<glm::mat4>()` | `Mat4f::identity()` or `Mat4f{1}` | The identity |
+| `glm::vec3 v;` | `Vec3<float> v;` | aest starts at 0; GLM leaves the components uninitialized |
+| `glm::mat4 m;` | `Mat4<float> m;` | aest starts at 0; GLM leaves it uninitialized |
+| `glm::mat4(1.0f)`, `glm::identity<glm::mat4>()` | `Mat4<float>::identity()` or `Mat4<float>{1}` | The identity |
 | `m[c][r]` | `m[c][r]` or `m(r, c)` | `m(r, c)` reads in mathematical order |
-| - | `Mat3f::from_rows(r0, r1, r2)` | Writes a matrix as on paper |
+| - | `Mat3<float>::from_rows(r0, r1, r2)` | Writes a matrix as on paper |
 | `v.length()` | - | The component count is the template argument `N`; aest's `v.length()` is the Euclidean length |
 | `v.xy`, `v.bgr` | `swizzle<0, 1>(v)`, `v.swizzle<2, 1, 0>()` | Writable on non-const vectors; `swizzle<X, Y>(v)`, `swizzle<B, G, R>(v)` with `aest::math::letters` |
 | `v.x`, `v.r`, `v.s` | `v.x()`, `v[0]` | Accessors `x()` to `w()`, writable: `v.x() = 1`; `q.w()` likewise on quaternions |
@@ -34,7 +34,7 @@ the rest carries over unchanged.
 ## Operators
 
 The operators are the ones of GLSL and GLM. A scalar operand converts to
-the element type, so `Vec3f{} * 2` works with an `int`. Integer vectors
+the element type, so `Vec3<float>{} * 2` works with an `int`. Integer vectors
 have the bitwise operators; `bool` vectors have `&&` and `||`, which
 evaluate both sides.
 
@@ -76,9 +76,9 @@ Unlike GLM, every operation also accepts swizzle views.
 | `glm::packRGBM`, `glm::unpackRGBM` (GTC) | aest::colors::pack_rgbm(), unpack_rgbm(): on linear colors, into RGBA8 bytes, with the range as an argument, 6 by default |
 | `glm::packUint4x8`, `glm::packInt2x16`, `glm::packDouble2x32` ... | `std::bit_cast`: `std::bit_cast<std::uint32_t>(Vec4<std::uint8_t>{...})` |
 | `glm::to_string(v)`, `glm::to_string(q)` (GTX `string_cast`) | `std::format("{}", v)`: `(1, 2, 3)`, with the format spec applied to each component, `std::format("{:.2f}", v)`; quaternions write `w` first; matrices write their columns, `((1, 0), (0, 1))`, without GLM's `mat2x2` prefix, as vectors drop `vec3` |
-| `std::hash<glm::vec3>` ... (GTX `hash`) | `std::hash<Vec3f>`, `std::hash<Mat4f>`, `std::hash<Quatf>`: no macro or extra header, they come with `import aest.math` |
+| `std::hash<glm::vec3>` ... (GTX `hash`) | `std::hash<Vec3<float>>`, `std::hash<Mat4<float>>`, `std::hash<Quat<float>>`: no macro or extra header, they come with `import aest.math` |
 | `glm::value_ptr(v)`, `glm::value_ptr(m)` (GTC `type_ptr`) | `v.data()` for vectors and quaternions; `reinterpret_cast<const float*>(&m)` for matrices: the types are tightly packed, with GLM's layout |
-| `glm::make_vec3(p)`, `glm::make_mat4(p)`, `glm::make_quat(p)` (GTC `type_ptr`) | The span constructors: `Vec3f{std::span<const float, 3>{p, 3}}`, or `Vec3f{array}` from a `std::array` or a C array; `std::bit_cast<Mat4f>(array)` also works |
+| `glm::make_vec3(p)`, `glm::make_mat4(p)`, `glm::make_quat(p)` (GTC `type_ptr`) | The span constructors: `Vec3<float>{std::span<const float, 3>{p, 3}}`, or `Vec3<float>{array}` from a `std::array` or a C array; `std::bit_cast<Mat4<float>>(array)` also works |
 | `glm::perlin`, `glm::simplex` (GTC) | Same names, the same values: to the bit when both build with the same floating-point flags |
 | `glm::linearRand(min, max)`, `glm::gaussRand` ... (GTC) | `linear_rand(min, max, generator)` ...: the generator is an argument, not `std::rand`, and one seed gives the same values on every standard library |
 | `glm::gaussRand(mean, deviation)` | aest::math::gauss_rand(): spreads by `deviation`; GLM's spreads by its square |
@@ -105,10 +105,10 @@ Unlike GLM, every operation also accepts swizzle views.
 | `glm::row`, `glm::column` (GTC) | aest::math::row(), aest::math::column() |
 | `glm::equal(m, n)`, `glm::notEqual(m, n, epsilon)` (EXT) | aest::math::equal(), aest::math::not_equal(): one `bool` per column |
 | `glm::diagonal3x3` (GTX) | aest::math::diagonal() |
-| `glm::identity<glm::mat4>()` | `Mat4f::identity()` |
+| `glm::identity<glm::mat4>()` | `Mat4<float>::identity()` |
 | `glm::translate(m, t)`, `glm::rotate(m, a, axis)`, `glm::scale(m, s)` | The pipeline, in the order it applies: `glm::translate(glm::rotate(glm::scale(I, s), a, axis), t)` is `translate(t) \| rotate(a, axis) \| scale(s)`, and `.matrix()` folds it |
 | `glm::translate(t)`, `glm::scale(s)`, `glm::rotate(a, axis)` (GTX `transform`), 2D forms (GTX `matrix_transform_2d`) | translate(), scale(), rotate() build stages, not matrices: `translate(t).matrix()` |
-| `m * glm::vec4(p, 1)`, `m * glm::vec4(d, 0)` | `point(p) \| m`, `direction(d) \| m`, or `glm::vec4` as is: `Vec4f{p, 1} \| m` |
+| `m * glm::vec4(p, 1)`, `m * glm::vec4(d, 0)` | `point(p) \| m`, `direction(d) \| m`, or `glm::vec4` as is: `Vec4<float>{p, 1} \| m` |
 | `glm::inverseTranspose(glm::mat3(m))` | `normal(n) \| chain`, or `chain.normal_matrix()` |
 | `glm::inverse(model)` of a built transform | `inverse(chain)`: exact, each step undone in reverse order |
 | `glm::shear` | aest::math::shear(): the point stays in place, which in GLM it does only when its coordinates are equal |
@@ -118,46 +118,46 @@ Unlike GLM, every operation also accepts swizzle views.
 | `glm::perspectiveRH`, `glm::perspectiveZO` ... | Name the convention GLM takes from its macros: `perspective<RightHanded, NegativeOneToOne>()` for GLM's defaults |
 | `glm::projectZO`, `glm::unProjectNO`, `glm::pickMatrix` | `project<ZeroToOne>()`, `un_project<NegativeOneToOne>()`, aest::math::pick_matrix() |
 | - | aest::math::ReversedZ: depth 1 to 0, for every projection |
-| `glm::quat`, `glm::dquat` | `Quatf` or `Quat<>`, `Quatd`: the same layout, `x, y, z, w` |
-| `glm::quat q;`, `glm::quat(1, 0, 0, 0)` | `Quatf q;` is zero; `Quatf::identity()`, or `Quatf{1, 0, 0, 0}` with `w` first as in GLM |
+| `glm::quat`, `glm::dquat` | `Quat<float>`, `Quat<double>`: the same layout, `x, y, z, w` |
+| `glm::quat q;`, `glm::quat(1, 0, 0, 0)` | `Quat<float> q;` is zero; `Quat<float>::identity()`, or `Quat<float>{1, 0, 0, 0}` with `w` first as in GLM |
 | `q * v` | `q * v`, or `point(v) \| q` in a pipeline |
 | `q1 * q2` | `q1 * q2`, or `q2 \| q1`: the pipe applies its left side first |
 | `glm::angleAxis(angle, axis)` | aest::math::angle_axis(): the axis needs no normalizing |
 | `glm::quatLookAt`, `glm::quatLookAtRH`, `glm::quatLookAtLH` | aest::math::look_rotation(), `look_rotation<LeftHanded>()` |
-| `glm::quat(eulerAngles)`, `glm::eulerAngles` | `Quatf::from_euler<X, Y, Z>(x, y, z)`, `euler_angles<X, Y, Z>(q)` |
+| `glm::quat(eulerAngles)`, `glm::eulerAngles` | `Quat<float>::from_euler<X, Y, Z>(x, y, z)`, `euler_angles<X, Y, Z>(q)` |
 | `glm::eulerAngleX(a)` ... `glm::eulerAngleZ(a)` (GTX) | `rotate<X>(a).matrix()` ... `rotate<Z>(a).matrix()` |
 | `glm::eulerAngleYXZ(y, x, z)` and the other orders (GTX) | `rotate<Z, X, Y>(z, x, y)`: GLM names the matrix product, which applies the last axis first; aest lists the axes in the order they apply |
 | `glm::yawPitchRoll(yaw, pitch, roll)` (GTX) | `rotate<Z, X, Y>(roll, pitch, yaw)` |
 | `glm::extractEulerAngleYXZ(m, y, x, z)` and the other orders (GTX) | `euler_angles<Z, X, Y>(m)`, which returns `(z, x, y)` |
-| `glm::intersectRayPlane(o, d, p, n, t)` (GTX) | `intersect(Rayf{o, d}, Planef::through(p, n))`: `std::optional<float>`, a hit at the origin included |
-| `glm::intersectRayTriangle(o, d, a, b, c, uv, t)` (GTX) | `intersect(Rayf{o, d}, Trianglef{a, b, c})`: `std::optional<TriangleHit>`; GLM also reports hits behind the origin |
-| `glm::intersectLineTriangle(o, d, a, b, c, tuv)` (GTX) | `intersect(Linef{o, d}, Trianglef{a, b, c})` |
-| `glm::intersectRaySphere(o, d, c, r * r, t)` (GTX) | `intersect(Rayf{o, d}, Spheref{c, r})`: the radius, and a direction of any length |
-| `glm::intersectLineSphere(p0, p1, c, r, ...)` (GTX) | `intersect(Linef{p0, p1 - p0}, Spheref{c, r})`: the parameters where it enters and leaves; the points are `line.at(t)` |
-| `glm::closestPointOnLine(p, a, b)` (GTX) | `closest_point(Segmentf{a, b}, p)`; also lines, rays and planes |
-| `glm::triangleNormal(a, b, c)` (GTX) | `triangle_normal(Trianglef{a, b, c})` |
+| `glm::intersectRayPlane(o, d, p, n, t)` (GTX) | `intersect(Ray<float>{o, d}, Plane<float>::through(p, n))`: `std::optional<float>`, a hit at the origin included |
+| `glm::intersectRayTriangle(o, d, a, b, c, uv, t)` (GTX) | `intersect(Ray<float>{o, d}, Triangle<float>{a, b, c})`: `std::optional<TriangleHit>`; GLM also reports hits behind the origin |
+| `glm::intersectLineTriangle(o, d, a, b, c, tuv)` (GTX) | `intersect(Line<float>{o, d}, Triangle<float>{a, b, c})` |
+| `glm::intersectRaySphere(o, d, c, r * r, t)` (GTX) | `intersect(Ray<float>{o, d}, Sphere<float>{c, r})`: the radius, and a direction of any length |
+| `glm::intersectLineSphere(p0, p1, c, r, ...)` (GTX) | `intersect(Line<float>{p0, p1 - p0}, Sphere<float>{c, r})`: the parameters where it enters and leaves; the points are `line.at(t)` |
+| `glm::closestPointOnLine(p, a, b)` (GTX) | `closest_point(Segment<float>{a, b}, p)`; also lines, rays and planes |
+| `glm::triangleNormal(a, b, c)` (GTX) | `triangle_normal(Triangle<float>{a, b, c})` |
 | `glm::angle(x, y)`, `glm::orientedAngle` (GTX) | aest::math::angle(), aest::math::oriented_angle(): any length, accurate near 0 and pi |
 | `glm::rotation(from, to)` (GTX) | aest::math::rotation(): any length |
 | `glm::orientation(normal, up)` (GTX) | `rotation(up, normal).matrix()` |
 | `glm::rotateX(v, a)` ... , `glm::rotate(v, a, axis)` (GTX `rotate_vector`) | The pipeline: `direction(v) \| rotate<X>(a)`, `direction(v) \| rotate(a, axis)` |
 | `glm::slerp(x, y, t)` (vectors, GTX) | aest::math::slerp(): linear for nearly equal vectors, where GLM divides by zero |
 | `glm::axisAngle(m, axis, angle)` (GTX) | `axis_angle(m)`, an aest::math::AxisAngle; +z for the identity, where GLM gives +x |
-| `glm::axisAngleMatrix(axis, angle)`, `glm::extractMatrixRotation(m)` (GTX) | `rotate(angle, axis).matrix()`, `Mat4f{Mat3f{m}}` |
+| `glm::axisAngleMatrix(axis, angle)`, `glm::extractMatrixRotation(m)` (GTX) | `rotate(angle, axis).matrix()`, `Mat4<float>{Mat3<float>{m}}` |
 | `glm::interpolate(m1, m2, t)` (GTX) | aest::math::interpolate() |
 | `glm::orthonormalize`, `glm::proj`, `glm::perp` (GTX) | Same names; the second vector needs no unit length |
 | `glm::decompose(m, scale, rotation, translation, skew, perspective)` (GTX) | `decompose(m)`, a `std::optional<Decomposition>`; small scales do not make it fail |
 | `glm::recompose(...)` (GTX) | `Decomposition::matrix()` |
-| `glm::quat_cast(m)`, `glm::mat3_cast(q)`, `glm::mat4_cast(q)` | `Quatf::from_matrix(m)`, `q.basis()`, `q.matrix()` |
+| `glm::quat_cast(m)`, `glm::mat3_cast(q)`, `glm::mat4_cast(q)` | `Quat<float>::from_matrix(m)`, `q.basis()`, `q.matrix()` |
 | `glm::slerp` | aest::math::slerp(), with or without a spin count |
 | `glm::mix`, `glm::lerp` (quaternions) | aest::math::nlerp(): normalized and along the shorter arc; GLM's `mix` takes the longer one when the dot product is negative |
-| `glm::dualquat`, `glm::ddualquat` (GTX) | `DualQuatf` or `DualQuat<>`, `DualQuatd`: the same layout, `real` then `dual`; zero by default |
-| `glm::dual_quat_identity<float>()` | `DualQuatf::identity()` |
-| `glm::dualquat(q, t)`, `glm::dualquat(real, dual)` | `DualQuatf{q, t}`, `DualQuatf{real, dual}` |
+| `glm::dualquat`, `glm::ddualquat` (GTX) | `DualQuat<float>`, `DualQuat<double>`: the same layout, `real` then `dual`; zero by default |
+| `glm::dual_quat_identity<float>()` | `DualQuat<float>::identity()` |
+| `glm::dualquat(q, t)`, `glm::dualquat(real, dual)` | `DualQuat<float>{q, t}`, `DualQuat<float>{real, dual}` |
 | `dq * v`, `dq1 * dq2` | `dq * v` or `point(v) \| dq`; `dq1 * dq2` or `dq2 \| dq1` |
 | `glm::inverse(dq)`, `glm::normalize(dq)` | Same names |
 | `glm::lerp(x, y, a)` (dual quaternions) | aest::math::nlerp(), normalized; aest::math::dlb() blends many with weights |
-| `glm::mat2x4_cast(dq)`, `glm::dualquat_cast(mat2x4)` | `dq.columns()`, `DualQuatf{columns}` |
-| `glm::mat3x4_cast(dq)`, `glm::dualquat_cast(mat3x4)` | `dq.matrix()`, a 4x4 transform, and `DualQuatf::from_matrix(m)`; `glm::transpose(mat3x4_cast(dq))` is its upper 3 rows |
+| `glm::mat2x4_cast(dq)`, `glm::dualquat_cast(mat2x4)` | `dq.columns()`, `DualQuat<float>{columns}` |
+| `glm::mat3x4_cast(dq)`, `glm::dualquat_cast(mat3x4)` | `dq.matrix()`, a 4x4 transform, and `DualQuat<float>::from_matrix(m)`; `glm::transpose(mat3x4_cast(dq))` is its upper 3 rows |
 | `glm::catmullRom`, `glm::hermite`, `glm::cubic` (GTX `spline`) | catmull_rom(), hermite(), cubic(), also on scalars; bezier() and the curve types aest::math::CatmullRom and the like are new |
 | `glm::compAdd`, `glm::compMul` (GTX `component_wise`) | aest::math::sum(), aest::math::product() |
 | `glm::compMin`, `glm::compMax` (GTX) | `std::ranges::min(v)`, `std::ranges::max(v)` |
@@ -170,11 +170,11 @@ Unlike GLM, every operation also accepts swizzle views.
 | `glm::matrixCross3(v)`, `glm::matrixCross4(v)` (GTX) | `matrix_cross(v)`, `matrix_cross<4>(v)` |
 | `glm::adjugate(m)` (GTX `matrix_operation`) | aest::math::adjugate() |
 | `glm::diagonal4x4(v)` and the other square sizes (GTX) | aest::math::diagonal() |
-| `glm::shearX2D(m, s)`, `glm::shearY2D(m, s)` (GTX `transform2`) | `shear(Vec2f{}, s, 0.0f)`, `shear(Vec2f{}, 0.0f, s)`: one stage, about a point |
-| `glm::shearX3D(m, s, t)` ... `glm::shearZ3D` (GTX) | shear() of 3D, whose factors name the axis they move: `shearX3D(m, s, t)` is `shear(p, Vec2f{}, Vec2f{s, 0}, Vec2f{t, 0})` |
+| `glm::shearX2D(m, s)`, `glm::shearY2D(m, s)` (GTX `transform2`) | `shear(Vec2<float>{}, s, 0.0f)`, `shear(Vec2<float>{}, 0.0f, s)`: one stage, about a point |
+| `glm::shearX3D(m, s, t)` ... `glm::shearZ3D` (GTX) | shear() of 3D, whose factors name the axis they move: `shearX3D(m, s, t)` is `shear(p, Vec2<float>{}, Vec2<float>{s, 0}, Vec2<float>{t, 0})` |
 | `glm::proj2D(m, n)`, `glm::proj3D(m, n)` (GTX) | `flatten(n)`: a stage, the normal of any length |
 | `glm::reflect2D(m, n, d)`, `glm::reflect3D(m, n, d)` (GTX) | `mirror(n)` across the origin; for a distance, `translate(d * n) \| mirror(n) \| translate(-d * n)` for a unit `n` |
-| `glm::scaleBias(scale, bias)` (GTX) | `scale(Vec3f{scale}) \| translate(Vec3f{bias})` |
+| `glm::scaleBias(scale, bias)` (GTX) | `scale(Vec3<float>{scale}) \| translate(Vec3<float>{bias})` |
 
 ## Conventions
 
@@ -195,6 +195,6 @@ A call ported from GLM for OpenGL keeps its meaning as
 - GTX `io` and the `fast_*` approximations.
 - From GTX `quaternion`: `squad`, `intermediate`, `exp`, `log`, `pow`,
   `shortMix`, `fastMix` and `extractRealComponent`; `quat_identity` is
-  `Quatf::identity()`.
+  `Quat<float>::identity()`.
 - The derivatives of the Euler matrices, `derivedEulerAngleX` ... `Z`, and
   `orientate2`/`3`/`4`.

@@ -100,7 +100,7 @@ void vec4_sum_indexed(benchmark::State& state)
  * @param[in,out] state The benchmark state */
 void vec4_sum_ranged(benchmark::State& state)
 {
-    measure(state, [](const math::Vec4f& vector)
+    measure(state, [](const math::Vec4<float>& vector)
     {
         float sum = 0;
         for (const float component : vector)
@@ -129,7 +129,7 @@ void vec4_square_indexed(benchmark::State& state)
  * ranged-for, aest. @param[in,out] state The benchmark state */
 void vec4_square_ranged(benchmark::State& state)
 {
-    measure(state, [](math::Vec4f vector)
+    measure(state, [](math::Vec4<float> vector)
     {
         for (float& component : vector)
             component *= component;

@@ -44,10 +44,10 @@ std::vector<V> unit(const std::vector<V>& vectors, F normalize)
  * @brief The unit directions, for aest: the samples centered and normalized.
  * @return The pool.
  */
-const std::vector<math::Vec3f>& aest_directions()
+const std::vector<math::Vec3<float>>& aest_directions()
 {
-    static const std::vector<math::Vec3f> pool =
-        unit(samples<Aest>().vec3s, [](const math::Vec3f& v)
+    static const std::vector<math::Vec3<float>> pool =
+        unit(samples<Aest>().vec3s, [](const math::Vec3<float>& v)
     {
         return math::normalize(v);
     });
@@ -71,10 +71,10 @@ const std::vector<glm::vec3>& glm_directions()
  * @brief The other unit directions, for aest.
  * @return The pool.
  */
-const std::vector<math::Vec3f>& aest_other_directions()
+const std::vector<math::Vec3<float>>& aest_other_directions()
 {
-    static const std::vector<math::Vec3f> pool =
-        unit(samples<Aest>().otherVec3s, [](const math::Vec3f& v)
+    static const std::vector<math::Vec3<float>> pool =
+        unit(samples<Aest>().otherVec3s, [](const math::Vec3<float>& v)
     {
         return math::normalize(v);
     });
@@ -99,12 +99,12 @@ const std::vector<glm::vec3>& glm_other_directions()
  * @brief Rotation matrices from the Euler angles of the samples, for aest.
  * @return The pool.
  */
-const std::vector<math::Mat4f>& aest_rotation_matrices()
+const std::vector<math::Mat4<float>>& aest_rotation_matrices()
 {
-    static const std::vector<math::Mat4f> pool = []
+    static const std::vector<math::Mat4<float>> pool = []
     {
-        std::vector<math::Mat4f> result;
-        for (const math::Vec3f& v : samples<Aest>().vec3s)
+        std::vector<math::Mat4<float>> result;
+        for (const math::Vec3<float>& v : samples<Aest>().vec3s)
             result.push_back(math::rotate<Y, X, Z>(v.x(), v.y(), v.z()).matrix());
         return result;
     }();
@@ -131,11 +131,11 @@ const std::vector<glm::mat4>& glm_rotation_matrices()
  * @brief Model matrices, scale, then rotation, then translation, for aest.
  * @return The pool.
  */
-const std::vector<math::Mat4f>& aest_models()
+const std::vector<math::Mat4<float>>& aest_models()
 {
-    static const std::vector<math::Mat4f> pool = []
+    static const std::vector<math::Mat4<float>> pool = []
     {
-        std::vector<math::Mat4f> result;
+        std::vector<math::Mat4<float>> result;
         const auto& s = samples<Aest>();
         for (std::size_t index = 0; index < SAMPLE_COUNT; ++index)
             result.push_back((math::scale(s.otherVec3s[index]) | math::rotate(1.F, s.vec3s[index])
@@ -168,7 +168,7 @@ const std::vector<glm::mat4>& glm_models()
 /** @brief Times rotate<Y, X, Z> to a 4x4 matrix, aest. @param[in,out] state The benchmark state */
 void euler_rotate_aest(benchmark::State& state)
 {
-    measure(state, [](const math::Vec3f& v)
+    measure(state, [](const math::Vec3<float>& v)
     {
         return math::rotate<Y, X, Z>(v.x(), v.y(), v.z()).matrix();
     }, samples<Aest>().vec3s);
@@ -186,7 +186,7 @@ void euler_rotate_glm(benchmark::State& state)
 /** @brief Times euler_angles<Y, X, Z>, aest. @param[in,out] state The benchmark state */
 void euler_extract_aest(benchmark::State& state)
 {
-    measure(state, [](const math::Mat4f& m)
+    measure(state, [](const math::Mat4<float>& m)
     {
         return math::euler_angles<Y, X, Z>(m);
     }, aest_rotation_matrices());
@@ -208,12 +208,16 @@ void euler_extract_glm(benchmark::State& state)
 void ray_triangle_aest(benchmark::State& state)
 {
     const auto& s = samples<Aest>();
-    measure(state, [](const math::Vec3f& direction, const math::Vec3f& a, const math::Vec3f& b)
+    measure(state,
+            [](const math::Vec3<float>& direction, const math::Vec3<float>& a,
+               const math::Vec3<float>& b)
     {
-        const auto hit = math::intersect(math::Rayf{math::Vec3f{}, direction},
-                                         math::Trianglef{a, b, math::Vec3f{a.z(), b.x(), a.y()}});
+        const auto hit =
+            math::intersect(math::Ray<float>{math::Vec3<float>{}, direction},
+                            math::Triangle<float>{a, b, math::Vec3<float>{a.z(), b.x(), a.y()}});
         return hit ? hit->distance : -1.F;
-    }, aest_directions(), s.vec3s, s.otherVec3s);
+    },
+            aest_directions(), s.vec3s, s.otherVec3s);
 }
 
 /** @brief Times a ray against a triangle, GLM. @param[in,out] state The benchmark state */
@@ -233,9 +237,10 @@ void ray_triangle_glm(benchmark::State& state)
 /** @brief Times a ray against a sphere, aest. @param[in,out] state The benchmark state */
 void ray_sphere_aest(benchmark::State& state)
 {
-    measure(state, [](const math::Vec3f& direction, const math::Vec3f& center)
+    measure(state, [](const math::Vec3<float>& direction, const math::Vec3<float>& center)
     {
-        return math::intersect(math::Rayf{math::Vec3f{}, direction}, math::Spheref{center, 1.F})
+        return math::intersect(math::Ray<float>{math::Vec3<float>{}, direction},
+                               math::Sphere<float>{center, 1.F})
             .value_or(-1.F);
     }, aest_directions(), samples<Aest>().vec3s);
 }
@@ -255,7 +260,7 @@ void ray_sphere_glm(benchmark::State& state)
  * state */
 void rotation_between_aest(benchmark::State& state)
 {
-    measure(state, [](const math::Vec3f& from, const math::Vec3f& to)
+    measure(state, [](const math::Vec3<float>& from, const math::Vec3<float>& to)
     {
         return math::rotation(from, to);
     }, aest_directions(), aest_other_directions());
@@ -274,7 +279,7 @@ void rotation_between_glm(benchmark::State& state)
 /** @brief Times the angle between two directions, aest. @param[in,out] state The benchmark state */
 void angle_between_aest(benchmark::State& state)
 {
-    measure(state, [](const math::Vec3f& x, const math::Vec3f& y)
+    measure(state, [](const math::Vec3<float>& x, const math::Vec3<float>& y)
     {
         return math::angle(x, y);
     }, aest_directions(), aest_other_directions());
@@ -292,7 +297,7 @@ void angle_between_glm(benchmark::State& state)
 /** @brief Times taking a model matrix apart, aest. @param[in,out] state The benchmark state */
 void decompose_aest(benchmark::State& state)
 {
-    measure(state, [](const math::Mat4f& m)
+    measure(state, [](const math::Mat4<float>& m)
     {
         return math::decompose(m);
     }, aest_models());

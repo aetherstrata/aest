@@ -13,10 +13,9 @@ import aest.math;
 
 namespace math = aest::math;
 using Catch::Matchers::WithinAbs;
-using math::Vec2d;
-using math::Vec2f;
-using math::Vec3f;
-using math::Vec4f;
+using math::Vec2;
+using math::Vec3;
+using math::Vec4;
 
 namespace
 {
@@ -37,35 +36,35 @@ concept HasSimplex = requires(const V& x) { math::simplex(x); };
 
 TEST_CASE("noise takes vectors of 2 to 4 floating-point components", "[math][noise]")
 {
-    STATIC_REQUIRE(HasPerlin<Vec2f>);
-    STATIC_REQUIRE(HasPerlin<Vec4f>);
-    STATIC_REQUIRE(HasPerlin<Vec2d>);
+    STATIC_REQUIRE(HasPerlin<Vec2<float>>);
+    STATIC_REQUIRE(HasPerlin<Vec4<float>>);
+    STATIC_REQUIRE(HasPerlin<Vec2<double>>);
     STATIC_REQUIRE(!HasPerlin<float>);
-    STATIC_REQUIRE(!HasPerlin<math::Vec1f>);
+    STATIC_REQUIRE(!HasPerlin<math::Vector<float, 1>>);
     STATIC_REQUIRE(!HasPerlin<math::Vec2<std::int32_t>>);
-    STATIC_REQUIRE(HasSimplex<Vec3f>);
-    STATIC_REQUIRE(!HasSimplex<math::Vec1f>);
-    STATIC_REQUIRE(std::is_same_v<decltype(math::perlin(Vec2d{})), double>);
+    STATIC_REQUIRE(HasSimplex<Vec3<float>>);
+    STATIC_REQUIRE(!HasSimplex<math::Vector<float, 1>>);
+    STATIC_REQUIRE(std::is_same_v<decltype(math::perlin(Vec2<double>{})), double>);
 }
 
 TEST_CASE("perlin is zero on the lattice and repeats with its period", "[math][noise]")
 {
     // The gradients meet the lattice points with no offset
-    CHECK(math::perlin(Vec2f{3, -7}) == 0);
-    CHECK(math::perlin(Vec3f{1, 2, 3}) == 0);
-    CHECK(math::perlin(Vec4f{-4, 0, 5, 9}) == 0);
+    CHECK(math::perlin(Vec2<float>{3, -7}) == 0);
+    CHECK(math::perlin(Vec3<float>{1, 2, 3}) == 0);
+    CHECK(math::perlin(Vec4<float>{-4, 0, 5, 9}) == 0);
 
-    const Vec2f period2{4, 6};
-    const Vec3f period3{3, 5, 2};
-    const Vec4f period4{2, 3, 4, 5};
-    const Vec4f point{0.3F, 1.7F, 2.2F, 0.6F};
-    const Vec2f point2{point.x(), point.y()};
-    const Vec3f point3{point.x(), point.y(), point.z()};
+    const Vec2<float> period2{4, 6};
+    const Vec3<float> period3{3, 5, 2};
+    const Vec4<float> period4{2, 3, 4, 5};
+    const Vec4<float> point{0.3F, 1.7F, 2.2F, 0.6F};
+    const Vec2<float> point2{point.x(), point.y()};
+    const Vec3<float> point3{point.x(), point.y(), point.z()};
     CHECK_THAT(math::perlin(point2 + period2, period2),
                WithinAbs(math::perlin(point2, period2), 1e-5));
-    CHECK_THAT(math::perlin(point3 + Vec3f{0, period3.y(), 0}, period3),
+    CHECK_THAT(math::perlin(point3 + Vec3<float>{0, period3.y(), 0}, period3),
                WithinAbs(math::perlin(point3, period3), 1e-5));
-    CHECK_THAT(math::perlin(point + Vec4f{period4.x(), 0, 0, period4.w()}, period4),
+    CHECK_THAT(math::perlin(point + Vec4<float>{period4.x(), 0, 0, period4.w()}, period4),
                WithinAbs(math::perlin(point, period4), 1e-5));
 }
 
@@ -77,10 +76,10 @@ TEST_CASE("noise stays in range and varies smoothly", "[math][noise]")
     float largest  = 0;
     for (std::int32_t trial = 0; trial < 10000; ++trial)
     {
-        const Vec4f point{distribution(generator), distribution(generator), distribution(generator),
-                          distribution(generator)};
-        const Vec3f point3{point.x(), point.y(), point.z()};
-        const Vec2f point2{point.x(), point.y()};
+        const Vec4<float> point{distribution(generator), distribution(generator),
+                                distribution(generator), distribution(generator)};
+        const Vec3<float> point3{point.x(), point.y(), point.z()};
+        const Vec2<float> point2{point.x(), point.y()};
         for (const float value :
              {math::perlin(point2), math::perlin(point3), math::perlin(point),
               math::simplex(point2), math::simplex(point3), math::simplex(point)})
@@ -90,7 +89,7 @@ TEST_CASE("noise stays in range and varies smoothly", "[math][noise]")
         }
 
         // A small step changes the noise little
-        const Vec3f step{1e-3F, 0, 0};
+        const Vec3<float> step{1e-3F, 0, 0};
         CHECK_THAT(math::simplex(point3 + step), WithinAbs(math::simplex(point3), 0.05));
         CHECK_THAT(math::perlin(point3 + step), WithinAbs(math::perlin(point3), 0.05));
     }

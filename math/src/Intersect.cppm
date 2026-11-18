@@ -125,19 +125,6 @@ struct Triangle
     Vec3<T> b; ///< The second corner.
     Vec3<T> c; ///< The third corner.
 };
-
-using Rayf      = Ray<float>;       ///< A 3D ray of `float`.
-using Rayd      = Ray<double>;      ///< A 3D ray of `double`.
-using Linef     = Line<float>;      ///< A 3D line of `float`.
-using Lined     = Line<double>;     ///< A 3D line of `double`.
-using Segmentf  = Segment<float>;   ///< A 3D segment of `float`.
-using Segmentd  = Segment<double>;  ///< A 3D segment of `double`.
-using Planef    = Plane<float>;     ///< A plane of `float`.
-using Planed    = Plane<double>;    ///< A plane of `double`.
-using Spheref   = Sphere<float>;    ///< A sphere of `float`.
-using Sphered   = Sphere<double>;   ///< A sphere of `double`.
-using Trianglef = Triangle<float>;  ///< A triangle of `float`.
-using Triangled = Triangle<double>; ///< A triangle of `double`.
 /// @}
 
 /// @name Intersections

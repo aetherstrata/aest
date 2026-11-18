@@ -14,9 +14,8 @@ import aest.math;
 namespace math = aest::math;
 using Catch::Matchers::WithinAbs;
 using math::Vec2;
-using math::Vec2f;
-using math::Vec3f;
-using math::Vec4f;
+using math::Vec3;
+using math::Vec4;
 
 namespace
 {
@@ -50,7 +49,7 @@ struct SplitMix
  * @brief Draws a disk point at compile time.
  * @return The point for seed 1.
  */
-constexpr Vec2f constexpr_disk()
+constexpr Vec2<float> constexpr_disk()
 {
     SplitMix generator{1};
     return math::disk_rand(2.F, generator);
@@ -87,8 +86,9 @@ TEST_CASE("linear_rand draws uniformly between the bounds", "[math][random]")
     for (const std::int32_t count : counts)
         CHECK(std::abs(count - 10000) < 400);
 
-    const Vec4f vector = math::linear_rand(Vec4f{0}, Vec4f{1, 2, 3, 4}, generator);
-    for (const auto [component, high] : std::views::zip(vector, Vec4f{1, 2, 3, 4}))
+    const Vec4<float> vector =
+        math::linear_rand(Vec4<float>{0}, Vec4<float>{1, 2, 3, 4}, generator);
+    for (const auto [component, high] : std::views::zip(vector, Vec4<float>{1, 2, 3, 4}))
     {
         CHECK(component >= 0);
         CHECK(component < high);
@@ -139,25 +139,25 @@ TEST_CASE("gauss_rand has the mean and deviation it is given", "[math][random]")
     CHECK_THAT(mean, WithinAbs(10, 0.05));
     CHECK_THAT(std::sqrt(squares / COUNT - mean * mean), WithinAbs(3, 0.05));
 
-    const Vec2f pair = math::gauss_rand(Vec2f{0, 100}, Vec2f{1, 0}, generator);
+    const Vec2<float> pair = math::gauss_rand(Vec2<float>{0, 100}, Vec2<float>{1, 0}, generator);
     CHECK(pair.y() == 100);
 }
 
 TEST_CASE("the geometric draws land where they belong", "[math][random]")
 {
     std::mt19937 generator(5);
-    Vec3f sphereSum{};
-    Vec3f ballSum{};
+    Vec3<float> sphereSum{};
+    Vec3<float> ballSum{};
     for (std::int32_t trial = 0; trial < 20000; ++trial)
     {
         CHECK_THAT(math::length(math::circular_rand(2.F, generator)), WithinAbs(2, 1e-5));
         CHECK(math::length2(math::disk_rand(2.F, generator)) <= 4.F);
 
-        const Vec3f surface = math::spherical_rand(3.F, generator);
+        const Vec3<float> surface = math::spherical_rand(3.F, generator);
         CHECK_THAT(math::length(surface), WithinAbs(3, 1e-5));
         sphereSum += surface;
 
-        const Vec3f inside = math::ball_rand(3.F, generator);
+        const Vec3<float> inside = math::ball_rand(3.F, generator);
         CHECK(math::length2(inside) <= 9.F);
         ballSum += inside;
     }

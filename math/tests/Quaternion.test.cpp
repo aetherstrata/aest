@@ -15,10 +15,9 @@ namespace math = aest::math;
 using Catch::Matchers::WithinAbs;
 using math::direction;
 using math::point;
-using math::Quatd;
-using math::Quatf;
-using math::Vec3f;
-using math::Vec4f;
+using math::Quat;
+using math::Vec3;
+using math::Vec4;
 
 namespace
 {
@@ -42,14 +41,14 @@ void check_near(const A& value, const B& expected)
  * @param[in] value The quaternion to check
  * @param[in] expected The expected quaternion
  */
-void check_same_rotation(const Quatf& value, const Quatf& expected)
+void check_same_rotation(const Quat<float>& value, const Quat<float>& expected)
 {
     CHECK_THAT(std::abs(math::dot(value, expected)), WithinAbs(1, 1e-5));
 }
 
-constexpr Quatf I{0, 1, 0, 0}; ///< The unit i.
-constexpr Quatf J{0, 0, 1, 0}; ///< The unit j.
-constexpr Quatf K{0, 0, 0, 1}; ///< The unit k.
+constexpr Quat<float> I{0, 1, 0, 0}; ///< The unit i.
+constexpr Quat<float> J{0, 0, 1, 0}; ///< The unit j.
+constexpr Quat<float> K{0, 0, 0, 1}; ///< The unit k.
 
 /**
  * @brief Whether a value of type @p V can be piped into a stage of type @p S.
@@ -62,137 +61,142 @@ concept Pipes = requires(const V& value, const S& stage) { value | stage; };
 
 TEST_CASE("quaternions are four tightly packed coefficients", "[math][quaternion]")
 {
-    STATIC_REQUIRE(sizeof(Quatf) == 4 * sizeof(float));
-    STATIC_REQUIRE(std::is_standard_layout_v<Quatf>);
-    STATIC_REQUIRE(std::is_trivially_copyable_v<Quatd>);
-    STATIC_REQUIRE(std::is_same_v<math::Quat<>, Quatf>);
+    STATIC_REQUIRE(sizeof(Quat<float>) == 4 * sizeof(float));
+    STATIC_REQUIRE(std::is_standard_layout_v<Quat<float>>);
+    STATIC_REQUIRE(std::is_trivially_copyable_v<Quat<double>>);
+    STATIC_REQUIRE(std::is_same_v<math::Quat<float>, Quat<float>>);
 
     // Zero by default, like vectors and matrices; the constructor takes w first
-    STATIC_REQUIRE(Quatf{} == Quatf{0, 0, 0, 0});
-    STATIC_REQUIRE(Quatf::identity() == Quatf{1, 0, 0, 0});
-    constexpr Quatf q{4, 1, 2, 3};
+    STATIC_REQUIRE(Quat<float>{} == Quat<float>{0, 0, 0, 0});
+    STATIC_REQUIRE(Quat<float>::identity() == Quat<float>{1, 0, 0, 0});
+    constexpr Quat<float> q{4, 1, 2, 3};
     STATIC_REQUIRE(q.w() == 4 && q.x() == 1 && q.y() == 2 && q.z() == 3);
-    STATIC_REQUIRE(Quatf{4, Vec3f{1, 2, 3}} == q);
-    STATIC_REQUIRE(Quatd{q} == Quatd{4, 1, 2, 3});
+    STATIC_REQUIRE(Quat<float>{4, Vec3<float>{1, 2, 3}} == q);
+    STATIC_REQUIRE(Quat<double>{q} == Quat<double>{4, 1, 2, 3});
 }
 
 TEST_CASE("the product follows Hamilton's rules", "[math][quaternion]")
 {
-    STATIC_REQUIRE(I * I == Quatf{-1, 0, 0, 0});
+    STATIC_REQUIRE(I * I == Quat<float>{-1, 0, 0, 0});
     STATIC_REQUIRE(I * J == K);
     STATIC_REQUIRE(J * I == -K);
     STATIC_REQUIRE(J * K == I);
     STATIC_REQUIRE(K * I == J);
-    STATIC_REQUIRE(Quatf::identity() * Quatf{4, 1, 2, 3} == Quatf{4, 1, 2, 3});
+    STATIC_REQUIRE(Quat<float>::identity() * Quat<float>{4, 1, 2, 3} == Quat<float>{4, 1, 2, 3});
 
     // The pipe applies its left side first: a | b is b * a, still a quaternion
     STATIC_REQUIRE((I | J) == J * I);
-    STATIC_REQUIRE(std::is_same_v<decltype(I | J), Quatf>);
+    STATIC_REQUIRE(std::is_same_v<decltype(I | J), Quat<float>>);
 
-    constexpr Quatf q{1, 2, 3, 4};
+    constexpr Quat<float> q{1, 2, 3, 4};
     STATIC_REQUIRE(q + q == q * 2);
     STATIC_REQUIRE(2 * q - q == q);
-    STATIC_REQUIRE(q / 2 == Quatf{0.5F, 1, 1.5F, 2});
-    Quatf r = q;
+    STATIC_REQUIRE(q / 2 == Quat<float>{0.5F, 1, 1.5F, 2});
+    Quat<float> r = q;
     r *= I;
     CHECK(r == q * I);
 }
 
 TEST_CASE("conjugate, inverse and length", "[math][quaternion]")
 {
-    constexpr Quatf q{1, 2, 3, 4};
-    STATIC_REQUIRE(math::conjugate(q) == Quatf{1, -2, -3, -4});
+    constexpr Quat<float> q{1, 2, 3, 4};
+    STATIC_REQUIRE(math::conjugate(q) == Quat<float>{1, -2, -3, -4});
     STATIC_REQUIRE(math::length2(q) == 30);
-    STATIC_REQUIRE(math::dot(q, Quatf{1, 1, 1, 1}) == 10);
-    STATIC_REQUIRE(math::inverse(Quatf{2, 0, 0, 0}) == Quatf{0.5F, 0, 0, 0});
+    STATIC_REQUIRE(math::dot(q, Quat<float>{1, 1, 1, 1}) == 10);
+    STATIC_REQUIRE(math::inverse(Quat<float>{2, 0, 0, 0}) == Quat<float>{0.5F, 0, 0, 0});
     STATIC_REQUIRE(math::inverse(I) == -I);
 
-    const Quatf product = q * math::inverse(q);
+    const Quat<float> product = q * math::inverse(q);
     CHECK_THAT(product.w(), WithinAbs(1, 1e-6));
     CHECK_THAT(product.x(), WithinAbs(0, 1e-6));
     CHECK_THAT(product.y(), WithinAbs(0, 1e-6));
     CHECK_THAT(product.z(), WithinAbs(0, 1e-6));
     CHECK_THAT(math::length(math::normalize(q)), WithinAbs(1, 1e-6));
-    CHECK(math::normalize(Quatf{}) == Quatf::identity());
+    CHECK(math::normalize(Quat<float>{}) == Quat<float>::identity());
     CHECK(q.normalize() == math::normalize(q));
 }
 
 TEST_CASE("quaternions rotate vectors", "[math][quaternion]")
 {
-    const Quatf quarter = math::angle_axis(math::radians(90.F), Vec3f{0, 0, 2});
-    check_near(quarter * Vec3f{1, 0, 0}, Vec3f{0, 1, 0});
-    check_near(point(Vec3f{1, 0, 0}) | quarter, Vec3f{0, 1, 0});
-    check_near(direction(Vec3f{0, 1, 0}) | quarter, Vec3f{-1, 0, 0});
-    check_near(Vec4f{1, 0, 0, 0} | quarter, Vec4f{0, 1, 0, 0});
-    check_near(quarter.basis() * Vec3f{1, 2, 3}, quarter * Vec3f{1, 2, 3});
-    check_near(quarter.matrix() * Vec4f{1, 2, 3, 1}, Vec4f{quarter * Vec3f{1, 2, 3}, 1});
+    const Quat<float> quarter = math::angle_axis(math::radians(90.F), Vec3<float>{0, 0, 2});
+    check_near(quarter * Vec3<float>{1, 0, 0}, Vec3<float>{0, 1, 0});
+    check_near(point(Vec3<float>{1, 0, 0}) | quarter, Vec3<float>{0, 1, 0});
+    check_near(direction(Vec3<float>{0, 1, 0}) | quarter, Vec3<float>{-1, 0, 0});
+    check_near(Vec4<float>{1, 0, 0, 0} | quarter, Vec4<float>{0, 1, 0, 0});
+    check_near(quarter.basis() * Vec3<float>{1, 2, 3}, quarter * Vec3<float>{1, 2, 3});
+    check_near(quarter.matrix() * Vec4<float>{1, 2, 3, 1},
+               Vec4<float>{quarter * Vec3<float>{1, 2, 3}, 1});
 
     // The same rotation as the pipeline's rotate()
-    const auto turned = math::rotate(math::radians(90.F), Vec3f{0, 0, 1});
-    check_near(point(Vec3f{1, 2, 3}) | quarter, point(Vec3f{1, 2, 3}) | turned);
+    const auto turned = math::rotate(math::radians(90.F), Vec3<float>{0, 0, 1});
+    check_near(point(Vec3<float>{1, 2, 3}) | quarter, point(Vec3<float>{1, 2, 3}) | turned);
 
     // A plain Vec3 does not pipe, as with every stage; q * v takes it
-    STATIC_REQUIRE(!Pipes<Vec3f, Quatf>);
-    STATIC_REQUIRE(Pipes<math::Point<float, 3>, Quatf>);
+    STATIC_REQUIRE(!Pipes<Vec3<float>, Quat<float>>);
+    STATIC_REQUIRE(Pipes<math::Point<float, 3>, Quat<float>>);
 }
 
 TEST_CASE("quaternions join chains", "[math][quaternion]")
 {
-    const Quatf quarter = math::angle_axis(math::radians(90.F), Vec3f{0, 0, 1});
-    const auto model    = math::translate(Vec3f{1, 0, 0}) | quarter | math::scale(Vec3f{2});
-    check_near(point(Vec3f{0, 0, 0}) | model, Vec3f{0, 2, 0});
-    check_near(point(point(Vec3f{0, 0, 0}) | model) | math::inverse(model), Vec3f{0, 0, 0});
-    check_near(model.matrix() * Vec4f{0, 0, 0, 1}, Vec4f{0, 2, 0, 1});
+    const Quat<float> quarter = math::angle_axis(math::radians(90.F), Vec3<float>{0, 0, 1});
+    const auto model =
+        math::translate(Vec3<float>{1, 0, 0}) | quarter | math::scale(Vec3<float>{2});
+    check_near(point(Vec3<float>{0, 0, 0}) | model, Vec3<float>{0, 2, 0});
+    check_near(point(point(Vec3<float>{0, 0, 0}) | model) | math::inverse(model),
+               Vec3<float>{0, 0, 0});
+    check_near(model.matrix() * Vec4<float>{0, 0, 0, 1}, Vec4<float>{0, 2, 0, 1});
 
     // Two rotations in a row stay one quaternion
-    const Quatf half = quarter | quarter;
-    check_near(half * Vec3f{1, 0, 0}, Vec3f{-1, 0, 0});
+    const Quat<float> half = quarter | quarter;
+    check_near(half * Vec3<float>{1, 0, 0}, Vec3<float>{-1, 0, 0});
 }
 
 TEST_CASE("quaternions convert to and from matrices and Euler angles", "[math][quaternion]")
 {
-    const Quatf q = math::normalize(Quatf{0.7F, 0.1F, -0.5F, 0.3F});
-    check_same_rotation(Quatf::from_matrix(q.basis()), q);
-    check_same_rotation(Quatf::from_matrix(q.matrix()), q);
+    const Quat<float> q = math::normalize(Quat<float>{0.7F, 0.1F, -0.5F, 0.3F});
+    check_same_rotation(Quat<float>::from_matrix(q.basis()), q);
+    check_same_rotation(Quat<float>::from_matrix(q.matrix()), q);
 
     // A 180 degree turn has w = 0: the matrix path picks another component
-    check_same_rotation(Quatf::from_matrix(I.basis()), I);
+    check_same_rotation(Quat<float>::from_matrix(I.basis()), I);
 
     using math::letters::X;
     using math::letters::Y;
     using math::letters::Z;
-    const Vec3f angles{0.3F, -0.4F, 1.2F};
-    const Quatf fromEuler = Quatf::from_euler<X, Y, Z>(angles.x(), angles.y(), angles.z());
+    const Vec3<float> angles{0.3F, -0.4F, 1.2F};
+    const Quat<float> fromEuler =
+        Quat<float>::from_euler<X, Y, Z>(angles.x(), angles.y(), angles.z());
     check_near(math::euler_angles<X, Y, Z>(fromEuler), angles);
     CHECK_THAT(math::pitch(fromEuler), WithinAbs(0.3, 1e-5));
     CHECK_THAT(math::yaw(fromEuler), WithinAbs(-0.4, 1e-5));
     CHECK_THAT(math::roll(fromEuler), WithinAbs(1.2, 1e-5));
 
     // One axis turns about it alone
-    check_same_rotation(Quatf::from_euler<X>(0.5F), math::angle_axis(0.5F, Vec3f{1, 0, 0}));
+    check_same_rotation(Quat<float>::from_euler<X>(0.5F),
+                        math::angle_axis(0.5F, Vec3<float>{1, 0, 0}));
 
     // The quaternion and the matrix of the same order agree, in any order
-    check_same_rotation(Quatf::from_euler<Y, X, Z>(0.3F, -0.4F, 1.2F),
-                        Quatf::from_matrix(math::rotate<Y, X, Z>(0.3F, -0.4F, 1.2F).basis));
-    check_same_rotation(Quatf::from_euler<Z, X, Z>(0.3F, -0.4F, 1.2F),
-                        Quatf::from_matrix(math::rotate<Z, X, Z>(0.3F, -0.4F, 1.2F).basis));
-    check_same_rotation(Quatf::from_euler<X, Z>(0.3F, -0.4F),
-                        Quatf::from_matrix(math::rotate<X, Z>(0.3F, -0.4F).basis));
+    check_same_rotation(Quat<float>::from_euler<Y, X, Z>(0.3F, -0.4F, 1.2F),
+                        Quat<float>::from_matrix(math::rotate<Y, X, Z>(0.3F, -0.4F, 1.2F).basis));
+    check_same_rotation(Quat<float>::from_euler<Z, X, Z>(0.3F, -0.4F, 1.2F),
+                        Quat<float>::from_matrix(math::rotate<Z, X, Z>(0.3F, -0.4F, 1.2F).basis));
+    check_same_rotation(Quat<float>::from_euler<X, Z>(0.3F, -0.4F),
+                        Quat<float>::from_matrix(math::rotate<X, Z>(0.3F, -0.4F).basis));
 }
 
 TEST_CASE("angle and axis take a rotation apart", "[math][quaternion]")
 {
-    const Quatf q = math::angle_axis(1.25F, Vec3f{1, 2, 2});
+    const Quat<float> q = math::angle_axis(1.25F, Vec3<float>{1, 2, 2});
     CHECK_THAT(math::angle(q), WithinAbs(1.25, 1e-5));
-    check_near(math::axis(q), Vec3f{1, 2, 2} / 3);
-    CHECK(math::axis(Quatf::identity()) == Vec3f{0, 0, 1});
-    CHECK_THAT(math::angle(Quatf::identity()), WithinAbs(0, 1e-6));
+    check_near(math::axis(q), Vec3<float>{1, 2, 2} / 3);
+    CHECK(math::axis(Quat<float>::identity()) == Vec3<float>{0, 0, 1});
+    CHECK_THAT(math::angle(Quat<float>::identity()), WithinAbs(0, 1e-6));
 }
 
 TEST_CASE("slerp and nlerp interpolate along the shorter arc", "[math][quaternion]")
 {
-    const Quatf from = Quatf::identity();
-    const Quatf to   = math::angle_axis(math::radians(90.F), Vec3f{0, 0, 1});
+    const Quat<float> from = Quat<float>::identity();
+    const Quat<float> to   = math::angle_axis(math::radians(90.F), Vec3<float>{0, 0, 1});
     check_same_rotation(math::slerp(from, to, 0.F), from);
     check_same_rotation(math::slerp(from, to, 1.F), to);
     CHECK_THAT(math::angle(math::slerp(from, to, 0.5F)), WithinAbs(math::radians(45.F), 1e-5));
@@ -214,17 +218,17 @@ TEST_CASE("slerp and nlerp interpolate along the shorter arc", "[math][quaternio
 
 TEST_CASE("look_rotation turns the forward axis to a direction", "[math][quaternion]")
 {
-    const Vec3f target = math::normalize(Vec3f{1, 0, -1});
-    const Vec3f up{0, 1, 0};
-    check_near(math::look_rotation(target, up) * Vec3f{0, 0, -1}, target);
-    check_near(math::look_rotation<math::LeftHanded>(target, up) * Vec3f{0, 0, 1}, target);
+    const Vec3<float> target = math::normalize(Vec3<float>{1, 0, -1});
+    const Vec3<float> up{0, 1, 0};
+    check_near(math::look_rotation(target, up) * Vec3<float>{0, 0, -1}, target);
+    check_near(math::look_rotation<math::LeftHanded>(target, up) * Vec3<float>{0, 0, 1}, target);
     check_near(math::look_rotation(target, up) * up, up);
 }
 
 TEST_CASE("quaternions compare coefficient by coefficient", "[math][quaternion]")
 {
-    constexpr Quatf a{1, 2, 3, 4};
-    constexpr Quatf b{1, 2.5F, 3, 4};
+    constexpr Quat<float> a{1, 2, 3, 4};
+    constexpr Quat<float> b{1, 2.5F, 3, 4};
     STATIC_REQUIRE(math::equal(a, b) == math::Vec4<bool>{false, true, true, true});
     STATIC_REQUIRE(math::not_equal(a, b) == math::Vec4<bool>{true, false, false, false});
     STATIC_REQUIRE(all(math::equal(a, b, 0.5F)));
@@ -236,12 +240,12 @@ TEST_CASE("quaternions copy their components from spans, w last", "[math][quater
 {
     // Memory order, x, y, z, w, as glTF stores rotations
     constexpr std::array<float, 4> stored{0.5F, -0.5F, 0.5F, 0.5F};
-    constexpr Quatf q{stored};
-    STATIC_REQUIRE(q == Quatf{0.5F, 0.5F, -0.5F, 0.5F});
+    constexpr Quat<float> q{stored};
+    STATIC_REQUIRE(q == Quat<float>{0.5F, 0.5F, -0.5F, 0.5F});
     STATIC_REQUIRE(q.w() == 0.5F);
     STATIC_REQUIRE(q.y() == -0.5F);
     CHECK(std::bit_cast<std::array<float, 4>>(q) == stored);
 
-    STATIC_REQUIRE(!std::is_constructible_v<Quatf, std::array<float, 3>>);
-    STATIC_REQUIRE(!std::is_constructible_v<Quatf, std::array<double, 4>>);
+    STATIC_REQUIRE(!std::is_constructible_v<Quat<float>, std::array<float, 3>>);
+    STATIC_REQUIRE(!std::is_constructible_v<Quat<float>, std::array<double, 4>>);
 }

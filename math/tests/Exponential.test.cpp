@@ -13,8 +13,8 @@ import aest.math;
 
 namespace math = aest::math;
 using Catch::Matchers::WithinRel;
-using math::Vec2d;
-using math::Vec3f;
+using math::Vec2;
+using math::Vec3;
 
 namespace
 {
@@ -28,25 +28,25 @@ concept HasSqrt = requires(const G& x) { math::sqrt(x); };
 
 TEST_CASE("exponential functions take vectors of floating-point numbers", "[math][exponential]")
 {
-    STATIC_REQUIRE(HasSqrt<Vec3f>);
+    STATIC_REQUIRE(HasSqrt<Vec3<float>>);
     STATIC_REQUIRE(!HasSqrt<float>);
     STATIC_REQUIRE(!HasSqrt<math::Vec3<std::int32_t>>);
 }
 
 TEST_CASE("exponential functions work component by component", "[math][exponential]")
 {
-    CHECK(pow(Vec3f{2, 3, 4}, Vec3f{3, 2, 0.5F}) == Vec3f{8, 9, 2});
-    CHECK(math::exp2(Vec3f{0, 3, -1}) == Vec3f{1, 8, 0.5F});
-    CHECK(math::log2(Vec3f{1, 8, 0.5F}) == Vec3f{0, 3, -1});
-    CHECK(math::sqrt(Vec3f{4, 9, 0.25F}) == Vec3f{2, 3, 0.5F});
-    CHECK(math::inverse_sqrt(Vec3f{4, 16, 0.25F}) == Vec3f{0.5F, 0.25F, 2});
-    CHECK(math::exp(Vec2d{0, 0}) == Vec2d{1, 1});
-    CHECK(math::log(Vec2d{1, 1}) == Vec2d{0, 0});
-    CHECK_THAT(math::exp(Vec2d{1, 0}).x(), WithinRel(math::E<double>, 1e-15));
-    CHECK_THAT(math::log(Vec2d{math::E<double>, 1}).x(), WithinRel(1.0, 1e-15));
-    STATIC_REQUIRE(std::is_same_v<decltype(math::sqrt(Vec2d{})), Vec2d>);
+    CHECK(pow(Vec3<float>{2, 3, 4}, Vec3<float>{3, 2, 0.5F}) == Vec3<float>{8, 9, 2});
+    CHECK(math::exp2(Vec3<float>{0, 3, -1}) == Vec3<float>{1, 8, 0.5F});
+    CHECK(math::log2(Vec3<float>{1, 8, 0.5F}) == Vec3<float>{0, 3, -1});
+    CHECK(math::sqrt(Vec3<float>{4, 9, 0.25F}) == Vec3<float>{2, 3, 0.5F});
+    CHECK(math::inverse_sqrt(Vec3<float>{4, 16, 0.25F}) == Vec3<float>{0.5F, 0.25F, 2});
+    CHECK(math::exp(Vec2<double>{0, 0}) == Vec2<double>{1, 1});
+    CHECK(math::log(Vec2<double>{1, 1}) == Vec2<double>{0, 0});
+    CHECK_THAT(math::exp(Vec2<double>{1, 0}).x(), WithinRel(math::E<double>, 1e-15));
+    CHECK_THAT(math::log(Vec2<double>{math::E<double>, 1}).x(), WithinRel(1.0, 1e-15));
+    STATIC_REQUIRE(std::is_same_v<decltype(math::sqrt(Vec2<double>{})), Vec2<double>>);
 
     // Views read as vectors
-    Vec2d vector{16, 25};
-    CHECK(sqrt(vector.swizzle<1, 0>()) == Vec2d{5, 4});
+    Vec2<double> vector{16, 25};
+    CHECK(sqrt(vector.swizzle<1, 0>()) == Vec2<double>{5, 4});
 }

@@ -1255,50 +1255,26 @@ map(const V& vector, F function)
 /// @{
 
 /**
- * @brief A vector of 1 component, GLM `vec1`.
- * @tparam T The element type, `float` by default
- */
-template <typename T = float>
-using Vec1 = Vector<T, 1>;
-
-/**
  * @brief A vector of 2 components, GLM `vec2`.
- * @tparam T The element type, `float` by default
+ * @tparam T The element type
  */
-template <typename T = float>
+template <typename T>
 using Vec2 = Vector<T, 2>;
 
 /**
  * @brief A vector of 3 components, GLM `vec3`.
- * @tparam T The element type, `float` by default
+ * @tparam T The element type
  */
-template <typename T = float>
+template <typename T>
 using Vec3 = Vector<T, 3>;
 
 /**
  * @brief A vector of 4 components, GLM `vec4`.
- * @tparam T The element type, `float` by default
+ * @tparam T The element type
  */
-template <typename T = float>
+template <typename T>
 using Vec4 = Vector<T, 4>;
 
-/** @brief A `float` vector of 1 component. */
-using Vec1f = Vec1<float>;
-/** @brief A `float` vector of 2 components. */
-using Vec2f = Vec2<float>;
-/** @brief A `float` vector of 3 components. */
-using Vec3f = Vec3<float>;
-/** @brief A `float` vector of 4 components. */
-using Vec4f = Vec4<float>;
-
-/** @brief A `double` vector of 1 component. */
-using Vec1d = Vec1<double>;
-/** @brief A `double` vector of 2 components. */
-using Vec2d = Vec2<double>;
-/** @brief A `double` vector of 3 components. */
-using Vec3d = Vec3<double>;
-/** @brief A `double` vector of 4 components. */
-using Vec4d = Vec4<double>;
 /// @}
 } // namespace aest::math
 

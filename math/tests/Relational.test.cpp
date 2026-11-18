@@ -12,11 +12,8 @@ import aest.math;
 
 namespace math = aest::math;
 using math::Vec2;
-using math::Vec2f;
 using math::Vec3;
-using math::Vec3f;
 using math::Vec4;
-using math::Vec4f;
 
 namespace
 {
@@ -49,8 +46,8 @@ concept HasAny = requires(const V& vector) { math::any(vector); };
 
 TEST_CASE("comparisons are component-wise and give bool vectors", "[math][relational]")
 {
-    constexpr Vec4f x{1, 2, 3, 4};
-    constexpr Vec4f y{4, 2, 2, 5};
+    constexpr Vec4<float> x{1, 2, 3, 4};
+    constexpr Vec4<float> y{4, 2, 2, 5};
     STATIC_REQUIRE(math::less_than(x, y) == Vec4<bool>{true, false, false, true});
     STATIC_REQUIRE(math::less_than_equal(x, y) == Vec4<bool>{true, true, false, true});
     STATIC_REQUIRE(math::greater_than(x, y) == Vec4<bool>{false, false, true, false});
@@ -63,12 +60,12 @@ TEST_CASE("comparisons are component-wise and give bool vectors", "[math][relati
     STATIC_REQUIRE(math::equal(Vec2<bool>{true, false}, Vec2<bool>{true, true})
                    == Vec2<bool>{true, false});
 
-    STATIC_REQUIRE(HasLessThan<Vec3f, Vec3f>);
+    STATIC_REQUIRE(HasLessThan<Vec3<float>, Vec3<float>>);
     STATIC_REQUIRE(!HasLessThan<Vec2<bool>, Vec2<bool>>);
-    STATIC_REQUIRE(!HasLessThan<Vec3f, Vec2f>);
+    STATIC_REQUIRE(!HasLessThan<Vec3<float>, Vec2<float>>);
     STATIC_REQUIRE(!HasLessThan<float, float>);
     STATIC_REQUIRE(HasEqual<Vec2<bool>, Vec2<bool>>);
-    STATIC_REQUIRE(!HasEqual<Vec3f, Vec3<std::int32_t>>);
+    STATIC_REQUIRE(!HasEqual<Vec3<float>, Vec3<std::int32_t>>);
 }
 
 TEST_CASE("any, all and logical_not reduce and negate bool vectors", "[math][relational]")
@@ -78,10 +75,10 @@ TEST_CASE("any, all and logical_not reduce and negate bool vectors", "[math][rel
     STATIC_REQUIRE(math::all(Vec3<bool>{true, true, true}));
     STATIC_REQUIRE(!math::all(Vec3<bool>{true, false, true}));
     STATIC_REQUIRE(math::logical_not(Vec2<bool>{true, false}) == Vec2<bool>{false, true});
-    STATIC_REQUIRE(all(less_than(Vec2f{1, 2}, Vec2f{3, 4})));
+    STATIC_REQUIRE(all(less_than(Vec2<float>{1, 2}, Vec2<float>{3, 4})));
 
     STATIC_REQUIRE(HasAny<Vec2<bool>>);
-    STATIC_REQUIRE(!HasAny<Vec2f>);
+    STATIC_REQUIRE(!HasAny<Vec2<float>>);
 }
 
 TEST_CASE("equal and not_equal take a tolerance, inclusive", "[math][relational]")
@@ -89,12 +86,13 @@ TEST_CASE("equal and not_equal take a tolerance, inclusive", "[math][relational]
     STATIC_REQUIRE(math::equal(1.F, 1.5F, 0.5F));
     STATIC_REQUIRE(!math::not_equal(1.F, 1.5F, 0.5F));
     STATIC_REQUIRE(math::not_equal(1.F, 1.6F, 0.5F));
-    STATIC_REQUIRE(math::equal(Vec2f{1, 2}, Vec2f{1.5F, 3}, 0.5F) == Vec2<bool>{true, false});
-    STATIC_REQUIRE(math::equal(Vec2f{1, 2}, Vec2f{1.5F, 3}, Vec2f{0.25F, 1})
+    STATIC_REQUIRE(math::equal(Vec2<float>{1, 2}, Vec2<float>{1.5F, 3}, 0.5F)
+                   == Vec2<bool>{true, false});
+    STATIC_REQUIRE(math::equal(Vec2<float>{1, 2}, Vec2<float>{1.5F, 3}, Vec2<float>{0.25F, 1})
                    == Vec2<bool>{false, true});
 
     // A double tolerance applies to a float vector, as any scalar would
-    STATIC_REQUIRE(all(math::equal(Vec2f{1, 2}, Vec2f{1, 2.25F}, 0.5)));
+    STATIC_REQUIRE(all(math::equal(Vec2<float>{1, 2}, Vec2<float>{1, 2.25F}, 0.5)));
 
     // Clang refuses to compute a NaN at compile time
     CHECK(!math::equal(NAN_F, NAN_F, 1.F));
@@ -112,18 +110,18 @@ TEST_CASE("equal and not_equal take a number of ULPs", "[math][relational]")
     STATIC_REQUIRE(math::not_equal(NAN_F, NAN_F, 100));
     STATIC_REQUIRE(!math::equal(one, one, -1));
 
-    STATIC_REQUIRE(math::equal(Vec2f{1, 1}, Vec2f{1, math::next_float(one, 2)}, 1)
+    STATIC_REQUIRE(math::equal(Vec2<float>{1, 1}, Vec2<float>{1, math::next_float(one, 2)}, 1)
                    == Vec2<bool>{true, false});
-    STATIC_REQUIRE(
-        math::equal(Vec2f{1, 1}, Vec2f{1, math::next_float(one, 2)}, Vec2<std::int32_t>{0, 2})
-        == Vec2<bool>{true, true});
+    STATIC_REQUIRE(math::equal(Vec2<float>{1, 1}, Vec2<float>{1, math::next_float(one, 2)},
+                               Vec2<std::int32_t>{0, 2})
+                   == Vec2<bool>{true, true});
 }
 
 TEST_CASE("views work in the relational functions", "[math][relational]")
 {
-    Vec4f vector{1, 5, 2, 6};
+    Vec4<float> vector{1, 5, 2, 6};
     CHECK(math::less_than(vector.swizzle<0, 2>(), vector.swizzle<1, 3>())
           == Vec2<bool>{true, true});
-    CHECK(any(equal(math::swizzle<0, 1>(vector), Vec2f{0, 5})));
-    CHECK(all(math::equal(vector.swizzle<0, 1>(), Vec2f{1.25F, 5}, 0.5F)));
+    CHECK(any(equal(math::swizzle<0, 1>(vector), Vec2<float>{0, 5})));
+    CHECK(all(math::equal(vector.swizzle<0, 1>(), Vec2<float>{1.25F, 5}, 0.5F)));
 }

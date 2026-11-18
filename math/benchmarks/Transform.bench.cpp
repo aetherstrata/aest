@@ -18,7 +18,7 @@ namespace bench
 {
 namespace
 {
-using math::Vec3f;
+using math::Vec3;
 
 constexpr float ANGLE = 0.7F; ///< The angle of the prebuilt transforms.
 
@@ -28,10 +28,10 @@ constexpr float ANGLE = 0.7F; ///< The angle of the prebuilt transforms.
  * @param[in] axis The axis, whose x is also the angle
  * @return The chain.
  */
-auto aest_model(const Vec3f& offset, const Vec3f& axis)
+auto aest_model(const Vec3<float>& offset, const Vec3<float>& axis)
 {
     return math::translate(offset) | math::rotate(axis.x(), axis)
-         | math::scale(Vec3f{2, 1.5F, 0.5F});
+         | math::scale(Vec3<float>{2, 1.5F, 0.5F});
 }
 
 /**
@@ -52,9 +52,9 @@ glm::mat4 glm_model(const glm::vec3& offset, const glm::vec3& axis)
  */
 void point_through_chain(benchmark::State& state)
 {
-    const auto model = aest_model(Vec3f{0.5F, -1, 2}, Vec3f{ANGLE, 1, 0.2F});
+    const auto model = aest_model(Vec3<float>{0.5F, -1, 2}, Vec3<float>{ANGLE, 1, 0.2F});
     benchmark::DoNotOptimize(&model);
-    measure(state, [&model](const Vec3f& p)
+    measure(state, [&model](const Vec3<float>& p)
     {
         return math::point(p) | model;
     }, samples<Aest>().vec3s);
@@ -66,11 +66,12 @@ void point_through_chain(benchmark::State& state)
  */
 void point_through_folded(benchmark::State& state)
 {
-    const math::Mat4f model = aest_model(Vec3f{0.5F, -1, 2}, Vec3f{ANGLE, 1, 0.2F}).matrix();
+    const math::Mat4<float> model =
+        aest_model(Vec3<float>{0.5F, -1, 2}, Vec3<float>{ANGLE, 1, 0.2F}).matrix();
     benchmark::DoNotOptimize(&model);
-    measure(state, [&model](const Vec3f& p)
+    measure(state, [&model](const Vec3<float>& p)
     {
-        return Vec3f{model * math::Vec4f{p, 1}};
+        return Vec3<float>{model * math::Vec4<float>{p, 1}};
     }, samples<Aest>().vec3s);
 }
 
@@ -94,7 +95,7 @@ void point_through_glm(benchmark::State& state)
  */
 void build_chain(benchmark::State& state)
 {
-    measure(state, [](const Vec3f& offset, const Vec3f& axis)
+    measure(state, [](const Vec3<float>& offset, const Vec3<float>& axis)
     {
         return aest_model(offset, axis).matrix();
     }, samples<Aest>().vec3s, samples<Aest>().otherVec3s);
@@ -115,7 +116,7 @@ void build_glm(benchmark::State& state)
  */
 void inverse_chain(benchmark::State& state)
 {
-    measure(state, [](const Vec3f& offset, const Vec3f& axis)
+    measure(state, [](const Vec3<float>& offset, const Vec3<float>& axis)
     {
         return math::inverse(aest_model(offset, axis)).matrix();
     }, samples<Aest>().vec3s, samples<Aest>().otherVec3s);
@@ -127,7 +128,7 @@ void inverse_chain(benchmark::State& state)
  */
 void inverse_folded(benchmark::State& state)
 {
-    measure(state, [](const Vec3f& offset, const Vec3f& axis)
+    measure(state, [](const Vec3<float>& offset, const Vec3<float>& axis)
     {
         return math::inverse(aest_model(offset, axis).matrix());
     }, samples<Aest>().vec3s, samples<Aest>().otherVec3s);
@@ -151,7 +152,7 @@ void inverse_glm(benchmark::State& state)
  */
 void normal_matrix_chain(benchmark::State& state)
 {
-    measure(state, [](const Vec3f& offset, const Vec3f& axis)
+    measure(state, [](const Vec3<float>& offset, const Vec3<float>& axis)
     {
         return aest_model(offset, axis).normal_matrix();
     }, samples<Aest>().vec3s, samples<Aest>().otherVec3s);

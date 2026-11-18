@@ -42,7 +42,7 @@ public:
 
     /**
      * @brief Builds a matrix with @p diagonal on its main diagonal and 0
-     *        elsewhere, so `Mat4<>(1)` is the identity.
+     *        elsewhere, so `Mat4<float>(1)` is the identity.
      * @param[in] diagonal The value of each diagonal element
      */
     explicit constexpr Matrix(const T diagonal) noexcept
@@ -52,7 +52,7 @@ public:
     }
 
     /**
-     * @brief The identity matrix, GLM `identity<mat>()`: `Mat4d::identity()`.
+     * @brief The identity matrix, GLM `identity<mat>()`: `Mat4<double>::identity()`.
      *
      * A non-square matrix gets 1 on its main diagonal, as in GLSL.
      *
@@ -215,7 +215,7 @@ public:
 
     /**
      * @brief The first column, for ranged-for and the standard algorithms:
-     *        `for (Vec4f& column : m) column *= 2;`.
+     *        `for (Vec4<float>& column : m) column *= 2;`.
      * @return A pointer to it: the columns are an array, so it is a
      *         contiguous iterator.
      */
@@ -742,136 +742,87 @@ constexpr Matrix<T, Rows, Columns>& operator/=(Matrix<T, Rows, Columns>& lhs,
 
 /**
  * @brief A 2x2 matrix, GLM `mat2`.
- * @tparam T The element type, `float` by default
+ * @tparam T The element type
  */
-template <typename T = float>
+template <typename T>
 using Mat2 = Matrix<T, 2, 2>;
 
 /**
  * @brief A 3x3 matrix, GLM `mat3`.
- * @tparam T The element type, `float` by default
+ * @tparam T The element type
  */
-template <typename T = float>
+template <typename T>
 using Mat3 = Matrix<T, 3, 3>;
 
 /**
  * @brief A 4x4 matrix, GLM `mat4`.
- * @tparam T The element type, `float` by default
+ * @tparam T The element type
  */
-template <typename T = float>
+template <typename T>
 using Mat4 = Matrix<T, 4, 4>;
 
 /**
  * @brief A matrix of 2 columns and 2 rows, GLM `mat2x2`.
- * @tparam T The element type, `float` by default
+ * @tparam T The element type
  */
-template <typename T = float>
+template <typename T>
 using Mat2x2 = Matrix<T, 2, 2>;
 
 /**
  * @brief A matrix of 2 columns and 3 rows, GLM `mat2x3`.
- * @tparam T The element type, `float` by default
+ * @tparam T The element type
  */
-template <typename T = float>
+template <typename T>
 using Mat2x3 = Matrix<T, 3, 2>;
 
 /**
  * @brief A matrix of 2 columns and 4 rows, GLM `mat2x4`.
- * @tparam T The element type, `float` by default
+ * @tparam T The element type
  */
-template <typename T = float>
+template <typename T>
 using Mat2x4 = Matrix<T, 4, 2>;
 
 /**
  * @brief A matrix of 3 columns and 2 rows, GLM `mat3x2`.
- * @tparam T The element type, `float` by default
+ * @tparam T The element type
  */
-template <typename T = float>
+template <typename T>
 using Mat3x2 = Matrix<T, 2, 3>;
 
 /**
  * @brief A matrix of 3 columns and 3 rows, GLM `mat3x3`.
- * @tparam T The element type, `float` by default
+ * @tparam T The element type
  */
-template <typename T = float>
+template <typename T>
 using Mat3x3 = Matrix<T, 3, 3>;
 
 /**
  * @brief A matrix of 3 columns and 4 rows, GLM `mat3x4`.
- * @tparam T The element type, `float` by default
+ * @tparam T The element type
  */
-template <typename T = float>
+template <typename T>
 using Mat3x4 = Matrix<T, 4, 3>;
 
 /**
  * @brief A matrix of 4 columns and 2 rows, GLM `mat4x2`.
- * @tparam T The element type, `float` by default
+ * @tparam T The element type
  */
-template <typename T = float>
+template <typename T>
 using Mat4x2 = Matrix<T, 2, 4>;
 
 /**
  * @brief A matrix of 4 columns and 3 rows, GLM `mat4x3`.
- * @tparam T The element type, `float` by default
+ * @tparam T The element type
  */
-template <typename T = float>
+template <typename T>
 using Mat4x3 = Matrix<T, 3, 4>;
 
 /**
  * @brief A matrix of 4 columns and 4 rows, GLM `mat4x4`.
- * @tparam T The element type, `float` by default
+ * @tparam T The element type
  */
-template <typename T = float>
+template <typename T>
 using Mat4x4 = Matrix<T, 4, 4>;
 
-/** @brief A `float` 2x2 matrix. */
-using Mat2f = Mat2<float>;
-/** @brief A `float` 3x3 matrix. */
-using Mat3f = Mat3<float>;
-/** @brief A `float` 4x4 matrix. */
-using Mat4f = Mat4<float>;
-/** @brief A `float` matrix of 2 columns and 2 rows. */
-using Mat2x2f = Mat2x2<float>;
-/** @brief A `float` matrix of 2 columns and 3 rows. */
-using Mat2x3f = Mat2x3<float>;
-/** @brief A `float` matrix of 2 columns and 4 rows. */
-using Mat2x4f = Mat2x4<float>;
-/** @brief A `float` matrix of 3 columns and 2 rows. */
-using Mat3x2f = Mat3x2<float>;
-/** @brief A `float` matrix of 3 columns and 3 rows. */
-using Mat3x3f = Mat3x3<float>;
-/** @brief A `float` matrix of 3 columns and 4 rows. */
-using Mat3x4f = Mat3x4<float>;
-/** @brief A `float` matrix of 4 columns and 2 rows. */
-using Mat4x2f = Mat4x2<float>;
-/** @brief A `float` matrix of 4 columns and 3 rows. */
-using Mat4x3f = Mat4x3<float>;
-/** @brief A `float` matrix of 4 columns and 4 rows. */
-using Mat4x4f = Mat4x4<float>;
-
-/** @brief A `double` 2x2 matrix. */
-using Mat2d = Mat2<double>;
-/** @brief A `double` 3x3 matrix. */
-using Mat3d = Mat3<double>;
-/** @brief A `double` 4x4 matrix. */
-using Mat4d = Mat4<double>;
-/** @brief A `double` matrix of 2 columns and 2 rows. */
-using Mat2x2d = Mat2x2<double>;
-/** @brief A `double` matrix of 2 columns and 3 rows. */
-using Mat2x3d = Mat2x3<double>;
-/** @brief A `double` matrix of 2 columns and 4 rows. */
-using Mat2x4d = Mat2x4<double>;
-/** @brief A `double` matrix of 3 columns and 2 rows. */
-using Mat3x2d = Mat3x2<double>;
-/** @brief A `double` matrix of 3 columns and 3 rows. */
-using Mat3x3d = Mat3x3<double>;
-/** @brief A `double` matrix of 3 columns and 4 rows. */
-using Mat3x4d = Mat3x4<double>;
-/** @brief A `double` matrix of 4 columns and 2 rows. */
-using Mat4x2d = Mat4x2<double>;
-/** @brief A `double` matrix of 4 columns and 3 rows. */
-using Mat4x3d = Mat4x3<double>;
-/** @brief A `double` matrix of 4 columns and 4 rows. */
-using Mat4x4d = Mat4x4<double>;
 /// @}
 } // namespace aest::math

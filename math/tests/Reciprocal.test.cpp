@@ -13,7 +13,7 @@ import aest.math;
 
 namespace math = aest::math;
 using Catch::Matchers::WithinAbs;
-using math::Vec2d;
+using math::Vec2;
 
 namespace
 {
@@ -29,7 +29,7 @@ concept HasSec = requires(const G& x) { math::sec(x); };
  * @param[in] value The vector to check
  * @param[in] expected The expected vector
  */
-void check_near(const Vec2d& value, const Vec2d& expected)
+void check_near(const Vec2<double>& value, const Vec2<double>& expected)
 {
     CHECK_THAT(value.x(), WithinAbs(expected.x(), 1e-12));
     CHECK_THAT(value.y(), WithinAbs(expected.y(), 1e-12));
@@ -38,37 +38,38 @@ void check_near(const Vec2d& value, const Vec2d& expected)
 
 TEST_CASE("the reciprocal functions take vectors only", "[math][reciprocal]")
 {
-    STATIC_REQUIRE(HasSec<Vec2d>);
-    STATIC_REQUIRE(HasSec<math::Vec3f>);
+    STATIC_REQUIRE(HasSec<Vec2<double>>);
+    STATIC_REQUIRE(HasSec<math::Vec3<float>>);
     STATIC_REQUIRE(!HasSec<double>);
     STATIC_REQUIRE(!HasSec<math::Vec2<std::int32_t>>);
-    STATIC_REQUIRE(std::is_same_v<decltype(math::cot(Vec2d{})), Vec2d>);
+    STATIC_REQUIRE(std::is_same_v<decltype(math::cot(Vec2<double>{})), Vec2<double>>);
 }
 
 TEST_CASE("the reciprocal functions invert the trigonometric ones", "[math][reciprocal]")
 {
-    const Vec2d angles{0.5, 1.2};
-    check_near(math::sec(angles) * cos(angles), Vec2d{1, 1});
-    check_near(math::csc(angles) * sin(angles), Vec2d{1, 1});
-    check_near(math::cot(angles) * tan(angles), Vec2d{1, 1});
-    check_near(math::sec(Vec2d{0, math::PI<double>}), Vec2d{1, -1});
-    check_near(math::cot(Vec2d{math::QUARTER_PI<double>, math::HALF_PI<double>}), Vec2d{1, 0});
+    const Vec2<double> angles{0.5, 1.2};
+    check_near(math::sec(angles) * cos(angles), Vec2<double>{1, 1});
+    check_near(math::csc(angles) * sin(angles), Vec2<double>{1, 1});
+    check_near(math::cot(angles) * tan(angles), Vec2<double>{1, 1});
+    check_near(math::sec(Vec2<double>{0, math::PI<double>}), Vec2<double>{1, -1});
+    check_near(math::cot(Vec2<double>{math::QUARTER_PI<double>, math::HALF_PI<double>}),
+               Vec2<double>{1, 0});
 
     check_near(math::asec(math::sec(angles)), angles);
     check_near(math::acsc(math::csc(angles)), angles);
     check_near(math::acot(math::cot(angles)), angles);
     // acot covers (0, π): a negative cotangent gives an obtuse angle
-    check_near(math::acot(Vec2d{-1, 0}),
-               Vec2d{3 * math::QUARTER_PI<double>, math::HALF_PI<double>});
+    check_near(math::acot(Vec2<double>{-1, 0}),
+               Vec2<double>{3 * math::QUARTER_PI<double>, math::HALF_PI<double>});
 }
 
 TEST_CASE("the hyperbolic reciprocal functions invert each other", "[math][reciprocal]")
 {
-    const Vec2d values{0.5, 1.5};
-    check_near(math::sech(values) * cosh(values), Vec2d{1, 1});
-    check_near(math::csch(values) * sinh(values), Vec2d{1, 1});
-    check_near(math::coth(values) * tanh(values), Vec2d{1, 1});
-    check_near(math::sech(Vec2d{0, 0}), Vec2d{1, 1});
+    const Vec2<double> values{0.5, 1.5};
+    check_near(math::sech(values) * cosh(values), Vec2<double>{1, 1});
+    check_near(math::csch(values) * sinh(values), Vec2<double>{1, 1});
+    check_near(math::coth(values) * tanh(values), Vec2<double>{1, 1});
+    check_near(math::sech(Vec2<double>{0, 0}), Vec2<double>{1, 1});
 
     check_near(math::asech(math::sech(values)), values);
     check_near(math::acsch(math::csch(values)), values);

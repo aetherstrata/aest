@@ -76,7 +76,7 @@ TEST_CASE("bitfield_interleave builds Morton codes", "[math][bitfield]")
     STATIC_REQUIRE(!HasInterleave<Vec4<std::uint32_t>>);
     STATIC_REQUIRE(!HasInterleave<Vec2<std::uint64_t>>);
     STATIC_REQUIRE(!HasInterleave<Vec2<std::int32_t>>);
-    STATIC_REQUIRE(!HasInterleave<math::Vec1<std::uint8_t>>);
+    STATIC_REQUIRE(!HasInterleave<math::Vector<std::uint8_t, 1>>);
 
     // The narrowest code that holds every bit
     STATIC_REQUIRE(

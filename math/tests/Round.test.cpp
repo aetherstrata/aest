@@ -12,10 +12,8 @@ import aest.math;
 
 namespace math = aest::math;
 using math::Vec2;
-using math::Vec2f;
 using math::Vec3;
 using math::Vec4;
-using math::Vec4f;
 
 namespace
 {
@@ -48,7 +46,7 @@ TEST_CASE("the rounding functions take the types they allow", "[math][round]")
     STATIC_REQUIRE(HasBitCeil<Vec2<std::uint32_t>>);
     STATIC_REQUIRE(!HasBitCeil<Vec2<std::int32_t>>);
     STATIC_REQUIRE(!HasBitCeil<std::uint32_t>);
-    STATIC_REQUIRE(!HasBitCeil<Vec2f>);
+    STATIC_REQUIRE(!HasBitCeil<Vec2<float>>);
 
     STATIC_REQUIRE(HasRoundPowerOfTwo<std::uint32_t>);
     STATIC_REQUIRE(HasRoundPowerOfTwo<Vec2<std::int8_t>>);
@@ -57,7 +55,7 @@ TEST_CASE("the rounding functions take the types they allow", "[math][round]")
     STATIC_REQUIRE(HasIsMultiple<std::int32_t, std::int32_t>);
     STATIC_REQUIRE(HasIsMultiple<Vec2<std::int32_t>, std::int32_t>);
     STATIC_REQUIRE(!HasIsMultiple<std::int32_t, Vec2<std::int32_t>>);
-    STATIC_REQUIRE(!HasIsMultiple<Vec2f, float>);
+    STATIC_REQUIRE(!HasIsMultiple<Vec2<float>, float>);
 }
 
 TEST_CASE("the power-of-two functions of <bit> work per component", "[math][round]")
@@ -110,9 +108,9 @@ TEST_CASE("integer multiples round towards their side", "[math][round]")
 
 TEST_CASE("floating-point multiples round as the integer ones", "[math][round]")
 {
-    CHECK(math::ceil_multiple(Vec4f{3.5F, 4, -3.5F, 0}, 2.F) == Vec4f{4, 4, -2, 0});
-    CHECK(math::floor_multiple(Vec4f{3.5F, 4, -3.5F, -4}, 2.F) == Vec4f{2, 4, -4, -4});
-    CHECK(math::round_multiple(Vec4f{2.9F, 3, -3, -2.9F}, 2.F) == Vec4f{2, 4, -4, -2});
+    CHECK(math::ceil_multiple(Vec4<float>{3.5F, 4, -3.5F, 0}, 2.F) == Vec4<float>{4, 4, -2, 0});
+    CHECK(math::floor_multiple(Vec4<float>{3.5F, 4, -3.5F, -4}, 2.F) == Vec4<float>{2, 4, -4, -4});
+    CHECK(math::round_multiple(Vec4<float>{2.9F, 3, -3, -2.9F}, 2.F) == Vec4<float>{2, 4, -4, -2});
     CHECK(math::floor_multiple(0.75, 0.25) == 0.75);
-    CHECK(math::ceil_multiple(Vec2f{1, 1}, Vec2f{0.5F, 3}) == Vec2f{1, 3});
+    CHECK(math::ceil_multiple(Vec2<float>{1, 1}, Vec2<float>{0.5F, 3}) == Vec2<float>{1, 3});
 }

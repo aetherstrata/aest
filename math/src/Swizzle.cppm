@@ -89,7 +89,7 @@ export namespace aest::math
  *
  * It is vector-like, so it works in every operation; assigning to it, or
  * any compound assignment, writes the components of the vector it views.
- * Copy it into a vector, such as `Vec2f a = v.swizzle<0, 1>();`, to keep the
+ * Copy it into a vector, such as `Vec2<float> a = v.swizzle<0, 1>();`, to keep the
  * values: `auto` keeps the view, which must not outlive the vector.
  *
  * @tparam V The type of the viewed vector, an aest::math::Vector
@@ -458,7 +458,7 @@ constexpr Vector<ValueTypeOf<V>, sizeof...(Indices)> swizzle(const V& vector)
 
 /**
  * @brief Views components of a vector, in any order,
- *        so that they can be assigned: `swizzle<2, 0>(v) = Vec2f{1, 2}`.
+ *        so that they can be assigned: `swizzle<2, 0>(v) = Vec2<float>{1, 2}`.
  *
  * Chosen over the copying overload for non-const vectors whose indices are
  * all different.

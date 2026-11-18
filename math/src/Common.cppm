@@ -60,7 +60,7 @@ struct GenTraits<G>
 
 /**
  * @brief The element type of a scalar or vector-like type: `float` for both
- *        `float` and `Vec3f`.
+ *        `float` and `Vec3<float>`.
  * @tparam G The type, ignoring references and cv-qualifiers
  */
 template <typename G>

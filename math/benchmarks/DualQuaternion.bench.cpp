@@ -23,12 +23,12 @@ namespace
  * @param[in] shift How far to rotate the pool, for a second operand
  * @return The pool of rotations from the 4D samples, translated by the 3D ones.
  */
-std::vector<math::DualQuatf> aest_rigid(const std::size_t shift)
+std::vector<math::DualQuat<float>> aest_rigid(const std::size_t shift)
 {
-    std::vector<math::DualQuatf> result;
+    std::vector<math::DualQuat<float>> result;
     const auto& samples = bench::samples<Aest>();
     for (const auto [v, t] : std::views::zip(samples.vec4s, samples.vec3s))
-        result.emplace_back(math::normalize(math::Quatf{v.w(), v.x(), v.y(), v.z()}), t);
+        result.emplace_back(math::normalize(math::Quat<float>{v.w(), v.x(), v.y(), v.z()}), t);
     std::ranges::rotate(result, result.begin() + static_cast<std::ptrdiff_t>(shift));
     return result;
 }
@@ -49,16 +49,16 @@ std::vector<glm::dualquat> glm_rigid(const std::size_t shift)
 }
 
 /** @brief The first pool, for aest. @return The pool. */
-const std::vector<math::DualQuatf>& aest_transforms()
+const std::vector<math::DualQuat<float>>& aest_transforms()
 {
-    static const std::vector<math::DualQuatf> pool = aest_rigid(0);
+    static const std::vector<math::DualQuat<float>> pool = aest_rigid(0);
     return pool;
 }
 
 /** @brief The second pool, for aest. @return The pool. */
-const std::vector<math::DualQuatf>& aest_other_transforms()
+const std::vector<math::DualQuat<float>>& aest_other_transforms()
 {
-    static const std::vector<math::DualQuatf> pool = aest_rigid(1);
+    static const std::vector<math::DualQuat<float>> pool = aest_rigid(1);
     return pool;
 }
 
@@ -94,7 +94,7 @@ void dualquat_mul_glm(benchmark::State& state)
  */
 void dualquat_point_aest(benchmark::State& state)
 {
-    measure(state, [](const math::DualQuatf& dq, const math::Vec3f& p)
+    measure(state, [](const math::DualQuat<float>& dq, const math::Vec3<float>& p)
     {
         return math::point(p) | dq;
     }, aest_transforms(), samples<Aest>().vec3s);
@@ -109,7 +109,7 @@ void dualquat_point_glm(benchmark::State& state)
 /** @brief Times the normalized blend, aest nlerp(). @param[in,out] state The benchmark state */
 void dualquat_blend_aest(benchmark::State& state)
 {
-    measure(state, [](const math::DualQuatf& a, const math::DualQuatf& b)
+    measure(state, [](const math::DualQuat<float>& a, const math::DualQuat<float>& b)
     {
         return math::nlerp(a, b, 0.3F);
     }, aest_transforms(), aest_other_transforms());
@@ -129,7 +129,7 @@ void dualquat_blend_glm(benchmark::State& state)
  */
 void dualquat_matrix_aest(benchmark::State& state)
 {
-    measure(state, [](const math::DualQuatf& dq)
+    measure(state, [](const math::DualQuat<float>& dq)
     {
         return dq.matrix();
     }, aest_transforms());

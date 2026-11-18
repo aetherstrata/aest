@@ -31,10 +31,10 @@ inline constexpr std::size_t SAMPLE_COUNT = 1024;
  */
 struct Aest
 {
-    using Vec3 = math::Vec3f; ///< 3D vector
-    using Vec4 = math::Vec4f; ///< 4D vector
-    using Mat3 = math::Mat3f; ///< 3x3 matrix
-    using Mat4 = math::Mat4f; ///< 4x4 matrix
+    using Vec3 = math::Vec3<float>; ///< 3D vector
+    using Vec4 = math::Vec4<float>; ///< 4D vector
+    using Mat3 = math::Mat3<float>; ///< 3x3 matrix
+    using Mat4 = math::Mat4<float>; ///< 4x4 matrix
 
     /**
      * @brief Reverses the components, swizzle `zyx`.

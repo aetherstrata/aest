@@ -817,7 +817,7 @@ constexpr Translation<ValueTypeOf<V>, SIZE_OF<V>> translate(const V& offset)
 
 /**
  * @brief The translation stage from its components: `translate(0, 0, radius)`
- *        is `translate(Vec3f{0, 0, radius})`.
+ *        is `translate(Vec3<float>{0, 0, radius})`.
  *
  * The element type is @p T when named, `translate<std::int32_t>(1, 2, 3)`
  * for an integer stage, otherwise the common type of the components and
@@ -859,7 +859,7 @@ constexpr Scaling<ValueTypeOf<V>, SIZE_OF<V>> scale(const V& factors)
 
 /**
  * @brief The scale stage from its factors: `scale(2, 1, 1)` is
- *        `scale(Vec3f{2, 1, 1})`, with the element type @p T or deduced as
+ *        `scale(Vec3<float>{2, 1, 1})`, with the element type @p T or deduced as
  *        for translate().
  * @tparam T The element type, or `void`, the default, to deduce it
  * @tparam X The type of @p x, an integer or floating-point type
@@ -924,7 +924,7 @@ inline Rotation<ValueTypeOf<V>, 3> rotate(const ValueTypeOf<V> angle, const V& a
 
 /**
  * @brief The 3D rotation stage about an axis given by its components:
- *        `rotate(angle, 0, 1, 0)` is `rotate(angle, Vec3f{0, 1, 0})`.
+ *        `rotate(angle, 0, 1, 0)` is `rotate(angle, Vec3<float>{0, 1, 0})`.
  * @tparam T The element type, the floating-point type of @p angle
  * @tparam X The type of @p x, an integer or floating-point type
  * @tparam Y The type of @p y, likewise
@@ -989,7 +989,7 @@ constexpr Affine<ValueTypeOf<P>, 3> shear(const P& point,
  *
  * `x' = x + lambdaX (y - point.y)` and `y' = y + lambdaY (x - point.x)`, so
  * @p point stays in place: GLM's `shearX2D(m, s)` is
- * `shear(Vec2f{}, s, 0.0f)`.
+ * `shear(Vec2<float>{}, s, 0.0f)`.
  *
  * @tparam P The type of @p point, vector-like of 2 elements
  * @param[in] point The point that stays in place
@@ -1011,7 +1011,7 @@ constexpr Affine<ValueTypeOf<P>, 2> shear(const P& point,
 
 /**
  * @brief The 2D shear stage from components: `shear(px, py, lambdaX,
- *        lambdaY)` is `shear(Vec2f{px, py}, lambdaX, lambdaY)`.
+ *        lambdaY)` is `shear(Vec2<float>{px, py}, lambdaX, lambdaY)`.
  *
  * The element type is @p T when named, otherwise deduced as for
  * translate().
@@ -1064,7 +1064,7 @@ inline Affine<ValueTypeOf<V>, SIZE_OF<V>> flatten(const V& normal)
 
 /**
  * @brief The flatten() stage from the components of the normal:
- *        `flatten(0, 0, 1)` is `flatten(Vec3f{0, 0, 1})`.
+ *        `flatten(0, 0, 1)` is `flatten(Vec3<float>{0, 0, 1})`.
  *
  * The element type is @p T when named, otherwise deduced as for
  * translate().
@@ -1115,7 +1115,7 @@ inline Affine<ValueTypeOf<V>, SIZE_OF<V>> mirror(const V& normal)
 
 /**
  * @brief The mirror() stage from the components of the normal:
- *        `mirror(0, 0, 1)` is `mirror(Vec3f{0, 0, 1})`.
+ *        `mirror(0, 0, 1)` is `mirror(Vec3<float>{0, 0, 1})`.
  *
  * The element type is @p T when named, otherwise deduced as for
  * translate().

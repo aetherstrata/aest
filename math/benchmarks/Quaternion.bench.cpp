@@ -18,13 +18,13 @@ namespace
  * @brief The shared random unit quaternions, for aest.
  * @return The pool, built on first use from the 4D samples.
  */
-const std::vector<math::Quatf>& aest_rotations()
+const std::vector<math::Quat<float>>& aest_rotations()
 {
-    static const std::vector<math::Quatf> pool = []
+    static const std::vector<math::Quat<float>> pool = []
     {
-        std::vector<math::Quatf> result;
-        for (const math::Vec4f& v : samples<Aest>().vec4s)
-            result.push_back(math::normalize(math::Quatf{v.w(), v.x(), v.y(), v.z()}));
+        std::vector<math::Quat<float>> result;
+        for (const math::Vec4<float>& v : samples<Aest>().vec4s)
+            result.push_back(math::normalize(math::Quat<float>{v.w(), v.x(), v.y(), v.z()}));
         return result;
     }();
     return pool;
@@ -50,11 +50,11 @@ const std::vector<glm::quat>& glm_rotations()
  * @brief The second pool of rotations, for aest: the first one shifted.
  * @return The pool.
  */
-const std::vector<math::Quatf>& aest_other_rotations()
+const std::vector<math::Quat<float>>& aest_other_rotations()
 {
-    static const std::vector<math::Quatf> pool = []
+    static const std::vector<math::Quat<float>> pool = []
     {
-        std::vector<math::Quatf> result = aest_rotations();
+        std::vector<math::Quat<float>> result = aest_rotations();
         std::ranges::rotate(result, result.begin() + 1);
         return result;
     }();
@@ -98,7 +98,7 @@ void quat_rotate_aest(benchmark::State& state)
  * state */
 void quat_rotate_pipeline(benchmark::State& state)
 {
-    measure(state, [](const math::Quatf& q, const math::Vec3f& p)
+    measure(state, [](const math::Quat<float>& q, const math::Vec3<float>& p)
     {
         return math::point(p) | q;
     }, aest_rotations(), samples<Aest>().vec3s);
@@ -113,7 +113,7 @@ void quat_rotate_glm(benchmark::State& state)
 /** @brief Times slerp halfway, aest. @param[in,out] state The benchmark state */
 void quat_slerp_aest(benchmark::State& state)
 {
-    measure(state, [](const math::Quatf& a, const math::Quatf& b)
+    measure(state, [](const math::Quat<float>& a, const math::Quat<float>& b)
     {
         return math::slerp(a, b, 0.3F);
     }, aest_rotations(), aest_other_rotations());
@@ -131,7 +131,7 @@ void quat_slerp_glm(benchmark::State& state)
 /** @brief Times the conversion to a 3x3 matrix, aest. @param[in,out] state The benchmark state */
 void quat_to_matrix_aest(benchmark::State& state)
 {
-    measure(state, [](const math::Quatf& q)
+    measure(state, [](const math::Quat<float>& q)
     {
         return q.basis();
     }, aest_rotations());
@@ -150,9 +150,9 @@ void quat_to_matrix_glm(benchmark::State& state)
  * state */
 void quat_from_matrix_aest(benchmark::State& state)
 {
-    measure(state, [](const math::Quatf& q)
+    measure(state, [](const math::Quat<float>& q)
     {
-        return math::Quatf::from_matrix(q.basis());
+        return math::Quat<float>::from_matrix(q.basis());
     }, aest_rotations());
 }
 

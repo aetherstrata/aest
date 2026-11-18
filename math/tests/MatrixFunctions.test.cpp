@@ -67,7 +67,6 @@ TEST_CASE("inverse of a 3x3 matrix", "[math][matrix_functions]")
 
 TEST_CASE("determinant of 2x2 and 4x4 matrices", "[math][matrix_functions]")
 {
-    using aest::math::determinant;
     using aest::math::Mat2;
     using aest::math::Mat4;
 
@@ -93,7 +92,6 @@ TEST_CASE("determinant of 2x2 and 4x4 matrices", "[math][matrix_functions]")
 
 TEST_CASE("inverse of 2x2 and 4x4 matrices", "[math][matrix_functions]")
 {
-    using aest::math::inverse;
     using DMat2 = aest::math::Mat2<double>;
     using DMat4 = aest::math::Mat4<double>;
 
@@ -122,9 +120,7 @@ TEST_CASE("inverse of 2x2 and 4x4 matrices", "[math][matrix_functions]")
 TEST_CASE("affine_inverse and inverse_transpose", "[math][matrix_functions]")
 {
     using aest::math::affine_inverse;
-    using aest::math::inverse;
     using aest::math::inverse_transpose;
-    using aest::math::transpose;
     using DMat3 = Mat3<double>;
     using DMat4 = aest::math::Mat4<double>;
 
@@ -177,8 +173,7 @@ TEST_CASE("equal and not_equal compare matrices column by column", "[math][matri
 {
     using aest::math::equal;
     using aest::math::not_equal;
-    using aest::math::Vec2;
-    using aest::math::Vec3f;
+    using aest::math::Vec3;
     using Bools = Vec3<bool>;
 
     constexpr auto a = Matrix<float, 2, 3>::from_rows({1, 2, 3}, {4, 5, 6});
@@ -188,7 +183,7 @@ TEST_CASE("equal and not_equal compare matrices column by column", "[math][matri
 
     // A tolerance for every column, or one per column
     STATIC_REQUIRE(equal(a, b, 0.5F) == Bools{true, true, false});
-    STATIC_REQUIRE(equal(a, b, Vec3f{0, 0, 1}) == Bools{true, false, true});
+    STATIC_REQUIRE(equal(a, b, Vec3<float>{0, 0, 1}) == Bools{true, false, true});
     STATIC_REQUIRE(not_equal(a, b, 0.5F) == Bools{false, false, true});
 
     // A number of ULPs, likewise

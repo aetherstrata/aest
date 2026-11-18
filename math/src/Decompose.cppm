@@ -58,9 +58,6 @@ struct Decomposition
     }
 };
 
-using Decompositionf = Decomposition<float>;  ///< A decomposition of `float`.
-using Decompositiond = Decomposition<double>; ///< A decomposition of `double`.
-
 /**
  * @brief Takes a 4x4 transform apart, GLM `decompose`.
  *

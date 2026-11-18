@@ -105,10 +105,10 @@ struct AP1
 } // namespace gamut
 
 /** @brief A column of three values, such as XYZ or linear RGB channels. */
-using Vector3 = math::Vec3d;
+using Vector3 = math::Vec3<double>;
 
 /** @brief A 3x3 matrix, stored column-major. */
-using Matrix3 = math::Mat3d;
+using Matrix3 = math::Mat3<double>;
 
 /** @brief The Bradford cone response matrix, used to adapt a white point. */
 constexpr Matrix3 BRADFORD = Matrix3::from_rows(

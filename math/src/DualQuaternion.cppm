@@ -56,7 +56,7 @@ struct DualQuaternion
 
     /**
      * @brief Builds the rigid transform that turns by a rotation, then moves
-     *        by a translation: `point(p) | DualQuatf{q, t}` is
+     *        by a translation: `point(p) | DualQuat<float>{q, t}` is
      *        `point(p) | q | translate(t)`.
      * @param[in] rotation The rotation, unit length
      * @param[in] translation The translation, applied after @p rotation
@@ -214,15 +214,10 @@ struct DualQuaternion
 
 /**
  * @brief A dual quaternion, GLM `dualquat`.
- * @tparam T The element type, `float` by default
+ * @tparam T The element type
  */
-template <std::floating_point T = float>
+template <std::floating_point T>
 using DualQuat = DualQuaternion<T>;
-
-/** @brief A `float` dual quaternion, GLM `dualquat`. */
-using DualQuatf = DualQuat<float>;
-/** @brief A `double` dual quaternion, GLM `ddualquat`. */
-using DualQuatd = DualQuat<double>;
 
 /// @name Operators
 /// @{
