@@ -11,14 +11,12 @@
 import std;
 import aest.math;
 
-using aest::math::Mat3;
-using aest::math::Matrix;
-using aest::math::Vec3;
+namespace aest::math::tests
+{
 using Catch::Matchers::WithinAbs;
 
 TEST_CASE("transpose swaps rows and columns", "[math][matrix_functions]")
 {
-    using aest::math::transpose;
 
     constexpr auto matrix = Matrix<std::int32_t, 2, 3>::from_rows({1, 2, 3}, {4, 5, 6});
     STATIC_REQUIRE(transpose(matrix)
@@ -28,7 +26,6 @@ TEST_CASE("transpose swaps rows and columns", "[math][matrix_functions]")
 
 TEST_CASE("diagonal puts a vector on the diagonal", "[math][matrix_functions]")
 {
-    using aest::math::diagonal;
 
     constexpr Vec3<double> scale{2, 3, 4};
     STATIC_REQUIRE(diagonal(scale) == Mat3<double>::from_rows({2, 0, 0}, {0, 3, 0}, {0, 0, 4}));
@@ -37,7 +34,6 @@ TEST_CASE("diagonal puts a vector on the diagonal", "[math][matrix_functions]")
 
 TEST_CASE("determinant of a 3x3 matrix", "[math][matrix_functions]")
 {
-    using aest::math::determinant;
     using IMat3 = Mat3<std::int32_t>;
 
     STATIC_REQUIRE(determinant(IMat3::from_rows({2, 0, 0}, {0, 3, 0}, {0, 0, 4})) == 24);
@@ -47,7 +43,6 @@ TEST_CASE("determinant of a 3x3 matrix", "[math][matrix_functions]")
 
 TEST_CASE("inverse of a 3x3 matrix", "[math][matrix_functions]")
 {
-    using aest::math::inverse;
     using DMat3 = Mat3<double>;
 
     constexpr DMat3 scale = DMat3::from_rows({2, 0, 0}, {0, 4, 0}, {0, 0, 8});
@@ -67,8 +62,6 @@ TEST_CASE("inverse of a 3x3 matrix", "[math][matrix_functions]")
 
 TEST_CASE("determinant of 2x2 and 4x4 matrices", "[math][matrix_functions]")
 {
-    using aest::math::Mat2;
-    using aest::math::Mat4;
 
     STATIC_REQUIRE(determinant(Mat2<std::int32_t>::from_rows({3, 8}, {4, 6})) == -14);
     STATIC_REQUIRE(determinant(Mat2<double>{2}) == 4);
@@ -92,8 +85,8 @@ TEST_CASE("determinant of 2x2 and 4x4 matrices", "[math][matrix_functions]")
 
 TEST_CASE("inverse of 2x2 and 4x4 matrices", "[math][matrix_functions]")
 {
-    using DMat2 = aest::math::Mat2<double>;
-    using DMat4 = aest::math::Mat4<double>;
+    using DMat2 = Mat2<double>;
+    using DMat4 = Mat4<double>;
 
     STATIC_REQUIRE(inverse(DMat2::from_rows({4, 7}, {2, 6}))
                    == DMat2::from_rows({0.6, -0.7}, {-0.2, 0.4}));
@@ -119,10 +112,8 @@ TEST_CASE("inverse of 2x2 and 4x4 matrices", "[math][matrix_functions]")
 
 TEST_CASE("affine_inverse and inverse_transpose", "[math][matrix_functions]")
 {
-    using aest::math::affine_inverse;
-    using aest::math::inverse_transpose;
     using DMat3 = Mat3<double>;
-    using DMat4 = aest::math::Mat4<double>;
+    using DMat4 = Mat4<double>;
 
     // Scale by 2, then move by (3, 4, 5)
     constexpr DMat4 transform =
@@ -142,9 +133,6 @@ TEST_CASE("affine_inverse and inverse_transpose", "[math][matrix_functions]")
 
 TEST_CASE("outer_product and matrix_comp_mult", "[math][matrix_functions]")
 {
-    using aest::math::matrix_comp_mult;
-    using aest::math::outer_product;
-    using aest::math::Vec2;
 
     STATIC_REQUIRE(outer_product(Vec3<std::int32_t>{1, 2, 3}, Vec2<std::int32_t>{4, 5})
                    == Matrix<std::int32_t, 3, 2>::from_rows({4, 5}, {8, 10}, {12, 15}));
@@ -157,23 +145,18 @@ TEST_CASE("outer_product and matrix_comp_mult", "[math][matrix_functions]")
 
 TEST_CASE("row and column read and replace", "[math][matrix_functions]")
 {
-    using aest::math::column;
-    using aest::math::row;
 
     constexpr auto matrix = Matrix<std::int32_t, 2, 3>::from_rows({1, 2, 3}, {4, 5, 6});
     STATIC_REQUIRE(row(matrix, 1) == Vec3<std::int32_t>{4, 5, 6});
-    STATIC_REQUIRE(column(matrix, 2) == aest::math::Vec2<std::int32_t>{3, 6});
+    STATIC_REQUIRE(column(matrix, 2) == Vec2<std::int32_t>{3, 6});
     STATIC_REQUIRE(row(matrix, 0, Vec3<std::int32_t>{7, 8, 9})
                    == Matrix<std::int32_t, 2, 3>::from_rows({7, 8, 9}, {4, 5, 6}));
-    STATIC_REQUIRE(column(matrix, 1, aest::math::Vec2<std::int32_t>{0, 0})
+    STATIC_REQUIRE(column(matrix, 1, Vec2<std::int32_t>{0, 0})
                    == Matrix<std::int32_t, 2, 3>::from_rows({1, 0, 3}, {4, 0, 6}));
 }
 
 TEST_CASE("equal and not_equal compare matrices column by column", "[math][matrix_functions]")
 {
-    using aest::math::equal;
-    using aest::math::not_equal;
-    using aest::math::Vec3;
     using Bools = Vec3<bool>;
 
     constexpr auto a = Matrix<float, 2, 3>::from_rows({1, 2, 3}, {4, 5, 6});
@@ -187,9 +170,9 @@ TEST_CASE("equal and not_equal compare matrices column by column", "[math][matri
     STATIC_REQUIRE(not_equal(a, b, 0.5F) == Bools{false, false, true});
 
     // A number of ULPs, likewise
-    constexpr auto c =
-        Matrix<float, 2, 3>::from_rows({1, 2, aest::math::next_float(3.F, 2)}, {4, 5, 6});
+    constexpr auto c = Matrix<float, 2, 3>::from_rows({1, 2, next_float(3.F, 2)}, {4, 5, 6});
     STATIC_REQUIRE(equal(a, c, 1) == Bools{true, true, false});
     STATIC_REQUIRE(equal(a, c, Vec3<std::int32_t>{0, 0, 2}) == Bools{true, true, true});
     STATIC_REQUIRE(not_equal(a, c, 1) == Bools{false, false, true});
 }
+} // namespace aest::math::tests

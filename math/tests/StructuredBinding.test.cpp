@@ -11,20 +11,15 @@
 import std;
 import aest.math;
 
-namespace math = aest::math;
-using math::Quat;
-using math::Vec2;
-using math::Vec3;
-using math::Vec4;
-using math::Vector;
-
+namespace aest::math::tests
+{
 TEST_CASE("vectors opt into the tuple protocol", "[math][structured_binding]")
 {
     STATIC_REQUIRE(std::tuple_size_v<Vec3<float>> == 3);
     STATIC_REQUIRE(std::tuple_size_v<const Vec4<float>> == 4);
     STATIC_REQUIRE(std::same_as<std::tuple_element_t<0, Vec2<float>>, float>);
     STATIC_REQUIRE(std::same_as<std::tuple_element_t<1, const Vec2<float>>, const float>);
-    STATIC_REQUIRE(std::tuple_size_v<math::Point<float, 3>> == 3);
+    STATIC_REQUIRE(std::tuple_size_v<Point<float, 3>> == 3);
     STATIC_REQUIRE(std::tuple_size_v<Quat<float>> == 4);
     STATIC_REQUIRE(std::same_as<decltype(Vec3<float>{}.get<2>()), float&&>);
 }
@@ -57,21 +52,20 @@ TEST_CASE("structured bindings take vectors apart", "[math][structured_binding]"
     auto&& [tx, ty] = Vec2<float>{7, 8};
     CHECK(tx + ty == 15);
 
-    const auto [p, q] = math::Vec2<bool>{true, false};
+    const auto [p, q] = Vec2<bool>{true, false};
     CHECK((p && !q));
 }
 
 TEST_CASE("points, directions, normals and quaternions take apart too",
           "[math][structured_binding]")
 {
-    const auto [x, y] = math::point(Vec2<float>{1, 2}) | math::translate(Vec2<float>{3, 4});
+    const auto [x, y] = point(Vec2<float>{1, 2}) | translate(Vec2<float>{3, 4});
     CHECK((x == 4 && y == 6));
 
-    const auto [dx, dy, dz] =
-        math::direction(Vec3<float>{0, 1, 0}) | math::translate(Vec3<float>{9});
+    const auto [dx, dy, dz] = direction(Vec3<float>{0, 1, 0}) | translate(Vec3<float>{9});
     CHECK((dx == 0 && dy == 1 && dz == 0));
 
-    const auto [nx, ny, nz] = math::normal(Vec3<float>{0, 0, 1});
+    const auto [nx, ny, nz] = normal(Vec3<float>{0, 0, 1});
     CHECK(nz == 1);
 
     // In memory order, w last, unlike the constructor
@@ -83,3 +77,4 @@ TEST_CASE("points, directions, normals and quaternions take apart too",
     rx                     = 1;
     CHECK(q == Quat<float>{0, 1, 0, 0});
 }
+} // namespace aest::math::tests

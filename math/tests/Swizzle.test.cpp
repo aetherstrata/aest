@@ -10,17 +10,14 @@
 import std;
 import aest.math;
 
-using aest::math::Mat2;
-using aest::math::Vec2;
-using aest::math::Vec3;
-using aest::math::Vec4;
-
+namespace aest::math::tests
+{
 namespace
 {
-using aest::math::letters::W;
-using aest::math::letters::X;
-using aest::math::letters::Y;
-using aest::math::letters::Z;
+using letters::W;
+using letters::X;
+using letters::Y;
+using letters::Z;
 
 /**
  * @brief Swizzles a vector in generic code, where a member template would
@@ -80,7 +77,7 @@ TEST_CASE("swizzles of const vectors read copies in any order", "[math][swizzle]
     // Smaller vectors swizzle into larger ones, as in GLSL
     constexpr Vec2<float> small{5, 6};
     STATIC_REQUIRE(small.swizzle<Y, X, Y, X>() == Vec4<float>{6, 5, 6, 5});
-    STATIC_REQUIRE(aest::math::Vector<float, 1>{7}.swizzle<X, X, X>() == Vec3<float>{7});
+    STATIC_REQUIRE(Vector<float, 1>{7}.swizzle<X, X, X>() == Vec3<float>{7});
 
     // Swizzles of swizzles
     STATIC_REQUIRE(vector.swizzle<X, Y>().swizzle<X, Y, X, Y>() == Vec4<float>{1, 2, 1, 2});
@@ -88,8 +85,7 @@ TEST_CASE("swizzles of const vectors read copies in any order", "[math][swizzle]
 
 TEST_CASE("swizzle letters name the indices of xyzw, rgba and stpq", "[math][swizzle]")
 {
-    using namespace aest::math;
-    using namespace aest::math::letters;
+    using namespace letters;
     STATIC_REQUIRE(X == 0 && Y == 1 && Z == 2 && W == 3);
     STATIC_REQUIRE(R == 0 && G == 1 && B == 2 && A == 3);
     STATIC_REQUIRE(S == 0 && T == 1 && P == 2 && Q == 3);
@@ -101,7 +97,6 @@ TEST_CASE("swizzle letters name the indices of xyzw, rgba and stpq", "[math][swi
 
 TEST_CASE("swizzles pick a copy or a view", "[math][swizzle]")
 {
-    using aest::math::Swizzle;
     Vec4<float> vector{1, 2, 3, 4};
     const Vec4<float>& constant = vector;
 
@@ -177,11 +172,11 @@ TEST_CASE("integer compound assignment and increments write through views", "[ma
     CHECK(vector == Vec3<std::int32_t>{18, 3, 1});
 
     // The integer operators stay off floating-point views
-    using FloatView = aest::math::Swizzle<Vec3<float>, 0, 1>;
+    using FloatView = Swizzle<Vec3<float>, 0, 1>;
     STATIC_REQUIRE(!HasRemainder<FloatView>);
     STATIC_REQUIRE(!HasShift<FloatView>);
     STATIC_REQUIRE(HasIncrement<FloatView>);
-    STATIC_REQUIRE(HasRemainder<aest::math::Swizzle<Vec3<std::int32_t>, 0, 1>>);
+    STATIC_REQUIRE(HasRemainder<Swizzle<Vec3<std::int32_t>, 0, 1>>);
 }
 
 TEST_CASE("views work in every operation", "[math][swizzle]")
@@ -196,8 +191,7 @@ TEST_CASE("views work in every operation", "[math][swizzle]")
     CHECK(vector.swizzle<X, Y>() != vector.swizzle<Y, X>());
     CHECK(Mat2<float>{2} * vector.swizzle<X, Y>() == Vec2<float>{2, 4});
     CHECK(vector.swizzle<X, Y>() * Mat2<float>{3} == Vec2<float>{3, 6});
-    CHECK(aest::math::diagonal(vector.swizzle<X, Y, Z>())
-          == aest::math::diagonal(Vec3<float>{1, 2, 3}));
+    CHECK(diagonal(vector.swizzle<X, Y, Z>()) == diagonal(Vec3<float>{1, 2, 3}));
 
     Vec3<std::int32_t> integers{1, 2, 3};
     CHECK((swizzle<X, Y>(integers) << swizzle<Y, X>(integers)) == Vec2<std::int32_t>{4, 4});
@@ -226,7 +220,6 @@ TEST_CASE("swizzles leave vectors tightly packed", "[math][swizzle]")
 TEST_CASE("only vectors, their views and the transform marks are vector-like",
           "[math][vector_like]")
 {
-    using aest::math::VectorLike;
     Vec3<float> vector{1, 2, 3};
     STATIC_REQUIRE(VectorLike<Vec3<float>>);
     STATIC_REQUIRE(VectorLike<const Vec3<float>&>);
@@ -234,12 +227,12 @@ TEST_CASE("only vectors, their views and the transform marks are vector-like",
     STATIC_REQUIRE(!VectorLike<float>);
     STATIC_REQUIRE(!VectorLike<Mat2<float>>);
     STATIC_REQUIRE(!VectorLike<std::array<float, 3>>);
-    STATIC_REQUIRE(VectorLike<aest::math::Point<float, 3>>);
+    STATIC_REQUIRE(VectorLike<Point<float, 3>>);
 
     // A view of a view reads a copy
     auto view = vector.swizzle<Z, Y, X>();
-    STATIC_REQUIRE(std::is_same_v<decltype(aest::math::swizzle<X, Y>(view)), Vec2<float>>);
-    CHECK(aest::math::swizzle<X, Y>(view) == Vec2<float>{3, 2});
+    STATIC_REQUIRE(std::is_same_v<decltype(swizzle<X, Y>(view)), Vec2<float>>);
+    CHECK(swizzle<X, Y>(view) == Vec2<float>{3, 2});
 }
 
 TEST_CASE("swizzle views are ranges that write through", "[math][swizzle]")
@@ -270,3 +263,4 @@ TEST_CASE("swizzle views are ranges that write through", "[math][swizzle]")
     const Vec3<float> c{1, 2, 3};
     CHECK(std::ranges::max(c.swizzle<Z, Z, X>()) == 3);
 }
+} // namespace aest::math::tests

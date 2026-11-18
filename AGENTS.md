@@ -51,6 +51,10 @@ The umbrella is named plain `aest` at every layer and only re-exports.
   (accessors, queries, factories such as `identity()`), and `noexcept`
   when they cannot throw, as `aest.colors` marks
   `[[nodiscard]] constexpr float red() const noexcept`.
+- Tests live in `namespace aest::<lib>::tests`, so they name the library
+  unqualified, without `using` declarations; file-local helpers go in an
+  anonymous namespace inside it, so equal names in two test files do not
+  clash in the shared test executable.
 - Libraries are static: `export` does not imply `dllexport`, so a shared
   Windows build would need an export-macro header.
 - Doxygen with `/**` comments: every entity, private and static members

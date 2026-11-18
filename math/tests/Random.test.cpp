@@ -11,11 +11,9 @@
 import std;
 import aest.math;
 
-namespace math = aest::math;
+namespace aest::math::tests
+{
 using Catch::Matchers::WithinAbs;
-using math::Vec2;
-using math::Vec3;
-using math::Vec4;
 
 namespace
 {
@@ -52,16 +50,16 @@ struct SplitMix
 constexpr Vec2<float> constexpr_disk()
 {
     SplitMix generator{1};
-    return math::disk_rand(2.F, generator);
+    return disk_rand(2.F, generator);
 }
 } // namespace
 
 TEST_CASE("the generators must give every bit at random", "[math][random]")
 {
-    STATIC_REQUIRE(math::RandomBitGenerator<std::mt19937>);
-    STATIC_REQUIRE(math::RandomBitGenerator<std::mt19937_64>);
-    STATIC_REQUIRE(math::RandomBitGenerator<SplitMix>);
-    STATIC_REQUIRE(!math::RandomBitGenerator<std::minstd_rand>);
+    STATIC_REQUIRE(RandomBitGenerator<std::mt19937>);
+    STATIC_REQUIRE(RandomBitGenerator<std::mt19937_64>);
+    STATIC_REQUIRE(RandomBitGenerator<SplitMix>);
+    STATIC_REQUIRE(!RandomBitGenerator<std::minstd_rand>);
 }
 
 TEST_CASE("linear_rand draws uniformly between the bounds", "[math][random]")
@@ -71,13 +69,13 @@ TEST_CASE("linear_rand draws uniformly between the bounds", "[math][random]")
     double sum = 0;
     for (std::int32_t trial = 0; trial < 60000; ++trial)
     {
-        const float value = math::linear_rand(-1.F, 3.F, generator);
+        const float value = linear_rand(-1.F, 3.F, generator);
         CHECK(value >= -1.F);
         CHECK(value < 3.F);
         sum += value;
 
         // Integers include both bounds, without bias
-        const std::int32_t die = math::linear_rand(1, 6, generator);
+        const std::int32_t die = linear_rand(1, 6, generator);
         REQUIRE(die >= 1);
         REQUIRE(die <= 6);
         ++counts[static_cast<std::size_t>(die - 1)];
@@ -86,17 +84,16 @@ TEST_CASE("linear_rand draws uniformly between the bounds", "[math][random]")
     for (const std::int32_t count : counts)
         CHECK(std::abs(count - 10000) < 400);
 
-    const Vec4<float> vector =
-        math::linear_rand(Vec4<float>{0}, Vec4<float>{1, 2, 3, 4}, generator);
+    const Vec4<float> vector = linear_rand(Vec4<float>{0}, Vec4<float>{1, 2, 3, 4}, generator);
     for (const auto [component, high] : std::views::zip(vector, Vec4<float>{1, 2, 3, 4}))
     {
         CHECK(component >= 0);
         CHECK(component < high);
     }
-    CHECK(math::linear_rand(5U, 5U, generator) == 5U);
+    CHECK(linear_rand(5U, 5U, generator) == 5U);
     const auto extremes =
-        math::linear_rand(Vec2<std::int64_t>{std::numeric_limits<std::int64_t>::min()},
-                          Vec2<std::int64_t>{std::numeric_limits<std::int64_t>::max()}, generator);
+        linear_rand(Vec2<std::int64_t>{std::numeric_limits<std::int64_t>::min()},
+                    Vec2<std::int64_t>{std::numeric_limits<std::int64_t>::max()}, generator);
     CHECK(extremes.x() != extremes.y());
 }
 
@@ -104,8 +101,8 @@ TEST_CASE("one seed gives the same values on every standard library", "[math][ra
 {
     // std::mt19937 is specified to the bit; the conversion is aest's own
     std::mt19937 generator(2026);
-    const float first  = math::linear_rand(0.F, 1.F, generator);
-    const float second = math::linear_rand(0.F, 1.F, generator);
+    const float first  = linear_rand(0.F, 1.F, generator);
+    const float second = linear_rand(0.F, 1.F, generator);
     std::mt19937 reference(2026);
     CHECK(first == static_cast<float>(reference() & 0xFF'FFFFU) * 0x1p-24F);
     CHECK(second == static_cast<float>(reference() & 0xFF'FFFFU) * 0x1p-24F);
@@ -115,11 +112,11 @@ TEST_CASE("one seed gives the same values on every standard library", "[math][ra
     std::mt19937 doublesReference(2026);
     const std::uint64_t high = doublesReference();
     const std::uint64_t low  = doublesReference();
-    CHECK(math::linear_rand(0.0, 1.0, doubles)
+    CHECK(linear_rand(0.0, 1.0, doubles)
           == static_cast<double>(((high << 32U) | low) & ((std::uint64_t{1} << 53U) - 1))
                  * 0x1p-53);
 
-    STATIC_REQUIRE(math::length2(constexpr_disk()) <= 4.F);
+    STATIC_REQUIRE(length2(constexpr_disk()) <= 4.F);
     STATIC_REQUIRE(constexpr_disk() == constexpr_disk());
 }
 
@@ -131,7 +128,7 @@ TEST_CASE("gauss_rand has the mean and deviation it is given", "[math][random]")
     double squares               = 0;
     for (std::int32_t trial = 0; trial < COUNT; ++trial)
     {
-        const double value = math::gauss_rand(10.0, 3.0, generator);
+        const double value = gauss_rand(10.0, 3.0, generator);
         sum += value;
         squares += value * value;
     }
@@ -139,7 +136,7 @@ TEST_CASE("gauss_rand has the mean and deviation it is given", "[math][random]")
     CHECK_THAT(mean, WithinAbs(10, 0.05));
     CHECK_THAT(std::sqrt(squares / COUNT - mean * mean), WithinAbs(3, 0.05));
 
-    const Vec2<float> pair = math::gauss_rand(Vec2<float>{0, 100}, Vec2<float>{1, 0}, generator);
+    const Vec2<float> pair = gauss_rand(Vec2<float>{0, 100}, Vec2<float>{1, 0}, generator);
     CHECK(pair.y() == 100);
 }
 
@@ -150,18 +147,19 @@ TEST_CASE("the geometric draws land where they belong", "[math][random]")
     Vec3<float> ballSum{};
     for (std::int32_t trial = 0; trial < 20000; ++trial)
     {
-        CHECK_THAT(math::length(math::circular_rand(2.F, generator)), WithinAbs(2, 1e-5));
-        CHECK(math::length2(math::disk_rand(2.F, generator)) <= 4.F);
+        CHECK_THAT(length(circular_rand(2.F, generator)), WithinAbs(2, 1e-5));
+        CHECK(length2(disk_rand(2.F, generator)) <= 4.F);
 
-        const Vec3<float> surface = math::spherical_rand(3.F, generator);
-        CHECK_THAT(math::length(surface), WithinAbs(3, 1e-5));
+        const Vec3<float> surface = spherical_rand(3.F, generator);
+        CHECK_THAT(length(surface), WithinAbs(3, 1e-5));
         sphereSum += surface;
 
-        const Vec3<float> inside = math::ball_rand(3.F, generator);
-        CHECK(math::length2(inside) <= 9.F);
+        const Vec3<float> inside = ball_rand(3.F, generator);
+        CHECK(length2(inside) <= 9.F);
         ballSum += inside;
     }
     // Centered on the origin: no direction is favored
-    CHECK(math::length(sphereSum / 20000.F) < 0.1F);
-    CHECK(math::length(ballSum / 20000.F) < 0.1F);
+    CHECK(length(sphereSum / 20000.F) < 0.1F);
+    CHECK(length(ballSum / 20000.F) < 0.1F);
 }
+} // namespace aest::math::tests

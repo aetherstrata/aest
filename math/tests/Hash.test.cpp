@@ -10,10 +10,8 @@
 import std;
 import aest.math;
 
-namespace math = aest::math;
-using math::Vec2;
-using math::Vec3;
-
+namespace aest::math::tests
+{
 namespace
 {
 /**
@@ -32,8 +30,8 @@ std::size_t hash_of(const T& value)
 TEST_CASE("vectors, matrices and quaternions have a std::hash", "[math][hash]")
 {
     STATIC_REQUIRE(std::is_default_constructible_v<std::hash<Vec3<std::int32_t>>>);
-    STATIC_REQUIRE(std::is_default_constructible_v<std::hash<math::Mat4<float>>>);
-    STATIC_REQUIRE(std::is_default_constructible_v<std::hash<math::Quat<double>>>);
+    STATIC_REQUIRE(std::is_default_constructible_v<std::hash<Mat4<float>>>);
+    STATIC_REQUIRE(std::is_default_constructible_v<std::hash<Quat<double>>>);
     STATIC_REQUIRE(std::is_default_constructible_v<std::hash<Vec2<bool>>>);
 }
 
@@ -41,13 +39,13 @@ TEST_CASE("the hash agrees with ==", "[math][hash]")
 {
     CHECK(hash_of(Vec3<float>{1, 2, 3}) == hash_of(Vec3<float>{1, 2, 3}));
     CHECK(hash_of(Vec3<float>{0.F, 1, 2}) == hash_of(Vec3<float>{-0.F, 1, 2}));
-    CHECK(hash_of(math::Mat3<float>{2}) == hash_of(math::Mat3<float>{2}));
-    CHECK(hash_of(math::Quat<float>{1, 0, 0, 0}) == hash_of(math::Quat<float>::identity()));
+    CHECK(hash_of(Mat3<float>{2}) == hash_of(Mat3<float>{2}));
+    CHECK(hash_of(Quat<float>{1, 0, 0, 0}) == hash_of(Quat<float>::identity()));
 
     // Order matters: permuted components and transposed matrices hash apart
     CHECK(hash_of(Vec2<std::int32_t>{1, 2}) != hash_of(Vec2<std::int32_t>{2, 1}));
-    CHECK(hash_of(math::Mat2<float>{1, 2, 3, 4}) != hash_of(math::Mat2<float>{1, 3, 2, 4}));
-    CHECK(hash_of(math::Quat<float>{1, 0, 0, 0}) != hash_of(math::Quat<float>{0, 0, 0, 1}));
+    CHECK(hash_of(Mat2<float>{1, 2, 3, 4}) != hash_of(Mat2<float>{1, 3, 2, 4}));
+    CHECK(hash_of(Quat<float>{1, 0, 0, 0}) != hash_of(Quat<float>{0, 0, 0, 1}));
 }
 
 TEST_CASE("vectors key unordered containers", "[math][hash]")
@@ -70,3 +68,4 @@ TEST_CASE("vectors key unordered containers", "[math][hash]")
     std::unordered_map<Vec2<std::int32_t>, std::string> tiles{{{0, 0}, "origin"}, {{1, 0}, "east"}};
     CHECK(tiles.at(Vec2<std::int32_t>{1, 0}) == "east");
 }
+} // namespace aest::math::tests

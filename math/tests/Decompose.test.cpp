@@ -11,13 +11,9 @@
 import std;
 import aest.math;
 
-namespace math = aest::math;
+namespace aest::math::tests
+{
 using Catch::Matchers::WithinAbs;
-using math::Decomposition;
-using math::Mat4;
-using math::Quat;
-using math::Vec3;
-using math::Vec4;
 
 namespace
 {
@@ -28,7 +24,7 @@ namespace
  * @param[in] expected The expected vector
  */
 template <std::size_t N>
-void check_near(const math::Vector<float, N>& value, const math::Vector<float, N>& expected)
+void check_near(const Vector<float, N>& value, const Vector<float, N>& expected)
 {
     for (const auto [component, expectedComponent] : std::views::zip(value, expected))
         CHECK_THAT(component, WithinAbs(expectedComponent, 1e-5));
@@ -53,7 +49,7 @@ void check_near(const Mat4<float>& value, const Mat4<float>& expected)
  */
 void check_same_rotation(const Quat<float>& value, const Quat<float>& expected)
 {
-    CHECK_THAT(std::abs(math::dot(value, expected)), WithinAbs(1, 1e-5));
+    CHECK_THAT(std::abs(dot(value, expected)), WithinAbs(1, 1e-5));
 }
 } // namespace
 
@@ -64,11 +60,10 @@ TEST_CASE("a value-initialized decomposition is the identity", "[math][decompose
 
 TEST_CASE("decompose takes translation, rotation and scale apart", "[math][decompose]")
 {
-    const Quat<float> turn = math::angle_axis(1.1F, Vec3<float>{1, -2, 0.5F});
+    const Quat<float> turn = angle_axis(1.1F, Vec3<float>{1, -2, 0.5F});
     const Mat4<float> model =
-        (math::scale(Vec3<float>{2, 0.5F, 3}) | turn | math::translate(Vec3<float>{4, -5, 6}))
-            .matrix();
-    const auto parts = math::decompose(model);
+        (scale(Vec3<float>{2, 0.5F, 3}) | turn | translate(Vec3<float>{4, -5, 6})).matrix();
+    const auto parts = decompose(model);
     REQUIRE(parts);
     check_near(parts->translation, Vec3<float>{4, -5, 6});
     check_near(parts->scale, Vec3<float>{2, 0.5F, 3});
@@ -82,17 +77,17 @@ TEST_CASE("decompose keeps mirror images, skew and perspective", "[math][decompo
 {
     // A mirror image: the scales turn negative, the rest stays a rotation
     const Mat4<float> mirrored =
-        (math::scale(Vec3<float>{-1, 2, 2}) | math::rotate(0.5F, Vec3<float>{0, 0, 1})).matrix();
-    const auto flipped = math::decompose(mirrored);
+        (scale(Vec3<float>{-1, 2, 2}) | rotate(0.5F, Vec3<float>{0, 0, 1})).matrix();
+    const auto flipped = decompose(mirrored);
     REQUIRE(flipped);
     CHECK(flipped->scale.x() * flipped->scale.y() * flipped->scale.z() < 0);
-    CHECK_THAT(math::length(flipped->rotation), WithinAbs(1, 1e-6));
+    CHECK_THAT(length(flipped->rotation), WithinAbs(1, 1e-6));
     check_near(flipped->matrix(), mirrored);
 
     // Any invertible affine matrix, sheared too, comes back
     const Mat4<float> sheared{Vec4<float>{2, 0.3F, -0.1F, 0}, Vec4<float>{0.7F, 1.5F, 0.2F, 0},
                               Vec4<float>{-0.4F, 0.6F, 2.5F, 0}, Vec4<float>{1, 2, 3, 1}};
-    const auto skewed = math::decompose(sheared);
+    const auto skewed = decompose(sheared);
     REQUIRE(skewed);
     check_near(skewed->matrix(), sheared);
 
@@ -102,19 +97,20 @@ TEST_CASE("decompose keeps mirror images, skew and perspective", "[math][decompo
     projective(3, 1)           = -0.2F;
     projective(3, 2)           = 0.05F;
     projective(3, 3)           = 2;
-    const auto withPerspective = math::decompose(projective);
+    const auto withPerspective = decompose(projective);
     REQUIRE(withPerspective);
     check_near(withPerspective->matrix(), projective * 0.5F);
 }
 
 TEST_CASE("decompose rejects singular matrices", "[math][decompose]")
 {
-    CHECK(!math::decompose(Mat4<float>{}));
-    CHECK(!math::decompose((math::scale(Vec3<float>{1, 0, 1})).matrix()));
+    CHECK(!decompose(Mat4<float>{}));
+    CHECK(!decompose((scale(Vec3<float>{1, 0, 1})).matrix()));
     Mat4<float> noW = Mat4<float>::identity();
     noW(3, 3)       = 0;
-    CHECK(!math::decompose(noW));
+    CHECK(!decompose(noW));
 
     // Small scales are no reason to fail
-    CHECK(math::decompose(math::scale(Vec3<float>{1e-3F, 1e-3F, 1e-3F}).matrix()));
+    CHECK(decompose(scale(Vec3<float>{1e-3F, 1e-3F, 1e-3F}).matrix()));
 }
+} // namespace aest::math::tests

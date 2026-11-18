@@ -11,16 +11,8 @@
 import std;
 import aest.colors;
 
-using aest::colors::from_argb;
-using aest::colors::from_hex;
-using aest::colors::from_rgba;
-using aest::colors::hex_string;
-using aest::colors::HSL;
-using aest::colors::HSV;
-using aest::colors::LinSRGB;
-using aest::colors::SRGB;
-using aest::colors::to_argb;
-using aest::colors::to_rgba;
+namespace aest::colors::tests
+{
 using Catch::Matchers::WithinAbs;
 using Catch::Matchers::WithinRel;
 
@@ -82,25 +74,25 @@ TEST_CASE("Hue is wrapped to [0, 360)", "[colors]")
 
 TEST_CASE("Negative hues convert like their wrapped equivalent", "[colors]")
 {
-    const auto fromHsl = aest::colors::convert<SRGB>(HSL{-120.f, 1.f, 0.5f});
+    const auto fromHsl = convert<SRGB>(HSL{-120.f, 1.f, 0.5f});
     CHECK_THAT(fromHsl.red(), WithinAbs(0., 1e-6));
     CHECK_THAT(fromHsl.green(), WithinAbs(0., 1e-6));
     CHECK_THAT(fromHsl.blue(), WithinAbs(1., 1e-6));
 
-    const auto fromHsv = aest::colors::convert<SRGB>(HSV{-60.f, 1.f, 1.f});
-    CHECK(fromHsv == aest::colors::convert<SRGB>(HSV{300.f, 1.f, 1.f}));
+    const auto fromHsv = convert<SRGB>(HSV{-60.f, 1.f, 1.f});
+    CHECK(fromHsv == convert<SRGB>(HSV{300.f, 1.f, 1.f}));
 }
 
 TEST_CASE("SRGB with more blue than green converts to a positive hue", "[colors]")
 {
     const SRGB rose{1.f, 0.f, 0.5f};
-    CHECK_THAT(aest::colors::convert<HSL>(rose).hue(), WithinAbs(330., 1e-4));
-    CHECK_THAT(aest::colors::convert<HSV>(rose).hue(), WithinAbs(330., 1e-4));
+    CHECK_THAT(convert<HSL>(rose).hue(), WithinAbs(330., 1e-4));
+    CHECK_THAT(convert<HSV>(rose).hue(), WithinAbs(330., 1e-4));
 }
 
 TEST_CASE("SRGB converts to LinSRGB with the sRGB transfer function", "[colors]")
 {
-    const auto linear = aest::colors::convert<LinSRGB>(SRGB{0.5f, 0.02f, 1.f, 0.25f});
+    const auto linear = convert<LinSRGB>(SRGB{0.5f, 0.02f, 1.f, 0.25f});
     CHECK_THAT(linear.red(), WithinAbs(0.214041, 1e-06));   // ((0.5 + 0.055) / 1.055)^2.4
     CHECK_THAT(linear.green(), WithinAbs(0.001548, 1e-06)); // 0.02 / 12.92
     CHECK(linear.blue() == 1.f);
@@ -109,7 +101,7 @@ TEST_CASE("SRGB converts to LinSRGB with the sRGB transfer function", "[colors]"
 
 TEST_CASE("LinSRGB converts to SRGB with the sRGB transfer function", "[colors]")
 {
-    const auto srgb = aest::colors::convert<SRGB>(LinSRGB{0.5f, 0.002f, 0.f, 0.75f});
+    const auto srgb = convert<SRGB>(LinSRGB{0.5f, 0.002f, 0.f, 0.75f});
     CHECK_THAT(srgb.red(), WithinAbs(0.735357, 1e-06));  // 1.055 * 0.5^(1 / 2.4) - 0.055
     CHECK_THAT(srgb.green(), WithinAbs(0.02584, 1e-06)); // 0.002 * 12.92
     CHECK(srgb.blue() == 0.f);
@@ -122,7 +114,7 @@ TEST_CASE("SRGB round-trips through LinSRGB", "[colors]")
     {
         const auto byte  = static_cast<std::uint8_t>(value);
         const SRGB color = from_rgba(byte, byte, byte);
-        const SRGB back  = aest::colors::convert<SRGB>(aest::colors::convert<LinSRGB>(color));
+        const SRGB back  = convert<SRGB>(convert<LinSRGB>(color));
         CHECK_THAT(back.red(), WithinAbs(color.red(), 1e-06));
     }
 }
@@ -146,7 +138,6 @@ constexpr float SECTORS[6][4] = {
 
 TEST_CASE("HSL converts to SRGB", "[colors][conversions]")
 {
-    using aest::colors::convert;
 
     for (const auto& [hue, r, g, b] : SECTORS)
     {
@@ -163,7 +154,6 @@ TEST_CASE("HSL converts to SRGB", "[colors][conversions]")
 
 TEST_CASE("HSV converts to SRGB", "[colors][conversions]")
 {
-    using aest::colors::convert;
 
     for (const auto& [hue, r, g, b] : SECTORS)
     {
@@ -179,7 +169,6 @@ TEST_CASE("HSV converts to SRGB", "[colors][conversions]")
 
 TEST_CASE("SRGB converts to HSL", "[colors][conversions]")
 {
-    using aest::colors::convert;
 
     for (const auto& [hue, r, g, b] : SECTORS)
     {
@@ -209,7 +198,6 @@ TEST_CASE("SRGB converts to HSL", "[colors][conversions]")
 
 TEST_CASE("SRGB converts to HSV", "[colors][conversions]")
 {
-    using aest::colors::convert;
 
     for (const auto& [hue, r, g, b] : SECTORS)
     {
@@ -239,7 +227,6 @@ TEST_CASE("SRGB converts to HSV", "[colors][conversions]")
 
 TEST_CASE("SRGB round-trips through HSL and HSV", "[colors][conversions]")
 {
-    using aest::colors::convert;
 
     for (std::int32_t r = 0; r <= 8; ++r)
         for (std::int32_t g = 0; g <= 8; ++g)
@@ -262,7 +249,6 @@ TEST_CASE("SRGB round-trips through HSL and HSV", "[colors][conversions]")
 
 TEST_CASE("Converting to the same type returns the color unchanged", "[colors][conversions]")
 {
-    using aest::colors::convert;
 
     STATIC_REQUIRE(std::is_same_v<decltype(convert<SRGB>(SRGB{})), SRGB>);
     STATIC_REQUIRE(convert<SRGB>(SRGB{0.1f, 0.2f, 0.3f, 0.4f}) == SRGB{0.1f, 0.2f, 0.3f, 0.4f});
@@ -274,7 +260,6 @@ TEST_CASE("Converting to the same type returns the color unchanged", "[colors][c
 
 TEST_CASE("HSL converts to HSV", "[colors][conversions]")
 {
-    using aest::colors::convert;
 
     const HSV blueish = convert<HSV>(HSL{210.f, 0.5f, 0.5f, 0.25f});
     CHECK(blueish.hue() == 210.f);
@@ -297,7 +282,6 @@ TEST_CASE("HSL converts to HSV", "[colors][conversions]")
 
 TEST_CASE("HSV converts to HSL", "[colors][conversions]")
 {
-    using aest::colors::convert;
 
     const HSL blueish = convert<HSL>(HSV{210.f, 2.f / 3.f, 0.75f, 0.25f});
     CHECK(blueish.hue() == 210.f);
@@ -320,7 +304,6 @@ TEST_CASE("HSV converts to HSL", "[colors][conversions]")
 
 TEST_CASE("HSL and HSV convert like going through SRGB", "[colors][conversions]")
 {
-    using aest::colors::convert;
 
     for (std::int32_t r = 0; r <= 8; ++r)
         for (std::int32_t g = 0; g <= 8; ++g)
@@ -346,7 +329,6 @@ TEST_CASE("HSL and HSV convert like going through SRGB", "[colors][conversions]"
 
 TEST_CASE("Hue-based conversions are constant expressions", "[colors][conversions]")
 {
-    using aest::colors::convert;
 
     STATIC_REQUIRE(convert<SRGB>(HSL{210.f, 0.5f, 0.5f}) == SRGB{0.25f, 0.5f, 0.75f});
     STATIC_REQUIRE(convert<SRGB>(HSV{210.f, 0.5f, 0.75f}) == SRGB{0.375f, 0.5625f, 0.75f});
@@ -358,7 +340,6 @@ TEST_CASE("Hue-based conversions are constant expressions", "[colors][conversion
 
 TEST_CASE("Conversions chain through the conversion tree", "[colors][conversions]")
 {
-    using aest::colors::convert;
 
     const HSL hsl{210.f, 0.5f, 0.5f, 0.25f};
     const LinSRGB linear = convert<LinSRGB>(hsl);
@@ -408,9 +389,8 @@ struct Gray
 
 TEST_CASE("ConvertibleTo follows converters and the conversion tree", "[colors][conversions]")
 {
-    using aest::colors::ConvertibleTo;
 
-    STATIC_REQUIRE(aest::colors::ColorType<Gray>);
+    STATIC_REQUIRE(ColorType<Gray>);
     STATIC_REQUIRE(ConvertibleTo<HSV, HSL>);
     STATIC_REQUIRE(ConvertibleTo<LinSRGB, HSL>);
     STATIC_REQUIRE(ConvertibleTo<HSV, LinSRGB>);
@@ -449,8 +429,8 @@ TEST_CASE("Only LinSRGB has arithmetic operators", "[colors]")
 {
     STATIC_REQUIRE(Addable<LinSRGB>);
     STATIC_REQUIRE_FALSE(Addable<SRGB>);
-    STATIC_REQUIRE_FALSE(Addable<aest::colors::HSL>);
-    STATIC_REQUIRE_FALSE(Addable<aest::colors::HSV>);
+    STATIC_REQUIRE_FALSE(Addable<HSL>);
+    STATIC_REQUIRE_FALSE(Addable<HSV>);
 }
 
 TEST_CASE("LinSRGB arithmetic is channel-wise and clamped at 0", "[colors]")
@@ -487,7 +467,7 @@ TEST_CASE("LinSRGB holds HDR values", "[colors]")
 
 TEST_CASE("HDR LinSRGB values clip to 1 in SRGB", "[colors]")
 {
-    const SRGB srgb = aest::colors::convert<SRGB>(LinSRGB{4.f, 1.f, 0.5f, 0.5f});
+    const SRGB srgb = convert<SRGB>(LinSRGB{4.f, 1.f, 0.5f, 0.5f});
     CHECK(srgb.red() == 1.f);
     CHECK(srgb.green() == 1.f);
     CHECK_THAT(srgb.blue(), WithinAbs(0.735357, 1e-06));
@@ -498,7 +478,7 @@ TEST_CASE("mix keeps HDR values in LinSRGB", "[colors][operations]")
 {
     constexpr LinSRGB dim{2.f, 0.5f, 0.f};
     constexpr LinSRGB bright{4.f, 1.5f, 8.f};
-    STATIC_REQUIRE(aest::colors::mix(dim, bright, 0.5f) == LinSRGB{3.f, 1.f, 4.f});
+    STATIC_REQUIRE(mix(dim, bright, 0.5f) == LinSRGB{3.f, 1.f, 4.f});
 }
 
 namespace
@@ -535,7 +515,6 @@ TEST_CASE("LinSRGB scales by a scalar, keeping alpha", "[colors]")
 
 TEST_CASE("lighten moves HSL lightness toward white", "[colors][operations]")
 {
-    using aest::colors::lighten;
 
     const SRGB gray = lighten<HSL>(SRGB{}, 0.5f);
     CHECK_THAT(gray.red(), WithinAbs(0.5, 1e-6));
@@ -552,7 +531,6 @@ TEST_CASE("lighten moves HSL lightness toward white", "[colors][operations]")
 
 TEST_CASE("lighten clamps the amount to [0, 1]", "[colors][operations]")
 {
-    using aest::colors::lighten;
 
     constexpr SRGB coral = from_hex(0xFF'7F'50);
     CHECK(to_rgba(lighten<HSL>(coral, 0.f)) == to_rgba(coral));
@@ -563,7 +541,6 @@ TEST_CASE("lighten clamps the amount to [0, 1]", "[colors][operations]")
 
 TEST_CASE("darken moves HSL lightness toward black", "[colors][operations]")
 {
-    using aest::colors::darken;
 
     // Orange is HSL(30, 1, 0.5); lightness 0.5 -> 0.25 keeps hue, saturation and alpha
     const SRGB dark = darken<HSL>(SRGB{1.f, 0.5f, 0.f, 0.5f}, 0.5f);
@@ -582,20 +559,17 @@ TEST_CASE("darken moves HSL lightness toward black", "[colors][operations]")
 namespace
 {
 template <typename Space>
-concept CanLightenIn = requires(SRGB color) { aest::colors::lighten<Space>(color, 0.5f); };
+concept CanLightenIn = requires(SRGB color) { lighten<Space>(color, 0.5f); };
 } // namespace
 
 TEST_CASE("The working space is chosen with in<Space>", "[colors][operations]")
 {
-    using aest::colors::darken;
-    using aest::colors::in;
-    using aest::colors::lighten;
 
     constexpr SRGB coral = from_hex(0xFF'7F'50);
     CHECK(lighten<HSL>(coral, 0.3f) == lighten(coral, 0.3f, in<HSL>));
     CHECK(darken<HSL>(coral, 0.3f) == darken(coral, 0.3f, in<HSL>));
-    CHECK(lighten(coral, 0.3f) == lighten<aest::colors::OKLCH>(coral, 0.3f));
-    CHECK(darken(coral, 0.3f) == darken<aest::colors::OKLCH>(coral, 0.3f));
+    CHECK(lighten(coral, 0.3f) == lighten<OKLCH>(coral, 0.3f));
+    CHECK(darken(coral, 0.3f) == darken<OKLCH>(coral, 0.3f));
 
     // The result has the input's type, with no conversion when it is the working space
     const HSL hsl{200.f, 0.5f, 0.4f, 0.75f};
@@ -612,11 +586,6 @@ TEST_CASE("The working space is chosen with in<Space>", "[colors][operations]")
 
 TEST_CASE("Operations convert through the conversion tree", "[colors][operations]")
 {
-    using aest::colors::convert;
-    using aest::colors::euclidean;
-    using aest::colors::in;
-    using aest::colors::lighten;
-    using aest::colors::mix;
 
     const LinSRGB linear{0.2f, 0.4f, 0.6f, 0.5f};
     const LinSRGB light    = lighten<HSL>(linear, 0.5f);
@@ -641,8 +610,6 @@ TEST_CASE("Operations convert through the conversion tree", "[colors][operations
 
 TEST_CASE("mix blends in LinSRGB by default", "[colors][operations]")
 {
-    using aest::colors::in;
-    using aest::colors::mix;
 
     const SRGB black{0.f, 0.f, 0.f};
     const SRGB white{1.f, 1.f, 1.f};
@@ -660,7 +627,6 @@ TEST_CASE("mix blends in LinSRGB by default", "[colors][operations]")
 
 TEST_CASE("mix goes from the first color to the second", "[colors][operations]")
 {
-    using aest::colors::mix;
 
     constexpr LinSRGB from{0.25f, 0.5f, 1.f, 0.f};
     constexpr LinSRGB to{0.75f, 0.f, 0.f, 1.f};
@@ -677,12 +643,11 @@ TEST_CASE("mix goes from the first color to the second", "[colors][operations]")
 namespace
 {
 template <typename Space>
-concept CanMixIn = requires(SRGB color) { aest::colors::mix<Space>(color, color, 0.5f); };
+concept CanMixIn = requires(SRGB color) { mix<Space>(color, color, 0.5f); };
 } // namespace
 
 TEST_CASE("mix returns the input type and needs an interpolation space", "[colors][operations]")
 {
-    using aest::colors::mix;
 
     const HSL red{0.f, 1.f, 0.5f};
     const HSL blue{240.f, 1.f, 0.5f};
@@ -697,8 +662,6 @@ TEST_CASE("mix returns the input type and needs an interpolation space", "[color
 
 TEST_CASE("euclidean measures in SRGB by default", "[colors][distance]")
 {
-    using aest::colors::euclidean;
-    using aest::colors::in;
 
     const SRGB black{0.f, 0.f, 0.f};
     const SRGB white{1.f, 1.f, 1.f};
@@ -715,7 +678,6 @@ TEST_CASE("euclidean measures in SRGB by default", "[colors][distance]")
 
 TEST_CASE("euclidean is symmetric and ignores alpha", "[colors][distance]")
 {
-    using aest::colors::euclidean;
 
     const SRGB coral = from_hex(0xFF'7F'50);
     const SRGB teal  = from_hex(0x00'80'80);
@@ -728,13 +690,11 @@ TEST_CASE("euclidean is symmetric and ignores alpha", "[colors][distance]")
 namespace
 {
 template <typename Space>
-concept CanMeasureIn =
-    requires(SRGB color) { aest::colors::euclidean(color, color, aest::colors::in<Space>); };
+concept CanMeasureIn = requires(SRGB color) { euclidean(color, color, in<Space>); };
 } // namespace
 
 TEST_CASE("euclidean accepts mixed color types and needs a Euclidean space", "[colors][distance]")
 {
-    using aest::colors::euclidean;
 
     CHECK_THAT(euclidean(HSL{0.f, 1.f, 0.5f}, SRGB{1.f, 0.f, 0.f}), WithinAbs(0., 1e-6));
     CHECK_THAT(euclidean<SRGB>(HSV{120.f, 1.f, 1.f}, SRGB{1.f, 0.f, 0.f}),
@@ -748,14 +708,14 @@ TEST_CASE("euclidean accepts mixed color types and needs a Euclidean space", "[c
 
 TEST_CASE("Named CSS colors live in the css namespace", "[colors]")
 {
-    namespace css = aest::colors::css;
+    namespace css = css;
     STATIC_REQUIRE(css::coral == from_hex(0xFF'7F'50));
     STATIC_REQUIRE(css::midnightBlue == from_hex(0x19'19'70));
 }
 
 namespace
 {
-using PremulLin = aest::colors::Premultiplied<LinSRGB>;
+using PremulLin = Premultiplied<LinSRGB>;
 
 template <typename T>
 concept Subtractable = requires(T color) { color - color; };
@@ -764,20 +724,19 @@ concept Subtractable = requires(T color) { color - color; };
 TEST_CASE("Premultiplied names its space and clamps like it", "[colors][compositing]")
 {
     STATIC_REQUIRE(PremulLin::TYPE == "Premultiplied<LinSRGB>");
-    STATIC_REQUIRE(aest::colors::ColorType<PremulLin>);
+    STATIC_REQUIRE(ColorType<PremulLin>);
     STATIC_REQUIRE(PremulLin{} == PremulLin{0.f, 0.f, 0.f, 1.f});
     STATIC_REQUIRE(PremulLin{-1.f, 2.f, 0.5f, 3.f} == PremulLin{0.f, 2.f, 0.5f, 1.f});
     CHECK(std::format("{:.2f}", PremulLin{0.25f, 0.5f, 0.f, 0.5f})
           == "Premultiplied<LinSRGB>(0.25, 0.50, 0.00, 0.50)");
 
-    STATIC_REQUIRE(aest::colors::LinearSpace<LinSRGB>);
-    STATIC_REQUIRE_FALSE(aest::colors::LinearSpace<SRGB>);
-    STATIC_REQUIRE_FALSE(aest::colors::LinearSpace<HSL>);
+    STATIC_REQUIRE(LinearSpace<LinSRGB>);
+    STATIC_REQUIRE_FALSE(LinearSpace<SRGB>);
+    STATIC_REQUIRE_FALSE(LinearSpace<HSL>);
 }
 
 TEST_CASE("Premultiplied converts to and from straight alpha", "[colors][compositing]")
 {
-    using aest::colors::convert;
 
     constexpr LinSRGB straight{0.5f, 1.f, 0.25f, 0.5f};
     constexpr PremulLin premultiplied{0.25f, 0.5f, 0.125f, 0.5f};
@@ -789,8 +748,8 @@ TEST_CASE("Premultiplied converts to and from straight alpha", "[colors][composi
                    == LinSRGB{0.f, 0.f, 0.f, 0.f});
 
     // Other spaces convert through the tree
-    STATIC_REQUIRE(aest::colors::ConvertibleTo<PremulLin, HSL>);
-    STATIC_REQUIRE(aest::colors::ConvertibleTo<HSV, PremulLin>);
+    STATIC_REQUIRE(ConvertibleTo<PremulLin, HSL>);
+    STATIC_REQUIRE(ConvertibleTo<HSV, PremulLin>);
     const SRGB back = convert<SRGB>(convert<PremulLin>(SRGB{1.f, 0.5f, 0.f, 0.25f}));
     CHECK_THAT(back.green(), WithinAbs(0.5, 1e-06));
     CHECK(back.alpha() == 0.25f);
@@ -814,7 +773,6 @@ TEST_CASE("Premultiplied arithmetic includes alpha", "[colors][compositing]")
 
 TEST_CASE("over composites source-over in premultiplied linear light", "[colors][compositing]")
 {
-    using aest::colors::over;
 
     constexpr LinSRGB blue{0.f, 0.f, 1.f};
     constexpr LinSRGB halfRed{1.f, 0.f, 0.f, 0.5f};
@@ -842,7 +800,6 @@ TEST_CASE("over composites source-over in premultiplied linear light", "[colors]
 
 TEST_CASE("luminance is the Y of XYZ", "[colors][operations]")
 {
-    using aest::colors::luminance;
 
     STATIC_REQUIRE(luminance(LinSRGB{1.f, 1.f, 1.f}) == 1.f);
     STATIC_REQUIRE(luminance(LinSRGB{0.f, 0.f, 0.f}) == 0.f);
@@ -854,8 +811,8 @@ TEST_CASE("luminance is the Y of XYZ", "[colors][operations]")
     CHECK_THAT(luminance(LinSRGB{0.f, 0.f, 1.f}), WithinAbs(0.0722, 1e-4));
 
     // Other gamuts weight their own primaries
-    CHECK_THAT(luminance(aest::colors::LinRec2020{1.f, 0.f, 0.f}), WithinAbs(0.262700, 1e-6));
-    CHECK_THAT(luminance(aest::colors::LinDisplayP3{1.f, 1.f, 1.f}), WithinAbs(1., 1e-6));
+    CHECK_THAT(luminance(LinRec2020{1.f, 0.f, 0.f}), WithinAbs(0.262700, 1e-6));
+    CHECK_THAT(luminance(LinDisplayP3{1.f, 1.f, 1.f}), WithinAbs(1., 1e-6));
 
     // Other spaces are linearized first
     CHECK_THAT(luminance(from_hex(0x80'80'80)), WithinAbs(0.2158605, 1e-06));
@@ -864,7 +821,6 @@ TEST_CASE("luminance is the Y of XYZ", "[colors][operations]")
 
 TEST_CASE("contrast_ratio follows WCAG 2.x", "[colors][operations]")
 {
-    using aest::colors::contrast_ratio;
 
     const SRGB white = from_hex(0xFF'FF'FF);
     const SRGB black = from_hex(0x00'00'00);
@@ -881,7 +837,6 @@ TEST_CASE("contrast_ratio follows WCAG 2.x", "[colors][operations]")
 
 namespace
 {
-using aest::colors::XYZ;
 
 /**
  * @brief Checks the channels of @p color against expected XYZ values.
@@ -908,12 +863,11 @@ TEST_CASE("XYZ is unclamped and linear", "[colors][xyz]")
     STATIC_REQUIRE(color.z() == 0.5f);
     STATIC_REQUIRE(XYZ{} == XYZ{0.f, 0.f, 0.f, 1.f});
     STATIC_REQUIRE(color * 2.f == XYZ{-0.5f, 4.f, 1.f, 0.75f});
-    STATIC_REQUIRE(aest::colors::LinearSpace<XYZ>);
+    STATIC_REQUIRE(LinearSpace<XYZ>);
 }
 
 TEST_CASE("LinSRGB converts to XYZ with the IEC 61966-2-1 matrix", "[colors][xyz]")
 {
-    using aest::colors::convert;
 
     // The columns of the matrix derived from the sRGB chromaticities match the
     // four-decimal table of IEC 61966-2-1
@@ -930,7 +884,6 @@ TEST_CASE("LinSRGB converts to XYZ with the IEC 61966-2-1 matrix", "[colors][xyz
 
 TEST_CASE("XYZ round-trips through LinSRGB, HDR values included", "[colors][xyz]")
 {
-    using aest::colors::convert;
 
     for (const LinSRGB color : {LinSRGB{0.25f, 0.5f, 0.75f, 0.5f}, LinSRGB{4.f, 0.f, 1.5f}})
     {
@@ -945,7 +898,7 @@ TEST_CASE("XYZ round-trips through LinSRGB, HDR values included", "[colors][xyz]
 TEST_CASE("XYZ outside the sRGB gamut clips at 0 in LinSRGB", "[colors][xyz]")
 {
     // Pure Y has no sRGB mix: red and blue would be negative
-    const LinSRGB clipped = aest::colors::convert<LinSRGB>(XYZ{0.f, 1.f, 0.f});
+    const LinSRGB clipped = convert<LinSRGB>(XYZ{0.f, 1.f, 0.f});
     CHECK(clipped.red() == 0.f);
     CHECK_THAT(clipped.green(), WithinAbs(1.8759675, 1e-06));
     CHECK(clipped.blue() == 0.f);
@@ -953,12 +906,10 @@ TEST_CASE("XYZ outside the sRGB gamut clips at 0 in LinSRGB", "[colors][xyz]")
 
 TEST_CASE("XYZ is the root of the conversion tree", "[colors][xyz]")
 {
-    using aest::colors::convert;
-    using aest::colors::ConvertibleTo;
 
     STATIC_REQUIRE(ConvertibleTo<XYZ, HSL>);
     STATIC_REQUIRE(ConvertibleTo<HSV, XYZ>);
-    STATIC_REQUIRE(ConvertibleTo<XYZ, aest::colors::Premultiplied<LinSRGB>>);
+    STATIC_REQUIRE(ConvertibleTo<XYZ, Premultiplied<LinSRGB>>);
     STATIC_REQUIRE_FALSE(ConvertibleTo<XYZ, Gray>);
 
     // HSL and HSV still convert through SRGB, without a round-trip through XYZ
@@ -968,14 +919,6 @@ TEST_CASE("XYZ is the root of the conversion tree", "[colors][xyz]")
     CHECK_THAT(white.y(), WithinAbs(1., 1e-6));
     CHECK(std::format("{:.2f}", XYZ{0.5f, 1.f, 0.25f}) == "XYZ(0.50, 1.00, 0.25, 1.00)");
 }
-
-namespace
-{
-using aest::colors::ACEScg;
-using aest::colors::DisplayP3;
-using aest::colors::LinDisplayP3;
-using aest::colors::LinRec2020;
-} // namespace
 
 TEST_CASE("BasicRGB names each space after its gamut and transfer", "[colors][gamut]")
 {
@@ -990,9 +933,6 @@ TEST_CASE("BasicRGB names each space after its gamut and transfer", "[colors][ga
 
 TEST_CASE("BasicRGB clamps and adds arithmetic by transfer function", "[colors][gamut]")
 {
-    using aest::colors::BoundedRGBSpace;
-    using aest::colors::LinearRGBSpace;
-    using aest::colors::RGBSpace;
 
     STATIC_REQUIRE(DisplayP3{2.f, -1.f, 0.5f} == DisplayP3{1.f, 0.f, 0.5f});
     STATIC_REQUIRE(LinDisplayP3{2.f, -1.f, 0.5f} == LinDisplayP3{2.f, 0.f, 0.5f});
@@ -1013,7 +953,6 @@ TEST_CASE("BasicRGB clamps and adds arithmetic by transfer function", "[colors][
 
 TEST_CASE("Hex codes and bytes are SRGB, converted to and from any space", "[colors][gamut]")
 {
-    using aest::colors::convert;
 
     const SRGB coral = from_hex(0xFF'7F'50);
     CHECK(from_hex<HSL>(0xFF'7F'50) == convert<HSL>(coral));
@@ -1028,7 +967,6 @@ TEST_CASE("Hex codes and bytes are SRGB, converted to and from any space", "[col
 
 TEST_CASE("Gamut matrices are derived from the chromaticities", "[colors][gamut]")
 {
-    using aest::colors::convert;
 
     check_xyz(convert<XYZ>(LinDisplayP3{1.f, 0.f, 0.f}), 0.486571, 0.228975, 0., 1e-6);
     check_xyz(convert<XYZ>(LinRec2020{1.f, 0.f, 0.f}), 0.636958, 0.262700, 0., 1e-6);
@@ -1045,7 +983,6 @@ TEST_CASE("Gamut matrices are derived from the chromaticities", "[colors][gamut]
 
 TEST_CASE("Wide gamuts round-trip, encoded and linear", "[colors][gamut]")
 {
-    using aest::colors::convert;
 
     const DisplayP3 p3{0.25f, 0.5f, 0.75f, 0.5f};
     const DisplayP3 p3Back = convert<DisplayP3>(convert<XYZ>(p3));
@@ -1072,7 +1009,6 @@ TEST_CASE("Wide gamuts round-trip, encoded and linear", "[colors][gamut]")
 
 TEST_CASE("Colors outside the sRGB gamut clip at 0", "[colors][gamut]")
 {
-    using aest::colors::convert;
 
     // P3 red needs negative green and blue in sRGB, and more than 1 red
     const LinSRGB linear = convert<LinSRGB>(LinDisplayP3{1.f, 0.f, 0.f});
@@ -1086,21 +1022,19 @@ TEST_CASE("Colors outside the sRGB gamut clip at 0", "[colors][gamut]")
 
 TEST_CASE("Operations work on every RGB gamut", "[colors][gamut]")
 {
-    using aest::colors::mix;
 
     // mix in LinDisplayP3 keeps the P3 red that LinSRGB would clip
     const DisplayP3 red{1.f, 0.f, 0.f};
     CHECK(mix<LinDisplayP3>(red, red, 0.5f) == red);
     CHECK(mix<DisplayP3>(red, DisplayP3{0.f, 0.f, 1.f}, 0.5f) == DisplayP3{0.5f, 0.f, 0.5f});
-    CHECK_THAT(aest::colors::euclidean(LinDisplayP3{1.f, 0.f, 0.f}, LinDisplayP3{},
-                                       aest::colors::in<LinDisplayP3>),
+    CHECK_THAT(euclidean(LinDisplayP3{1.f, 0.f, 0.f}, LinDisplayP3{}, in<LinDisplayP3>),
                WithinAbs(1., 1e-6));
 
-    using PremulP3 = aest::colors::Premultiplied<LinDisplayP3>;
+    using PremulP3 = Premultiplied<LinDisplayP3>;
     STATIC_REQUIRE(PremulP3::TYPE == "Premultiplied<LinDisplayP3>");
-    STATIC_REQUIRE(aest::colors::over<LinDisplayP3>(LinDisplayP3{1.f, 0.f, 0.f, 0.5f},
-                                                    LinDisplayP3{0.f, 0.f, 1.f})
-                   == LinDisplayP3{0.5f, 0.f, 0.5f});
+    STATIC_REQUIRE(
+        over<LinDisplayP3>(LinDisplayP3{1.f, 0.f, 0.f, 0.5f}, LinDisplayP3{0.f, 0.f, 1.f})
+        == LinDisplayP3{0.5f, 0.f, 0.5f});
 }
 
 namespace
@@ -1108,11 +1042,11 @@ namespace
 /** @brief The Adobe RGB (1998) gamut, defined outside the library. */
 struct AdobeRGBGamut
 {
-    static constexpr std::string_view NAME            = "AdobeRGB";        ///< Color space name.
-    static constexpr aest::colors::Chromaticity RED   = {0.64, 0.33};      ///< Red primary.
-    static constexpr aest::colors::Chromaticity GREEN = {0.21, 0.71};      ///< Green primary.
-    static constexpr aest::colors::Chromaticity BLUE  = {0.15, 0.06};      ///< Blue primary.
-    static constexpr aest::colors::Chromaticity WHITE = aest::colors::D65; ///< White point.
+    static constexpr std::string_view NAME = "AdobeRGB";   ///< Color space name.
+    static constexpr Chromaticity RED      = {0.64, 0.33}; ///< Red primary.
+    static constexpr Chromaticity GREEN    = {0.21, 0.71}; ///< Green primary.
+    static constexpr Chromaticity BLUE     = {0.15, 0.06}; ///< Blue primary.
+    static constexpr Chromaticity WHITE    = D65;          ///< White point.
 };
 
 /** @brief A pure 2.2 gamma, defined outside the library. */
@@ -1130,18 +1064,17 @@ struct Gamma22
     static constexpr float clamp(const float value) { return std::clamp(value, 0.f, 1.f); }
 };
 
-using LinAdobeRGB = aest::colors::BasicRGB<AdobeRGBGamut, aest::colors::tf::Linear>;
-using AdobeRGB    = aest::colors::BasicRGB<AdobeRGBGamut, Gamma22>;
+using LinAdobeRGB = BasicRGB<AdobeRGBGamut, tf::Linear>;
+using AdobeRGB    = BasicRGB<AdobeRGBGamut, Gamma22>;
 } // namespace
 
 TEST_CASE("Gamuts and transfer functions defined outside the library join the tree",
           "[colors][gamut]")
 {
-    using aest::colors::convert;
 
     STATIC_REQUIRE(LinAdobeRGB::TYPE == "LinAdobeRGB");
     STATIC_REQUIRE(AdobeRGB::TYPE == "Gamma22AdobeRGB");
-    STATIC_REQUIRE(aest::colors::ConvertibleTo<HSL, AdobeRGB>);
+    STATIC_REQUIRE(ConvertibleTo<HSL, AdobeRGB>);
 
     // The red column of the published Adobe RGB (1998) matrix
     check_xyz(convert<XYZ>(LinAdobeRGB{1.f, 0.f, 0.f}), 0.5767, 0.2973, 0.0270, 1e-4);
@@ -1157,18 +1090,18 @@ TEST_CASE("Gamuts and transfer functions defined outside the library join the tr
 namespace
 {
 template <typename RGB>
-concept HasHSL = requires { typename aest::colors::BasicHSL<RGB>; };
+concept HasHSL = requires { typename BasicHSL<RGB>; };
 
 template <typename RGB>
-concept HasHSV = requires { typename aest::colors::BasicHSV<RGB>; };
+concept HasHSV = requires { typename BasicHSV<RGB>; };
 
-using HSLP3 = aest::colors::BasicHSL<DisplayP3>;
-using HSVP3 = aest::colors::BasicHSV<DisplayP3>;
+using HSLP3 = BasicHSL<DisplayP3>;
+using HSVP3 = BasicHSV<DisplayP3>;
 } // namespace
 
 TEST_CASE("HSL and HSV are views of any encoded RGB space", "[colors][cylindrical]")
 {
-    STATIC_REQUIRE(std::is_same_v<HSL, aest::colors::BasicHSL<SRGB>>);
+    STATIC_REQUIRE(std::is_same_v<HSL, BasicHSL<SRGB>>);
     STATIC_REQUIRE(HSL::TYPE == "HSL");
     STATIC_REQUIRE(HSV::TYPE == "HSV");
     STATIC_REQUIRE(HSLP3::TYPE == "HSL<DisplayP3>");
@@ -1185,7 +1118,6 @@ TEST_CASE("HSL and HSV are views of any encoded RGB space", "[colors][cylindrica
 
 TEST_CASE("HSL over DisplayP3 converts through DisplayP3", "[colors][cylindrical]")
 {
-    using aest::colors::convert;
 
     // Same formulas as over SRGB, applied to the P3 channels
     STATIC_REQUIRE(convert<DisplayP3>(HSLP3{0.f, 1.f, 0.5f}) == DisplayP3{1.f, 0.f, 0.f});
@@ -1213,7 +1145,6 @@ TEST_CASE("HSL over DisplayP3 converts through DisplayP3", "[colors][cylindrical
 
 TEST_CASE("lighten works in the HSL of any RGB space", "[colors][cylindrical]")
 {
-    using aest::colors::lighten;
 
     const DisplayP3 red{1.f, 0.f, 0.f};
     const DisplayP3 light = lighten<HSLP3>(red, 0.5f);
@@ -1223,13 +1154,11 @@ TEST_CASE("lighten works in the HSL of any RGB space", "[colors][cylindrical]")
 namespace
 {
 template <typename From, typename To>
-concept MixableTogether = requires(From from, To to) { aest::colors::mix(from, to, 0.5f); };
+concept MixableTogether = requires(From from, To to) { mix(from, to, 0.5f); };
 } // namespace
 
 TEST_CASE("mix follows the gamut of its input by default", "[colors][operations]")
 {
-    using aest::colors::convert;
-    using aest::colors::mix;
 
     // P3 red and green blend in LinDisplayP3: in LinSRGB, P3 red would clip
     const DisplayP3 red{1.f, 0.f, 0.f};
@@ -1252,13 +1181,11 @@ TEST_CASE("mix follows the gamut of its input by default", "[colors][operations]
 
     // An explicit space still wins
     CHECK(mix<DisplayP3>(red, green, 0.5f) == DisplayP3{0.5f, 0.5f, 0.f});
-    CHECK(mix(red, green, 0.5f, aest::colors::in<DisplayP3>) == DisplayP3{0.5f, 0.5f, 0.f});
+    CHECK(mix(red, green, 0.5f, in<DisplayP3>) == DisplayP3{0.5f, 0.5f, 0.f});
 }
 
 TEST_CASE("mix rejects colors of two types", "[colors][operations]")
 {
-    using aest::colors::convert;
-    using aest::colors::mix;
 
     STATIC_REQUIRE(MixableTogether<SRGB, SRGB>);
     STATIC_REQUIRE_FALSE(MixableTogether<SRGB, DisplayP3>);
@@ -1273,7 +1200,6 @@ TEST_CASE("mix rejects colors of two types", "[colors][operations]")
 
 TEST_CASE("over follows the gamut of its background by default", "[colors][compositing]")
 {
-    using aest::colors::over;
 
     constexpr LinDisplayP3 halfRed{1.f, 0.f, 0.f, 0.5f};
     constexpr LinDisplayP3 blue{0.f, 0.f, 1.f};
@@ -1284,16 +1210,9 @@ TEST_CASE("over follows the gamut of its background by default", "[colors][compo
     CHECK(onBlue == DisplayP3{1.f, 0.f, 0.f});
 }
 
-namespace
-{
-using aest::colors::Rec2100HLG;
-using aest::colors::Rec2100PQ;
-} // namespace
-
 TEST_CASE("tf::PQ follows SMPTE ST 2084 with linear 1.0 at 203 cd/m2", "[colors][transfer]")
 {
-    using aest::colors::REFERENCE_WHITE_NITS;
-    using aest::colors::tf::PQ;
+    using tf::PQ;
 
     // Absolute luminances become linear values through the reference white
     CHECK(PQ::encode(0.f) < 1e-6f);
@@ -1308,12 +1227,11 @@ TEST_CASE("tf::PQ follows SMPTE ST 2084 with linear 1.0 at 203 cd/m2", "[colors]
 
 TEST_CASE("Rec2100PQ puts linear 1.0 at 203 cd/m2", "[colors][transfer]")
 {
-    using aest::colors::convert;
 
     STATIC_REQUIRE(Rec2100PQ::TYPE == "Rec2100PQ");
     STATIC_REQUIRE(Rec2100HLG::TYPE == "Rec2100HLG");
-    STATIC_REQUIRE(aest::colors::HDRTransfer<aest::colors::tf::PQ>);
-    STATIC_REQUIRE_FALSE(aest::colors::HDRTransfer<aest::colors::tf::SRGB>);
+    STATIC_REQUIRE(HDRTransfer<tf::PQ>);
+    STATIC_REQUIRE_FALSE(HDRTransfer<tf::SRGB>);
 
     const Rec2100PQ white = convert<Rec2100PQ>(LinRec2020{1.f, 1.f, 1.f});
     CHECK_THAT(white.red(), WithinAbs(0.580689, 1e-06));
@@ -1337,40 +1255,37 @@ TEST_CASE("Rec2100PQ puts linear 1.0 at 203 cd/m2", "[colors][transfer]")
 
 TEST_CASE("Rec2100HLG puts linear 1.0 at 75%", "[colors][transfer]")
 {
-    using aest::colors::convert;
 
     const Rec2100HLG white = convert<Rec2100HLG>(LinRec2020{1.f, 1.f, 1.f});
     CHECK_THAT(white.red(), WithinAbs(0.75, 1e-06));
 
     // The two segments of the OETF meet at scene light 1/12, signal 0.5
-    CHECK_THAT(aest::colors::tf::HLG::encode(1.f / 12 / 0.264962560f), WithinAbs(0.5, 1e-06));
-    CHECK_THAT(aest::colors::tf::HLG::encode(2.f), WithinAbs(0.882541, 1e-06));
+    CHECK_THAT(tf::HLG::encode(1.f / 12 / 0.264962560f), WithinAbs(0.5, 1e-06));
+    CHECK_THAT(tf::HLG::encode(2.f), WithinAbs(0.882541, 1e-06));
 
     for (const float linear : {0.f, 0.1f, 1.f, 3.f})
-        CHECK_THAT(aest::colors::tf::HLG::decode(aest::colors::tf::HLG::encode(linear)),
-                   WithinAbs(linear, 1e-6));
+        CHECK_THAT(tf::HLG::decode(tf::HLG::encode(linear)), WithinAbs(linear, 1e-6));
     CHECK(convert<Rec2100HLG>(LinRec2020{4.f, 0.f, 0.f}).red() == 1.f);
 }
 
 TEST_CASE("HDR signals join the tree but not HSL", "[colors][transfer]")
 {
-    using aest::colors::convert;
 
-    STATIC_REQUIRE_FALSE(aest::colors::BoundedRGBSpace<Rec2100PQ>);
+    STATIC_REQUIRE_FALSE(BoundedRGBSpace<Rec2100PQ>);
     STATIC_REQUIRE_FALSE(HasHSL<Rec2100PQ>);
     STATIC_REQUIRE_FALSE(HasHSV<Rec2100HLG>);
-    STATIC_REQUIRE(aest::colors::ConvertibleTo<Rec2100HLG, Rec2100PQ>);
+    STATIC_REQUIRE(ConvertibleTo<Rec2100HLG, Rec2100PQ>);
 
     // PQ to HLG through their shared linear space, and mix in linear light
     const Rec2100HLG hlg = convert<Rec2100HLG>(convert<Rec2100PQ>(LinRec2020{1.f, 1.f, 1.f}));
     CHECK_THAT(hlg.blue(), WithinAbs(0.75, 1e-06));
     const Rec2100PQ pq{0.58f, 0.58f, 0.58f};
-    CHECK_THAT(aest::colors::mix(pq, pq, 0.5f).red(), WithinAbs(0.58, 1e-06));
+    CHECK_THAT(mix(pq, pq, 0.5f).red(), WithinAbs(0.58, 1e-06));
 }
 
 TEST_CASE("tf::Rec709 follows the BT.709 OETF", "[colors][transfer]")
 {
-    using aest::colors::tf::Rec709;
+    using tf::Rec709;
 
     // Linear segment up to beta, then the power curve; they meet at 0.0812
     CHECK(Rec709::encode(0.f) == 0.f);
@@ -1387,13 +1302,10 @@ TEST_CASE("tf::Rec709 follows the BT.709 OETF", "[colors][transfer]")
 
 TEST_CASE("Rec709 shares the sRGB gamut and differs in its curve", "[colors][transfer]")
 {
-    using aest::colors::convert;
-    using aest::colors::Rec2020;
-    using aest::colors::Rec709;
 
     STATIC_REQUIRE(Rec709::TYPE == "Rec709");
     STATIC_REQUIRE(Rec2020::TYPE == "Rec2020");
-    STATIC_REQUIRE_FALSE(aest::colors::HDRTransfer<aest::colors::tf::Rec709>);
+    STATIC_REQUIRE_FALSE(HDRTransfer<tf::Rec709>);
     STATIC_REQUIRE(HasHSL<Rec709>);
 
     // Same primaries: white and black stay put, and a mid gray re-encodes
@@ -1411,12 +1323,12 @@ TEST_CASE("Rec709 shares the sRGB gamut and differs in its curve", "[colors][tra
 namespace
 {
 template <typename T>
-concept Tonemappable = requires(T color) { aest::colors::tonemap::reinhard(color); };
+concept Tonemappable = requires(T color) { tonemap::reinhard(color); };
 } // namespace
 
 TEST_CASE("reinhard maps each channel into [0, 1)", "[colors][tonemap]")
 {
-    using aest::colors::tonemap::reinhard;
+    using tonemap::reinhard;
 
     STATIC_REQUIRE(reinhard(LinSRGB{0.f, 1.f, 3.f, 0.5f}) == LinSRGB{0.f, 0.5f, 0.75f, 0.5f});
     STATIC_REQUIRE(reinhard(LinDisplayP3{1000.f, 1000.f, 1000.f}).red() < 1.f);
@@ -1428,7 +1340,7 @@ TEST_CASE("reinhard maps each channel into [0, 1)", "[colors][tonemap]")
 
 TEST_CASE("reinhard_extended maps white to 1", "[colors][tonemap]")
 {
-    using aest::colors::tonemap::reinhard_extended;
+    using tonemap::reinhard_extended;
 
     STATIC_REQUIRE(reinhard_extended(LinSRGB{4.f, 0.f, 1.f, 0.25f}, 4.f)
                    == LinSRGB{1.f, 0.f, 0.53125f, 0.25f}); // 1 (1 + 1 / 16) / 2
@@ -1437,7 +1349,7 @@ TEST_CASE("reinhard_extended maps white to 1", "[colors][tonemap]")
 
 TEST_CASE("aces_fitted follows the fit by Stephen Hill", "[colors][tonemap]")
 {
-    using aest::colors::tonemap::aces_fitted;
+    using tonemap::aces_fitted;
 
     // Middle gray, reference white and a bright highlight, from the reference code
     CHECK_THAT(aces_fitted(LinSRGB{0.18f, 0.18f, 0.18f}).red(), WithinAbs(0.10559125, 1e-6));
@@ -1455,20 +1367,18 @@ TEST_CASE("aces_fitted follows the fit by Stephen Hill", "[colors][tonemap]")
     STATIC_REQUIRE(aces_fitted(LinSRGB{100.f, 100.f, 100.f}) == LinSRGB{1.f, 1.f, 1.f});
 
     // Other linear spaces go through LinSRGB and come back in their own type
-    const ACEScg gray = aces_fitted(aest::colors::convert<ACEScg>(LinSRGB{1.f, 1.f, 1.f}));
-    CHECK_THAT(aest::colors::convert<LinSRGB>(gray).green(), WithinAbs(0.61911543, 1e-6));
+    const ACEScg gray = aces_fitted(convert<ACEScg>(LinSRGB{1.f, 1.f, 1.f}));
+    CHECK_THAT(convert<LinSRGB>(gray).green(), WithinAbs(0.61911543, 1e-6));
 }
 
 namespace
 {
-using aest::colors::from_half;
-using aest::colors::to_half;
 
 template <typename T>
-concept UnormPackable = requires(T color) { aest::colors::pack_rgba8(color); };
+concept UnormPackable = requires(T color) { pack_rgba8(color); };
 
 template <typename T>
-concept FloatPackable = requires(T color) { aest::colors::pack_rgba16f(color); };
+concept FloatPackable = requires(T color) { pack_rgba16f(color); };
 } // namespace
 
 TEST_CASE("to_half rounds to nearest even", "[colors][packed]")
@@ -1522,10 +1432,6 @@ TEST_CASE("from_half is exact and inverts to_half", "[colors][packed]")
 
 TEST_CASE("RGBA8 and RGB10A2 store unorm channels", "[colors][packed]")
 {
-    using aest::colors::pack_rgb10a2;
-    using aest::colors::pack_rgba8;
-    using aest::colors::unpack_rgb10a2;
-    using aest::colors::unpack_rgba8;
     using Bytes = std::array<std::uint8_t, 4>;
 
     // Bytes in memory order, the color's own encoding stored as is
@@ -1550,15 +1456,13 @@ TEST_CASE("RGBA8 and RGB10A2 store unorm channels", "[colors][packed]")
     CHECK(back10.alpha() == 1.f / 3.f);
 
     STATIC_REQUIRE(UnormPackable<DisplayP3>);
-    STATIC_REQUIRE(UnormPackable<aest::colors::Premultiplied<LinSRGB>>);
+    STATIC_REQUIRE(UnormPackable<Premultiplied<LinSRGB>>);
     STATIC_REQUIRE_FALSE(UnormPackable<HSL>);
     STATIC_REQUIRE_FALSE(UnormPackable<XYZ>);
 }
 
 TEST_CASE("RGBA16F stores halves and never overflows to infinity", "[colors][packed]")
 {
-    using aest::colors::pack_rgba16f;
-    using aest::colors::unpack_rgba16f;
     using Halves = std::array<std::uint16_t, 4>;
 
     STATIC_REQUIRE(pack_rgba16f(LinSRGB{1.f, 0.5f, 70000.f, 0.25f})
@@ -1566,7 +1470,7 @@ TEST_CASE("RGBA16F stores halves and never overflows to infinity", "[colors][pac
     STATIC_REQUIRE(unpack_rgba16f<LinSRGB>(Halves{0x3C00, 0x3800, 0x4400, 0x3400})
                    == LinSRGB{1.f, 0.5f, 4.f, 0.25f});
 
-    using PremulLinear = aest::colors::Premultiplied<LinSRGB>;
+    using PremulLinear = Premultiplied<LinSRGB>;
     STATIC_REQUIRE(pack_rgba16f(PremulLinear{0.5f, 0.25f, 0.f, 0.5f})
                    == Halves{0x3800, 0x3400, 0x0000, 0x3800});
 
@@ -1576,8 +1480,6 @@ TEST_CASE("RGBA16F stores halves and never overflows to infinity", "[colors][pac
 
 TEST_CASE("R11G11B10F stores unsigned small floats", "[colors][packed]")
 {
-    using aest::colors::pack_r11g11b10f;
-    using aest::colors::unpack_r11g11b10f;
 
     // 1.0 is exponent 15 with an empty mantissa, in each field
     STATIC_REQUIRE(pack_r11g11b10f(LinSRGB{1.f, 1.f, 1.f})
@@ -1602,8 +1504,6 @@ TEST_CASE("R11G11B10F stores unsigned small floats", "[colors][packed]")
 
 TEST_CASE("RGB9E5 shares one exponent", "[colors][packed]")
 {
-    using aest::colors::pack_rgb9e5;
-    using aest::colors::unpack_rgb9e5;
 
     // White: mantissas of 256 under the exponent of 1.0
     STATIC_REQUIRE(pack_rgb9e5(LinSRGB{1.f, 1.f, 1.f})
@@ -1628,8 +1528,6 @@ TEST_CASE("RGB9E5 shares one exponent", "[colors][packed]")
 
 TEST_CASE("RGBM stores a multiplier in alpha", "[colors][packed]")
 {
-    using aest::colors::pack_rgbm;
-    using aest::colors::unpack_rgbm;
     using Bytes = std::array<std::uint8_t, 4>;
 
     // The brightest channel at the range takes the whole multiplier
@@ -1655,8 +1553,6 @@ TEST_CASE("RGBM stores a multiplier in alpha", "[colors][packed]")
 
 namespace
 {
-using aest::colors::OKLab;
-using aest::colors::OKLCH;
 
 /**
  * @brief Checks the channels of @p color against expected OKLab values.
@@ -1675,7 +1571,6 @@ void check_oklab(const OKLab& color, const double l, const double a, const doubl
 
 TEST_CASE("OKLab matches the CSS Color 4 reference", "[colors][oklab]")
 {
-    using aest::colors::convert;
 
     STATIC_REQUIRE(OKLab::TYPE == "OKLab");
     check_oklab(convert<OKLab>(LinSRGB{1.f, 1.f, 1.f}), 1., 0., 0.);
@@ -1696,7 +1591,6 @@ TEST_CASE("OKLab matches the CSS Color 4 reference", "[colors][oklab]")
 
 TEST_CASE("OKLCH is the polar form of OKLab", "[colors][oklab]")
 {
-    using aest::colors::convert;
 
     STATIC_REQUIRE(OKLCH::TYPE == "OKLCH");
     STATIC_REQUIRE(OKLCH{0.5f, -1.f, 370.f} == OKLCH{0.5f, 0.f, 10.f});
@@ -1712,7 +1606,6 @@ TEST_CASE("OKLCH is the polar form of OKLab", "[colors][oklab]")
 
 TEST_CASE("OKLab and OKLCH round-trip through the tree", "[colors][oklab]")
 {
-    using aest::colors::convert;
 
     for (const SRGB color : {from_hex(0x33'99'CC), from_hex(0xE0'40'10), SRGB{0.f, 0.f, 0.f}})
     {
@@ -1729,16 +1622,11 @@ TEST_CASE("OKLab and OKLCH round-trip through the tree", "[colors][oklab]")
     CHECK_THAT(back.red(), WithinAbs(1., 1e-6));
     CHECK_THAT(back.green(), WithinAbs(0., 1e-6));
 
-    STATIC_REQUIRE(aest::colors::ConvertibleTo<OKLCH, HSV>);
+    STATIC_REQUIRE(ConvertibleTo<OKLCH, HSV>);
 }
 
 TEST_CASE("Operations work in OKLab and OKLCH", "[colors][oklab]")
 {
-    using aest::colors::convert;
-    using aest::colors::darken;
-    using aest::colors::euclidean;
-    using aest::colors::lighten;
-    using aest::colors::mix;
 
     // ΔE_OK: black to white is 1
     CHECK_THAT(euclidean<OKLab>(SRGB{0.f, 0.f, 0.f}, SRGB{1.f, 1.f, 1.f}), WithinAbs(1., 1e-6));
@@ -1753,14 +1641,11 @@ TEST_CASE("Operations work in OKLab and OKLCH", "[colors][oklab]")
     CHECK_THAT(convert<OKLab>(middle).lightness(), WithinAbs(0.5, 1e-6));
 
     // Linear operations default to LinSRGB for OKLab colors
-    STATIC_REQUIRE(std::is_same_v<aest::colors::LinearSpaceOf<OKLCH>::type, LinSRGB>);
+    STATIC_REQUIRE(std::is_same_v<LinearSpaceOf<OKLCH>::type, LinSRGB>);
 }
 
 TEST_CASE("lighten and darken default to OKLCH", "[colors][operations]")
 {
-    using aest::colors::convert;
-    using aest::colors::darken;
-    using aest::colors::lighten;
 
     // Equal amounts give equal perceived steps, whatever the hue: in HSL,
     // yellow and blue start at the same lightness but look very different
@@ -1785,8 +1670,6 @@ TEST_CASE("lighten and darken default to OKLCH", "[colors][operations]")
 
 TEST_CASE("euclidean defaults to OKLab", "[colors][distance]")
 {
-    using aest::colors::convert;
-    using aest::colors::euclidean;
 
     const SRGB red  = from_hex(0xFF'00'00);
     const SRGB blue = from_hex(0x00'00'FF);
@@ -1804,19 +1687,16 @@ TEST_CASE("euclidean defaults to OKLab", "[colors][distance]")
 
 namespace
 {
-using aest::colors::HueMode;
 
 template <typename Space>
-concept CanMixHueIn =
-    requires(SRGB color) { aest::colors::mix<Space>(color, color, 0.5f, HueMode::longer); };
+concept CanMixHueIn = requires(SRGB color) { mix<Space>(color, color, 0.5f, HueMode::longer); };
 
 template <typename Color>
-concept CanMixHueByDefault =
-    requires(Color color) { aest::colors::mix(color, color, 0.5f, HueMode::longer); };
+concept CanMixHueByDefault = requires(Color color) { mix(color, color, 0.5f, HueMode::longer); };
 
 template <typename From, typename To>
 concept MixableHueTogether =
-    requires(From from, To to) { aest::colors::mix<HSL>(from, to, 0.5f, HueMode::shorter); };
+    requires(From from, To to) { mix<HSL>(from, to, 0.5f, HueMode::shorter); };
 
 /**
  * @brief The hue halfway from @p from to @p to in HSL, along @p mode.
@@ -1827,7 +1707,7 @@ concept MixableHueTogether =
  */
 constexpr float midpoint_hue(const float from, const float to, const HueMode mode)
 {
-    return aest::colors::mix<HSL>(HSL{from, 1.f, 0.5f}, HSL{to, 1.f, 0.5f}, 0.5f, mode).hue();
+    return mix<HSL>(HSL{from, 1.f, 0.5f}, HSL{to, 1.f, 0.5f}, 0.5f, mode).hue();
 }
 } // namespace
 
@@ -1856,14 +1736,11 @@ TEST_CASE("HueMode picks the arc of the hue circle", "[colors][hue]")
     STATIC_REQUIRE(midpoint_hue(90.f, 90.f, HueMode::shorter) == 90.f);
 
     // Without a mode, the shorter arc
-    STATIC_REQUIRE(aest::colors::mix<HSL>(HSL{350.f, 1.f, 0.5f}, HSL{10.f, 1.f, 0.5f}, 0.5f).hue()
-                   == 0.f);
+    STATIC_REQUIRE(mix<HSL>(HSL{350.f, 1.f, 0.5f}, HSL{10.f, 1.f, 0.5f}, 0.5f).hue() == 0.f);
 }
 
 TEST_CASE("Gray colors take the hue of the other color", "[colors][hue]")
 {
-    using aest::colors::convert;
-    using aest::colors::mix;
 
     // HSL: saturation 0 is gray, whatever its stored hue
     constexpr HSL gray{120.f, 0.f, 0.5f};
@@ -1885,8 +1762,6 @@ TEST_CASE("Gray colors take the hue of the other color", "[colors][hue]")
 
 TEST_CASE("mix with a HueMode needs a space with a hue", "[colors][hue]")
 {
-    using aest::colors::convert;
-    using aest::colors::mix;
 
     STATIC_REQUIRE(CanMixHueIn<HSL>);
     STATIC_REQUIRE(CanMixHueIn<HSV>);
@@ -1908,26 +1783,23 @@ TEST_CASE("mix with a HueMode needs a space with a hue", "[colors][hue]")
     CHECK(longWay.hue() > 90.f);
     CHECK(longWay.hue() < 180.f);
     CHECK(shortWay.hue() > 270.f);
-    CHECK(mix(red, blue, 0.5f, HueMode::shorter, aest::colors::in<OKLCH>)
-          == mix<OKLCH>(red, blue, 0.5f));
+    CHECK(mix(red, blue, 0.5f, HueMode::shorter, in<OKLCH>) == mix<OKLCH>(red, blue, 0.5f));
 }
 
 namespace
 {
 template <typename Space>
-concept CanSaturateIn = requires(SRGB color) { aest::colors::saturate<Space>(color, 0.5f); };
+concept CanSaturateIn = requires(SRGB color) { saturate<Space>(color, 0.5f); };
 
 template <typename Space>
-concept CanDesaturateIn = requires(SRGB color) { aest::colors::desaturate<Space>(color, 0.5f); };
+concept CanDesaturateIn = requires(SRGB color) { desaturate<Space>(color, 0.5f); };
 
 template <typename Color>
-concept Invertible = requires(Color color) { aest::colors::invert(color); };
+concept Invertible = requires(Color color) { invert(color); };
 } // namespace
 
 TEST_CASE("saturate and desaturate in HSL move toward full or gray", "[colors][operations]")
 {
-    using aest::colors::desaturate;
-    using aest::colors::saturate;
 
     STATIC_REQUIRE(saturate<HSL>(HSL{30.f, 0.5f, 0.4f, 0.5f}, 0.5f)
                    == HSL{30.f, 0.75f, 0.4f, 0.5f});
@@ -1944,9 +1816,6 @@ TEST_CASE("saturate and desaturate in HSL move toward full or gray", "[colors][o
 
 TEST_CASE("saturate and desaturate default to scaling OKLCH chroma", "[colors][operations]")
 {
-    using aest::colors::convert;
-    using aest::colors::desaturate;
-    using aest::colors::saturate;
 
     // Chroma has no maximum, so saturate scales it by 1 + amount, with no cap
     STATIC_REQUIRE(saturate(OKLCH{0.6f, 0.1f, 40.f, 0.5f}, 0.5f) == OKLCH{0.6f, 0.15f, 40.f, 0.5f});
@@ -1970,8 +1839,6 @@ TEST_CASE("saturate and desaturate default to scaling OKLCH chroma", "[colors][o
 
 TEST_CASE("grayscale keeps the perceived lightness", "[colors][operations]")
 {
-    using aest::colors::convert;
-    using aest::colors::grayscale;
 
     STATIC_REQUIRE(grayscale(OKLCH{0.7f, 0.15f, 100.f, 0.5f}) == OKLCH{0.7f, 0.f, 100.f, 0.5f});
 
@@ -1989,9 +1856,6 @@ TEST_CASE("grayscale keeps the perceived lightness", "[colors][operations]")
 
 TEST_CASE("rotate_hue and complement turn the hue", "[colors][operations]")
 {
-    using aest::colors::complement;
-    using aest::colors::convert;
-    using aest::colors::rotate_hue;
 
     STATIC_REQUIRE(rotate_hue(OKLCH{0.5f, 0.1f, 350.f}, 20.f) == OKLCH{0.5f, 0.1f, 10.f});
     STATIC_REQUIRE(rotate_hue(OKLCH{0.5f, 0.1f, 10.f}, -20.f) == OKLCH{0.5f, 0.1f, 350.f});
@@ -2009,7 +1873,6 @@ TEST_CASE("rotate_hue and complement turn the hue", "[colors][operations]")
 
 TEST_CASE("invert flips encoded RGB channels and keeps alpha", "[colors][operations]")
 {
-    using aest::colors::invert;
 
     STATIC_REQUIRE(invert(SRGB{1.f, 0.25f, 0.f, 0.5f}) == SRGB{0.f, 0.75f, 1.f, 0.5f});
     STATIC_REQUIRE(invert(SRGB{0.5f, 0.5f, 0.5f}) == SRGB{0.5f, 0.5f, 0.5f});
@@ -2023,8 +1886,6 @@ TEST_CASE("invert flips encoded RGB channels and keeps alpha", "[colors][operati
 
 namespace
 {
-using aest::colors::CIELab;
-using aest::colors::CIELCH;
 
 /**
  * @brief Checks the channels of @p color against expected CIELab values.
@@ -2043,7 +1904,6 @@ void check_cielab(const CIELab& color, const double l, const double a, const dou
 
 TEST_CASE("CIELab matches CSS lab(), relative to D50", "[colors][cielab]")
 {
-    using aest::colors::convert;
 
     STATIC_REQUIRE(CIELab::TYPE == "CIELab");
     check_cielab(convert<CIELab>(SRGB{1.f, 1.f, 1.f}), 100., 0., 0.);
@@ -2059,7 +1919,6 @@ TEST_CASE("CIELab matches CSS lab(), relative to D50", "[colors][cielab]")
 
 TEST_CASE("CIELCH is the polar form of CIELab", "[colors][cielab]")
 {
-    using aest::colors::convert;
 
     STATIC_REQUIRE(CIELCH::TYPE == "CIELCH");
     STATIC_REQUIRE(CIELCH{50.f, -1.f, -10.f} == CIELCH{50.f, 0.f, 350.f});
@@ -2074,7 +1933,6 @@ TEST_CASE("CIELCH is the polar form of CIELab", "[colors][cielab]")
 
 TEST_CASE("CIELab and CIELCH round-trip through the tree", "[colors][cielab]")
 {
-    using aest::colors::convert;
 
     for (const SRGB color : {from_hex(0x33'99'CC), from_hex(0xE0'40'10), from_hex(0x01'02'03)})
     {
@@ -2092,13 +1950,11 @@ TEST_CASE("CIELab and CIELCH round-trip through the tree", "[colors][cielab]")
     CHECK_THAT(back.green(), WithinAbs(0., 1e-5));
     CHECK(convert<CIELab>(LinSRGB{4.f, 4.f, 4.f}).lightness() > 100.f);
 
-    STATIC_REQUIRE(aest::colors::ConvertibleTo<CIELCH, OKLCH>);
+    STATIC_REQUIRE(ConvertibleTo<CIELCH, OKLCH>);
 }
 
 TEST_CASE("de_76 is the Euclidean distance in CIELab", "[colors][distance]")
 {
-    using aest::colors::de_76;
-    using aest::colors::euclidean;
 
     const SRGB red  = from_hex(0xFF'00'00);
     const SRGB blue = from_hex(0x00'00'FF);
@@ -2111,8 +1967,6 @@ TEST_CASE("de_76 is the Euclidean distance in CIELab", "[colors][distance]")
 
 TEST_CASE("de_94 weights chroma and hue by the reference", "[colors][distance]")
 {
-    using aest::colors::CIE94Application;
-    using aest::colors::de_94;
 
     // Lightness counts half in textiles
     const CIELab gray{50.f, 0.f, 0.f};
@@ -2136,7 +1990,6 @@ TEST_CASE("de_94 weights chroma and hue by the reference", "[colors][distance]")
 
 TEST_CASE("de_2000 matches the Sharma reference data", "[colors][distance]")
 {
-    using aest::colors::de_2000;
 
     struct Pair
     {
@@ -2206,7 +2059,7 @@ struct SequenceGenerator
 constexpr SRGB random_from(const std::array<std::uint32_t, 3> values)
 {
     SequenceGenerator generator{values};
-    return aest::colors::random_color(generator);
+    return random_color(generator);
 }
 
 /**
@@ -2218,13 +2071,12 @@ constexpr SRGB random_from(const std::array<std::uint32_t, 3> values)
 constexpr HSL random_hue_from(const HSL& color, const std::uint32_t value)
 {
     SequenceGenerator generator{{value, value, value}};
-    return aest::colors::random_hue<HSL>(color, generator);
+    return random_hue<HSL>(color, generator);
 }
 } // namespace
 
 TEST_CASE("RandomBitGenerator takes generators with a power-of-two range", "[colors][random]")
 {
-    using aest::colors::RandomBitGenerator;
 
     STATIC_REQUIRE(RandomBitGenerator<std::mt19937>);
     STATIC_REQUIRE(RandomBitGenerator<std::mt19937_64>);
@@ -2246,7 +2098,6 @@ TEST_CASE("random_color scales the low 24 bits of each output", "[colors][random
 
 TEST_CASE("random_color gives the same colors on every standard library", "[colors][random]")
 {
-    using aest::colors::random_color;
 
     // The default-seeded std::mt19937 sequence is fixed by the standard
     std::mt19937 generator;
@@ -2259,7 +2110,6 @@ TEST_CASE("random_color gives the same colors on every standard library", "[colo
 
 TEST_CASE("random_color draws opaque colors in the given space", "[colors][random]")
 {
-    using aest::colors::random_color;
 
     std::mt19937 generator{42u};
     std::mt19937 replay{42u};
@@ -2280,9 +2130,6 @@ TEST_CASE("random_color draws opaque colors in the given space", "[colors][rando
 
 TEST_CASE("random_hue replaces the hue and keeps the rest", "[colors][random]")
 {
-    using aest::colors::convert;
-    using aest::colors::in;
-    using aest::colors::random_hue;
 
     STATIC_REQUIRE(random_hue_from(HSL{300.f, 0.8f, 0.4f, 0.5f}, 0x40'00'00u)
                    == HSL{90.f, 0.8f, 0.4f, 0.5f});
@@ -2304,7 +2151,7 @@ TEST_CASE("random_hue replaces the hue and keeps the rest", "[colors][random]")
     // OKLCH is the default, and in<> picks the space like the template argument
     std::mt19937 first{7u};
     std::mt19937 second{7u};
-    const SRGB coral = aest::colors::from_hex(0xFF'7F'50);
+    const SRGB coral = from_hex(0xFF'7F'50);
     CHECK(random_hue(coral, first) == random_hue<OKLCH>(coral, second));
     CHECK(random_hue(coral, first, in<HSL>) == random_hue<HSL>(coral, second));
 
@@ -2315,3 +2162,4 @@ TEST_CASE("random_hue replaces the hue and keeps the rest", "[colors][random]")
     CHECK_THAT(drawn.green(), WithinAbs(0.5, 1e-5));
     CHECK_THAT(drawn.blue(), WithinAbs(0.5, 1e-5));
 }
+} // namespace aest::colors::tests

@@ -57,7 +57,8 @@
 import std;
 import aest.math;
 
-namespace math = aest::math;
+namespace aest::math::tests
+{
 using Catch::Matchers::WithinAbs;
 using Catch::Matchers::WithinRel;
 
@@ -1640,3 +1641,4 @@ TEST_CASE("2D shears, projections and mirrors match GLM", "[math][glm]")
     check_near(math::flatten(n3).matrix(), glm::proj3D(identity4, g3), 1e-6F);
     check_near(math::mirror(n3).matrix(), glm::reflect3D(identity4, g3, 0.F), 1e-6F);
 }
+} // namespace aest::math::tests

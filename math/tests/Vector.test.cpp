@@ -10,11 +10,8 @@
 import std;
 import aest.math;
 
-using aest::math::Vec2;
-using aest::math::Vec3;
-using aest::math::Vec4;
-using aest::math::Vector;
-
+namespace aest::math::tests
+{
 TEST_CASE("vector aliases name Vector of their size", "[math][vector]")
 {
     STATIC_REQUIRE(std::is_same_v<Vec2<float>, Vector<float, 2>>);
@@ -208,7 +205,7 @@ TEST_CASE("map applies a function to each component", "[math][vector]")
     {
         return component * 2;
     };
-    STATIC_REQUIRE(aest::math::map(Vec3<float>{1, 2, 3}, twice) == Vec3<float>{2, 4, 6});
+    STATIC_REQUIRE(map(Vec3<float>{1, 2, 3}, twice) == Vec3<float>{2, 4, 6});
     STATIC_REQUIRE(Vec3<float>{1, 2, 3}.map(twice) == Vec3<float>{2, 4, 6});
 
     // The element type of the result is what the function returns
@@ -307,8 +304,8 @@ TEST_CASE("vectors are contiguous ranges of their components", "[math][vector]")
 
     // The element type comes with the storage, to vectors and kinds alike
     STATIC_REQUIRE(std::same_as<Vec3<float>::ValueType, float>);
-    STATIC_REQUIRE(std::same_as<aest::math::Point<double, 2>::ValueType, double>);
-    STATIC_REQUIRE(std::same_as<aest::math::Quat<float>::ValueType, float>);
+    STATIC_REQUIRE(std::same_as<Point<double, 2>::ValueType, double>);
+    STATIC_REQUIRE(std::same_as<Quat<float>::ValueType, float>);
 
     // Members are noexcept, map() as far as its function is
     STATIC_REQUIRE(noexcept(Vec3<float>{}.length2()));
@@ -346,3 +343,4 @@ TEST_CASE("vectors are contiguous ranges of their components", "[math][vector]")
     const Vec3<bool> flags{true, false, true};
     CHECK(std::ranges::count(flags, true) == 2);
 }
+} // namespace aest::math::tests

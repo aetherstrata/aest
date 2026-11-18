@@ -10,19 +10,10 @@
 import std;
 import aest.math;
 
-using aest::math::Mat2;
-using aest::math::Mat2x3;
-using aest::math::Mat3;
-using aest::math::Mat3x2;
-using aest::math::Mat4;
-using aest::math::Matrix;
-using aest::math::Vec2;
-using aest::math::Vec3;
-using aest::math::Vec4;
-
+namespace aest::math::tests
+{
 TEST_CASE("matrix aliases name columns first, as GLM", "[math][matrix]")
 {
-    using namespace aest::math;
     STATIC_REQUIRE(std::is_same_v<Mat2<float>, Matrix<float, 2, 2>>);
     STATIC_REQUIRE(std::is_same_v<Mat3<float>, Matrix<float, 3, 3>>);
     STATIC_REQUIRE(std::is_same_v<Mat4<float>, Matrix<float, 4, 4>>);
@@ -92,12 +83,10 @@ TEST_CASE("matrix constructors follow GLSL", "[math][matrix]")
 
 TEST_CASE("identity() is the identity matrix of each type", "[math][matrix]")
 {
-    using aest::math::Mat4;
 
     STATIC_REQUIRE(Mat4<double>::identity() == Mat4<double>{1});
     STATIC_REQUIRE(std::is_same_v<decltype(Mat4<double>::identity()), Mat4<double>>);
-    STATIC_REQUIRE(Mat4<double>::identity() * aest::math::Vec4<double>{1, 2, 3, 4}
-                   == aest::math::Vec4<double>{1, 2, 3, 4});
+    STATIC_REQUIRE(Mat4<double>::identity() * Vec4<double>{1, 2, 3, 4} == Vec4<double>{1, 2, 3, 4});
     STATIC_REQUIRE(Mat3<std::int32_t>::identity()
                    == Mat3<std::int32_t>::from_rows({1, 0, 0}, {0, 1, 0}, {0, 0, 1}));
 
@@ -217,3 +206,4 @@ TEST_CASE("matrices are contiguous ranges of their columns", "[math][matrix]")
     CHECK(m == Mat2<float>(3));
     CHECK(std::span<const Vec2<float>, 2>{m.begin(), 2}[1] == Vec2<float>{0, 3});
 }
+} // namespace aest::math::tests
