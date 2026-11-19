@@ -94,7 +94,7 @@ inline Vector<T, N> permute(const Vector<T, N>& x)
 template <std::floating_point T>
 constexpr T taylor_inverse_sqrt(const T r)
 {
-    return static_cast<T>(1.79284291400159) - static_cast<T>(0.85373472095314) * r;
+    return T{1.79284291400159} - T{0.85373472095314} * r;
 }
 
 /**
@@ -169,7 +169,7 @@ inline T perlin2(const Vec4<T>& corners, const Vec4<T>& offsets)
 
     const Vec2<T> faded  = fade(offsets.swizzle(X, Y));
     const Vec2<T> alongX = lerp(Vec2<T>{n[0], n[2]}, Vec2<T>{n[1], n[3]}, faded.x());
-    return static_cast<T>(2.3) * blend(alongX.x(), alongX.y(), faded.y());
+    return T{2.3} * blend(alongX.x(), alongX.y(), faded.y());
 }
 
 /**
@@ -189,7 +189,7 @@ inline std::array<Vec4<T>, 3> gradients3(const Vec4<T>& hashes)
         if constexpr (Divide)
             return value / T{7};
         else
-            return value * static_cast<T>(1.0 / 7.0);
+            return value * T{1.0 / 7.0};
     };
     const T half     = T{1} / T{2};
     Vec4<T> gx       = seventh(hashes);
@@ -239,7 +239,7 @@ inline T perlin3(const Vec3<T>& low, const Vec3<T>& high, const Vec3<T>& offset)
     const Vec4<T> alongZ =
         lerp(Vec4<T>{n[0], n[1], n[2], n[3]}, Vec4<T>{n[4], n[5], n[6], n[7]}, faded.z());
     const Vec2<T> alongY = lerp(alongZ.swizzle(X, Y), alongZ.swizzle(Z, W), faded.y());
-    return static_cast<T>(2.2) * blend(alongY.x(), alongY.y(), faded.x());
+    return T{2.2} * blend(alongY.x(), alongY.y(), faded.x());
 }
 
 /**
@@ -259,7 +259,7 @@ inline std::array<Vec4<T>, 4> gradients4(const Vec4<T>& hashes)
     gx               = fract(gx) - half;
     gy               = fract(gy) - half;
     gz               = fract(gz) - half;
-    const Vec4<T> gw = Vec4<T>{static_cast<T>(0.75)} - abs(gx) - abs(gy) - abs(gz);
+    const Vec4<T> gw = Vec4<T>{T{0.75}} - abs(gx) - abs(gy) - abs(gz);
     const Vec4<T> sw = step(gw, Vec4<T>{});
     gx -= sw * (step(T{0}, gx) - half);
     gy -= sw * (step(T{0}, gy) - half);
@@ -310,7 +310,7 @@ inline T perlin4(const Vec4<T>& low, const Vec4<T>& high, const Vec4<T>& offset)
     const Vec4<T> highZ  = lerp(slice(2), slice(3), faded.w());
     const Vec4<T> alongZ = lerp(lowZ, highZ, faded.z());
     const Vec2<T> alongY = lerp(alongZ.swizzle(X, Y), alongZ.swizzle(Z, W), faded.y());
-    return static_cast<T>(2.2) * blend(alongY.x(), alongY.y(), faded.x());
+    return T{2.2} * blend(alongY.x(), alongY.y(), faded.x());
 }
 
 /**
@@ -325,7 +325,7 @@ template <std::floating_point T>
 inline Vec4<T> gradient4(const T hash, const Vec4<T>& scale)
 {
     Vec3<T> xyz = floor(fract(Vec3<T>{hash} * scale.swizzle(X, Y, Z)) * T{7}) * scale.z() - T{1};
-    const T w   = static_cast<T>(1.5) - dot(abs(xyz), Vec3<T>{T{1}});
+    const T w   = T{1.5} - dot(abs(xyz), Vec3<T>{T{1}});
     // 1 where a component is negative
     const auto negative = [](const T value)
     {
@@ -451,8 +451,7 @@ inline ValueTypeOf<V> simplex(const V& position)
         const Vec3<T> x  = fract(p * c.w()) * T{2} - T{1};
         const Vec3<T> h  = abs(x) - T{1} / T{2};
         const Vec3<T> a0 = x - floor(x + T{1} / T{2});
-        m *=
-            static_cast<T>(1.79284291400159) - static_cast<T>(0.85373472095314) * (a0 * a0 + h * h);
+        m *= T{1.79284291400159} - T{0.85373472095314} * (a0 * a0 + h * h);
         const Vec3<T> g{a0.x() * x0.x() + h.x() * x0.y(), a0.y() * x12.x() + h.y() * x12.y(),
                         a0.z() * x12.z() + h.z() * x12.w()};
         return T{130} * dot(m, g);
@@ -476,7 +475,7 @@ inline ValueTypeOf<V> simplex(const V& position)
                                             + i.y() + Vec4<T>{0, i1.y(), i2.y(), 1})
                             + i.x() + Vec4<T>{0, i1.x(), i2.x(), 1});
 
-        const T seventh  = static_cast<T>(0.142857142857);
+        const T seventh  = T{0.142857142857};
         const Vec3<T> ns = seventh * d.swizzle(W, Y, Z) - d.swizzle(X, Z, X);
         const Vec4<T> j  = p - T{49} * floor(p * ns.z() * ns.z());
         const Vec4<T> xs = floor(j * ns.z());
@@ -499,10 +498,8 @@ inline ValueTypeOf<V> simplex(const V& position)
         for (Vec3<T>& gradient : gradients)
             gradient *= detail::taylor_inverse_sqrt(dot(gradient, gradient));
 
-        Vec4<T> m =
-            max(static_cast<T>(0.6) - Vec4<T>{dot(x0, x0), dot(x1, x1), dot(x2, x2), dot(x3, x3)},
-                T{0});
-        m = m * m;
+        Vec4<T> m = max(T{0.6} - Vec4<T>{dot(x0, x0), dot(x1, x1), dot(x2, x2), dot(x3, x3)}, T{0});
+        m         = m * m;
         return T{42}
              * dot(m * m, Vec4<T>{dot(gradients[0], x0), dot(gradients[1], x1),
                                   dot(gradients[2], x2), dot(gradients[3], x3)});
@@ -554,9 +551,8 @@ inline ValueTypeOf<V> simplex(const V& position)
         for (Vec4<T>& gradient : gradients)
             gradient *= detail::taylor_inverse_sqrt(dot(gradient, gradient));
 
-        Vec3<T> m0 =
-            max(static_cast<T>(0.6) - Vec3<T>{dot(x0, x0), dot(x1, x1), dot(x2, x2)}, T{0});
-        Vec2<T> m1 = max(static_cast<T>(0.6) - Vec2<T>{dot(x3, x3), dot(x4, x4)}, T{0});
+        Vec3<T> m0 = max(T{0.6} - Vec3<T>{dot(x0, x0), dot(x1, x1), dot(x2, x2)}, T{0});
+        Vec2<T> m1 = max(T{0.6} - Vec2<T>{dot(x3, x3), dot(x4, x4)}, T{0});
         m0         = m0 * m0;
         m1         = m1 * m1;
         return T{49}

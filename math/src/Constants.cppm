@@ -54,7 +54,7 @@ inline constexpr T TWO_PI = T{2} * std::numbers::pi_v<T>;
  * @tparam T The floating-point type, `float` by default: `ROOT_PI<>`
  */
 template <std::floating_point T = float>
-inline constexpr T ROOT_PI = static_cast<T>(1.7724538509055160272981674833411451828L);
+inline constexpr T ROOT_PI = T{1.7724538509055160272981674833411451828L};
 
 /**
  * @brief π/2, GLM `half_pi`.
@@ -68,7 +68,7 @@ inline constexpr T HALF_PI = std::numbers::pi_v<T> / T{2};
  * @tparam T The floating-point type, `float` by default: `THREE_OVER_TWO_PI<>`
  */
 template <std::floating_point T = float>
-inline constexpr T THREE_OVER_TWO_PI = static_cast<T>(4.7123889803846898576939650749192543263L);
+inline constexpr T THREE_OVER_TWO_PI = T{4.7123889803846898576939650749192543263L};
 
 /**
  * @brief π/4, GLM `quarter_pi`.
@@ -124,21 +124,21 @@ inline constexpr T ONE_OVER_ROOT_TWO = std::numbers::sqrt2_v<T> / T{2};
  * @tparam T The floating-point type, `float` by default: `ROOT_HALF_PI<>`
  */
 template <std::floating_point T = float>
-inline constexpr T ROOT_HALF_PI = static_cast<T>(1.2533141373155002512078826424055226265L);
+inline constexpr T ROOT_HALF_PI = T{1.2533141373155002512078826424055226265L};
 
 /**
  * @brief √(2π), GLM `root_two_pi`.
  * @tparam T The floating-point type, `float` by default: `ROOT_TWO_PI<>`
  */
 template <std::floating_point T = float>
-inline constexpr T ROOT_TWO_PI = static_cast<T>(2.5066282746310005024157652848110452530L);
+inline constexpr T ROOT_TWO_PI = T{2.5066282746310005024157652848110452530L};
 
 /**
  * @brief √(ln 4), GLM `root_ln_four`.
  * @tparam T The floating-point type, `float` by default: `ROOT_LN_FOUR<>`
  */
 template <std::floating_point T = float>
-inline constexpr T ROOT_LN_FOUR = static_cast<T>(1.1774100225154746910115693264596996377L);
+inline constexpr T ROOT_LN_FOUR = T{1.1774100225154746910115693264596996377L};
 
 /**
  * @brief e, the base of the natural logarithm, GLM `e`.
@@ -173,7 +173,7 @@ inline constexpr T ROOT_THREE = std::numbers::sqrt3_v<T>;
  * @tparam T The floating-point type, `float` by default: `ROOT_FIVE<>`
  */
 template <std::floating_point T = float>
-inline constexpr T ROOT_FIVE = static_cast<T>(2.2360679774997896964091736687312762354L);
+inline constexpr T ROOT_FIVE = T{2.2360679774997896964091736687312762354L};
 
 /**
  * @brief ln 2, GLM `ln_two`.
@@ -194,21 +194,21 @@ inline constexpr T LN_TEN = std::numbers::ln10_v<T>;
  * @tparam T The floating-point type, `float` by default: `LN_LN_TWO<>`
  */
 template <std::floating_point T = float>
-inline constexpr T LN_LN_TWO = static_cast<T>(-0.36651292058166432701243915823266946945L);
+inline constexpr T LN_LN_TWO = T{-0.36651292058166432701243915823266946945L};
 
 /**
  * @brief 1/3, GLM `third`.
  * @tparam T The floating-point type, `float` by default: `THIRD<>`
  */
 template <std::floating_point T = float>
-inline constexpr T THIRD = static_cast<T>(0.33333333333333333333333333333333333333L);
+inline constexpr T THIRD = T{0.33333333333333333333333333333333333333L};
 
 /**
  * @brief 2/3, GLM `two_thirds`.
  * @tparam T The floating-point type, `float` by default: `TWO_THIRDS<>`
  */
 template <std::floating_point T = float>
-inline constexpr T TWO_THIRDS = static_cast<T>(0.66666666666666666666666666666666666667L);
+inline constexpr T TWO_THIRDS = T{0.66666666666666666666666666666666666667L};
 
 /**
  * @brief φ, the golden ratio, GLM `golden_ratio`.
@@ -222,6 +222,6 @@ inline constexpr T GOLDEN_RATIO = std::numbers::phi_v<T>;
  * @tparam T The floating-point type, `float` by default: `COS_ONE_OVER_TWO<>`
  */
 template <std::floating_point T = float>
-inline constexpr T COS_ONE_OVER_TWO = static_cast<T>(0.87758256189037271611628158260382965199L);
+inline constexpr T COS_ONE_OVER_TWO = T{0.87758256189037271611628158260382965199L};
 
 } // namespace aest::math
