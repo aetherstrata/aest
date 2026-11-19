@@ -344,6 +344,7 @@ export namespace aest::math
  *         coordinates.
  */
 template <FloatVectorLike V>
+    requires(SIZE_OF<V> >= 2 && SIZE_OF<V> <= 4)
 inline ValueTypeOf<V> perlin(const V& position)
 {
     using T = ValueTypeOf<V>;
@@ -362,7 +363,7 @@ inline ValueTypeOf<V> perlin(const V& position)
     else if constexpr (SIZE_OF<V> == 4)
     {
         const Vec4<T> low = floor(p);
-        return detail::perlin4(mod(low, T{289}), mod(low + T{1}, T{289}), fract(p));
+        return detail::perlin4(detail::mod289(low), detail::mod289(low + T{1}), fract(p));
     }
     else
     {
@@ -380,6 +381,7 @@ inline ValueTypeOf<V> perlin(const V& position)
  * @return The noise at @p position, smooth and about [-1, 1].
  */
 template <FloatVectorLike V, SameShape<V> P>
+    requires(SIZE_OF<V> >= 2 && SIZE_OF<V> <= 4)
 inline ValueTypeOf<V> perlin(const V& position, const P& period)
 {
     using T = ValueTypeOf<V>;
@@ -417,6 +419,7 @@ inline ValueTypeOf<V> perlin(const V& position, const P& period)
  * @return The noise at @p position, smooth and about [-1, 1].
  */
 template <FloatVectorLike V>
+    requires(SIZE_OF<V> >= 2 && SIZE_OF<V> <= 4)
 inline ValueTypeOf<V> simplex(const V& position)
 {
     using T = ValueTypeOf<V>;
@@ -426,8 +429,8 @@ inline ValueTypeOf<V> simplex(const V& position)
     if constexpr (SIZE_OF<V> == 2)
     {
         // (3 - sqrt(3)) / 6, (sqrt(3) - 1) / 2, -1 + 2 * C.x, 1 / 41
-        const Vec4<T> c{static_cast<T>(0.211324865405187), static_cast<T>(0.366025403784439),
-                        static_cast<T>(-0.577350269189626), static_cast<T>(0.024390243902439)};
+        const Vec4<T> c{0.211324865405187, 0.366025403784439, (-0.577350269189626),
+                        0.024390243902439};
         Vec2<T> i        = floor(v + dot(v, Vec2<T>{c.y()}));
         const Vec2<T> x0 = v - i + dot(i, Vec2<T>{c.x()});
         const Vec2<T> i1 = x0.x() > x0.y() ? Vec2<T>{1, 0} : Vec2<T>{0, 1};
@@ -453,7 +456,7 @@ inline ValueTypeOf<V> simplex(const V& position)
     }
     else if constexpr (SIZE_OF<V> == 3)
     {
-        const Vec2<T> c{static_cast<T>(1.0 / 6.0), static_cast<T>(1.0 / 3.0)};
+        const Vec2<T> c{(1.0 / 6.0), (1.0 / 3.0)};
         const Vec4<T> d{0, T{1} / T{2}, 1, 2};
         Vec3<T> i        = floor(v + dot(v, Vec3<T>{c.y()}));
         const Vec3<T> x0 = v - i + dot(i, Vec3<T>{c.x()});
@@ -508,9 +511,10 @@ inline ValueTypeOf<V> simplex(const V& position)
     else if constexpr (SIZE_OF<V> == 4)
     {
         // (5 - sqrt(5)) / 20 and its multiples, and (sqrt(5) - 1) / 4
-        const Vec4<T> c{static_cast<T>(0.138196601125011), static_cast<T>(0.276393202250021),
-                        static_cast<T>(0.414589803375032), static_cast<T>(-0.447213595499958)};
-        const T f4 = static_cast<T>(0.309016994374947451);
+        const Vec4<T> c{0.138196601125011, 0.276393202250021, 0.414589803375032,
+                        -0.447213595499958};
+
+        const T f4{0.309016994374947451};
 
         Vec4<T> i        = floor(v + dot(v, Vec4<T>{f4}));
         const Vec4<T> x0 = v - i + dot(i, Vec4<T>{c.x()});
