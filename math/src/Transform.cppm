@@ -1195,8 +1195,10 @@ constexpr K<T, N> apply(const K<T, N>& value, const S& stage)
         return K<T, N>{stage.point(value)};
     else if constexpr (std::same_as<K<T, N>, Direction<T, N>>)
         return K<T, N>{stage.direction(value)};
-    else
+    else if constexpr (std::same_as<K<T, N>, Normal<T, N>>)
         return K<T, N>{stage.normal(value)};
+    else
+        static_assert(false, "unknown kind: use Point, Direction or Normal");
 }
 } // namespace aest::math::detail
 

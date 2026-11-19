@@ -57,11 +57,15 @@ constexpr void perspective_depth(Mat4<T>& result, const T nearPlane, const T far
                 right ? farPlane / (nearPlane - farPlane) : farPlane / (farPlane - nearPlane);
             result(2, 3) = -(farPlane * nearPlane) / (farPlane - nearPlane);
         }
-        else
+        else if constexpr (std::same_as<Depth, NegativeOneToOne>)
         {
             const T depth = (farPlane + nearPlane) / (farPlane - nearPlane);
             result(2, 2)  = right ? -depth : depth;
             result(2, 3)  = -(T{2} * farPlane * nearPlane) / (farPlane - nearPlane);
+        }
+        else
+        {
+            static_assert(false, "unknown depth range");
         }
     }
 }
@@ -90,10 +94,14 @@ constexpr void ortho_depth(Mat4<T>& result, const T nearPlane, const T farPlane)
             result(2, 2) = (right ? T{-1} : T{1}) / (farPlane - nearPlane);
             result(2, 3) = -nearPlane / (farPlane - nearPlane);
         }
-        else
+        else if constexpr (std::same_as<Depth, NegativeOneToOne>)
         {
             result(2, 2) = (right ? T{-2} : T{2}) / (farPlane - nearPlane);
             result(2, 3) = -(farPlane + nearPlane) / (farPlane - nearPlane);
+        }
+        else
+        {
+            static_assert(false, "unknown depth range");
         }
     }
 }

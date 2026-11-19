@@ -344,7 +344,6 @@ export namespace aest::math
  *         coordinates.
  */
 template <FloatVectorLike V>
-    requires(SIZE_OF<V> >= 2 && SIZE_OF<V> <= 4)
 inline ValueTypeOf<V> perlin(const V& position)
 {
     using T = ValueTypeOf<V>;
@@ -360,10 +359,14 @@ inline ValueTypeOf<V> perlin(const V& position)
         const Vec3<T> low = floor(p);
         return detail::perlin3<false>(detail::mod289(low), detail::mod289(low + T{1}), fract(p));
     }
-    else
+    else if constexpr (SIZE_OF<V> == 4)
     {
         const Vec4<T> low = floor(p);
         return detail::perlin4(mod(low, T{289}), mod(low + T{1}, T{289}), fract(p));
+    }
+    else
+    {
+        static_assert(false, "perlin() takes 2 to 4 components");
     }
 }
 
@@ -377,7 +380,6 @@ inline ValueTypeOf<V> perlin(const V& position)
  * @return The noise at @p position, smooth and about [-1, 1].
  */
 template <FloatVectorLike V, SameShape<V> P>
-    requires(SIZE_OF<V> >= 2 && SIZE_OF<V> <= 4)
 inline ValueTypeOf<V> perlin(const V& position, const P& period)
 {
     using T = ValueTypeOf<V>;
@@ -396,10 +398,14 @@ inline ValueTypeOf<V> perlin(const V& position, const P& period)
         const Vec3<T> high = mod(low + T{1}, r);
         return detail::perlin3<true>(mod(low, T{289}), mod(high, T{289}), fract(p));
     }
-    else
+    else if constexpr (SIZE_OF<V> == 4)
     {
         const Vec4<T> low = mod(floor(p), r);
         return detail::perlin4(low, mod(low + T{1}, r), fract(p));
+    }
+    else
+    {
+        static_assert(false, "perlin() takes 2 to 4 components");
     }
 }
 
@@ -411,7 +417,6 @@ inline ValueTypeOf<V> perlin(const V& position, const P& period)
  * @return The noise at @p position, smooth and about [-1, 1].
  */
 template <FloatVectorLike V>
-    requires(SIZE_OF<V> >= 2 && SIZE_OF<V> <= 4)
 inline ValueTypeOf<V> simplex(const V& position)
 {
     using T = ValueTypeOf<V>;
@@ -500,7 +505,7 @@ inline ValueTypeOf<V> simplex(const V& position)
              * dot(m * m, Vec4<T>{dot(gradients[0], x0), dot(gradients[1], x1),
                                   dot(gradients[2], x2), dot(gradients[3], x3)});
     }
-    else
+    else if constexpr (SIZE_OF<V> == 4)
     {
         // (5 - sqrt(5)) / 20 and its multiples, and (sqrt(5) - 1) / 4
         const Vec4<T> c{static_cast<T>(0.138196601125011), static_cast<T>(0.276393202250021),
@@ -555,6 +560,10 @@ inline ValueTypeOf<V> simplex(const V& position)
              * (dot(m0 * m0,
                     Vec3<T>{dot(gradients[0], x0), dot(gradients[1], x1), dot(gradients[2], x2)})
                 + dot(m1 * m1, Vec2<T>{dot(gradients[3], x3), dot(gradients[4], x4)}));
+    }
+    else
+    {
+        static_assert(false, "simplex() takes 2 to 4 components");
     }
 }
 } // namespace aest::math

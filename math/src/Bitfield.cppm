@@ -71,13 +71,17 @@ constexpr std::uint64_t spread_bits(std::uint64_t value)
         value = (value | (value << 4U)) & 0x10C3'0C30'C30C'30C3U;
         return (value | (value << 2U)) & 0x1249'2492'4924'9249U;
     }
-    else
+    else if constexpr (Size == 4)
     {
         value &= 0xFFFFU;
         value = (value | (value << 24U)) & 0x0000'00FF'0000'00FFU;
         value = (value | (value << 12U)) & 0x000F'000F'000F'000FU;
         value = (value | (value << 6U)) & 0x0303'0303'0303'0303U;
         return (value | (value << 3U)) & 0x1111'1111'1111'1111U;
+    }
+    else
+    {
+        static_assert(false, "spread_bits() takes 2 to 4 components");
     }
 }
 
