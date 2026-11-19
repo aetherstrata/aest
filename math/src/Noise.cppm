@@ -22,6 +22,13 @@ import :geometric;
 import :vector;
 import :vector_like;
 
+namespace aest::math
+{
+// The swizzle letters for this partition alone: not exported, so
+// `import aest.math;` still brings no single-letter names along
+using letters::X, letters::Y, letters::Z, letters::W;
+} // namespace aest::math
+
 namespace aest::math::detail
 {
 /**
@@ -145,10 +152,10 @@ constexpr T corner(Vector<T, N> gradient, const Vector<T, N>& offset)
 template <std::floating_point T>
 inline T perlin2(const Vec4<T>& corners, const Vec4<T>& offsets)
 {
-    const Vec4<T> ix{corners.x(), corners.z(), corners.x(), corners.z()};
-    const Vec4<T> iy{corners.y(), corners.y(), corners.w(), corners.w()};
-    const Vec4<T> fx{offsets.x(), offsets.z(), offsets.x(), offsets.z()};
-    const Vec4<T> fy{offsets.y(), offsets.y(), offsets.w(), offsets.w()};
+    const Vec4<T> ix = corners.swizzle(X, Z, X, Z);
+    const Vec4<T> iy = corners.swizzle(Y, Y, W, W);
+    const Vec4<T> fx = offsets.swizzle(X, Z, X, Z);
+    const Vec4<T> fy = offsets.swizzle(Y, Y, W, W);
 
     const Vec4<T> i  = permute(permute(ix) + iy);
     Vec4<T> gx       = fract(i / T{41}) * T{2} - T{1};
@@ -160,7 +167,7 @@ inline T perlin2(const Vec4<T>& corners, const Vec4<T>& offsets)
     for (const auto [value, x, y, offsetX, offsetY] : std::views::zip(n, gx, gy, fx, fy))
         value = corner(Vec2<T>{x, y}, Vec2<T>{offsetX, offsetY});
 
-    const Vec2<T> faded  = fade(Vec2<T>{offsets.x(), offsets.y()});
+    const Vec2<T> faded  = fade(offsets.swizzle(X, Y));
     const Vec2<T> alongX = lerp(Vec2<T>{n[0], n[2]}, Vec2<T>{n[1], n[3]}, faded.x());
     return static_cast<T>(2.3) * blend(alongX.x(), alongX.y(), faded.y());
 }
@@ -231,8 +238,7 @@ inline T perlin3(const Vec3<T>& low, const Vec3<T>& high, const Vec3<T>& offset)
     const Vec3<T> faded = fade(offset);
     const Vec4<T> alongZ =
         lerp(Vec4<T>{n[0], n[1], n[2], n[3]}, Vec4<T>{n[4], n[5], n[6], n[7]}, faded.z());
-    const Vec2<T> alongY =
-        lerp(Vec2<T>{alongZ.x(), alongZ.y()}, Vec2<T>{alongZ.z(), alongZ.w()}, faded.y());
+    const Vec2<T> alongY = lerp(alongZ.swizzle(X, Y), alongZ.swizzle(Z, W), faded.y());
     return static_cast<T>(2.2) * blend(alongY.x(), alongY.y(), faded.x());
 }
 
@@ -303,8 +309,7 @@ inline T perlin4(const Vec4<T>& low, const Vec4<T>& high, const Vec4<T>& offset)
     const Vec4<T> lowZ   = lerp(slice(0), slice(1), faded.w());
     const Vec4<T> highZ  = lerp(slice(2), slice(3), faded.w());
     const Vec4<T> alongZ = lerp(lowZ, highZ, faded.z());
-    const Vec2<T> alongY =
-        lerp(Vec2<T>{alongZ.x(), alongZ.y()}, Vec2<T>{alongZ.z(), alongZ.w()}, faded.y());
+    const Vec2<T> alongY = lerp(alongZ.swizzle(X, Y), alongZ.swizzle(Z, W), faded.y());
     return static_cast<T>(2.2) * blend(alongY.x(), alongY.y(), faded.x());
 }
 
@@ -319,10 +324,8 @@ inline T perlin4(const Vec4<T>& low, const Vec4<T>& high, const Vec4<T>& offset)
 template <std::floating_point T>
 inline Vec4<T> gradient4(const T hash, const Vec4<T>& scale)
 {
-    Vec3<T> xyz =
-        floor(fract(Vec3<T>{hash} * Vec3<T>{scale.x(), scale.y(), scale.z()}) * T{7}) * scale.z()
-        - T{1};
-    const T w = static_cast<T>(1.5) - dot(abs(xyz), Vec3<T>{T{1}});
+    Vec3<T> xyz = floor(fract(Vec3<T>{hash} * scale.swizzle(X, Y, Z)) * T{7}) * scale.z() - T{1};
+    const T w   = static_cast<T>(1.5) - dot(abs(xyz), Vec3<T>{T{1}});
     // 1 where a component is negative
     const auto negative = [](const T value)
     {
@@ -351,7 +354,7 @@ inline ValueTypeOf<V> perlin(const V& position)
     const VectorOf<V> p{position};
     if constexpr (SIZE_OF<V> == 2)
     {
-        const Vec4<T> xyxy{p.x(), p.y(), p.x(), p.y()};
+        const Vec4<T> xyxy    = p.swizzle(X, Y, X, Y);
         const Vec4<T> corners = mod(floor(xyxy) + Vec4<T>{0, 0, 1, 1}, T{289});
         return detail::perlin2(corners, fract(xyxy) - Vec4<T>{0, 0, 1, 1});
     }
@@ -389,9 +392,9 @@ inline ValueTypeOf<V> perlin(const V& position, const P& period)
     const VectorOf<V> r{period};
     if constexpr (SIZE_OF<V> == 2)
     {
-        const Vec4<T> xyxy{p.x(), p.y(), p.x(), p.y()};
-        const Vec4<T> corners = mod(
-            mod(floor(xyxy) + Vec4<T>{0, 0, 1, 1}, Vec4<T>{r.x(), r.y(), r.x(), r.y()}), T{289});
+        const Vec4<T> xyxy = p.swizzle(X, Y, X, Y);
+        const Vec4<T> corners =
+            mod(mod(floor(xyxy) + Vec4<T>{0, 0, 1, 1}, r.swizzle(X, Y, X, Y)), T{289});
         return detail::perlin2(corners, fract(xyxy) - Vec4<T>{0, 0, 1, 1});
     }
     else if constexpr (SIZE_OF<V> == 3)
@@ -434,13 +437,13 @@ inline ValueTypeOf<V> simplex(const V& position)
         Vec2<T> i        = floor(v + dot(v, Vec2<T>{c.y()}));
         const Vec2<T> x0 = v - i + dot(i, Vec2<T>{c.x()});
         const Vec2<T> i1 = x0.x() > x0.y() ? Vec2<T>{1, 0} : Vec2<T>{0, 1};
-        Vec4<T> x12 = Vec4<T>{x0.x(), x0.y(), x0.x(), x0.y()} + Vec4<T>{c.x(), c.x(), c.z(), c.z()};
-        x12         = Vec4<T>{Vec2<T>{x12.x(), x12.y()} - i1, Vec2<T>{x12.z(), x12.w()}};
-        i           = mod(i, T{289});
-        const Vec3<T> p = detail::permute(detail::permute(i.y() + Vec3<T>{0, i1.y(), 1}) + i.x()
-                                          + Vec3<T>{0, i1.x(), 1});
-        const Vec2<T> x1{x12.x(), x12.y()};
-        const Vec2<T> x2{x12.z(), x12.w()};
+        Vec4<T> x12      = x0.swizzle(X, Y, X, Y) + c.swizzle(X, X, Z, Z);
+        x12              = Vec4<T>{x12.swizzle(X, Y) - i1, x12.swizzle(Z, W)};
+        i                = mod(i, T{289});
+        const Vec3<T> p  = detail::permute(detail::permute(i.y() + Vec3<T>{0, i1.y(), 1}) + i.x()
+                                           + Vec3<T>{0, i1.x(), 1});
+        const Vec2<T> x1 = x12.swizzle(X, Y);
+        const Vec2<T> x2 = x12.swizzle(Z, W);
         Vec3<T> m =
             max(Vec3<T>{T{1} / T{2}} - Vec3<T>{dot(x0, x0), dot(x1, x1), dot(x2, x2)}, T{0});
         m                = m * m;
@@ -460,10 +463,10 @@ inline ValueTypeOf<V> simplex(const V& position)
         const Vec4<T> d{0, T{1} / T{2}, 1, 2};
         Vec3<T> i        = floor(v + dot(v, Vec3<T>{c.y()}));
         const Vec3<T> x0 = v - i + dot(i, Vec3<T>{c.x()});
-        const Vec3<T> g  = step(Vec3<T>{x0.y(), x0.z(), x0.x()}, x0);
+        const Vec3<T> g  = step(x0.swizzle(Y, Z, X), x0);
         const Vec3<T> l  = T{1} - g;
-        const Vec3<T> i1 = min(g, Vec3<T>{l.z(), l.x(), l.y()});
-        const Vec3<T> i2 = max(g, Vec3<T>{l.z(), l.x(), l.y()});
+        const Vec3<T> i1 = min(g, l.swizzle(Z, X, Y));
+        const Vec3<T> i2 = max(g, l.swizzle(Z, X, Y));
         const Vec3<T> x1 = x0 - i1 + c.x();
         const Vec3<T> x2 = x0 - i2 + c.y();
         const Vec3<T> x3 = x0 - d.y();
@@ -474,7 +477,7 @@ inline ValueTypeOf<V> simplex(const V& position)
                             + i.x() + Vec4<T>{0, i1.x(), i2.x(), 1});
 
         const T seventh  = static_cast<T>(0.142857142857);
-        const Vec3<T> ns = seventh * Vec3<T>{d.w(), d.y(), d.z()} - Vec3<T>{d.x(), d.z(), d.x()};
+        const Vec3<T> ns = seventh * d.swizzle(W, Y, Z) - d.swizzle(X, Z, X);
         const Vec4<T> j  = p - T{49} * floor(p * ns.z() * ns.z());
         const Vec4<T> xs = floor(j * ns.z());
         const Vec4<T> ys = floor(j - T{7} * xs);
@@ -486,12 +489,8 @@ inline ValueTypeOf<V> simplex(const V& position)
         const Vec4<T> s0 = floor(b0) * T{2} + T{1};
         const Vec4<T> s1 = floor(b1) * T{2} + T{1};
         const Vec4<T> sh = -step(h, Vec4<T>{});
-        const Vec4<T> a0 =
-            Vec4<T>{b0.x(), b0.z(), b0.y(), b0.w()}
-            + Vec4<T>{s0.x(), s0.z(), s0.y(), s0.w()} * Vec4<T>{sh.x(), sh.x(), sh.y(), sh.y()};
-        const Vec4<T> a1 =
-            Vec4<T>{b1.x(), b1.z(), b1.y(), b1.w()}
-            + Vec4<T>{s1.x(), s1.z(), s1.y(), s1.w()} * Vec4<T>{sh.z(), sh.z(), sh.w(), sh.w()};
+        const Vec4<T> a0 = b0.swizzle(X, Z, Y, W) + s0.swizzle(X, Z, Y, W) * sh.swizzle(X, X, Y, Y);
+        const Vec4<T> a1 = b1.swizzle(X, Z, Y, W) + s1.swizzle(X, Z, Y, W) * sh.swizzle(Z, Z, W, W);
 
         // The gradients at the 4 corners, normalized
         std::array<Vec3<T>, 4> gradients{
@@ -520,8 +519,8 @@ inline ValueTypeOf<V> simplex(const V& position)
         const Vec4<T> x0 = v - i + dot(i, Vec4<T>{c.x()});
 
         // Rank the components to find the simplex
-        const Vec3<T> isX  = step(Vec3<T>{x0.y(), x0.z(), x0.w()}, Vec3<T>{x0.x()});
-        const Vec3<T> isYZ = step(Vec3<T>{x0.z(), x0.w(), x0.w()}, Vec3<T>{x0.y(), x0.y(), x0.z()});
+        const Vec3<T> isX  = step(x0.swizzle(Y, Z, W), Vec3<T>{x0.x()});
+        const Vec3<T> isYZ = step(x0.swizzle(Z, W, W), x0.swizzle(Y, Y, Z));
         Vec4<T> i0{isX.x() + isX.y() + isX.z(), T{1} - isX.x(), T{1} - isX.y(), T{1} - isX.z()};
         i0.y() += isYZ.x() + isYZ.y();
         i0.z() += T{1} - isYZ.x();
