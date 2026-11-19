@@ -124,7 +124,7 @@ struct ElementArray
     }
 
 protected:
-    T _elements[N]; ///< The components, the first at index 0.
+    T _elements[N]; ///< The components array
 };
 } // namespace aest::math::detail
 
