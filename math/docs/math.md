@@ -86,8 +86,15 @@ code it needs no `.template`.
 The namespace aest::math::letters also names the indices as in GLSL:
 `X` to `W`, `R` to `A` and `S` to `Q`, so `swizzle<B, G, R>(color)`. They
 live apart so that `using namespace aest::math;` brings no single-letter
-names along; opt in with `using namespace aest::math::letters;`. The
-examples below use the letters:
+names along; opt in with `using namespace aest::math::letters;`.
+
+Each letter is an aest::math::ComponentIndex, an index carried in its
+type, so the member also takes them as arguments: `v.swizzle(B, G, R)`
+is the same swizzle as `v.swizzle<B, G, R>()`. In generic code, where the
+type of `v` depends on a template parameter, the member template needs
+`v.template swizzle<...>()`; the member with letter arguments does not,
+nor does the free `swizzle<B, G, R>(v)`. The examples below use the
+letters:
 
 ```cpp
 constexpr Vec4<float> color{1, 2, 3, 4};
@@ -99,6 +106,7 @@ v.swizzle<X,Z>() = Vec2<float>{9, 8};      // v = (9, 2, 8, 4)
 swizzle<X, Y>(v) = swizzle<Y,X>(v);        // swap: (2, 9, 8, 4)
 v.swizzle<Z,W>() *= 2;                     // (2, 9, 16, 8)
 const Vec2 scaled = v.swizzle<X,Y>() * 2;  // views work in every operation
+v.swizzle(W, X) = Vec2<float>{0, 1};       // letter arguments: (1, 9, 16, 0)
 ```
 
 On a non-const vector, a swizzle whose components are all different

@@ -3,8 +3,8 @@
  * @author Davide Pierotti
  * @file Swizzle.cppm
  * @brief Partition `aest.math:swizzle`: GLSL swizzles as `swizzle<2, 1, 0>(v)`
- *        and `v.swizzle<2, 1, 0>()`, and the Swizzle view that writes through
- *        to a vector.
+ *        and `v.swizzle<2, 1, 0>()` or `v.swizzle(Z, Y, X)`, and the Swizzle
+ *        view that writes through to a vector.
  *
  * aest::math::letters names the indices `X` to `W`, `R` to `A` and `S` to
  * `Q`: `swizzle<B, G, R>(color)`.
@@ -14,6 +14,33 @@ export module aest.math:swizzle;
 import std;
 import :component_iterator;
 import :vector_like;
+
+export namespace aest::math
+{
+/**
+ * @brief A component index carried in a type: what the letters of
+ *        aest::math::letters are.
+ *
+ * Passed as an argument, it gives the index to a member template by
+ * deduction, so `v.swizzle(Z, Y, X)` needs no `.template` in generic code.
+ * It converts to its index, so a letter also works where a
+ * `std::size_t` is expected, as in `swizzle<Z, Y, X>(v)`.
+ *
+ * @tparam I The index
+ */
+template <std::size_t I>
+struct ComponentIndex
+{
+    /** @brief The index. */
+    static constexpr std::size_t VALUE = I;
+
+    /**
+     * @brief The index, for template arguments and subscripts.
+     * @return @p I.
+     */
+    [[nodiscard]] constexpr operator std::size_t() const noexcept { return I; }
+};
+} // namespace aest::math
 
 /**
  * @brief The swizzle indices by their GLSL letters, as positions (`X` to
@@ -26,29 +53,29 @@ import :vector_like;
 export namespace aest::math::letters
 {
 /** @brief The index of the first component, `x` as a position. */
-inline constexpr std::size_t X = 0;
+inline constexpr ComponentIndex<0> X{};
 /** @brief The index of the second component, `y` as a position. */
-inline constexpr std::size_t Y = 1;
+inline constexpr ComponentIndex<1> Y{};
 /** @brief The index of the third component, `z` as a position. */
-inline constexpr std::size_t Z = 2;
+inline constexpr ComponentIndex<2> Z{};
 /** @brief The index of the fourth component, `w` as a position. */
-inline constexpr std::size_t W = 3;
+inline constexpr ComponentIndex<3> W{};
 /** @brief The index of the first component, `r` as a color. */
-inline constexpr std::size_t R = 0;
+inline constexpr ComponentIndex<0> R{};
 /** @brief The index of the second component, `g` as a color. */
-inline constexpr std::size_t G = 1;
+inline constexpr ComponentIndex<1> G{};
 /** @brief The index of the third component, `b` as a color. */
-inline constexpr std::size_t B = 2;
+inline constexpr ComponentIndex<2> B{};
 /** @brief The index of the fourth component, `a` as a color. */
-inline constexpr std::size_t A = 3;
+inline constexpr ComponentIndex<3> A{};
 /** @brief The index of the first component, `s` as a texture coordinate. */
-inline constexpr std::size_t S = 0;
+inline constexpr ComponentIndex<0> S{};
 /** @brief The index of the second component, `t` as a texture coordinate. */
-inline constexpr std::size_t T = 1;
+inline constexpr ComponentIndex<1> T{};
 /** @brief The index of the third component, `p` as a texture coordinate. */
-inline constexpr std::size_t P = 2;
+inline constexpr ComponentIndex<2> P{};
 /** @brief The index of the fourth component, `q` as a texture coordinate. */
-inline constexpr std::size_t Q = 3;
+inline constexpr ComponentIndex<3> Q{};
 } // namespace aest::math::letters
 
 namespace aest::math::detail

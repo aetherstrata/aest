@@ -272,6 +272,35 @@ struct Vector : Storage<T, Size>
     {
         return math::swizzle<Indices...>(*this);
     }
+
+    /**
+     * @brief Reads components of a const vector or a temporary, named by
+     *        aest::math::letters: `v.swizzle(Z, Y, X)`, which needs no
+     *        `.template` in generic code.
+     * @tparam Indices The components to read: 2 to 4, each less than the size
+     * @return A vector of the components, in the order of @p Indices.
+     */
+    template <std::size_t... Indices>
+        requires(detail::valid_swizzle<Size, Indices...>())
+    [[nodiscard]] constexpr auto swizzle(ComponentIndex<Indices>...) const& noexcept
+    {
+        return math::swizzle<Indices...>(*this);
+    }
+
+    /**
+     * @brief Views components of a non-const vector, named by
+     *        aest::math::letters, or reads them when @p Indices repeat:
+     *        `v.swizzle(Z, X) = Vec2<float>{1, 2}`.
+     * @tparam Indices The components: 2 to 4, each less than the size
+     * @return A writable aest::math::Swizzle when @p Indices are all
+     *         different, otherwise a vector of the components.
+     */
+    template <std::size_t... Indices>
+        requires(detail::valid_swizzle<Size, Indices...>())
+    [[nodiscard]] constexpr auto swizzle(ComponentIndex<Indices>...) & noexcept
+    {
+        return math::swizzle<Indices...>(*this);
+    }
     /// @}
 
 private:

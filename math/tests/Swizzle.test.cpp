@@ -33,6 +33,27 @@ constexpr auto reversed(const V& vector)
 }
 
 /**
+ * @brief Swizzles a vector with the member and letter arguments in generic
+ *        code, which needs no `.template`.
+ * @tparam V The vector type
+ * @param[in] vector The vector
+ * @return Its components in reverse order.
+ */
+template <typename V>
+constexpr auto reversed_member(const V& vector)
+{
+    return vector.swizzle(Z, Y, X);
+}
+
+/**
+ * @brief A vector with the member swizzle() of these letters.
+ * @tparam V The vector type
+ * @tparam Letters The letters, as aest::math::ComponentIndex values
+ */
+template <typename V, auto... Letters>
+concept HasMemberSwizzle = requires(V vector) { vector.swizzle(Letters...); };
+
+/**
  * @brief A view with the remainder compound assignment.
  * @tparam V The view type
  */
@@ -93,6 +114,31 @@ TEST_CASE("swizzle letters name the indices of xyzw, rgba and stpq", "[math][swi
     constexpr Vec4<float> color{1, 2, 3, 4};
     STATIC_REQUIRE(swizzle<B, G, R, A>(color) == Vec4<float>{3, 2, 1, 4});
     STATIC_REQUIRE(color.swizzle<Q, S>() == Vec2<float>{4, 1});
+}
+
+TEST_CASE("letter arguments swizzle as template arguments do", "[math][swizzle]")
+{
+    constexpr Vec4<float> vector{1, 2, 3, 4};
+    STATIC_REQUIRE(std::is_same_v<decltype(vector.swizzle(Z, Y, X)), Vec3<float>>);
+    STATIC_REQUIRE(vector.swizzle(Z, Y, X) == vector.swizzle<Z, Y, X>());
+    STATIC_REQUIRE(vector.swizzle(X, X, Y, Y) == Vec4<float>{1, 1, 2, 2});
+    STATIC_REQUIRE(vector.swizzle(ComponentIndex<3>{}, ComponentIndex<0>{}) == Vec2<float>{4, 1});
+    STATIC_REQUIRE(reversed_member(vector) == Vec3<float>{3, 2, 1});
+
+    // A non-const vector with distinct letters gets a view, as with templates
+    Vec4<float> mutableVector{1, 2, 3, 4};
+    STATIC_REQUIRE(
+        std::is_same_v<decltype(mutableVector.swizzle(X, Z)), Swizzle<Vec4<float>, 0, 2>>);
+    STATIC_REQUIRE(std::is_same_v<decltype(mutableVector.swizzle(X, X)), Vec2<float>>);
+    mutableVector.swizzle(X, Z) = Vec2<float>{9, 8};
+    mutableVector.swizzle(W, Y) = {0, 7};
+    CHECK(mutableVector == Vec4<float>{9, 7, 8, 0});
+
+    // Out-of-range letters are rejected at overload resolution
+    STATIC_REQUIRE(HasMemberSwizzle<Vec2<float>, X, Y>);
+    STATIC_REQUIRE(!HasMemberSwizzle<Vec2<float>, X, Z>);
+    STATIC_REQUIRE(!HasMemberSwizzle<const Vec2<float>&, X, Z>);
+    STATIC_REQUIRE(!HasMemberSwizzle<Vec4<float>, X>);
 }
 
 TEST_CASE("swizzles pick a copy or a view", "[math][swizzle]")
