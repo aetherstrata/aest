@@ -3,9 +3,7 @@
  * @author Davide Pierotti
  * @file MatrixFunctions.cppm
  * @brief Partition `aest.math:matrix_functions`: transpose, determinant,
- *        inverse and other functions on whole matrices, after GLSL and
- *        GLM's `gtc/matrix_inverse`, `gtc/matrix_access` and
- *        `ext/matrix_relational`. All are `constexpr`.
+ *        inverse and other functions on whole matrices. All are `constexpr`.
  */
 export module aest.math:matrix_functions;
 
@@ -207,8 +205,7 @@ constexpr Mat3<T> inverse(const Mat3<T>& matrix)
     return result;
 }
 /**
- * @brief Determinant of a 4x4 matrix, by Laplace expansion along the first
- *        two rows.
+ * @brief Determinant of a 4x4 matrix, by Laplace expansion along the first two rows.
  * @tparam T The element type
  * @param[in] matrix The matrix
  * @return The determinant of @p matrix.
@@ -240,8 +237,7 @@ constexpr Mat2<T> inverse(const Mat2<T>& matrix)
  * @brief Inverts a 4x4 matrix through its adjugate, from the minors its
  *        determinant uses.
  *
- * Like GLM, it multiplies by the reciprocal of the determinant rather than
- * dividing 16 times.
+ * It multiplies by the reciprocal of the determinant rather than dividing 16 times.
  *
  * @tparam T The element type, a floating-point type
  * @param[in] matrix The matrix to invert
@@ -257,8 +253,7 @@ constexpr Mat4<T> inverse(const Mat4<T>& matrix)
 }
 
 /**
- * @brief The adjugate of a 2x2 matrix, GLM `adjugate` (GTX
- *        matrix_operation): the transpose of its cofactors.
+ * @brief The adjugate of a 2x2 matrix: the transpose of its cofactors.
  * @tparam T The element type
  * @param[in] matrix The matrix
  * @return The matrix that times @p matrix gives `determinant(matrix)` times
@@ -272,8 +267,7 @@ constexpr Mat2<T> adjugate(const Mat2<T>& matrix)
 }
 
 /**
- * @brief The adjugate of a 3x3 matrix, GLM `adjugate` (GTX
- *        matrix_operation): the transpose of its cofactors.
+ * @brief The adjugate of a 3x3 matrix: the transpose of its cofactors.
  * @tparam T The element type
  * @param[in] matrix The matrix
  * @return The matrix that times @p matrix gives `determinant(matrix)` times
@@ -290,8 +284,7 @@ constexpr Mat3<T> adjugate(const Mat3<T>& matrix)
 }
 
 /**
- * @brief The adjugate of a 4x4 matrix, GLM `adjugate` (GTX
- *        matrix_operation): the transpose of its cofactors.
+ * @brief The adjugate of a 4x4 matrix: the transpose of its cofactors
  * @tparam T The element type
  * @param[in] matrix The matrix
  * @return The matrix that times @p matrix gives `determinant(matrix)` times
@@ -304,8 +297,7 @@ constexpr Mat4<T> adjugate(const Mat4<T>& matrix)
 }
 
 /**
- * @brief The matrix of the cross product with a vector, GLM `matrixCross3`
- *        and `matrixCross4` (GTX matrix_cross_product).
+ * @brief The matrix of the cross product with a vector
  *
  * `matrix_cross(a) * b == cross(a, b)`: the skew-symmetric matrix of @p a.
  *
@@ -334,9 +326,8 @@ constexpr Matrix<ValueTypeOf<V>, Size, Size> matrix_cross(const V& vector)
 }
 
 /**
- * @brief Inverts an affine transform faster than inverse(), GLM
- *        `affineInverse`: a 3x3 matrix of 2D transforms or a 4x4 matrix of
- *        3D ones.
+ * @brief Inverts an affine transform faster than inverse():
+ *        a 3x3 matrix of 2D transforms or a 4x4 matrix of 3D ones.
  *
  * It inverts the linear part, the upper-left block, and moves the
  * translation, the last column, through it.
@@ -360,8 +351,8 @@ constexpr Matrix<T, Size, Size> affine_inverse(const Matrix<T, Size, Size>& matr
 }
 
 /**
- * @brief The transpose of the inverse, GLM `inverseTranspose`: the matrix
- *        that transforms normals for a matrix that transforms points.
+ * @brief The transpose of the inverse: the matrix that transforms normals
+ *        for a matrix that transforms points.
  * @tparam T The element type, a floating-point type
  * @tparam Size The size of the matrix, 2 to 4
  * @param[in] matrix The matrix
@@ -375,10 +366,9 @@ constexpr Matrix<T, Size, Size> inverse_transpose(const Matrix<T, Size, Size>& m
 }
 
 /**
- * @brief Outer product of two vectors, GLSL `outerProduct`.
+ * @brief Outer product of two vectors
  * @tparam C The type of @p column, vector-like of 2 to 4 components
- * @tparam R The type of @p row, vector-like of 2 to 4 components of the
- *           same element type
+ * @tparam R The type of @p row, vector-like of 2 to 4 components of the same element type
  * @param[in] column The column vector, whose size is the number of rows
  * @param[in] row The row vector, whose size is the number of columns
  * @return The matrix whose element `(i, j)` is `column[i] * row[j]`.
@@ -398,8 +388,7 @@ constexpr Matrix<ValueTypeOf<C>, SIZE_OF<C>, SIZE_OF<R>> outer_product(const C& 
 }
 
 /**
- * @brief Multiplies two matrices element by element, GLSL `matrixCompMult`;
- *        `*` is the matrix product.
+ * @brief Multiplies two matrices element by element; `*` is the matrix product.
  * @tparam T The element type
  * @tparam Rows The number of rows
  * @tparam Columns The number of columns
@@ -408,7 +397,7 @@ constexpr Matrix<ValueTypeOf<C>, SIZE_OF<C>, SIZE_OF<R>> outer_product(const C& 
  * @return The matrix of `x(i, j) * y(i, j)`.
  */
 template <Arithmetic T, std::size_t Rows, std::size_t Columns>
-constexpr Matrix<T, Rows, Columns> matrix_comp_mult(const Matrix<T, Rows, Columns>& x,
+constexpr Matrix<T, Rows, Columns> hadamard_product(const Matrix<T, Rows, Columns>& x,
                                                     const Matrix<T, Rows, Columns>& y)
 {
     Matrix<T, Rows, Columns> result;
@@ -416,7 +405,7 @@ constexpr Matrix<T, Rows, Columns> matrix_comp_mult(const Matrix<T, Rows, Column
     return result;
 }
 
-/// @name Rows and columns (GLM `gtc/matrix_access`)
+/// @name Rows and columns
 /// @{
 
 /**
@@ -440,12 +429,11 @@ constexpr Vector<T, Columns> row(const Matrix<T, Rows, Columns>& matrix, const s
 }
 
 /**
- * @brief Replaces a row of a matrix, GLM `row` with three arguments.
+ * @brief Replaces a row of a matrix
  * @tparam T The element type
  * @tparam Rows The number of rows
  * @tparam Columns The number of columns
- * @tparam V The type of @p values, vector-like of @p Columns elements of
- *           type @p T
+ * @tparam V The type of @p values, vector-like of @p Columns elements of type @p T
  * @param[in] matrix The matrix
  * @param[in] index The index of the row, less than @p Rows
  * @param[in] values The new row
@@ -464,8 +452,7 @@ constexpr Matrix<T, Rows, Columns> row(const Matrix<T, Rows, Columns>& matrix,
 }
 
 /**
- * @brief Reads a column of a matrix, GLM `column`; `matrix[index]` also
- *        does, by reference.
+ * @brief Reads a column of a matrix; `matrix[index]` also does, by reference.
  * @tparam T The element type
  * @tparam Rows The number of rows
  * @tparam Columns The number of columns
@@ -484,8 +471,7 @@ constexpr Vector<T, Rows> column(const Matrix<T, Rows, Columns>& matrix, const s
  * @tparam T The element type
  * @tparam Rows The number of rows
  * @tparam Columns The number of columns
- * @tparam V The type of @p values, vector-like of @p Rows elements of type
- *           @p T
+ * @tparam V The type of @p values, vector-like of @p Rows elements of type @p T
  * @param[in] matrix The matrix
  * @param[in] index The index of the column, less than @p Columns
  * @param[in] values The new column
@@ -501,21 +487,19 @@ constexpr Matrix<T, Rows, Columns> column(const Matrix<T, Rows, Columns>& matrix
     std::ranges::copy(values, result[index].begin());
     return result;
 }
-/// @}
 
-/// @name Column-wise comparisons (GLM `ext/matrix_relational`)
+/// @}
+/// @name Column-wise comparisons
 /// @{
 
 /**
- * @brief Compares two matrices column by column, GLM `equal`; `==`
- *        compares them whole.
+ * @brief Compares two matrices column by column; `==` compares them whole
  * @tparam T The element type
  * @tparam Rows The number of rows
  * @tparam Columns The number of columns
  * @param[in] x The first matrix
  * @param[in] y The second matrix
- * @return The `bool` vector of whether each column of @p x equals the one
- *         of @p y.
+ * @return The `bool` vector of whether each column of @p x equals the one of @p y.
  */
 template <typename T, std::size_t Rows, std::size_t Columns>
 constexpr Vector<bool, Columns> equal(const Matrix<T, Rows, Columns>& x,
@@ -544,8 +528,7 @@ constexpr Vector<bool, Columns> not_equal(const Matrix<T, Rows, Columns>& x,
 }
 
 /**
- * @brief Compares two matrices column by column within a tolerance, GLM
- *        `equal`.
+ * @brief Compares two matrices column by column within a tolerance
  * @tparam T The element type, a floating-point type
  * @tparam Rows The number of rows
  * @tparam Columns The number of columns
@@ -571,8 +554,7 @@ constexpr Vector<bool, Columns> equal(const Matrix<T, Rows, Columns>& x,
 }
 
 /**
- * @brief Compares two matrices column by column within a tolerance, GLM
- *        `notEqual`.
+ * @brief Compares two matrices column by column within a tolerance
  * @tparam T The element type, a floating-point type
  * @tparam Rows The number of rows
  * @tparam Columns The number of columns
@@ -598,13 +580,11 @@ constexpr Vector<bool, Columns> not_equal(const Matrix<T, Rows, Columns>& x,
 }
 
 /**
- * @brief Compares two matrices column by column within a number of ULPs,
- *        GLM `equal` with an `int`.
+ * @brief Compares two matrices column by column within a number of ULPs
  * @tparam T The element type, a floating-point type
  * @tparam Rows The number of rows
  * @tparam Columns The number of columns
- * @tparam U `std::int32_t`, or a `std::int32_t` vector of one count per
- *           column
+ * @tparam U `std::int32_t`, or a `std::int32_t` vector of one count per column
  * @param[in] x The first matrix
  * @param[in] y The second matrix
  * @param[in] maxUlps The largest distance allowed

@@ -412,7 +412,7 @@ export namespace aest::math
 // Per component
 
 /**
- * @brief Quantizes to unsigned normalized integers, GLM `packUnorm`.
+ * @brief Quantizes to unsigned normalized integers
  * @tparam U The unsigned integer type of the result, of fewer bits than the
  *           significand of the input: `std::uint8_t` or `std::uint16_t` for
  *           `float`, up to `std::uint32_t` for `double`
@@ -434,8 +434,7 @@ constexpr GenTypeOf<G, U> pack_unorm(const G& x)
 }
 
 /**
- * @brief Converts unsigned normalized integers back to [0, 1], GLM
- *        `unpackUnorm`.
+ * @brief Converts unsigned normalized integers back to [0, 1]
  * @tparam F The floating-point type of the result, `float` by default
  * @tparam G A scalar or vector of unsigned integers, of fewer bits than the
  *           significand of @p F
@@ -455,7 +454,7 @@ constexpr GenTypeOf<G, F> unpack_unorm(const G& x)
 }
 
 /**
- * @brief Quantizes to signed normalized integers, GLM `packSnorm`.
+ * @brief Quantizes to signed normalized integers
  * @tparam I The signed integer type of the result, of fewer bits than the
  *           significand of the input: `std::int8_t` or `std::int16_t` for
  *           `float`, up to `std::int32_t` for `double`
@@ -476,8 +475,7 @@ constexpr GenTypeOf<G, I> pack_snorm(const G& x)
 }
 
 /**
- * @brief Converts signed normalized integers back to [-1, 1], GLM
- *        `unpackSnorm`.
+ * @brief Converts signed normalized integers back to [-1, 1]
  * @tparam F The floating-point type of the result, `float` by default
  * @tparam G A scalar or vector of signed integers, of fewer bits than the
  *           significand of @p F
@@ -498,12 +496,11 @@ constexpr GenTypeOf<G, F> unpack_snorm(const G& x)
 }
 
 /**
- * @brief Converts to IEEE 754 half floats, GLM `packHalf`.
+ * @brief Converts to IEEE 754 half floats
  * @tparam G A scalar or vector of `float`
  * @param[in] x The value
- * @return The bits of the nearest half, ties to even, per component: beyond
- *         65504 infinity, NaN as the quiet NaN `0x7E00`, both with the sign
- *         of @p x.
+ * @return The bits of the nearest half, ties to even, per component: beyond 65504
+ *         infinity, NaN as the quiet NaN `0x7E00`, both with the sign of @p x.
  */
 template <GenType G>
     requires std::same_as<ElementTypeOf<G>, float>
@@ -516,7 +513,7 @@ constexpr GenTypeOf<G, std::uint16_t> pack_half(const G& x)
 }
 
 /**
- * @brief Converts IEEE 754 half floats to `float`, GLM `unpackHalf`.
+ * @brief Converts IEEE 754 half floats to `float`
  * @tparam G A scalar or vector of `std::uint16_t`
  * @param[in] x The bits of the halves
  * @return The values, exactly: subnormals, signed zeros, infinities and NaN
@@ -656,8 +653,7 @@ constexpr Vec2<float> unpack_half2x16(const std::uint32_t word)
 // Small unsigned normalized layouts
 
 /**
- * @brief Packs 2 components into 4-bit unsigned normalized fields, GLM
- *        `packUnorm2x4`.
+ * @brief Packs 2 components into 4-bit unsigned normalized fields
  * @tparam V A vector-like type of 2 `float`
  * @param[in] value The components, clamped to [0, 1]
  * @return The byte, `x` in bits 0-3 and `y` in bits 4-7.
@@ -669,7 +665,7 @@ constexpr std::uint8_t pack_unorm2x4(const V& value)
 }
 
 /**
- * @brief Unpacks 2 4-bit unsigned normalized fields, GLM `unpackUnorm2x4`.
+ * @brief Unpacks 2 4-bit unsigned normalized fields,
  * @param[in] byte The byte, `x` in bits 0-3 and `y` in bits 4-7
  * @return The components, `field / 15`.
  */
@@ -679,8 +675,7 @@ constexpr Vec2<float> unpack_unorm2x4(const std::uint8_t byte)
 }
 
 /**
- * @brief Packs 4 components into 4-bit unsigned normalized fields, GLM
- *        `packUnorm4x4`.
+ * @brief Packs 4 components into 4-bit unsigned normalized fields
  * @tparam V A vector-like type of 4 `float`
  * @param[in] value The components, clamped to [0, 1]
  * @return The word, `x` in bits 0-3 up to `w` in bits 12-15.
@@ -692,7 +687,7 @@ constexpr std::uint16_t pack_unorm4x4(const V& value)
 }
 
 /**
- * @brief Unpacks 4 4-bit unsigned normalized fields, GLM `unpackUnorm4x4`.
+ * @brief Unpacks 4 4-bit unsigned normalized fields
  * @param[in] word The word, `x` in bits 0-3 up to `w` in bits 12-15
  * @return The components, `field / 15`.
  */
@@ -702,8 +697,7 @@ constexpr Vec4<float> unpack_unorm4x4(const std::uint16_t word)
 }
 
 /**
- * @brief Packs 3 components into 5-, 6- and 5-bit unsigned normalized
- *        fields, GLM `packUnorm1x5_1x6_1x5`.
+ * @brief Packs 3 components into 5-, 6- and 5-bit unsigned normalized fields
  * @tparam V A vector-like type of 3 `float`
  * @param[in] value The components, clamped to [0, 1]
  * @return The word, `x` in bits 0-4, `y` in 5-10 and `z` in 11-15: red in
@@ -716,8 +710,7 @@ constexpr std::uint16_t pack_unorm1x5_1x6_1x5(const V& value)
 }
 
 /**
- * @brief Unpacks 5-, 6- and 5-bit unsigned normalized fields, GLM
- *        `unpackUnorm1x5_1x6_1x5`.
+ * @brief Unpacks 5-, 6- and 5-bit unsigned normalized fields
  * @param[in] word The word, `x` in bits 0-4, `y` in 5-10 and `z` in 11-15
  * @return The components, `field / 31` and `field / 63`.
  */
@@ -727,8 +720,7 @@ constexpr Vec3<float> unpack_unorm1x5_1x6_1x5(const std::uint16_t word)
 }
 
 /**
- * @brief Packs 4 components into three 5-bit and one 1-bit unsigned
- *        normalized fields, GLM `packUnorm3x5_1x1`.
+ * @brief Packs 4 components into three 5-bit and one 1-bit unsigned normalized fields
  * @tparam V A vector-like type of 4 `float`
  * @param[in] value The components, clamped to [0, 1]
  * @return The word, `x`, `y` and `z` in bits 0-4, 5-9 and 10-14, `w` in
@@ -741,8 +733,7 @@ constexpr std::uint16_t pack_unorm3x5_1x1(const V& value)
 }
 
 /**
- * @brief Unpacks three 5-bit and one 1-bit unsigned normalized fields, GLM
- *        `unpackUnorm3x5_1x1`.
+ * @brief Unpacks three 5-bit and one 1-bit unsigned normalized fields
  * @param[in] word The word, `x`, `y` and `z` in bits 0-4, 5-9 and 10-14,
  *                 `w` in bit 15
  * @return The components, `field / 31` and `w` 0 or 1.
@@ -753,8 +744,7 @@ constexpr Vec4<float> unpack_unorm3x5_1x1(const std::uint16_t word)
 }
 
 /**
- * @brief Packs 3 components into 3-, 3- and 2-bit unsigned normalized
- *        fields, GLM `packUnorm2x3_1x2`.
+ * @brief Packs 3 components into 3-, 3- and 2-bit unsigned normalized fields
  * @tparam V A vector-like type of 3 `float`
  * @param[in] value The components, clamped to [0, 1]
  * @return The byte, `x` in bits 0-2, `y` in 3-5 and `z` in 6-7.
@@ -766,8 +756,7 @@ constexpr std::uint8_t pack_unorm2x3_1x2(const V& value)
 }
 
 /**
- * @brief Unpacks 3-, 3- and 2-bit unsigned normalized fields, GLM
- *        `unpackUnorm2x3_1x2`.
+ * @brief Unpacks 3-, 3- and 2-bit unsigned normalized fields
  * @param[in] byte The byte, `x` in bits 0-2, `y` in 3-5 and `z` in 6-7
  * @return The components, `field / 7` and `field / 3`.
  */
@@ -779,8 +768,7 @@ constexpr Vec3<float> unpack_unorm2x3_1x2(const std::uint8_t byte)
 // 10-10-10-2 layouts
 
 /**
- * @brief Packs 4 components into three 10-bit and one 2-bit unsigned
- *        normalized fields, GLM `packUnorm3x10_1x2`.
+ * @brief Packs 4 components into three 10-bit and one 2-bit unsigned normalized fields
  * @tparam V A vector-like type of 4 `float`
  * @param[in] value The components, clamped to [0, 1]
  * @return The word, `x`, `y` and `z` in bits 0-9, 10-19 and 20-29, `w` in
@@ -793,8 +781,7 @@ constexpr std::uint32_t pack_unorm3x10_1x2(const V& value)
 }
 
 /**
- * @brief Unpacks three 10-bit and one 2-bit unsigned normalized fields, GLM
- *        `unpackUnorm3x10_1x2`.
+ * @brief Unpacks three 10-bit and one 2-bit unsigned normalized fields
  * @param[in] word The word, `x`, `y` and `z` in bits 0-9, 10-19 and 20-29,
  *                 `w` in bits 30-31
  * @return The components, `field / 1023` and `w / 3`.
@@ -805,8 +792,7 @@ constexpr Vec4<float> unpack_unorm3x10_1x2(const std::uint32_t word)
 }
 
 /**
- * @brief Packs 4 components into three 10-bit and one 2-bit signed
- *        normalized fields, GLM `packSnorm3x10_1x2`.
+ * @brief Packs 4 components into three 10-bit and one 2-bit signed normalized fields
  * @tparam V A vector-like type of 4 `float`
  * @param[in] value The components, clamped to [-1, 1]
  * @return The word, `x`, `y` and `z` in bits 0-9, 10-19 and 20-29 as
@@ -819,8 +805,7 @@ constexpr std::uint32_t pack_snorm3x10_1x2(const V& value)
 }
 
 /**
- * @brief Unpacks three 10-bit and one 2-bit signed normalized fields, GLM
- *        `unpackSnorm3x10_1x2`.
+ * @brief Unpacks three 10-bit and one 2-bit signed normalized fields
  * @param[in] word The word, `x`, `y` and `z` in bits 0-9, 10-19 and 20-29,
  *                 `w` in bits 30-31
  * @return The components, `max(field / 511, -1)` and `max(w, -1)`.
@@ -831,8 +816,7 @@ constexpr Vec4<float> unpack_snorm3x10_1x2(const std::uint32_t word)
 }
 
 /**
- * @brief Packs 4 unsigned integers into three 10-bit and one 2-bit fields,
- *        GLM `packU3x10_1x2`.
+ * @brief Packs 4 unsigned integers into three 10-bit and one 2-bit fields
  * @tparam V A vector-like type of 4 `std::uint32_t`
  * @param[in] value The components; the bits above each field are dropped
  * @return The word, `x`, `y` and `z` in bits 0-9, 10-19 and 20-29, `w` in
@@ -847,8 +831,7 @@ constexpr std::uint32_t pack_u3x10_1x2(const V& value)
 }
 
 /**
- * @brief Unpacks three 10-bit and one 2-bit unsigned fields, GLM
- *        `unpackU3x10_1x2`.
+ * @brief Unpacks three 10-bit and one 2-bit unsigned fields
  * @param[in] word The word, `x`, `y` and `z` in bits 0-9, 10-19 and 20-29,
  *                 `w` in bits 30-31
  * @return The fields.
@@ -861,8 +844,7 @@ constexpr Vec4<std::uint32_t> unpack_u3x10_1x2(const std::uint32_t word)
 }
 
 /**
- * @brief Packs 4 signed integers into three 10-bit and one 2-bit two's
- *        complement fields, GLM `packI3x10_1x2`.
+ * @brief Packs 4 signed integers into three 10-bit and one 2-bit two's complement fields
  * @tparam V A vector-like type of 4 `std::int32_t`
  * @param[in] value The components, from -512 to 511 and -2 to 1; the bits
  *                  above each field are dropped
@@ -883,8 +865,7 @@ constexpr std::uint32_t pack_i3x10_1x2(const V& value)
 }
 
 /**
- * @brief Unpacks three 10-bit and one 2-bit two's complement fields, GLM
- *        `unpackI3x10_1x2`.
+ * @brief Unpacks three 10-bit and one 2-bit two's complement fields
  * @param[in] word The word, `x`, `y` and `z` in bits 0-9, 10-19 and 20-29,
  *                 `w` in bits 30-31
  * @return The fields, sign-extended.
@@ -902,8 +883,7 @@ constexpr Vec4<std::int32_t> unpack_i3x10_1x2(const std::uint32_t word)
 // Floating-point layouts
 
 /**
- * @brief Packs 3 components into two 11-bit and one 10-bit unsigned
- *        floats, GLM `packF2x11_1x10`.
+ * @brief Packs 3 components into two 11-bit and one 10-bit unsigned floats
  *
  * The floats have a 5-bit exponent like half, no sign, and 6 or 5 mantissa
  * bits: about 2 and 1.5 significant digits. Each component rounds to
@@ -924,8 +904,7 @@ constexpr std::uint32_t pack_f2x11_1x10(const V& value)
 }
 
 /**
- * @brief Unpacks two 11-bit and one 10-bit unsigned floats, GLM
- *        `unpackF2x11_1x10`.
+ * @brief Unpacks two 11-bit and one 10-bit unsigned floats
  * @param[in] word The word, `x` in bits 0-10, `y` in 11-21 and `z` in 22-31
  * @return The components, exactly: infinity and NaN included.
  */
@@ -937,8 +916,7 @@ constexpr Vec3<float> unpack_f2x11_1x10(const std::uint32_t word)
 }
 
 /**
- * @brief Packs 3 components into 9-bit mantissas sharing a 5-bit exponent,
- *        GLM `packF3x9_E1x5`.
+ * @brief Packs 3 components into 9-bit mantissas sharing a 5-bit exponent
  *
  * Follows the conversion of the Vulkan specification: the components are
  * clamped to [0, 65408], the exponent is chosen for the largest one, and
@@ -988,8 +966,7 @@ constexpr std::uint32_t pack_f3x9_e1x5(const V& value)
 }
 
 /**
- * @brief Unpacks 9-bit mantissas sharing a 5-bit exponent, GLM
- *        `unpackF3x9_E1x5`.
+ * @brief Unpacks 9-bit mantissas sharing a 5-bit exponent
  * @param[in] word The word, the mantissas of `x`, `y` and `z` in bits 0-8,
  *                 9-17 and 18-26 and the exponent in bits 27-31
  * @return The components, exactly.

@@ -557,7 +557,7 @@ TEST_CASE("affine inverse, outer product and matrix access match GLM", "[math][g
         const math::Vec4 vx = draw(generator, -2, 2, x);
         check_near(math::outer_product(vx, math::Vec3<float>{vtranslation}),
                    glm::outerProduct(x, glm::vec3{translation}), 0);
-        check_near(math::matrix_comp_mult(transform, transform),
+        check_near(math::hadamard_product(transform, transform),
                    glm::matrixCompMult(transformReference, transformReference), 0);
         check_near(math::row(transform, 1), glm::row(transformReference, 1), 0);
         check_near(math::column(transform, 3), glm::column(transformReference, 3), 0);
@@ -726,9 +726,9 @@ TEST_CASE("project, unProject and pickMatrix match GLM", "[math][glm]")
 
     const math::Vec3<float> window{300, 200, 0.75F};
     const glm::vec3 glmWindow{300, 200, 0.75F};
-    check3(math::un_project<math::ZeroToOne>(window, model, zo, viewport),
+    check3(math::unproject<math::ZeroToOne>(window, model, zo, viewport),
            glm::unProjectZO(glmWindow, glmModel, glmZo, glmViewport));
-    check3(math::un_project<math::NegativeOneToOne>(window, model, no, viewport),
+    check3(math::unproject<math::NegativeOneToOne>(window, model, no, viewport),
            glm::unProjectNO(glmWindow, glmModel, glmNo, glmViewport));
 
     check_near(math::pick_matrix(math::Vec2<float>{200, 100}, math::Vec2<float>{20, 10}, viewport),

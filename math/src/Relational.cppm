@@ -116,8 +116,7 @@ constexpr Vector<bool, SIZE_OF<L>> not_equal(const L& x, const R& y)
 }
 
 /**
- * @brief Whether two values differ by at most a tolerance, GLM `equal`
- *        (EXT).
+ * @brief Whether two values differ by at most a tolerance.
  * @tparam G A scalar or vector of floating-point numbers
  * @tparam Y The type of @p y, like @p G
  * @tparam E A floating-point scalar, or a vector like @p G
@@ -138,8 +137,7 @@ constexpr GenTypeOf<G, bool> equal(const G& x, const Y& y, const E& epsilon)
 }
 
 /**
- * @brief Whether two values differ by more than a tolerance, GLM
- *        `notEqual` (EXT).
+ * @brief Whether two values differ by more than a tolerance.
  * @tparam G A scalar or vector of floating-point numbers
  * @tparam Y The type of @p y, like @p G
  * @tparam E A floating-point scalar, or a vector like @p G
@@ -160,19 +158,17 @@ constexpr GenTypeOf<G, bool> not_equal(const G& x, const Y& y, const E& epsilon)
 }
 
 /**
- * @brief Whether two values are at most some ULPs apart, GLM `equal`
- *        (EXT) with an `int`.
+ * @brief Whether two values are at most some ULPs apart.
  *
- * Unlike GLM, numbers of opposite signs count the steps across zero, so
- * the smallest positive and negative subnormals are 2 ULPs apart.
+ * @remarks Unlike GLM, numbers of opposite signs count the steps across zero,
+ *          so the smallest positive and negative subnormals are 2 ULPs apart.
  *
  * @tparam G A scalar or vector of floating-point numbers
  * @tparam Y The type of @p y, like @p G
  * @tparam U `std::int32_t`, or a `std::int32_t` vector for a vector @p G
  * @param[in] x The first value
  * @param[in] y The second value
- * @param[in] maxUlps The largest distance allowed, per component for a
- *                    vector
+ * @param[in] maxUlps The largest distance allowed, per component for a vector
  * @return Whether aest::math::float_distance() is at most @p maxUlps, per
  *         component; false if either is NaN.
  */
@@ -188,17 +184,14 @@ constexpr GenTypeOf<G, bool> equal(const G& x, const Y& y, const U& maxUlps)
 }
 
 /**
- * @brief Whether two values are more than some ULPs apart, GLM `notEqual`
- *        (EXT) with an `int`.
+ * @brief Whether two values are more than some ULPs apart.
  * @tparam G A scalar or vector of floating-point numbers
  * @tparam Y The type of @p y, like @p G
  * @tparam U `std::int32_t`, or a `std::int32_t` vector for a vector @p G
  * @param[in] x The first value
  * @param[in] y The second value
- * @param[in] maxUlps The largest distance of equal values, per component
- *                    for a vector
- * @return The negation of aest::math::equal() with @p maxUlps, per
- *         component; true if either is NaN.
+ * @param[in] maxUlps The largest distance of equal values, per component for a vector
+ * @return The negation of aest::math::equal() with @p maxUlps, per component; true if either is NaN.
  */
 template <GenFloat G, SameGenType<G> Y, UlpsOf<G> U>
 constexpr GenTypeOf<G, bool> not_equal(const G& x, const Y& y, const U& maxUlps)
@@ -238,8 +231,7 @@ constexpr bool all(const V& vector)
 }
 
 /**
- * @brief Component-wise logical negation, GLSL `not` (GLM `not_`), which
- *        is a C++ keyword.
+ * @brief Component-wise logical negation
  * @tparam V The vector-like type, of `bool` elements
  * @param[in] vector The vector
  * @return The vector of `!vector[i]`.

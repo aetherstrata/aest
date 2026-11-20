@@ -48,10 +48,11 @@ constexpr U low_mask(const std::int32_t bits)
 
 export namespace aest::math
 {
-// Extended arithmetic
+/// @name Extended arithmetic
+/// @{
 
 /**
- * @brief Adds with a carry, GLSL `uaddCarry`.
+ * @brief Adds with a carry
  * @tparam G A scalar or vector of unsigned integers
  * @tparam Y The type of @p y, like @p G
  * @param[in] x The first addend
@@ -72,15 +73,13 @@ constexpr GenTypeOf<G> uadd_carry(const G& x, const Y& y, GenTypeOf<G>& carry)
 }
 
 /**
- * @brief Subtracts with a borrow, GLSL `usubBorrow`.
+ * @brief Subtracts with a borrow
  * @tparam G A scalar or vector of unsigned integers
  * @tparam Y The type of @p y, like @p G
  * @param[in] x The minuend
  * @param[in] y The subtrahend
- * @param[out] borrow 1 where @p y is greater than @p x, otherwise 0, per
- *                    component
- * @return The difference modulo 2 to the width of the element type, per
- *         component.
+ * @param[out] borrow 1 where @p y is greater than @p x, otherwise 0, per component
+ * @return The difference modulo 2 to the width of the element type, per component.
  */
 template <GenUnsigned G, SameGenType<G> Y>
 constexpr GenTypeOf<G> usub_borrow(const G& x, const Y& y, GenTypeOf<G>& borrow)
@@ -94,7 +93,7 @@ constexpr GenTypeOf<G> usub_borrow(const G& x, const Y& y, GenTypeOf<G>& borrow)
 }
 
 /**
- * @brief Multiplies into a 64-bit product, GLSL `umulExtended`.
+ * @brief Multiplies into a 64-bit product
  * @tparam G A scalar or vector of `std::uint32_t`
  * @tparam Y The type of @p y, like @p G
  * @param[in] x The first factor
@@ -118,7 +117,7 @@ constexpr void umul_extended(const G& x, const Y& y, GenTypeOf<G>& msb, GenTypeO
 }
 
 /**
- * @brief Multiplies into a 64-bit product, GLSL `imulExtended`.
+ * @brief Multiplies into a 64-bit product
  * @tparam G A scalar or vector of `std::int32_t`
  * @tparam Y The type of @p y, like @p G
  * @param[in] x The first factor
@@ -141,13 +140,15 @@ constexpr void imul_extended(const G& x, const Y& y, GenTypeOf<G>& msb, GenTypeO
     }, x, y);
 }
 
-// Bitfields
+/// @}
+/// @name Bitfields
+/// @{
 
 /**
- * @brief Extracts a range of bits, GLSL `bitfieldExtract`.
+ * @brief Extracts a range of bits
  *
- * Unlike GLM, a signed result is sign-extended from the top bit of the
- * range, as GLSL specifies.
+ * @remarks Unlike GLM, a signed result is sign-extended from the top bit of the
+ *          range, as GLSL specifies.
  *
  * @tparam G A scalar or vector of integers
  * @param[in] value The value
@@ -179,7 +180,7 @@ constexpr GenTypeOf<G> bitfield_extract(const G& value,
 }
 
 /**
- * @brief Replaces a range of bits, GLSL `bitfieldInsert`.
+ * @brief Replaces a range of bits
  * @tparam G A scalar or vector of integers
  * @tparam I The type of @p insert, like @p G
  * @param[in] base The value to insert into
@@ -209,7 +210,7 @@ constexpr GenTypeOf<G> bitfield_insert(const G& base,
 }
 
 /**
- * @brief Reverses the order of the bits, GLSL `bitfieldReverse`.
+ * @brief Reverses the order of the bits
  * @tparam G A scalar or vector of integers
  * @param[in] value The value
  * @return @p value with bit `i` moved to bit `width - 1 - i`, per component.
@@ -237,8 +238,7 @@ constexpr GenTypeOf<G> bitfield_reverse(const G& value)
 }
 
 /**
- * @brief Counts the bits set, `std::popcount` per component, GLSL
- *        `bitCount`.
+ * @brief Counts the bits set, `std::popcount` per component
  *
  * Like `std::popcount`, it takes unsigned elements.
  *
@@ -257,7 +257,7 @@ constexpr Vector<std::int32_t, SIZE_OF<V>> popcount(const V& value)
 }
 
 /**
- * @brief Finds the lowest bit set, GLSL `findLSB`.
+ * @brief Finds the lowest bit set
  * @tparam G A scalar or vector of integers
  * @param[in] value The value
  * @return The index of the lowest bit set, per component; -1 for 0.
@@ -274,7 +274,7 @@ constexpr GenTypeOf<G, std::int32_t> find_lsb(const G& value)
 }
 
 /**
- * @brief Finds the highest bit that differs from the sign, GLSL `findMSB`.
+ * @brief Finds the highest bit that differs from the sign
  * @tparam G A scalar or vector of integers
  * @param[in] value The value
  * @return The index of the highest bit set, or for a negative value the
@@ -294,4 +294,5 @@ constexpr GenTypeOf<G, std::int32_t> find_msb(const G& value)
         return static_cast<std::int32_t>(std::bit_width(bits)) - 1;
     }, value);
 }
+/// @}
 } // namespace aest::math

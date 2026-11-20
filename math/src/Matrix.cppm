@@ -52,7 +52,7 @@ public:
     }
 
     /**
-     * @brief The identity matrix, GLM `identity<mat>()`: `Mat4<double>::identity()`.
+     * @brief The identity matrix
      *
      * A non-square matrix gets 1 on its main diagonal, as in GLSL.
      *
@@ -100,8 +100,7 @@ public:
     {}
 
     /**
-     * @brief Builds a matrix from all its elements, listed column after
-     *        column as in GLSL.
+     * @brief Builds a matrix from all its elements, listed column after column, as in GLSL.
      * @tparam Scalars The types of the elements, each convertible to @p T
      * @param[in] scalars The `Rows * Columns` elements, column-major
      */
@@ -109,7 +108,7 @@ public:
         requires(sizeof...(Scalars) == Rows * Columns && (std::convertible_to<Scalars, T> && ...))
     constexpr Matrix(const Scalars... scalars) noexcept
     {
-        const T values[] = {static_cast<T>(scalars)...};
+        const std::array<T, sizeof...(Scalars)> values{static_cast<T>(scalars)...};
         for (std::size_t column = 0; column < Columns; ++column)
             for (std::size_t row = 0; row < Rows; ++row)
                 _columns[column][row] = values[column * Rows + row];
@@ -146,8 +145,7 @@ public:
     }
 
     /**
-     * @brief Builds a 2-row matrix from its rows, the order matrices are
-     *        written in on paper.
+     * @brief Builds a 2-row matrix from its rows, the order matrices are written in on paper.
      * @param[in] row0 The first row
      * @param[in] row1 The second row
      * @return The matrix with rows @p row0 and @p row1.
@@ -160,8 +158,7 @@ public:
     }
 
     /**
-     * @brief Builds a 3-row matrix from its rows, the order matrices are
-     *        written in on paper.
+     * @brief Builds a 3-row matrix from its rows, the order matrices are written in on paper.
      * @param[in] row0 The first row
      * @param[in] row1 The second row
      * @param[in] row2 The third row
@@ -176,8 +173,7 @@ public:
     }
 
     /**
-     * @brief Builds a 4-row matrix from its rows, the order matrices are
-     *        written in on paper.
+     * @brief Builds a 4-row matrix from its rows, the order matrices are written in on paper.
      * @param[in] row0 The first row
      * @param[in] row1 The second row
      * @param[in] row2 The third row
@@ -234,8 +230,7 @@ public:
     [[nodiscard]] static constexpr std::size_t size() noexcept { return Columns; }
 
     /**
-     * @brief Accesses an element by row and column, in the order of
-     *        mathematical notation.
+     * @brief Accesses an element by row and column, in the order of mathematical notation.
      * @param[in] row The index of the row, 0 to `Rows - 1`
      * @param[in] column The index of the column, 0 to `Columns - 1`
      * @return The element, `(*this)[column][row]`.
@@ -246,8 +241,7 @@ public:
     }
 
     /**
-     * @brief Reads an element by row and column, in the order of
-     *        mathematical notation.
+     * @brief Reads an element by row and column, in the order of mathematical notation.
      * @param[in] row The index of the row, 0 to `Rows - 1`
      * @param[in] column The index of the column, 0 to `Columns - 1`
      * @return The element, `(*this)[column][row]`.
@@ -657,8 +651,7 @@ constexpr Matrix<T, Rows, Columns>& operator-=(Matrix<T, Rows, Columns>& lhs,
 }
 
 /**
- * @brief Multiplies @p lhs by @p rhs on the right, so the result applies
- *        @p rhs first.
+ * @brief Multiplies @p lhs by @p rhs on the right, so the result applies @p rhs first.
  * @tparam T The element type
  * @tparam Size The number of rows and columns
  * @param[in,out] lhs The matrix to update

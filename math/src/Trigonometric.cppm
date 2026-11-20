@@ -75,7 +75,7 @@ constexpr VectorOf<V> degrees(const V& radians)
 }
 
 /**
- * @brief Sine.
+ * @brief Sine
  * @tparam V A vector-like type of floating-point elements
  * @param[in] x The angle, in radians
  * @return The sine of @p x, per component.
@@ -91,7 +91,7 @@ inline VectorOf<V> sin(const V& x)
 }
 
 /**
- * @brief Cosine.
+ * @brief Cosine
  * @tparam V A vector-like type of floating-point elements
  * @param[in] x The angle, in radians
  * @return The cosine of @p x, per component.
@@ -107,7 +107,7 @@ inline VectorOf<V> cos(const V& x)
 }
 
 /**
- * @brief Tangent.
+ * @brief Tangent
  * @tparam V A vector-like type of floating-point elements
  * @param[in] x The angle, in radians
  * @return The tangent of @p x, per component.
@@ -123,7 +123,7 @@ inline VectorOf<V> tan(const V& x)
 }
 
 /**
- * @brief Arc sine.
+ * @brief Arc sine
  * @tparam V A vector-like type of floating-point elements
  * @param[in] x The sine, in [-1, 1]
  * @return The angle in [-π/2, π/2] whose sine is @p x, per component.
@@ -139,7 +139,7 @@ inline VectorOf<V> asin(const V& x)
 }
 
 /**
- * @brief Arc cosine.
+ * @brief Arc cosine
  * @tparam V A vector-like type of floating-point elements
  * @param[in] x The cosine, in [-1, 1]
  * @return The angle in [0, π] whose cosine is @p x, per component.
@@ -155,7 +155,7 @@ inline VectorOf<V> acos(const V& x)
 }
 
 /**
- * @brief Arc tangent.
+ * @brief Arc tangent
  * @tparam V A vector-like type of floating-point elements
  * @param[in] x The tangent
  * @return The angle in [-π/2, π/2] whose tangent is @p x, per component.
@@ -189,7 +189,7 @@ inline VectorOf<V> atan(const V& y, const X& x)
 }
 
 /**
- * @brief Hyperbolic sine.
+ * @brief Hyperbolic sine
  * @tparam V A vector-like type of floating-point elements
  * @param[in] x The value
  * @return `(e^x - e^-x) / 2`, per component.
@@ -205,7 +205,7 @@ inline VectorOf<V> sinh(const V& x)
 }
 
 /**
- * @brief Hyperbolic cosine.
+ * @brief Hyperbolic cosine
  * @tparam V A vector-like type of floating-point elements
  * @param[in] x The value
  * @return `(e^x + e^-x) / 2`, per component.
@@ -221,7 +221,7 @@ inline VectorOf<V> cosh(const V& x)
 }
 
 /**
- * @brief Hyperbolic tangent.
+ * @brief Hyperbolic tangent
  * @tparam V A vector-like type of floating-point elements
  * @param[in] x The value
  * @return `sinh(x) / cosh(x)`, per component.
@@ -237,7 +237,7 @@ inline VectorOf<V> tanh(const V& x)
 }
 
 /**
- * @brief Inverse hyperbolic sine.
+ * @brief Inverse hyperbolic sine
  * @tparam V A vector-like type of floating-point elements
  * @param[in] x The value
  * @return The value whose hyperbolic sine is @p x, per component.
@@ -253,7 +253,7 @@ inline VectorOf<V> asinh(const V& x)
 }
 
 /**
- * @brief Inverse hyperbolic cosine.
+ * @brief Inverse hyperbolic cosine
  * @tparam V A vector-like type of floating-point elements
  * @param[in] x The value, at least 1
  * @return The non-negative value whose hyperbolic cosine is @p x, per component.
@@ -269,7 +269,7 @@ inline VectorOf<V> acosh(const V& x)
 }
 
 /**
- * @brief Inverse hyperbolic tangent.
+ * @brief Inverse hyperbolic tangent
  * @tparam V A vector-like type of floating-point elements
  * @param[in] x The value, in (-1, 1)
  * @return The value whose hyperbolic tangent is @p x, per component.

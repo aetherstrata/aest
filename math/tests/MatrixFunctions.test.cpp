@@ -139,7 +139,7 @@ TEST_CASE("outer_product and matrix_comp_mult", "[math][matrix_functions]")
 
     constexpr auto a = Matrix<std::int32_t, 2, 3>::from_rows({1, 2, 3}, {4, 5, 6});
     constexpr auto b = Matrix<std::int32_t, 2, 3>::from_rows({2, 2, 2}, {0, 1, -1});
-    STATIC_REQUIRE(matrix_comp_mult(a, b)
+    STATIC_REQUIRE(hadamard_product(a, b)
                    == Matrix<std::int32_t, 2, 3>::from_rows({2, 4, 6}, {0, 5, -6}));
 }
 

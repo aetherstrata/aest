@@ -3,7 +3,7 @@
  * @author Davide Pierotti
  * @file Reciprocal.cppm
  * @brief Partition `aest.math:reciprocal`: the reciprocal trigonometric
- *        functions of GLM, sec(), csc(), cot() and their inverse and
+ *        functions, sec(), csc(), cot() and their inverse and
  *        hyperbolic forms, on vectors.
  *
  * Like the trigonometric functions, they take vectors only. They call `<cmath>`,
@@ -21,7 +21,7 @@ import :vector_like;
 export namespace aest::math
 {
 /**
- * @brief Secant, GLM `sec`.
+ * @brief Secant
  * @tparam V A vector-like type of floating-point elements
  * @param[in] x The angle, in radians
  * @return `1 / cos(x)`, per component.
@@ -37,7 +37,7 @@ inline VectorOf<V> sec(const V& x)
 }
 
 /**
- * @brief Cosecant, GLM `csc`.
+ * @brief Cosecant
  * @tparam V A vector-like type of floating-point elements
  * @param[in] x The angle, in radians
  * @return `1 / sin(x)`, per component.
@@ -53,7 +53,7 @@ inline VectorOf<V> csc(const V& x)
 }
 
 /**
- * @brief Cotangent, GLM `cot`.
+ * @brief Cotangent
  * @tparam V A vector-like type of floating-point elements
  * @param[in] x The angle, in radians
  * @return `1 / tan(x)`, per component.
@@ -69,7 +69,7 @@ inline VectorOf<V> cot(const V& x)
 }
 
 /**
- * @brief Arc secant, GLM `asec`.
+ * @brief Arc secant
  * @tparam V A vector-like type of floating-point elements
  * @param[in] x The secant, with `|x| >= 1`
  * @return The angle in [0, π] whose secant is @p x: `acos(1 / x)`, per component.
@@ -85,7 +85,7 @@ inline VectorOf<V> asec(const V& x)
 }
 
 /**
- * @brief Arc cosecant, GLM `acsc`.
+ * @brief Arc cosecant
  * @tparam V A vector-like type of floating-point elements
  * @param[in] x The cosecant, with `|x| >= 1`
  * @return The angle in [-π/2, π/2] whose cosecant is @p x: `asin(1 / x)`, per component.
@@ -101,7 +101,7 @@ inline VectorOf<V> acsc(const V& x)
 }
 
 /**
- * @brief Arc cotangent, GLM `acot`.
+ * @brief Arc cotangent
  * @tparam V A vector-like type of floating-point elements
  * @param[in] x The cotangent
  * @return The angle in (0, π) whose cotangent is @p x: `π/2 - atan(x)`, per component.
@@ -117,7 +117,7 @@ inline VectorOf<V> acot(const V& x)
 }
 
 /**
- * @brief Hyperbolic secant, GLM `sech`.
+ * @brief Hyperbolic secant
  * @tparam V A vector-like type of floating-point elements
  * @param[in] x The value
  * @return `1 / cosh(x)`, per component.
@@ -133,7 +133,7 @@ inline VectorOf<V> sech(const V& x)
 }
 
 /**
- * @brief Hyperbolic cosecant, GLM `csch`.
+ * @brief Hyperbolic cosecant
  * @tparam V A vector-like type of floating-point elements
  * @param[in] x The value, not zero
  * @return `1 / sinh(x)`, per component.
@@ -149,7 +149,7 @@ inline VectorOf<V> csch(const V& x)
 }
 
 /**
- * @brief Hyperbolic cotangent, GLM `coth`.
+ * @brief Hyperbolic cotangent
  * @tparam V A vector-like type of floating-point elements
  * @param[in] x The value, not zero
  * @return `cosh(x) / sinh(x)`, per component.
@@ -165,7 +165,7 @@ inline VectorOf<V> coth(const V& x)
 }
 
 /**
- * @brief Inverse hyperbolic secant, GLM `asech`.
+ * @brief Inverse hyperbolic secant
  * @tparam V A vector-like type of floating-point elements
  * @param[in] x The value, in (0, 1]
  * @return `acosh(1 / x)`, per component.
@@ -181,7 +181,7 @@ inline VectorOf<V> asech(const V& x)
 }
 
 /**
- * @brief Inverse hyperbolic cosecant, GLM `acsch`.
+ * @brief Inverse hyperbolic cosecant
  * @tparam V A vector-like type of floating-point elements
  * @param[in] x The value, not zero
  * @return `asinh(1 / x)`, per component.
@@ -197,7 +197,7 @@ inline VectorOf<V> acsch(const V& x)
 }
 
 /**
- * @brief Inverse hyperbolic cotangent, GLM `acoth`.
+ * @brief Inverse hyperbolic cotangent
  * @tparam V A vector-like type of floating-point elements
  * @param[in] x The value, with `|x| > 1`
  * @return `atanh(1 / x)`, per component.

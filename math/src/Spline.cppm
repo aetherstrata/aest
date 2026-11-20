@@ -2,8 +2,7 @@
  * @copyright Copyright (c) 2026 Davide Pierotti, MIT License (see LICENSE.md)
  * @author Davide Pierotti
  * @file Spline.cppm
- * @brief Partition `aest.math:spline`: cubic curves, after GLM's
- *        `gtx/spline`, on scalars and vectors alike.
+ * @brief Partition `aest.math:spline`: cubic curves on scalars and vectors alike.
  *
  * Each curve is a free function, `catmull_rom(p0, p1, p2, p3, t)`, and a
  * small type that keeps the control points, `CatmullRom{p0, p1, p2, p3}(t)`.
@@ -32,9 +31,8 @@ concept CurveValue = GenFloat<G> && std::same_as<G, GenTypeOf<G>>;
 /// @{
 
 /**
- * @brief The Catmull-Rom spline, GLM `catmullRom`: the curve from @p p1 to
- *        @p p2 whose tangents point from the neighbour before to the one
- *        after.
+ * @brief The Catmull-Rom spline: the curve from @p p1 to @p p2 whose tangents
+ *        point from the neighbour before to the one after.
  * @tparam G A scalar or vector-like type of floating-point elements
  * @tparam P1 The type of @p p1, like @p G
  * @tparam P2 The type of @p p2, like @p G
@@ -67,8 +65,7 @@ constexpr GenTypeOf<G> catmull_rom(const G& p0,
 }
 
 /**
- * @brief The cubic Hermite spline, GLM `hermite`: the curve between two
- *        points with given tangents.
+ * @brief The cubic Hermite spline: the curve between two points with given tangents.
  *
  * The arguments go point, tangent, point, tangent, as GLM orders them.
  *
@@ -105,8 +102,7 @@ constexpr GenTypeOf<G> hermite(const G& p0,
 }
 
 /**
- * @brief A cubic polynomial in Horner form, GLM `cubic`:
- *        `a t^3 + b t^2 + c t + d`.
+ * @brief A cubic polynomial in Horner form: `a t^3 + b t^2 + c t + d`.
  * @tparam G A scalar or vector-like type of floating-point elements
  * @tparam B The type of @p b, like @p G
  * @tparam C The type of @p c, like @p G
@@ -134,8 +130,7 @@ constexpr GenTypeOf<G> cubic(const G& a,
 }
 
 /**
- * @brief The cubic Bézier curve: from @p p0 toward @p p1 and @p p2, to
- *        @p p3.
+ * @brief The cubic Bézier curve: from @p p0 toward @p p1 and @p p2, to @p p3.
  * @tparam G A scalar or vector-like type of floating-point elements
  * @tparam P1 The type of @p p1, like @p G
  * @tparam P2 The type of @p p2, like @p G
@@ -165,8 +160,8 @@ constexpr GenTypeOf<G> bezier(const G& p0,
         return b0 * a + b1 * b + b2 * c + b3 * d;
     }, p0, p1, p2, p3);
 }
-/// @}
 
+/// @}
 /// @name Curves
 /// @{
 

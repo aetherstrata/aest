@@ -43,7 +43,7 @@ int main()
     const Mat4 modelView = (model | view).matrix();
     const math::Vec4 viewport{0, 0, 1920, 1080};
     const Vec3 window = math::project(Vec3<float>{1, 0, 0}, modelView, projection, viewport);
-    const Vec3 back   = math::un_project(window, modelView, projection, viewport);
+    const Vec3 back   = math::unproject(window, modelView, projection, viewport);
     std::printf("pixel %.1f %.1f, depth %.4f\n", window.x(), window.y(), window.z());
     std::printf("back  %.3f %.3f %.3f\n", back.x(), back.y(), back.z());
 

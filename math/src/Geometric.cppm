@@ -51,8 +51,7 @@ constexpr VectorOf<L> cross(const L& x, const R& y)
 }
 
 /**
- * @brief Cross product of two 2-component vectors, GLM `cross` (GTX
- *        exterior_product): the z of the 3D cross product.
+ * @brief Cross product of two 2-component vectors: the z of the 3D cross product.
  * @tparam L The type of @p x, vector-like of 2 components
  * @tparam R The type of @p y, of the same shape
  * @param[in] x The first vector
@@ -68,9 +67,9 @@ constexpr ValueTypeOf<L> cross(const L& x, const R& y)
 }
 
 /**
- * @brief Squared length, GLM `length2` (GTX norm).
+ * @brief Squared length
  *
- * Cheaper than length() when only comparing lengths.
+ * @note Cheaper than length() when only comparing lengths.
  *
  * @tparam V A vector-like type of integer or floating-point elements
  * @param[in] x The value
@@ -86,8 +85,8 @@ constexpr ValueTypeOf<V> length2(const V& x)
 /**
  * @brief Length.
  *
- * Unlike GLM's `v.length()`, which counts the components, the member
- * `v.length()` of aest::math::Vector calls this function.
+ * @remarks Unlike GLM's `v.length()`, which counts the components,
+ *          the member `v.length()` of aest::math::Vector calls this function.
  *
  * @tparam V A vector-like type of floating-point elements
  * @param[in] x The value
@@ -101,7 +100,7 @@ inline ValueTypeOf<V> length(const V& x)
 }
 
 /**
- * @brief Squared distance between two points, GLM `distance2` (GTX norm).
+ * @brief Squared distance between two points
  * @tparam V A vector-like type of integer or floating-point elements
  * @tparam Y The type of @p p1, like @p V
  * @param[in] p0 The first point
@@ -116,7 +115,7 @@ constexpr ValueTypeOf<V> distance2(const V& p0, const Y& p1)
 }
 
 /**
- * @brief Distance between two points.
+ * @brief Distance between two points
  * @tparam V A vector-like type of floating-point elements
  * @tparam Y The type of @p p1, like @p V
  * @param[in] p0 The first point
@@ -130,7 +129,7 @@ inline ValueTypeOf<V> distance(const V& p0, const Y& p1)
 }
 
 /**
- * @brief Unit vector in the same direction.
+ * @brief Unit vector in the same direction
  *
  * Like GLM, it multiplies by the reciprocal of the length, so a zero
  * vector gives NaN components.
@@ -147,8 +146,7 @@ inline VectorOf<V> normalize(const V& x)
 }
 
 /**
- * @brief Orients a normal to face against an incident vector, GLSL
- *        `faceforward`.
+ * @brief Orients a normal to face against an incident vector
  * @tparam V A vector-like type of floating-point elements
  * @tparam I The type of @p incident, like @p V
  * @tparam N The type of @p reference, like @p V
@@ -169,7 +167,7 @@ constexpr VectorOf<V> face_forward(const V& normal, const I& incident, const N& 
 }
 
 /**
- * @brief Reflects an incident vector off a surface.
+ * @brief Reflects an incident vector off a surface
  * @tparam V A vector-like type of floating-point elements
  * @tparam N The type of @p normal, like @p V
  * @param[in] incident The incident vector
@@ -188,7 +186,7 @@ constexpr VectorOf<V> reflect(const V& incident, const N& normal)
 }
 
 /**
- * @brief Refracts an incident vector through a surface.
+ * @brief Refracts an incident vector through a surface
  * @tparam V A vector-like type of floating-point elements
  * @tparam N The type of @p normal, like @p V
  * @param[in] incident The incident vector, of unit length

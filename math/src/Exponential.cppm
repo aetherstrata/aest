@@ -16,7 +16,7 @@ import :common;
 export namespace aest::math
 {
 /**
- * @brief Power.
+ * @brief Power
  * @tparam V A vector-like type of floating-point elements
  * @tparam Y The type of @p y, like @p V
  * @param[in] x The base, not negative
@@ -34,7 +34,7 @@ inline VectorOf<V> pow(const V& x, const Y& y)
 }
 
 /**
- * @brief Natural exponential.
+ * @brief Natural exponential
  * @tparam V A vector-like type of floating-point elements
  * @param[in] x The exponent
  * @return e raised to @p x, per component.
@@ -50,7 +50,7 @@ inline VectorOf<V> exp(const V& x)
 }
 
 /**
- * @brief Natural logarithm.
+ * @brief Natural logarithm
  * @tparam V A vector-like type of floating-point elements
  * @param[in] x The value, positive
  * @return The power of e that gives @p x, per component.
@@ -66,7 +66,7 @@ inline VectorOf<V> log(const V& x)
 }
 
 /**
- * @brief Base-2 exponential.
+ * @brief Base-2 exponential
  * @tparam V A vector-like type of floating-point elements
  * @param[in] x The exponent
  * @return 2 raised to @p x, per component.
@@ -82,7 +82,7 @@ inline VectorOf<V> exp2(const V& x)
 }
 
 /**
- * @brief Base-2 logarithm.
+ * @brief Base-2 logarithm
  * @tparam V A vector-like type of floating-point elements
  * @param[in] x The value, positive
  * @return The power of 2 that gives @p x, per component.
@@ -98,7 +98,7 @@ inline VectorOf<V> log2(const V& x)
 }
 
 /**
- * @brief Square root.
+ * @brief Square root
  * @tparam V A vector-like type of floating-point elements
  * @param[in] x The value, not negative
  * @return The non-negative square root of @p x, per component.
@@ -114,7 +114,7 @@ inline VectorOf<V> sqrt(const V& x)
 }
 
 /**
- * @brief Reciprocal square root, GLSL `inversesqrt`.
+ * @brief Reciprocal square root
  * @tparam V A vector-like type of floating-point elements
  * @param[in] x The value, positive
  * @return `1 / sqrt(x)`, per component.

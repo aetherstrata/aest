@@ -3,8 +3,7 @@
  * @author Davide Pierotti
  * @file Random.cppm
  * @brief Partition `aest.math:random`: uniform, Gaussian and geometric
- *        random values, as GLM's `gtc/random`, drawn from a caller-supplied
- *        generator.
+ *        random values, drawn from a caller-supplied generator.
  *
  * GLM draws from `std::rand`; these take a generator such as std::mt19937
  * by reference, and turn its bits into values with their own arithmetic
@@ -114,7 +113,7 @@ constexpr T integer_random(const T low, const T high, Generator& generator)
 export namespace aest::math
 {
 /**
- * @brief A uniform random value, GLM `linearRand`.
+ * @brief A uniform random value
  *
  * Floating-point values are drawn from [@p min, @p max), integers from
  * [@p min, @p max]; each component on its own, `x` first.
@@ -141,11 +140,10 @@ constexpr GenTypeOf<G> linear_rand(const G& min, const M& max, Generator& genera
 }
 
 /**
- * @brief A normally distributed random value, GLM `gaussRand`, by the polar
- *        method of Marsaglia.
+ * @brief A normally distributed random value by the polar method of Marsaglia.
  *
- * Unlike GLM, whose spread is the square of @p deviation, the standard
- * deviation is @p deviation.
+ * @remarks Unlike GLM, whose spread is the square of @p deviation, the standard
+ *          deviation is @p deviation.
  *
  * @tparam G A scalar or vector of floating-point numbers
  * @tparam D The type of @p deviation, like @p G
@@ -176,7 +174,7 @@ inline GenTypeOf<G> gauss_rand(const G& mean, const D& deviation, Generator& gen
 }
 
 /**
- * @brief A random point on a circle, GLM `circularRand`.
+ * @brief A random point on a circle
  * @tparam T The floating-point type
  * @tparam Generator The random bit generator
  * @param[in] radius The radius of the circle, centered at the origin
@@ -191,7 +189,7 @@ inline Vec2<T> circular_rand(const T radius, Generator& generator)
 }
 
 /**
- * @brief A random point on a sphere, GLM `sphericalRand`.
+ * @brief A random point on a sphere
  *
  * The height is uniform, which by Archimedes' theorem makes the point
  * uniform over the surface; GLM gets the same distribution through `acos`.
@@ -212,8 +210,8 @@ inline Vec3<T> spherical_rand(const T radius, Generator& generator)
 }
 
 /**
- * @brief A random point in a disk, GLM `diskRand`: points of the enclosing
- *        square are drawn until one falls inside.
+ * @brief A random point in a disk: points of the enclosing square are
+ *       drawn until one falls inside.
  * @tparam T The floating-point type
  * @tparam Generator The random bit generator
  * @param[in] radius The radius of the disk, centered at the origin
@@ -233,8 +231,7 @@ constexpr Vec2<T> disk_rand(const T radius, Generator& generator)
 }
 
 /**
- * @brief A random point in a ball, GLM `ballRand`: points of the enclosing
- *        cube are drawn until one falls inside.
+ * @brief A random point in a ball: points of the enclosing cube are drawn until one falls inside.
  * @tparam T The floating-point type
  * @tparam Generator The random bit generator
  * @param[in] radius The radius of the ball, centered at the origin

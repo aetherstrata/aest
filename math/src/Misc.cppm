@@ -3,13 +3,11 @@
  * @author Davide Pierotti
  * @file Misc.cppm
  * @brief Partition `aest.math:misc`: sums and products of the components,
- *        norms and polar coordinates, after GLM's `gtx/component_wise`,
- *        `gtx/norm` and `gtx/polar_coordinates`.
+ *        norms and polar coordinates.
  *
- * The smallest and largest component, GLM `compMin` and `compMax`, are
- * `std::ranges::min(v)` and `std::ranges::max(v)`, since vectors are ranges.
- * sum(), product(), l1_norm() and linf_norm() are `constexpr`; the others
- * need `<cmath>`.
+ * The smallest and largest component are `std::ranges::min(v)` and `std::ranges::max(v)`,
+ * since vectors are ranges. sum(), product(), l1_norm() and linf_norm() are `constexpr`;
+ * the others need `<cmath>`.
  */
 export module aest.math:misc;
 
@@ -41,7 +39,7 @@ constexpr T magnitude(const T value)
 export namespace aest::math
 {
 /**
- * @brief The sum of the components, GLM `compAdd`.
+ * @brief The sum of the components
  * @tparam V A vector-like type of integer or floating-point elements
  * @param[in] v The vector
  * @return `v[0] + v[1] + ...`, from the first component on.
@@ -56,8 +54,7 @@ constexpr ValueTypeOf<V> sum(const V& v)
 }
 
 /**
- * @brief The product of the components, GLM `compMul`: the area or volume
- *        of a box of that size.
+ * @brief The product of the components: the area or volume of a box of that size.
  * @tparam V A vector-like type of integer or floating-point elements
  * @param[in] v The vector
  * @return `v[0] * v[1] * ...`, from the first component on.
@@ -72,7 +69,7 @@ constexpr ValueTypeOf<V> product(const V& v)
 }
 
 /**
- * @brief The L1 norm, GLM `l1Norm`: the taxicab or Manhattan length.
+ * @brief The L1 norm: the taxicab or Manhattan length.
  *
  * The distance of two points is `l1_norm(b - a)`.
  *
@@ -90,7 +87,7 @@ constexpr ValueTypeOf<V> l1_norm(const V& v)
 }
 
 /**
- * @brief The L2 norm, GLM `l2Norm`: the Euclidean length, as length().
+ * @brief The L2 norm: the Euclidean length, as length().
  * @tparam V A vector-like type of floating-point elements
  * @param[in] v The vector
  * @return `length(v)`.
@@ -102,10 +99,10 @@ inline ValueTypeOf<V> l2_norm(const V& v)
 }
 
 /**
- * @brief The Lp norm for an integer p, GLM `lxNorm`.
+ * @brief The Lp norm for an integer p
  *
- * Unlike GLM, p is a template argument, and any size of vector works,
- * where GLM's takes 3 components only.
+ * @remarks Unlike GLM, p is a template argument, and any size of vector works,
+ *          where GLM's takes 3 components only.
  *
  * @tparam P The power, 1 or more
  * @tparam V A vector-like type of floating-point elements
@@ -138,7 +135,7 @@ inline ValueTypeOf<V> lx_norm(const V& v)
 }
 
 /**
- * @brief The L-infinity norm, GLM `lMaxNorm`: the Chebyshev length.
+ * @brief The L-infinity norm: the Chebyshev length.
  * @tparam V A vector-like type of integer or floating-point elements
  * @param[in] v The vector
  * @return The largest magnitude of the components.
@@ -154,11 +151,10 @@ constexpr ValueTypeOf<V> linf_norm(const V& v)
 }
 
 /**
- * @brief Polar coordinates of a 3D point, GLM `polar`: what euclidean()
- *        turns back into it.
+ * @brief Polar coordinates of a 3D point: what euclidean() turns back into it.
  *
- * Unlike GLM, whose third component is the xz distance of the unit vector,
- * here it is the length, so `euclidean(polar(p)) == p`.
+ * @remarks Unlike GLM, whose third component is the xz distance of the unit vector,
+ *          here it is the length, so `euclidean(polar(p)) == p`.
  *
  * @tparam V The type of @p p, vector-like of 3 floating-point elements
  * @param[in] p The point, not the origin
@@ -177,7 +173,7 @@ inline VectorOf<V> polar(const V& p)
 }
 
 /**
- * @brief The unit vector of a latitude and a longitude, GLM `euclidean`.
+ * @brief The unit vector of a latitude and a longitude
  * @tparam V The type of @p angles, vector-like of 2 floating-point elements
  * @param[in] angles The latitude and the longitude, in radians, as polar()
  *                   gives them
@@ -196,8 +192,7 @@ inline Vec3<ValueTypeOf<V>> euclidean(const V& angles)
 
 /**
  * @brief The point of polar coordinates, as polar() gives them.
- * @tparam V The type of @p coordinates, vector-like of 3 floating-point
- *           elements
+ * @tparam V The type of @p coordinates, vector-like of 3 floating-point elements
  * @param[in] coordinates The latitude and the longitude, in radians, and the
  *                        distance from the origin
  * @return The point.

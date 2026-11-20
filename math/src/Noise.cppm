@@ -3,7 +3,7 @@
  * @author Davide Pierotti
  * @file Noise.cppm
  * @brief Partition `aest.math:noise`: classic Perlin noise, periodic or
- *        not, and simplex noise, in 2 to 4 dimensions, as GLM's `gtc/noise`.
+ *        not, and simplex noise, in 2 to 4 dimensions.
  *
  * The algorithms are those of webgl-noise, Copyright (C) 2011 Ashima Arts
  * and Copyright (C) 2011-2016 Stefan Gustavson, distributed under the MIT
@@ -25,8 +25,7 @@ import :vector_like;
 namespace aest::math::detail
 {
 /**
- * @brief Reduces modulo 289 by multiplying with its reciprocal, as GLM's
- *        `mod289` does.
+ * @brief Reduces modulo 289 by multiplying with its reciprocal
  * @tparam T The floating-point type
  * @param[in] x The value
  * @return `x - floor(x / 289) * 289`, with the division as a product.
@@ -38,8 +37,7 @@ inline T mod289(const T x)
 }
 
 /**
- * @brief The permutation polynomial that hashes the lattice, `(34x + 1) x`
- *        modulo 289.
+ * @brief The permutation polynomial that hashes the lattice, `(34x + 1) x` modulo 289.
  * @tparam T The floating-point type
  * @param[in] x The value, a whole number in [0, 289)
  * @return The permuted value.
@@ -51,8 +49,7 @@ inline T permute(const T x)
 }
 
 /**
- * @brief Reduces each component modulo 289 by multiplying with its
- *        reciprocal, as GLM's `mod289` does.
+ * @brief Reduces each component modulo 289 by multiplying with its reciprocal
  * @tparam T The floating-point type
  * @tparam N The number of components
  * @param[in] x The values
@@ -104,7 +101,7 @@ constexpr Vector<T, N> fade(const Vector<T, N>& t)
 }
 
 /**
- * @brief Linear blend of two scalars, as GLM's scalar `mix`.
+ * @brief Linear blend of two scalars
  * @tparam T The floating-point type
  * @param[in] x The value at 0
  * @param[in] y The value at 1
@@ -166,10 +163,8 @@ inline T perlin2(const Vec4<T>& corners, const Vec4<T>& offsets)
 }
 
 /**
- * @brief The gradients of a 3D lattice slice from their hashes, as
- *        webgl-noise derives them.
- * @tparam Divide Whether to divide by 7, as GLM's periodic form does, rather
- *                than multiply by its reciprocal
+ * @brief The gradients of a 3D lattice slice from their hashes, as webgl-noise derives them.
+ * @tparam Divide Whether to divide by 7 rather than multiply by its reciprocal
  * @tparam T The floating-point type
  * @param[in] hashes The hashes of the 4 corners of the slice
  * @return The x, y and z components of the 4 gradients.
@@ -307,8 +302,7 @@ inline T perlin4(const Vec4<T>& low, const Vec4<T>& high, const Vec4<T>& offset)
 }
 
 /**
- * @brief A gradient on the 4D simplex lattice from its hash, as
- *        webgl-noise's `grad4`.
+ * @brief A gradient on the 4D simplex lattice from its hash, as webgl-noise's `grad4`.
  * @tparam T The floating-point type
  * @param[in] hash The hash of the corner
  * @param[in] scale The scales `(1/294, 1/49, 1/7, 0)`
@@ -333,7 +327,7 @@ inline Vec4<T> gradient4(const T hash, const Vec4<T>& scale)
 export namespace aest::math
 {
 /**
- * @brief Classic Perlin noise, GLM `perlin`.
+ * @brief Classic Perlin noise
  * @tparam V A vector-like type of 2 to 4 floating-point elements
  * @param[in] position The position
  * @return The noise at @p position, smooth and about [-1, 1]; 0 at whole
@@ -368,8 +362,8 @@ inline ValueTypeOf<V> perlin(const V& position)
 }
 
 /**
- * @brief Periodic classic Perlin noise, GLM `perlin(position, rep)`: it
- *        repeats every @p period along each axis, so it tiles.
+ * @brief Periodic classic Perlin noise: it repeats every @p period
+ *        along each axis, so it tiles.
  * @tparam V A vector-like type of 2 to 4 floating-point elements
  * @tparam P The type of @p period, like @p V
  * @param[in] position The position
@@ -407,8 +401,8 @@ inline ValueTypeOf<V> perlin(const V& position, const P& period)
 }
 
 /**
- * @brief Simplex noise, GLM `simplex`: cheaper than perlin() in 3 and 4
- *        dimensions, with fewer directional artifacts.
+ * @brief Simplex noise: cheaper than perlin() in 3 and 4 dimensions,
+ *        with fewer directional artifacts.
  * @tparam V A vector-like type of 2 to 4 floating-point elements
  * @param[in] position The position
  * @return The noise at @p position, smooth and about [-1, 1].

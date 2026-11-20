@@ -1256,8 +1256,7 @@ using Vec4 = Vector<T, 4>;
 } // namespace aest::math
 
 /**
- * @brief The number of components of aest::math::Vector, for structured
- *        bindings.
+ * @brief The number of components of aest::math::Vector, for structured bindings.
  * @tparam T The element type
  * @tparam Size The number of components
  */
@@ -1266,8 +1265,7 @@ struct std::tuple_size<aest::math::Vector<T, Size>> : std::integral_constant<std
 {};
 
 /**
- * @brief The type of a component of aest::math::Vector, for structured
- *        bindings.
+ * @brief The type of a component of aest::math::Vector, for structured bindings.
  * @tparam I The index of the component
  * @tparam T The element type
  * @tparam Size The number of components

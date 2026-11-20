@@ -4,8 +4,7 @@
  * @file Format.cppm
  * @brief Partition `aest.math:format`: `std::formatter` for vectors, the
  *        kinds of the pipeline, swizzles, matrices, quaternions and dual
- *        quaternions,
- *        so that `std::format` and `std::print` write them.
+ *        quaternions, so that `std::format` and `std::print` write them.
  *
  * A vector writes as its components in parentheses, `(1, 2, 3)`, and the
  * format spec applies to each component: `std::format("{:.2f}", v)` gives

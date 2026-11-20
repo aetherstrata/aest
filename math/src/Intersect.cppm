@@ -3,8 +3,7 @@
  * @author Davide Pierotti
  * @file Intersect.cppm
  * @brief Partition `aest.math:intersect`: rays, lines, segments, planes,
- *        spheres and triangles, where they meet and their closest points,
- *        after GLM's `gtx/intersect`, `gtx/closest_point` and `gtx/normal`.
+ *        spheres and triangles, where they meet and their closest points.
  *
  * `intersect(ray, shape)` returns a `std::optional`: empty on a miss,
  * otherwise where along the ray the hit is. Positions along rays and lines
@@ -79,8 +78,7 @@ struct Segment
 };
 
 /**
- * @brief A plane, a line in 2D: the points `p` with
- *        `dot(normal, p) == distance`.
+ * @brief A plane, a line in 2D: the points `p` with `dot(normal, p) == distance`.
  * @tparam T The element type, a floating-point type
  * @tparam N The dimension, 3 by default
  */
@@ -125,8 +123,8 @@ struct Triangle
     Vec3<T> b; ///< The second corner.
     Vec3<T> c; ///< The third corner.
 };
-/// @}
 
+/// @}
 /// @name Intersections
 /// @{
 
@@ -155,7 +153,7 @@ struct SphereHits
 };
 
 /**
- * @brief Where a line meets a plane, GLM `intersectRayPlane` for lines.
+ * @brief Where a line meets a plane
  * @tparam T The element type
  * @tparam N The dimension
  * @param[in] line The line
@@ -172,7 +170,7 @@ constexpr std::optional<T> intersect(const Line<T, N>& line, const Plane<T, N>& 
 }
 
 /**
- * @brief Where a ray meets a plane, GLM `intersectRayPlane`.
+ * @brief Where a ray meets a plane
  * @tparam T The element type
  * @tparam N The dimension
  * @param[in] ray The ray
@@ -193,7 +191,7 @@ constexpr std::optional<T> intersect(const Ray<T, N>& ray, const Plane<T, N>& pl
 }
 
 /**
- * @brief Where a line crosses a sphere, GLM `intersectLineSphere`.
+ * @brief Where a line crosses a sphere
  * @tparam T The element type
  * @tparam N The dimension
  * @param[in] line The line
@@ -218,7 +216,7 @@ inline std::optional<SphereHits<T>> intersect(const Line<T, N>& line, const Sphe
 }
 
 /**
- * @brief Where a ray first meets a sphere, GLM `intersectRaySphere`.
+ * @brief Where a ray first meets a sphere
  * @tparam T The element type
  * @tparam N The dimension
  * @param[in] ray The ray
@@ -245,7 +243,6 @@ inline std::optional<T> intersect(const Ray<T, N>& ray, const Sphere<T, N>& sphe
         return std::nullopt;
     return (entry >= T{0} ? entry : exit) / a;
 }
-
 } // namespace aest::math
 
 namespace aest::math::detail
@@ -297,8 +294,7 @@ constexpr std::optional<TriangleHit<T>> meet_triangle(const Vec3<T>& origin,
 export namespace aest::math
 {
 /**
- * @brief Where a line meets a triangle, from either side, GLM
- *        `intersectLineTriangle`, by Möller and Trumbore's method.
+ * @brief Where a line meets a triangle from either side, by Möller and Trumbore's method.
  * @tparam T The element type
  * @param[in] line The line
  * @param[in] triangle The triangle
@@ -313,8 +309,7 @@ constexpr std::optional<TriangleHit<T>> intersect(const Line<T, 3>& line,
 }
 
 /**
- * @brief Where a ray meets a triangle, from either side, GLM
- *        `intersectRayTriangle`.
+ * @brief Where a ray meets a triangle, from either side
  * @tparam T The element type
  * @param[in] ray The ray
  * @param[in] triangle The triangle
@@ -326,13 +321,13 @@ constexpr std::optional<TriangleHit<T>> intersect(const Ray<T, 3>& ray, const Tr
 {
     return detail::meet_triangle<true>(ray.origin, ray.direction, triangle);
 }
-/// @}
 
+/// @}
 /// @name Closest points
 /// @{
 
 /**
- * @brief The point of a line closest to a point.
+ * @brief The point of a line closest to a point
  * @tparam T The element type
  * @tparam N The dimension
  * @param[in] line The line
@@ -346,7 +341,7 @@ constexpr Vector<T, N> closest_point(const Line<T, N>& line, const Vector<T, N>&
 }
 
 /**
- * @brief The point of a ray closest to a point.
+ * @brief The point of a ray closest to a point
  * @tparam T The element type
  * @tparam N The dimension
  * @param[in] ray The ray
@@ -362,7 +357,7 @@ constexpr Vector<T, N> closest_point(const Ray<T, N>& ray, const Vector<T, N>& p
 }
 
 /**
- * @brief The point of a segment closest to a point, GLM `closestPointOnLine`.
+ * @brief The point of a segment closest to a point
  * @tparam T The element type
  * @tparam N The dimension
  * @param[in] segment The segment, its ends apart
@@ -379,7 +374,7 @@ constexpr Vector<T, N> closest_point(const Segment<T, N>& segment, const Vector<
 }
 
 /**
- * @brief The point of a plane closest to a point.
+ * @brief The point of a plane closest to a point
  * @tparam T The element type
  * @tparam N The dimension
  * @param[in] plane The plane
@@ -394,11 +389,10 @@ constexpr Vector<T, N> closest_point(const Plane<T, N>& plane, const Vector<T, N
 }
 
 /**
- * @brief The normal of a triangle, GLM `triangleNormal`.
+ * @brief The normal of a triangle
  * @tparam T The element type
  * @param[in] triangle The triangle, not degenerate
- * @return The unit normal, facing the side the corners turn
- *         counterclockwise from.
+ * @return The unit normal, facing the side the corners turn counterclockwise from.
  */
 template <std::floating_point T>
 inline Vec3<T> triangle_normal(const Triangle<T>& triangle)

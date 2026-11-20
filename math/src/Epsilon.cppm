@@ -4,7 +4,7 @@
  * @file Epsilon.cppm
  * @brief Partition `aest.math:epsilon`: comparisons within a tolerance, and
  *        stepping through floating-point numbers by units in the last place
- *        (ULPs), after GLM's `gtc/epsilon` and `ext/scalar_ulp`.
+ *        (ULPs).
  *
  * Everything is `constexpr`: the ULP functions read the bits of the numbers
  * through `std::bit_cast`.
@@ -120,7 +120,7 @@ constexpr FloatBits<T> ulp_distance(const T x, const T y)
 export namespace aest::math
 {
 /**
- * @brief The next floating-point number toward +infinity, GLM `nextFloat`.
+ * @brief The next floating-point number toward +infinity
  *
  * GLM stops at the largest finite number; this steps on to +infinity, as
  * `std::nextafter(x, INFINITY)` does.
@@ -141,8 +141,7 @@ constexpr GenTypeOf<G> next_float(const G& x)
 }
 
 /**
- * @brief The floating-point number some ULPs toward +infinity, GLM
- *        `nextFloat`.
+ * @brief The floating-point number some ULPs toward +infinity
  * @tparam G A scalar or vector of floating-point numbers
  * @tparam U `std::int32_t`, or a `std::int32_t` vector for a vector @p G
  * @param[in] x The value
@@ -161,8 +160,7 @@ constexpr GenTypeOf<G> next_float(const G& x, const U& ulps)
 }
 
 /**
- * @brief The previous floating-point number toward -infinity, GLM
- *        `prevFloat`.
+ * @brief The previous floating-point number toward -infinity
  * @tparam G A scalar or vector of floating-point numbers
  * @param[in] x The value
  * @return The greatest number less than @p x, per component; NaN and
@@ -179,8 +177,7 @@ constexpr GenTypeOf<G> prev_float(const G& x)
 }
 
 /**
- * @brief The floating-point number some ULPs toward -infinity, GLM
- *        `prevFloat`.
+ * @brief The floating-point number some ULPs toward -infinity
  * @tparam G A scalar or vector of floating-point numbers
  * @tparam U `std::int32_t`, or a `std::int32_t` vector for a vector @p G
  * @param[in] x The value
@@ -199,12 +196,11 @@ constexpr GenTypeOf<G> prev_float(const G& x, const U& ulps)
 }
 
 /**
- * @brief The distance in ULPs between two floating-point numbers, GLM
- *        `floatDistance`.
+ * @brief The distance in ULPs between two floating-point numbers
  *
- * Unlike GLM, the result is unsigned and as wide as the numbers,
- * `std::uint32_t` for `float` and `std::uint64_t` for `double`, so that
- * every distance fits, and it counts across zero.
+ * @remarks Unlike GLM, the result is unsigned and as wide as the numbers,
+ *          `std::uint32_t` for `float` and `std::uint64_t` for `double`,
+ *          so that every distance fits, and it counts across zero.
  *
  * @tparam G A scalar or vector of floating-point numbers
  * @tparam Y The type of @p y, like @p G
@@ -224,8 +220,7 @@ constexpr GenTypeOf<G, detail::FloatBits<ElementTypeOf<G>>> float_distance(const
 }
 
 /**
- * @brief Whether two values differ by less than a tolerance, GLM
- *        `epsilonEqual` (GTC).
+ * @brief Whether two values differ by less than a tolerance
  *
  * The bound is strict, as in GLM's GTC; aest::math::equal() with a
  * tolerance allows the difference to equal it, as in GLM's EXT.
@@ -250,8 +245,7 @@ constexpr GenTypeOf<G, bool> epsilon_equal(const G& x, const Y& y, const E& epsi
 }
 
 /**
- * @brief Whether two values differ by at least a tolerance, GLM
- *        `epsilonNotEqual` (GTC).
+ * @brief Whether two values differ by at least a tolerance
  * @tparam G A scalar or vector of floating-point numbers
  * @tparam Y The type of @p y, like @p G
  * @tparam E A floating-point scalar, or a vector like @p G

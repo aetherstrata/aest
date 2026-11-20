@@ -32,8 +32,8 @@ int main()
 
         // The camera sits on a sphere around the target, looking at it
         const auto camera = math::translate(0, 0, radius) | orientation | math::translate(target);
-        const Vec3<float> eye = math::point(Vec3<float>{0, 0, 0}) | camera;
-        const Vec3 ahead      = math::direction(Vec3<float>{0, 0, -1}) | orientation;
+        const Vec3 eye    = math::point(Vec3<float>{0, 0, 0}) | camera;
+        const Vec3 ahead  = math::direction(Vec3<float>{0, 0, -1}) | orientation;
 
         // The view is the inverse of the camera's placement, exactly
         const Vec3<float> seen = math::point(target) | math::inverse(camera);

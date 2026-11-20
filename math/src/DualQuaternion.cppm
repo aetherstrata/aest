@@ -2,9 +2,8 @@
  * @copyright Copyright (c) 2026 Davide Pierotti, MIT License (see LICENSE.md)
  * @author Davide Pierotti
  * @file DualQuaternion.cppm
- * @brief Partition `aest.math:dual_quaternion`: dual quaternions, after
- *        GLM's `gtx/dual_quaternion`, as rigid transforms, a rotation then a
- *        translation, that join the transform pipeline: `point(p) | dq`.
+ * @brief Partition `aest.math:dual_quaternion`: dual quaternions as rigid transforms,
+ *        a rotation then a translation, that join the transform pipeline: `point(p) | dq`.
  *
  * They blend without the shrinking of blended matrices, which makes them the
  * transform of dual quaternion skinning: dlb() blends the bones of a vertex.
@@ -67,7 +66,7 @@ struct DualQuaternion
     {}
 
     /**
-     * @brief Copies the parts from a 2x4 matrix, GLM `dualquat_cast`: the
+     * @brief Copies the parts from a 2x4 matrix: the
      *        layout skinning shaders take, the real part in the first column.
      * @param[in] columns The parts, each column in memory order `x, y, z, w`
      */
@@ -88,7 +87,7 @@ struct DualQuaternion
     {}
 
     /**
-     * @brief The identity transform, GLM `dual_quat_identity`.
+     * @brief The identity transform.
      * @return The identity rotation and no translation.
      */
     [[nodiscard]] static constexpr DualQuaternion identity() noexcept
@@ -97,8 +96,7 @@ struct DualQuaternion
     }
 
     /**
-     * @brief The rigid transform of a matrix, GLM `dualquat_cast` of a 3x4
-     *        matrix.
+     * @brief The rigid transform of a matrix
      * @param[in] m The transform: a rotation in the upper-left block and a
      *              translation in the last column
      * @return The dual quaternion of the same transform.
@@ -109,8 +107,7 @@ struct DualQuaternion
     }
 
     /**
-     * @brief The parts as a 2x4 matrix, GLM `mat2x4_cast`, for skinning
-     *        shaders.
+     * @brief The parts as a 2x4 matrix for skinning shaders.
      * @return The real part in the first column, the dual one in the second,
      *         each in memory order `x, y, z, w`.
      */
@@ -134,7 +131,7 @@ struct DualQuaternion
     }
 
     /**
-     * @brief Unit dual quaternion, GLM `normalize`.
+     * @brief Unit dual quaternion
      * @return Both parts divided by the length of the real part.
      */
     [[nodiscard]] inline DualQuaternion normalize() const noexcept
@@ -147,7 +144,7 @@ struct DualQuaternion
     /// @{
 
     /**
-     * @brief Turns and moves a point, as GLM's `dq * v`.
+     * @brief Turns and moves a point
      * @param[in] p The point
      * @return @p p turned by the rotation, then moved by the translation.
      */
@@ -162,16 +159,19 @@ struct DualQuaternion
                  * T{2}
              + p;
     }
+
     /** @brief Turns a direction. @param[in] d The direction @return @p d turned. */
     [[nodiscard]] constexpr Vec3<T> direction(const Vec3<T>& d) const noexcept
     {
         return real.rotate_vector(d);
     }
+
     /** @brief Turns a normal. @param[in] n The normal @return @p n turned. */
     [[nodiscard]] constexpr Vec3<T> normal(const Vec3<T>& n) const noexcept
     {
         return real.rotate_vector(n);
     }
+
     /**
      * @brief Moves homogeneous coordinates. @param[in] v The coordinates
      * @return The first 3 components turned, plus the translation times `w`.
@@ -180,11 +180,13 @@ struct DualQuaternion
     {
         return {real.rotate_vector(Vec3<T>{v}) + translation() * v.w(), v.w()};
     }
+
     /** @brief The stage as an affine transform. @return The rotation matrix and the translation. */
     [[nodiscard]] constexpr Affine<T, 3> affine() const noexcept
     {
         return {real.basis(), translation()};
     }
+
     /**
      * @brief This transform applied after an affine one.
      * @param[in] before The transform applied first
@@ -195,12 +197,15 @@ struct DualQuaternion
         const Mat3<T> rotation = real.basis();
         return {rotation * before.linear, rotation * before.offset + translation()};
     }
-    /** @brief The homogeneous matrix, GLM `mat4_cast` of `mat3x4_cast`. @return The 4x4 matrix. */
+
+    /** @brief The homogeneous matrix. @return The 4x4 matrix. */
     [[nodiscard]] constexpr Mat4<T> matrix() const noexcept { return affine().matrix(); }
+
     /** @brief The matrix for normals. @return The rotation matrix, its own inverse transpose. */
     [[nodiscard]] constexpr Mat3<T> normal_matrix() const noexcept { return real.basis(); }
+
     /**
-     * @brief The inverse transform, GLM `inverse`.
+     * @brief The inverse transform
      * @return The dual quaternion that undoes this one in a product.
      */
     [[nodiscard]] constexpr DualQuaternion inverse() const noexcept
@@ -213,7 +218,7 @@ struct DualQuaternion
 };
 
 /**
- * @brief A dual quaternion, GLM `dualquat`.
+ * @brief A dual quaternion
  * @tparam T The element type
  */
 template <std::floating_point T>
@@ -237,7 +242,8 @@ constexpr bool operator==(const DualQuaternion<T>& lhs, const DualQuaternion<T>&
 }
 
 /**
- * @brief Unary plus. @tparam T The element type
+ * @brief Unary plus.
+ * @tparam T The element type
  * @param[in] dq The dual quaternion
  * @return @p dq.
  */
@@ -248,7 +254,8 @@ constexpr DualQuaternion<T> operator+(const DualQuaternion<T>& dq)
 }
 
 /**
- * @brief Negation; the same transform. @tparam T The element type
+ * @brief Negation; the same transform.
+ * @tparam T The element type
  * @param[in] dq The dual quaternion
  * @return `-dq`.
  */
@@ -259,7 +266,8 @@ constexpr DualQuaternion<T> operator-(const DualQuaternion<T>& dq)
 }
 
 /**
- * @brief Part-wise sum. @tparam T The element type
+ * @brief Part-wise sum.
+ * @tparam T The element type
  * @param[in] lhs The first dual quaternion
  * @param[in] rhs The second dual quaternion
  * @return `lhs + rhs`.
@@ -271,7 +279,8 @@ constexpr DualQuaternion<T> operator+(const DualQuaternion<T>& lhs, const DualQu
 }
 
 /**
- * @brief Part-wise difference. @tparam T The element type
+ * @brief Part-wise difference.
+ * @tparam T The element type
  * @param[in] lhs The first dual quaternion
  * @param[in] rhs The second dual quaternion
  * @return `lhs - rhs`.
@@ -312,7 +321,8 @@ constexpr Vec3<T> operator*(const DualQuaternion<T>& dq, const V& p)
 }
 
 /**
- * @brief Scales both parts. @tparam T The element type
+ * @brief Scales both parts.
+ * @tparam T The element type
  * @param[in] dq The dual quaternion
  * @param[in] scalar The factor
  * @return `dq * scalar`.
@@ -325,7 +335,8 @@ constexpr DualQuaternion<T> operator*(const DualQuaternion<T>& dq,
 }
 
 /**
- * @brief Scales both parts. @tparam T The element type
+ * @brief Scales both parts.
+ * @tparam T The element type
  * @param[in] scalar The factor
  * @param[in] dq The dual quaternion
  * @return `scalar * dq`.
@@ -338,7 +349,8 @@ constexpr DualQuaternion<T> operator*(const std::type_identity_t<T> scalar,
 }
 
 /**
- * @brief Divides both parts. @tparam T The element type
+ * @brief Divides both parts.
+ * @tparam T The element type
  * @param[in] dq The dual quaternion
  * @param[in] scalar The divisor
  * @return `dq / scalar`.
@@ -351,7 +363,8 @@ constexpr DualQuaternion<T> operator/(const DualQuaternion<T>& dq,
 }
 
 /**
- * @brief Adds in place. @tparam T The element type
+ * @brief Adds in place.
+ * @tparam T The element type
  * @param[in,out] lhs The dual quaternion to add to
  * @param[in] rhs The dual quaternion to add
  * @return @p lhs.
@@ -363,7 +376,8 @@ constexpr DualQuaternion<T>& operator+=(DualQuaternion<T>& lhs, const DualQuater
 }
 
 /**
- * @brief Subtracts in place. @tparam T The element type
+ * @brief Subtracts in place.
+ * @tparam T The element type
  * @param[in,out] lhs The dual quaternion to subtract from
  * @param[in] rhs The dual quaternion to subtract
  * @return @p lhs.
@@ -388,7 +402,8 @@ constexpr DualQuaternion<T>& operator*=(DualQuaternion<T>& lhs, const DualQuater
 }
 
 /**
- * @brief Scales in place. @tparam T The element type
+ * @brief Scales in place.
+ * @tparam T The element type
  * @param[in,out] lhs The dual quaternion to scale
  * @param[in] scalar The factor
  * @return @p lhs.
@@ -401,7 +416,8 @@ constexpr DualQuaternion<T>& operator*=(DualQuaternion<T>& lhs,
 }
 
 /**
- * @brief Divides in place. @tparam T The element type
+ * @brief Divides in place.
+ * @tparam T The element type
  * @param[in,out] lhs The dual quaternion to divide
  * @param[in] scalar The divisor
  * @return @p lhs.
@@ -427,13 +443,14 @@ constexpr DualQuaternion<T> operator|(const DualQuaternion<T>& first,
 {
     return second * first;
 }
-/// @}
 
+/// @}
 /// @name Functions
 /// @{
 
 /**
- * @brief Unit dual quaternion, GLM `normalize`. @tparam T The element type
+ * @brief Unit dual quaternion
+ * @tparam T The element type
  * @param[in] dq The dual quaternion
  * @return Both parts divided by the length of the real part.
  */

@@ -83,8 +83,8 @@ concept HandednessTag = std::same_as<H, RightHanded> || std::same_as<H, LeftHand
 template <typename D>
 concept DepthTag =
     std::same_as<D, ZeroToOne> || std::same_as<D, NegativeOneToOne> || std::same_as<D, ReversedZ>;
-/// @}
 
+/// @}
 /// @name What a vector stands for in a transform
 /// @{
 
@@ -212,7 +212,6 @@ constexpr Normal<ValueTypeOf<V>, SIZE_OF<V>> normal(const V& value)
 {
     return Normal<ValueTypeOf<V>, SIZE_OF<V>>{VectorOf<V>{value}};
 }
-
 /// @}
 } // namespace aest::math
 
@@ -237,19 +236,25 @@ template <typename K>
 inline constexpr bool IS_KIND = false;
 
 /**
- * @brief A point is a kind. @tparam T The element type @tparam N The dimension
+ * @brief A point is a kind.
+ * @tparam T The element type
+ * @tparam N The dimension
  */
 template <typename T, std::size_t N>
 inline constexpr bool IS_KIND<Point<T, N>> = true;
 
 /**
- * @brief A direction is a kind. @tparam T The element type @tparam N The dimension
+ * @brief A direction is a kind.
+ * @tparam T The element type
+ * @tparam N The dimension
  */
 template <typename T, std::size_t N>
 inline constexpr bool IS_KIND<Direction<T, N>> = true;
 
 /**
- * @brief A normal is a kind. @tparam T The element type @tparam N The dimension
+ * @brief A normal is a kind.
+ * @tparam T The element type
+ * @tparam N The dimension
  */
 template <typename T, std::size_t N>
 inline constexpr bool IS_KIND<Normal<T, N>> = true;
@@ -302,6 +307,7 @@ struct Affine
     {
         return linear * p + offset;
     }
+
     /**
      * @brief Moves a direction. @param[in] d The direction
      * @return `linear * d`.
@@ -310,6 +316,7 @@ struct Affine
     {
         return linear * d;
     }
+
     /**
      * @brief Moves a normal, inverting the linear part on each call; for many
      *        normals, take normal_matrix() once.
@@ -320,6 +327,7 @@ struct Affine
     {
         return inverse_transpose(linear) * n;
     }
+
     /**
      * @brief Moves homogeneous coordinates. @param[in] v The coordinates
      * @return The coordinates with `linear` applied and `offset` scaled by `w`.
@@ -329,8 +337,10 @@ struct Affine
         const T w = v[N];
         return {linear * Vector<T, N>{v} + offset * w, w};
     }
+
     /** @brief The stage as an affine transform. @return This stage. */
     [[nodiscard]] constexpr Affine affine() const noexcept { return *this; }
+
     /**
      * @brief This stage applied after another affine transform.
      * @param[in] before The transform applied first
@@ -340,6 +350,7 @@ struct Affine
     {
         return {linear * before.linear, linear * before.offset + offset};
     }
+
     /** @brief The homogeneous matrix. @return The 3x3 or 4x4 matrix. */
     [[nodiscard]] constexpr Matrix<T, N + 1, N + 1> matrix() const noexcept
     {
@@ -347,12 +358,14 @@ struct Affine
         result[N] = Vector<T, N + 1>{offset, T{1}};
         return result;
     }
+
     /** @brief The matrix for normals. @return `inverse_transpose(linear)`. */
     [[nodiscard]] constexpr Matrix<T, N, N> normal_matrix() const noexcept
         requires std::floating_point<T>
     {
         return inverse_transpose(linear);
     }
+
     /** @brief The inverse transform. @return The transform that undoes this one. */
     [[nodiscard]] constexpr Affine inverse() const noexcept
         requires std::floating_point<T>
@@ -381,13 +394,16 @@ struct Translation
     {
         return p + offset;
     }
+
     /** @brief Leaves a direction. @param[in] d The direction @return @p d. */
     [[nodiscard]] constexpr Vector<T, N> direction(const Vector<T, N>& d) const noexcept
     {
         return d;
     }
+
     /** @brief Leaves a normal. @param[in] n The normal @return @p n. */
     [[nodiscard]] constexpr Vector<T, N> normal(const Vector<T, N>& n) const noexcept { return n; }
+
     /**
      * @brief Moves homogeneous coordinates. @param[in] v The coordinates
      * @return @p v with `offset * w` added.
@@ -396,11 +412,13 @@ struct Translation
     {
         return {Vector<T, N>{v} + offset * v[N], v[N]};
     }
+
     /** @brief The stage as an affine transform. @return The identity and `offset`. */
     [[nodiscard]] constexpr Affine<T, N> affine() const noexcept
     {
         return {Matrix<T, N, N>::identity(), offset};
     }
+
     /**
      * @brief This stage applied after an affine transform.
      * @param[in] before The transform applied first
@@ -410,16 +428,19 @@ struct Translation
     {
         return {before.linear, before.offset + offset};
     }
+
     /** @brief The homogeneous matrix. @return The 3x3 or 4x4 matrix. */
     [[nodiscard]] constexpr Matrix<T, N + 1, N + 1> matrix() const noexcept
     {
         return affine().matrix();
     }
+
     /** @brief The matrix for normals. @return The identity. */
     [[nodiscard]] constexpr Matrix<T, N, N> normal_matrix() const noexcept
     {
         return Matrix<T, N, N>::identity();
     }
+
     /** @brief The inverse transform. @return The translation by `-offset`. */
     [[nodiscard]] constexpr Translation inverse() const noexcept { return {-offset}; }
 };
@@ -443,16 +464,19 @@ struct Scaling
     {
         return p * factors;
     }
+
     /** @brief Scales a direction. @param[in] d The direction @return `d * factors`. */
     [[nodiscard]] constexpr Vector<T, N> direction(const Vector<T, N>& d) const noexcept
     {
         return d * factors;
     }
+
     /** @brief Moves a normal. @param[in] n The normal @return `n / factors`, not renormalized. */
     [[nodiscard]] constexpr Vector<T, N> normal(const Vector<T, N>& n) const noexcept
     {
         return n / factors;
     }
+
     /**
      * @brief Scales homogeneous coordinates. @param[in] v The coordinates
      * @return @p v with its first @p N components scaled.
@@ -461,11 +485,13 @@ struct Scaling
     {
         return {Vector<T, N>{v} * factors, v[N]};
     }
+
     /** @brief The stage as an affine transform. @return The diagonal of `factors`. */
     [[nodiscard]] constexpr Affine<T, N> affine() const noexcept
     {
         return {diagonal(factors), Vector<T, N>{}};
     }
+
     /**
      * @brief This stage applied after an affine transform.
      * @param[in] before The transform applied first
@@ -479,17 +505,20 @@ struct Scaling
         result.offset = before.offset * factors;
         return result;
     }
+
     /** @brief The homogeneous matrix. @return The 3x3 or 4x4 matrix. */
     [[nodiscard]] constexpr Matrix<T, N + 1, N + 1> matrix() const noexcept
     {
         return affine().matrix();
     }
+
     /** @brief The matrix for normals. @return The diagonal of `1 / factors`. */
     [[nodiscard]] constexpr Matrix<T, N, N> normal_matrix() const noexcept
         requires std::floating_point<T>
     {
         return diagonal(T{1} / factors);
     }
+
     /** @brief The inverse transform. @return The scale by `1 / factors`. */
     [[nodiscard]] constexpr Scaling inverse() const noexcept
         requires std::floating_point<T>
@@ -681,6 +710,7 @@ struct Chain
     {
         return second.point(first.point(p));
     }
+
     /**
      * @brief Moves a direction through both stages. @param[in] d The direction
      * @return `second.direction(first.direction(d))`.
@@ -690,6 +720,7 @@ struct Chain
     {
         return second.direction(first.direction(d));
     }
+
     /**
      * @brief Moves a normal through both stages. @param[in] n The normal
      * @return `second.normal(first.normal(n))`.
@@ -699,6 +730,7 @@ struct Chain
     {
         return second.normal(first.normal(n));
     }
+
     /**
      * @brief Moves homogeneous coordinates through both stages.
      * @param[in] v The coordinates
@@ -709,6 +741,7 @@ struct Chain
     {
         return second.homogeneous(first.homogeneous(v));
     }
+
     /**
      * @brief The chain as one affine transform.
      * @return Both stages folded into an aest::math::Affine.
@@ -737,6 +770,7 @@ struct Chain
             return second.after(first.affine());
         }
     }
+
     /**
      * @brief The chain applied after an affine transform.
      * @param[in] before The transform applied first
@@ -748,6 +782,7 @@ struct Chain
     {
         return second.after(first.after(before));
     }
+
     /**
      * @brief The homogeneous matrix: affine chains fold as a linear part
      *        and an offset, others multiply the stages' matrices.
@@ -760,6 +795,7 @@ struct Chain
         else
             return second.matrix() * first.matrix();
     }
+
     /**
      * @brief The matrix for normals.
      * @return `second.normal_matrix() * first.normal_matrix()`.
@@ -786,6 +822,7 @@ struct Chain
             return second.normal_matrix() * first.normal_matrix();
         }
     }
+
     /**
      * @brief The inverse transform: each stage inverted, in reverse order.
      * @return The chain that undoes this one.
@@ -796,15 +833,14 @@ struct Chain
                                                                             first.inverse()};
     }
 };
-/// @}
 
+/// @}
 /// @name Building stages
 /// @{
 
 /**
- * @brief The translation stage, GLM `translate`: `point(p) | translate(t)`.
- * @tparam V The type of @p offset, vector-like of 2 components for 2D or
- *           3 for 3D
+ * @brief The translation stage: `point(p) | translate(t)`.
+ * @tparam V The type of @p offset, vector-like of 2 components for 2D or 3 for 3D
  * @param[in] offset How far to move points
  * @return The stage.
  */
@@ -844,9 +880,8 @@ constexpr Translation<detail::DeducedType<T, X, Y, Z...>, 2 + sizeof...(Z)> tran
 }
 
 /**
- * @brief The scale stage, GLM `scale`: `point(p) | scale(s)`.
- * @tparam V The type of @p factors, vector-like of 2 components for 2D or
- *           3 for 3D
+ * @brief The scale stage: `point(p) | scale(s)`.
+ * @tparam V The type of @p factors, vector-like of 2 components for 2D or 3 for 3D
  * @param[in] factors The scale factor of each axis
  * @return The stage.
  */
@@ -882,7 +917,7 @@ constexpr Scaling<detail::DeducedType<T, X, Y, Z...>, 2 + sizeof...(Z)> scale(co
 }
 
 /**
- * @brief The 2D rotation stage, GLM `rotate` (GTX matrix_transform_2d).
+ * @brief The 2D rotation stage
  * @tparam T The element type, a floating-point type
  * @param[in] angle The angle in radians, counterclockwise about the origin
  * @return The stage.
@@ -896,7 +931,7 @@ inline Rotation<T, 2> rotate(const T angle)
 }
 
 /**
- * @brief The 3D rotation stage, GLM `rotate`.
+ * @brief The 3D rotation stage
  * @tparam V The type of @p axis, vector-like of 3 floating-point elements
  * @param[in] angle The angle in radians, counterclockwise looking down
  *                  @p axis toward the origin
@@ -943,7 +978,7 @@ inline Rotation<T, 3> rotate(const T angle, const X x, const Y y, const Z z)
 }
 
 /**
- * @brief The 3D shear stage about a point, GLM `shear`.
+ * @brief The 3D shear stage about a point
  *
  * Each coordinate moves by the others' distances from @p point, scaled:
  * `x' = x + lambdaX[0] (y - point.y) + lambdaX[1] (z - point.z)`, and so on,
@@ -984,12 +1019,10 @@ constexpr Affine<ValueTypeOf<P>, 3> shear(const P& point,
 }
 
 /**
- * @brief The 2D shear stage about a point, GLM `shearX2D` and `shearY2D`
- *        (GTX transform2) in one.
+ * @brief The 2D shear stage about a point
  *
  * `x' = x + lambdaX (y - point.y)` and `y' = y + lambdaY (x - point.x)`, so
- * @p point stays in place: GLM's `shearX2D(m, s)` is
- * `shear(Vec2<float>{}, s, 0.0f)`.
+ * @p point stays in place.
  *
  * @tparam P The type of @p point, vector-like of 2 elements
  * @param[in] point The point that stays in place
@@ -1041,11 +1074,10 @@ constexpr Affine<detail::DeducedType<T, X, Y, LX, LY>, 2> shear(const X pointX,
 
 /**
  * @brief The stage that projects onto the line (2D) or plane (3D) through
- *        the origin perpendicular to a normal, GLM `proj2D` and `proj3D`
- *        (GTX transform2).
+ *        the origin perpendicular to a normal.
  *
- * Unlike GLM, the normal needs no normalizing. The stage is singular: its
- * inverse() is not finite.
+ * @remarks Unlike GLM, the normal needs no normalizing. The stage is singular:
+ *          its inverse() is not finite.
  *
  * @tparam V The type of @p normal, vector-like of 2 or 3 floating-point
  *           elements
@@ -1066,8 +1098,7 @@ inline Affine<ValueTypeOf<V>, SIZE_OF<V>> flatten(const V& normal)
  * @brief The flatten() stage from the components of the normal:
  *        `flatten(0, 0, 1)` is `flatten(Vec3<float>{0, 0, 1})`.
  *
- * The element type is @p T when named, otherwise deduced as for
- * translate().
+ * The element type is @p T when named, otherwise deduced as for translate().
  *
  * @tparam T The element type, a floating-point type, or `void`, the
  *           default, to deduce it
@@ -1093,10 +1124,9 @@ inline Affine<detail::DeducedType<T, X, Y, Z...>, 2 + sizeof...(Z)> flatten(cons
 
 /**
  * @brief The stage that mirrors across the line (2D) or plane (3D) through
- *        the origin perpendicular to a normal, GLM `reflect2D` and
- *        `reflect3D` (GTX transform2).
+ *        the origin perpendicular to a normal.
  *
- * Unlike GLM, the normal needs no normalizing. The stage is its own inverse.
+ * @remarks Unlike GLM, the normal needs no normalizing. The stage is its own inverse.
  *
  * @tparam V The type of @p normal, vector-like of 2 or 3 floating-point
  *           elements
@@ -1117,8 +1147,8 @@ inline Affine<ValueTypeOf<V>, SIZE_OF<V>> mirror(const V& normal)
  * @brief The mirror() stage from the components of the normal:
  *        `mirror(0, 0, 1)` is `mirror(Vec3<float>{0, 0, 1})`.
  *
- * The element type is @p T when named, otherwise deduced as for
- * translate().
+ * @remarks The element type is @p T when named, otherwise deduced as for
+ *          translate().
  *
  * @tparam T The element type, a floating-point type, or `void`, the
  *           default, to deduce it
@@ -1286,8 +1316,7 @@ constexpr Chain<Homogeneous<T, Size - 1>, S> operator|(const Matrix<T, Size, Siz
 }
 
 /**
- * @brief Chains a matrix, such as a projection, after a stage:
- *        `model | view | projection`.
+ * @brief Chains a matrix, such as a projection, after a stage: `model | view | projection`.
  * @tparam S The stage type
  * @tparam T The element type
  * @tparam Size The size of the matrix: 3 for 2D, 4 for 3D
@@ -1357,8 +1386,8 @@ constexpr Matrix<T, Size, Size> operator|(const Matrix<T, Size, Size>& first,
 {
     return second * first;
 }
-/// @}
 
+/// @}
 /// @name Views
 /// @{
 
@@ -1397,8 +1426,7 @@ inline Mat4<ValueTypeOf<E>> look_at(const E& eye, const C& center, const U& up)
 } // namespace aest::math
 
 /**
- * @brief The number of components of aest::math::Point, for structured
- *        bindings.
+ * @brief The number of components of aest::math::Point, for structured bindings.
  * @tparam T The element type
  * @tparam N The number of components
  */
@@ -1407,8 +1435,7 @@ struct std::tuple_size<aest::math::Point<T, N>> : std::integral_constant<std::si
 {};
 
 /**
- * @brief The type of a component of aest::math::Point, for structured
- *        bindings.
+ * @brief The type of a component of aest::math::Point, for structured bindings.
  * @tparam I The index of the component
  * @tparam T The element type
  * @tparam N The number of components
@@ -1416,13 +1443,11 @@ struct std::tuple_size<aest::math::Point<T, N>> : std::integral_constant<std::si
 template <std::size_t I, typename T, std::size_t N>
 struct std::tuple_element<I, aest::math::Point<T, N>>
 {
-    /** @brief The element type. */
-    using type = T;
+    using type = T; ///< The element type.
 };
 
 /**
- * @brief The number of components of aest::math::Direction, for structured
- *        bindings.
+ * @brief The number of components of aest::math::Direction, for structured bindings.
  * @tparam T The element type
  * @tparam N The number of components
  */
@@ -1431,8 +1456,7 @@ struct std::tuple_size<aest::math::Direction<T, N>> : std::integral_constant<std
 {};
 
 /**
- * @brief The type of a component of aest::math::Direction, for structured
- *        bindings.
+ * @brief The type of a component of aest::math::Direction, for structured bindings.
  * @tparam I The index of the component
  * @tparam T The element type
  * @tparam N The number of components
@@ -1440,13 +1464,11 @@ struct std::tuple_size<aest::math::Direction<T, N>> : std::integral_constant<std
 template <std::size_t I, typename T, std::size_t N>
 struct std::tuple_element<I, aest::math::Direction<T, N>>
 {
-    /** @brief The element type. */
-    using type = T;
+    using type = T; ///< The element type.
 };
 
 /**
- * @brief The number of components of aest::math::Normal, for structured
- *        bindings.
+ * @brief The number of components of aest::math::Normal, for structured bindings.
  * @tparam T The element type
  * @tparam N The number of components
  */
@@ -1455,8 +1477,7 @@ struct std::tuple_size<aest::math::Normal<T, N>> : std::integral_constant<std::s
 {};
 
 /**
- * @brief The type of a component of aest::math::Normal, for structured
- *        bindings.
+ * @brief The type of a component of aest::math::Normal, for structured bindings.
  * @tparam I The index of the component
  * @tparam T The element type
  * @tparam N The number of components
@@ -1464,6 +1485,5 @@ struct std::tuple_size<aest::math::Normal<T, N>> : std::integral_constant<std::s
 template <std::size_t I, typename T, std::size_t N>
 struct std::tuple_element<I, aest::math::Normal<T, N>>
 {
-    /** @brief The element type. */
-    using type = T;
+    using type = T; ///< The element type.
 };

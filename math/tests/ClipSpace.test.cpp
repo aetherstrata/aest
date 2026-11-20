@@ -122,7 +122,7 @@ TEST_CASE("project and un_project map to the window and back", "[math][clip_spac
 
     STATIC_REQUIRE(project(Vec3<double>{1, 1, -1}, model, projection, viewport)
                    == Vec3<double>{800, 600, 0.5});
-    STATIC_REQUIRE(un_project(Vec3<double>{800, 600, 0.5}, model, projection, viewport)
+    STATIC_REQUIRE(unproject(Vec3<double>{800, 600, 0.5}, model, projection, viewport)
                    == Vec3<double>{1, 1, -1});
 
     // With depth -1 to 1, window depth still runs 0 to 1
@@ -130,13 +130,13 @@ TEST_CASE("project and un_project map to the window and back", "[math][clip_spac
         ortho<RightHanded, NegativeOneToOne>(-1.0, 1.0, -1.0, 1.0, 0.0, 2.0);
     STATIC_REQUIRE(project<NegativeOneToOne>(Vec3<double>{0, 0, -2}, model, opengl, viewport)
                    == Vec3<double>{400, 300, 1});
-    STATIC_REQUIRE(un_project<NegativeOneToOne>(Vec3<double>{400, 300, 1}, model, opengl, viewport)
+    STATIC_REQUIRE(unproject<NegativeOneToOne>(Vec3<double>{400, 300, 1}, model, opengl, viewport)
                    == Vec3<double>{0, 0, -2});
 
     const Mat4 lens = perspective(radians(60.0), 4.0 / 3, NEAR_PLANE, FAR_PLANE);
     const Vec3<double> point{1, -2, -9};
     const Vec3<double> back =
-        un_project(project(point, model, lens, viewport), model, lens, viewport);
+        unproject(project(point, model, lens, viewport), model, lens, viewport);
     for (const auto [component, expected] : std::views::zip(back, point))
         CHECK_THAT(component, WithinAbs(expected, 1e-9));
 }

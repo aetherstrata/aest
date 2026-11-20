@@ -2,11 +2,8 @@
  * @copyright Copyright (c) 2026 Davide Pierotti, MIT License (see LICENSE.md)
  * @author Davide Pierotti
  * @file Rotation.cppm
- * @brief Partition `aest.math:rotation`: angles between vectors, the
- *        rotation between two directions, projections and orthonormal
- *        bases, after GLM's `gtx/vector_angle`, `gtx/quaternion`,
- *        `gtx/rotate_vector`, `gtx/matrix_interpolation`,
- *        `gtx/orthonormalize`, `gtx/projection` and `gtx/perpendicular`.
+ * @brief Partition `aest.math:rotation`: angles between vectors, the rotation
+ *        between two directions, projections and orthonormal bases
  *
  * Unlike GLM, the vectors need no unit length, except for slerp(). proj()
  * and perp() are `constexpr`; the others need `<cmath>` and run at run time.
@@ -28,7 +25,7 @@ export namespace aest::math
 /// @{
 
 /**
- * @brief The angle between two vectors, GLM `angle`.
+ * @brief The angle between two vectors
  *
  * Kahan's formula, `2 atan2(|x |y| - y |x||, |x |y| + y |x||)`, keeps it
  * accurate near 0 and pi, where GLM's `acos` of the dot product loses half
@@ -50,8 +47,7 @@ inline ValueTypeOf<V> angle(const V& x, const Y& y)
 }
 
 /**
- * @brief The signed angle from one 2D vector to another, GLM
- *        `orientedAngle`.
+ * @brief The signed angle from one 2D vector to another
  * @tparam V The type of @p x, vector-like of 2 floating-point elements
  * @tparam Y The type of @p y, of the same shape
  * @param[in] x The vector to turn from, not zero
@@ -66,8 +62,7 @@ inline ValueTypeOf<V> oriented_angle(const V& x, const Y& y)
 }
 
 /**
- * @brief The signed angle from one 3D vector to another about a reference
- *        axis, GLM `orientedAngle`.
+ * @brief The signed angle from one 3D vector to another about a reference axis
  * @tparam V The type of @p x, vector-like of 3 floating-point elements
  * @tparam Y The type of @p y, of the same shape
  * @tparam R The type of @p reference, of the same shape
@@ -86,14 +81,13 @@ inline ValueTypeOf<V> oriented_angle(const V& x, const Y& y, const R& reference)
     const T magnitude      = std::atan2(length(axis), dot(x, y));
     return dot(reference, axis) < T{0} ? -magnitude : magnitude;
 }
-/// @}
 
+/// @}
 /// @name Rotations
 /// @{
 
 /**
- * @brief The shortest rotation that turns one direction into another, GLM
- *        `rotation`.
+ * @brief The shortest rotation that turns one direction into another
  * @tparam V The type of @p from, vector-like of 3 floating-point elements
  * @tparam U The type of @p to, of the same shape
  * @param[in] from The direction to turn, not zero
@@ -138,7 +132,7 @@ struct AxisAngle
 };
 
 /**
- * @brief The axis and angle of a rotation matrix, GLM `axisAngle`.
+ * @brief The axis and angle of a rotation matrix
  * @tparam T The element type
  * @param[in] m The rotation matrix, orthonormal
  * @return The axis and an angle from 0 to pi; +z and 0 for the identity,
@@ -154,7 +148,7 @@ inline AxisAngle<T> axis_angle(const Mat3<T>& m)
 
 /**
  * @brief The axis and angle of the rotation in the upper-left block of a
- *        transform matrix, GLM `axisAngle`.
+ *        transform matrix
  * @tparam T The element type
  * @param[in] m The transform, whose upper-left 3x3 block is a rotation
  * @return The axis and an angle from 0 to pi, as for a 3x3 matrix.
@@ -166,8 +160,8 @@ inline AxisAngle<T> axis_angle(const Mat4<T>& m)
 }
 
 /**
- * @brief Interpolates between two rigid transforms, GLM `interpolate`: the
- *        rotations by slerp(), the translations linearly.
+ * @brief Interpolates between two rigid transforms: the rotations by slerp(),
+ *        the translations by lerp().
  * @tparam T The element type
  * @param[in] from The transform at 0, a rotation and a translation
  * @param[in] to The transform at 1, likewise
@@ -185,7 +179,7 @@ inline Mat4<T> interpolate(const Mat4<T>& from, const Mat4<T>& to, const std::ty
 }
 
 /**
- * @brief Spherical interpolation between two unit vectors, GLM `slerp`.
+ * @brief Spherical interpolation between two unit vectors
  * @tparam V A vector-like type of floating-point elements
  * @tparam Y The type of @p to, like @p V
  * @param[in] from The vector at 0, unit length
@@ -205,13 +199,13 @@ inline VectorOf<V> slerp(const V& from, const Y& to, const std::type_identity_t<
     const T toWeight   = tiny ? t : std::sin(t * turn) / sine;
     return VectorOf<V>{from} * fromWeight + VectorOf<V>{to} * toWeight;
 }
-/// @}
 
+/// @}
 /// @name Projections and orthonormal bases
 /// @{
 
 /**
- * @brief The projection of a vector onto another, GLM `proj`.
+ * @brief The projection of a vector onto another
  * @tparam V A vector-like type of floating-point elements
  * @tparam N The type of @p onto, like @p V
  * @param[in] x The vector to project
@@ -225,7 +219,7 @@ constexpr VectorOf<V> proj(const V& x, const N& onto)
 }
 
 /**
- * @brief The part of a vector perpendicular to another, GLM `perp`.
+ * @brief The part of a vector perpendicular to another
  * @tparam V A vector-like type of floating-point elements
  * @tparam N The type of @p normal, like @p V
  * @param[in] x The vector
@@ -240,7 +234,7 @@ constexpr VectorOf<V> perp(const V& x, const N& normal)
 
 /**
  * @brief A unit vector perpendicular to another, in the plane of a second
- *        one: a step of Gram-Schmidt, GLM `orthonormalize`.
+ *        one: a step of Gram-Schmidt
  * @tparam V A vector-like type of floating-point elements
  * @tparam N The type of @p normal, like @p V
  * @param[in] x The vector to straighten, not parallel to @p normal
@@ -254,9 +248,8 @@ inline VectorOf<V> orthonormalize(const V& x, const N& normal)
 }
 
 /**
- * @brief The nearest orthonormal basis by Gram-Schmidt, GLM
- *        `orthonormalize`: column 0 keeps its direction, column 1 its plane
- *        with column 0.
+ * @brief The nearest orthonormal basis by Gram-Schmidt: column 0 keeps
+ *        its direction, column 1 its plane with column 0.
  * @tparam T The element type
  * @param[in] m The matrix, its columns linearly independent
  * @return The orthonormal matrix.

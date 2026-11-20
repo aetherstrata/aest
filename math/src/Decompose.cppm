@@ -4,7 +4,7 @@
  * @file Decompose.cppm
  * @brief Partition `aest.math:decompose`: a 4x4 transform taken apart into
  *        translation, rotation, scale, skew and perspective, and put back
- *        together, after GLM's `gtx/matrix_decompose`.
+ *        together.
  *
  * decompose() needs square roots and runs at run time;
  * Decomposition::matrix() is `constexpr`.
@@ -37,7 +37,7 @@ struct Decomposition
     Vec4<T> perspective{T{0}, T{0}, T{0}, T{1}}; ///< The last row of the perspective part.
 
     /**
-     * @brief The transform the parts make, GLM `recompose`.
+     * @brief The transform the parts make
      * @return The matrix; decompose() of a matrix gives it back divided by
      *         its element (3, 3).
      */
@@ -59,7 +59,7 @@ struct Decomposition
 };
 
 /**
- * @brief Takes a 4x4 transform apart, GLM `decompose`.
+ * @brief Takes a 4x4 transform apart
  *
  * The matrix is divided by its element (3, 3) first. The perspective part
  * makes its last row; translation, the Gram-Schmidt steps on the columns of

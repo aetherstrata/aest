@@ -2,8 +2,7 @@
  * @copyright Copyright (c) 2026 Davide Pierotti, MIT License (see LICENSE.md)
  * @author Davide Pierotti
  * @file Round.cppm
- * @brief Partition `aest.math:round`: rounding to powers of two and to
- *        multiples, GLM's `gtc/round` and `ext/scalar_integer`.
+ * @brief Partition `aest.math:round`: rounding to powers of two and to multiples.
  *
  * has_single_bit(), bit_ceil() and bit_floor() are the vector forms of
  * the `<bit>` functions of the same names: they take vectors of unsigned
@@ -112,14 +111,14 @@ constexpr T round_multiple_from(const T value, const T multiple, const T remaind
 
 export namespace aest::math
 {
-// Powers of two
+
+/// @name Powers of two
+/// @{
 
 /**
- * @brief Whether exactly one bit is set, `std::has_single_bit` per
- *        component, GLM `isPowerOfTwo`.
+ * @brief Whether exactly one bit is set, `std::has_single_bit` per component.
  *
- * Like `std::has_single_bit`, it takes unsigned elements, and 0 has no bit
- * set.
+ * Like `std::has_single_bit`, it takes unsigned elements, and 0 has no bit set.
  *
  * @tparam V A vector-like type of unsigned integer elements
  * @param[in] value The value
@@ -136,8 +135,7 @@ constexpr Vector<bool, SIZE_OF<V>> has_single_bit(const V& value)
 }
 
 /**
- * @brief Rounds up to a power of two, `std::bit_ceil` per component, GLM
- *        `ceilPowerOfTwo`.
+ * @brief Rounds up to a power of two, `std::bit_ceil` per component.
  *
  * Like `std::bit_ceil`, it takes unsigned elements, and 0 gives 1.
  *
@@ -156,8 +154,7 @@ constexpr VectorOf<V> bit_ceil(const V& value)
 }
 
 /**
- * @brief Rounds down to a power of two, `std::bit_floor` per component, GLM
- *        `floorPowerOfTwo`.
+ * @brief Rounds down to a power of two, `std::bit_floor` per component.
  *
  * Like `std::bit_floor`, it takes unsigned elements, and 0 gives 0.
  *
@@ -177,12 +174,10 @@ constexpr VectorOf<V> bit_floor(const V& value)
 }
 
 /**
- * @brief Rounds the magnitude to the nearest power of two, GLM
- *        `roundPowerOfTwo`; halfway between two, the smaller one.
+ * @brief Rounds the magnitude to the nearest power of two; halfway between two, the smaller one.
  * @tparam G A scalar or vector of integers
  * @param[in] value The value, whose rounded magnitude fits the element type
- * @return The power of two nearest to `|value|`, with the sign of
- *         @p value, per component; 0 for 0.
+ * @return The power of two nearest to `|value|`, with the sign of @p value, per component; 0 for 0.
  */
 template <GenInteger G>
 constexpr GenTypeOf<G> round_power_of_two(const G& value)
@@ -201,10 +196,12 @@ constexpr GenTypeOf<G> round_power_of_two(const G& value)
     }, value);
 }
 
-// Multiples
+/// @}
+/// @name Multiples
+/// @{
 
 /**
- * @brief Whether a value is a multiple of another, GLM `isMultiple`.
+ * @brief Whether a value is a multiple of another.
  * @tparam G A scalar or vector of integers
  * @tparam M The type of @p multiple: like @p G, or a scalar for a vector
  * @param[in] value The value
@@ -222,13 +219,12 @@ constexpr GenTypeOf<G, bool> is_multiple(const G& value, const M& multiple)
 }
 
 /**
- * @brief Rounds up to a multiple, GLM `ceilMultiple`.
+ * @brief Rounds up to a multiple.
  * @tparam G A scalar or vector of integers
  * @tparam M The type of @p multiple: like @p G, or a scalar for a vector
  * @param[in] value The value
  * @param[in] multiple The multiple, positive
- * @return The smallest multiple of @p multiple not less than @p value, per
- *         component.
+ * @return The smallest multiple of @p multiple not less than @p value, per component.
  */
 template <GenInteger G, OperandOf<G> M>
 constexpr GenTypeOf<G> ceil_multiple(const G& value, const M& multiple)
@@ -241,9 +237,9 @@ constexpr GenTypeOf<G> ceil_multiple(const G& value, const M& multiple)
 }
 
 /**
- * @brief Rounds up to a multiple, GLM `ceilMultiple`.
+ * @brief Rounds up to a multiple.
  *
- * Unlike GLM, a positive multiple gives itself, not the next one.
+ * @remarks Unlike GLM, a positive multiple gives itself, not the next one.
  *
  * @tparam G A scalar or vector of floating-point numbers
  * @tparam M The type of @p multiple: like @p G, or a scalar for a vector
@@ -263,13 +259,12 @@ inline GenTypeOf<G> ceil_multiple(const G& value, const M& multiple)
 }
 
 /**
- * @brief Rounds down to a multiple, GLM `floorMultiple`.
+ * @brief Rounds down to a multiple.
  * @tparam G A scalar or vector of integers
  * @tparam M The type of @p multiple: like @p G, or a scalar for a vector
  * @param[in] value The value
  * @param[in] multiple The multiple, positive
- * @return The largest multiple of @p multiple not greater than @p value,
- *         per component.
+ * @return The largest multiple of @p multiple not greater than @p value, per component.
  */
 template <GenInteger G, OperandOf<G> M>
 constexpr GenTypeOf<G> floor_multiple(const G& value, const M& multiple)
@@ -282,9 +277,9 @@ constexpr GenTypeOf<G> floor_multiple(const G& value, const M& multiple)
 }
 
 /**
- * @brief Rounds down to a multiple, GLM `floorMultiple`.
+ * @brief Rounds down to a multiple.
  *
- * Unlike GLM, a negative multiple gives itself, not the one below.
+ * @remarks Unlike GLM, a negative multiple gives itself, not the one below.
  *
  * @tparam G A scalar or vector of floating-point numbers
  * @tparam M The type of @p multiple: like @p G, or a scalar for a vector
@@ -304,10 +299,9 @@ inline GenTypeOf<G> floor_multiple(const G& value, const M& multiple)
 }
 
 /**
- * @brief Rounds to the nearest multiple, halves away from zero, GLM
- *        `roundMultiple`.
+ * @brief Rounds to the nearest multiple, halves away from zero.
  *
- * Unlike GLM, whose `roundMultiple` rounds down, it rounds to the nearest.
+ * @remarks Unlike GLM, whose `roundMultiple` rounds down, it rounds to the nearest.
  *
  * @tparam G A scalar or vector of integers
  * @tparam M The type of @p multiple: like @p G, or a scalar for a vector
@@ -326,10 +320,9 @@ constexpr GenTypeOf<G> round_multiple(const G& value, const M& multiple)
 }
 
 /**
- * @brief Rounds to the nearest multiple, halves away from zero, GLM
- *        `roundMultiple`.
+ * @brief Rounds to the nearest multiple, halves away from zero.
  *
- * Unlike GLM, whose `roundMultiple` rounds down, it rounds to the nearest.
+ * @remarks Unlike GLM, whose `roundMultiple` rounds down, it rounds to the nearest.
  *
  * @tparam G A scalar or vector of floating-point numbers
  * @tparam M The type of @p multiple: like @p G, or a scalar for a vector

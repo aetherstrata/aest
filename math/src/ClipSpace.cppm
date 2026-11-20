@@ -341,8 +341,7 @@ inline Mat4<T> tweaked_infinite_perspective(const T fovY,
 }
 
 /**
- * @brief Maps a point to window coordinates, GLM `project`, as OpenGL's
- *        `gluProject`.
+ * @brief Maps a point to window coordinates, as OpenGL's `gluProject`.
  * @tparam Depth The depth range of @p projection:
  * - aest::math::ZeroToOne (default) and aest::math::ReversedZ keep window z as clip z;
  * - aest::math::NegativeOneToOne maps it to 0 to 1
@@ -374,8 +373,8 @@ constexpr Vec3<T> project(const O& object,
 }
 
 /**
- * @brief Maps window coordinates back to a point, GLM `unProject`, as
- *        OpenGL's `gluUnProject`: the inverse of project().
+ * @brief Maps window coordinates back to a point, as OpenGL's `gluUnProject`:
+ *        the inverse of project().
  * @tparam Depth The depth range of @p projection, as for project()
  * @tparam W The type of @p window, vector-like of 3 floating-point elements
  * @tparam T The element type of the matrices, that of @p window
@@ -390,7 +389,7 @@ constexpr Vec3<T> project(const O& object,
 template <DepthTag Depth = ZeroToOne, VectorLike W, std::floating_point T, VectorLike V>
     requires(SIZE_OF<W> == 3 && std::same_as<ValueTypeOf<W>, T> && SIZE_OF<V> == 4
              && Arithmetic<ValueTypeOf<V>>)
-constexpr Vec3<T> un_project(const W& window,
+constexpr Vec3<T> unproject(const W& window,
                              const Mat4<T>& model,
                              const Mat4<T>& projection,
                              const V& viewport)
@@ -409,8 +408,7 @@ constexpr Vec3<T> un_project(const W& window,
 
 /**
  * @brief The matrix that restricts drawing to a region of the viewport,
- *        GLM `pickMatrix`, as OpenGL's `gluPickMatrix`: multiply it before
- *        the projection.
+ *        as OpenGL's `gluPickMatrix`: multiply it before the projection.
  * @tparam C The type of @p center, vector-like of 2 floating-point elements
  * @tparam D The type of @p delta, of the same shape
  * @tparam V The type of @p viewport, vector-like of 4 arithmetic elements
@@ -437,9 +435,8 @@ constexpr Matrix<ValueTypeOf<C>, 4, 4> pick_matrix(const C& center,
     const Vec3<T> offset{(viewportWidth - T{2} * (center[0] - viewportX)) / width,
                          (viewportHeight - T{2} * (center[1] - viewportY)) / height, T{0}};
     // Scale the region up to the viewport, then move it to the center
-    return (scale(Vec3<T>{viewportWidth / width, viewportHeight / height, T{1}})
-            | translate(offset))
-        .matrix();
+    const Vec3<T> viewScale{viewportWidth / width, viewportHeight / height, T{1}};
+    return (scale(viewScale)| translate(offset)).matrix();
 }
 
 } // namespace aest::math

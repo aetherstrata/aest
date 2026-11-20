@@ -3,8 +3,8 @@
  * @author Davide Pierotti
  * @file EulerAngles.cppm
  * @brief Partition `aest.math:euler_angles`: rotations by Euler angles in any
- *        order, after GLM's `gtx/euler_angles`, `rotate<Y, X, Z>(a, b, c)`,
- *        and the angles of a rotation matrix, `euler_angles<Y, X, Z>(m)`.
+ *        order, `rotate<Y, X, Z>(a, b, c)` and the angles of a rotation matrix,
+ *        `euler_angles<Y, X, Z>(m)`.
  *
  * The order is a list of axes, the swizzle index constants
  * aest::math::letters::X, aest::math::letters::Y and aest::math::letters::Z. It reads as the
@@ -75,8 +75,7 @@ template <std::size_t... Axes>
 concept EulerOrder = detail::is_euler_order<Axes...>();
 
 /**
- * @brief A rotation stage from Euler angles, GLM `eulerAngleX` ...
- *        `eulerAngleZYZ` and `yawPitchRoll`.
+ * @brief A rotation stage from Euler angles
  *
  * `rotate<Y, X, Z>(a, b, c)` turns by @p angle about the world y axis, then
  * by `b` about the world x axis, then by `c` about the world z axis: it is
@@ -107,8 +106,7 @@ inline Rotation<T, 3> rotate(const T angle, const U... angles)
 }
 
 /**
- * @brief The Euler angles of a rotation matrix, GLM `extractEulerAngleXYZ`
- *        ... `extractEulerAngleZYZ`: what rotate() turns back into it.
+ * @brief The Euler angles of a rotation matrix: what rotate() turns back into it.
  *
  * Of the angles that give the matrix, the one it returns has the middle
  * angle in [-pi/2, pi/2] for a Tait-Bryan order such as `<X, Y, Z>`, and in
@@ -139,43 +137,38 @@ inline Vec3<T> euler_angles(const Mat3<T>& m)
     constexpr bool EVEN         = B == (A + 1) % 3;
     constexpr T SIGN            = EVEN ? T{1} : T{-1};
 
-    const auto at = [&m](const std::size_t row, const std::size_t column)
-    {
-        return m(row, column);
-    };
-
     if constexpr (PROPER)
     {
         // m = R_A(c) R_B(b) R_A(a): its row A is (cos b, sin b sin a, sin b cos a)
         // in the mirrored frame. The sign picks the solution with b in [0, pi]
         // once mirrored back.
-        const T first  = std::atan2(SIGN * at(A, B), SIGN * at(A, THIRD));
+        const T first  = std::atan2(SIGN * m(A, B), SIGN * m(A, THIRD));
         const T middle = std::atan2(
-            SIGN * std::sqrt(at(A, B) * at(A, B) + at(A, THIRD) * at(A, THIRD)), at(A, A));
+            SIGN * std::sqrt(m(A, B) * m(A, B) + m(A, THIRD) * m(A, THIRD)), m(A, A));
         const T cosine = std::cos(first);
         const T sine   = std::sin(first);
-        const T last   = std::atan2(cosine * at(THIRD, B) - sine * at(THIRD, THIRD),
-                                    cosine * at(B, B) - sine * at(B, THIRD));
+        const T last   = std::atan2(cosine * m(THIRD, B) - sine * m(THIRD, THIRD),
+                                    cosine * m(B, B) - sine * m(B, THIRD));
         return Vec3<T>{first, middle, last} * SIGN;
     }
     else
     {
         // m = R_C(c) R_B(b) R_A(a): its row C is (-sin b, sin a cos b, cos a cos b)
         // in the mirrored frame
-        const T first = std::atan2(at(C, B), at(C, C));
+        const T first = std::atan2(m(C, B), m(C, C));
         const T middle =
-            std::atan2(-at(C, A), std::sqrt(at(C, B) * at(C, B) + at(C, C) * at(C, C)));
+            std::atan2(-m(C, A), std::sqrt(m(C, B) * m(C, B) + m(C, C) * m(C, C)));
         const T cosine = std::cos(first);
         const T sine   = std::sin(first);
         const T last =
-            std::atan2(sine * at(A, C) - cosine * at(A, B), cosine * at(B, B) - sine * at(B, C));
+            std::atan2(sine * m(A, C) - cosine * m(A, B), cosine * m(B, B) - sine * m(B, C));
         return Vec3<T>{first, middle, last} * SIGN;
     }
 }
 
 /**
  * @brief The Euler angles of the rotation in the upper-left block of a
- *        transform matrix, GLM `extractEulerAngleXYZ` ... `ZYZ`.
+ *        transform matrix.
  * @tparam A The first axis to apply
  * @tparam B The second axis
  * @tparam C The third axis

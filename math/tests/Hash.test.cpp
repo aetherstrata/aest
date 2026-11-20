@@ -57,8 +57,8 @@ TEST_CASE("vectors key unordered containers", "[math][hash]")
         for (std::int32_t y = -32; y < 32; ++y)
             for (std::int32_t z = -32; z < 32; ++z)
             {
-                cells.insert(Vec3<std::int32_t>{x, y, z});
-                hashes.insert(hash_of(Vec3<std::int32_t>{x, y, z}));
+                cells.insert(Vec3{x, y, z});
+                hashes.insert(hash_of(Vec3{x, y, z}));
             }
     CHECK(cells.size() == 64 * 64 * 64);
     CHECK(hashes.size() > 64 * 64 * 64 - 8);
