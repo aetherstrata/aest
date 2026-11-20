@@ -122,7 +122,7 @@ TEST_CASE("face_forward, reflect and refract follow GLSL", "[math][geometric]")
 TEST_CASE("views work in the geometric functions", "[math][geometric]")
 {
     Vec4<float> point{3, 9, 4, 1};
-    CHECK(length(swizzle<0, 2>(point)) == 5);
+    CHECK(length(point.xz()) == 5);
     CHECK(dot(point.xyz(), Vec3<float>{1, 0, 0}) == 3);
     CHECK(normalize(point.xz()) == Vec2<float>{0.6F, 0.8F});
 

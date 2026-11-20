@@ -72,7 +72,7 @@ export namespace aest::math
 {
 /**
  * @brief A view of some components of a vector, in any order, that reads
- *        and writes through to it: what `swizzle<0, 2>(v)` returns on a
+ *        and writes through to it: what `v.xz()` returns on a
  *        non-const vector.
  *
  * It is vector-like, so it works in every operation; assigning to it, or
@@ -134,7 +134,7 @@ public:
     /**
      * @brief Writes the components of any vector-like value into the viewed
      *        ones, reading all of them first so that views of the same
-     *        vector can be swapped: `swizzle<0, 1>(v) = swizzle<1, 0>(v)`.
+     *        vector can be swapped: `v.xy() = v.yx()`.
      * @tparam R The type of @p values
      * @param[in] values The new values, in the order of the view
      * @return This view.

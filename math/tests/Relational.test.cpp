@@ -117,7 +117,7 @@ TEST_CASE("views work in the relational functions", "[math][relational]")
 {
     Vec4<float> vector{1, 5, 2, 6};
     CHECK(less_than(vector.xz(), vector.yw()) == Vec2<bool>{true, true});
-    CHECK(any(equal(swizzle<0, 1>(vector), Vec2<float>{0, 5})));
+    CHECK(any(equal(vector.xy(), Vec2<float>{0, 5})));
     CHECK(all(equal(vector.xy(), Vec2<float>{1.25F, 5}, 0.5F)));
 }
 } // namespace aest::math::tests

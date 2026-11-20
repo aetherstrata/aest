@@ -46,7 +46,7 @@ TEST_CASE("curves take scalars, vectors and swizzles", "[math][spline]")
 
     const Vec3<float> v{1, 2, 3};
     const Vec2<float> mid =
-        bezier(swizzle<0, 1>(v), Vec2<float>{1, 2}, Vec2<float>{1, 2}, Vec2<float>{1, 2}, 0.5F);
+        bezier(v.xy(), Vec2<float>{1, 2}, Vec2<float>{1, 2}, Vec2<float>{1, 2}, 0.5F);
     CHECK(mid == Vec2<float>{1, 2});
 }
 

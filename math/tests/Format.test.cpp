@@ -29,7 +29,7 @@ TEST_CASE("kinds and swizzles format as vectors", "[math][format]")
     CHECK(std::format("{}", point(v)) == "(1, 2, 3)");
     CHECK(std::format("{}", direction(v) | scale(2, 2, 2)) == "(2, 4, 6)");
     CHECK(std::format("{:.1f}", normal(Vec2<float>{0, 1})) == "(0.0, 1.0)");
-    CHECK(std::format("{}", swizzle<2, 0>(v)) == "(3, 1)");
+    CHECK(std::format("{}", v.zx()) == "(3, 1)");
     CHECK(std::format("{}", v.zyx()) == "(3, 2, 1)");
 }
 

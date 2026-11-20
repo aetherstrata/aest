@@ -149,20 +149,20 @@ TEST_CASE("swizzles of non-const vectors write through", "[math][swizzle]")
 TEST_CASE("integer compound assignment and increments write through views", "[math][swizzle]")
 {
     Vec3 vector{7, 12, 5};
-    swizzle<0, 2>(vector) %= 4;
+    vector.xz() %= 4;
     CHECK(vector == Vec3<std::int32_t>{3, 12, 1});
-    swizzle<1, 0>(vector) &= Vec2<std::int32_t>{4, 1};
+    vector.yx() &= Vec2<std::int32_t>{4, 1};
     CHECK(vector == Vec3<std::int32_t>{1, 4, 1});
-    swizzle<0, 1>(vector) |= 8;
+    vector.xy() |= 8;
     CHECK(vector == Vec3<std::int32_t>{9, 12, 1});
-    swizzle<2, 1>(vector) ^= Vec2<std::int32_t>{3, 4};
+    vector.zy() ^= Vec2<std::int32_t>{3, 4};
     CHECK(vector == Vec3<std::int32_t>{9, 8, 2});
-    swizzle<0, 2>(vector) <<= 1;
+    vector.xz() <<= 1;
     CHECK(vector == Vec3<std::int32_t>{18, 8, 4});
-    swizzle<1, 2>(vector) >>= Vec2<std::int32_t>{2, 1};
+    vector.yz() >>= Vec2<std::int32_t>{2, 1};
     CHECK(vector == Vec3<std::int32_t>{18, 2, 2});
 
-    ++swizzle<0, 1>(vector);
+    ++vector.xy();
     CHECK(vector == Vec3<std::int32_t>{19, 3, 2});
     --vector.zy();
     CHECK(vector == Vec3<std::int32_t>{19, 2, 1});
@@ -194,9 +194,9 @@ TEST_CASE("views work in every operation", "[math][swizzle]")
     CHECK(diagonal(vector.xyz()) == diagonal(Vec3<float>{1, 2, 3}));
 
     Vec3 integers{1, 2, 3};
-    CHECK((swizzle<0, 1>(integers) << swizzle<1, 0>(integers)) == Vec2<std::int32_t>{4, 4});
+    CHECK((integers.xy() << integers.yx()) == Vec2<std::int32_t>{4, 4});
     Vec3 flags{true, false, true};
-    CHECK((swizzle<0, 1>(flags) && swizzle<2, 0>(flags)) == Vec2<bool>{true, false});
+    CHECK((flags.xy() && flags.zx()) == Vec2<bool>{true, false});
 
     // Views convert to vectors, in constructors too
     const Vec2<float> copy = vector.zw();

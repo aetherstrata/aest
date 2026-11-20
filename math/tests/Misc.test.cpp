@@ -43,10 +43,10 @@ TEST_CASE("sums, products and the smallest and largest component", "[math][misc]
     STATIC_REQUIRE(product(Vec2<std::uint32_t>{6, 7}) == 42);
 
     const Vec3<float> v{3, -1, 2};
-    CHECK(sum(swizzle<0, 2>(v)) == 5);
+    CHECK(sum(v.xz()) == 5);
     CHECK(std::ranges::min(v) == -1);
     CHECK(std::ranges::max(v) == 3);
-    CHECK(std::ranges::max(swizzle<1, 2>(v)) == 2);
+    CHECK(std::ranges::max(v.yz()) == 2);
 }
 
 TEST_CASE("norms measure lengths", "[math][misc]")
