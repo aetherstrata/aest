@@ -390,9 +390,9 @@ template <DepthTag Depth = ZeroToOne, VectorLike W, std::floating_point T, Vecto
     requires(SIZE_OF<W> == 3 && std::same_as<ValueTypeOf<W>, T> && SIZE_OF<V> == 4
              && Arithmetic<ValueTypeOf<V>>)
 constexpr Vec3<T> unproject(const W& window,
-                             const Mat4<T>& model,
-                             const Mat4<T>& projection,
-                             const V& viewport)
+                            const Mat4<T>& model,
+                            const Mat4<T>& projection,
+                            const V& viewport)
 {
     const T x = (window[0] - static_cast<T>(viewport[0])) / static_cast<T>(viewport[2]);
     const T y = (window[1] - static_cast<T>(viewport[1])) / static_cast<T>(viewport[3]);
@@ -436,7 +436,7 @@ constexpr Matrix<ValueTypeOf<C>, 4, 4> pick_matrix(const C& center,
                          (viewportHeight - T{2} * (center[1] - viewportY)) / height, T{0}};
     // Scale the region up to the viewport, then move it to the center
     const Vec3<T> viewScale{viewportWidth / width, viewportHeight / height, T{1}};
-    return (scale(viewScale)| translate(offset)).matrix();
+    return (scale(viewScale) | translate(offset)).matrix();
 }
 
 } // namespace aest::math

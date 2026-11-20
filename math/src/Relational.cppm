@@ -191,7 +191,8 @@ constexpr GenTypeOf<G, bool> equal(const G& x, const Y& y, const U& maxUlps)
  * @param[in] x The first value
  * @param[in] y The second value
  * @param[in] maxUlps The largest distance of equal values, per component for a vector
- * @return The negation of aest::math::equal() with @p maxUlps, per component; true if either is NaN.
+ * @return The negation of aest::math::equal() with @p maxUlps, per component; true if either is
+ * NaN.
  */
 template <GenFloat G, SameGenType<G> Y, UlpsOf<G> U>
 constexpr GenTypeOf<G, bool> not_equal(const G& x, const Y& y, const U& maxUlps)

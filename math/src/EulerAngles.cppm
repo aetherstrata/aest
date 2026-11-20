@@ -142,9 +142,9 @@ inline Vec3<T> euler_angles(const Mat3<T>& m)
         // m = R_A(c) R_B(b) R_A(a): its row A is (cos b, sin b sin a, sin b cos a)
         // in the mirrored frame. The sign picks the solution with b in [0, pi]
         // once mirrored back.
-        const T first  = std::atan2(SIGN * m(A, B), SIGN * m(A, THIRD));
-        const T middle = std::atan2(
-            SIGN * std::sqrt(m(A, B) * m(A, B) + m(A, THIRD) * m(A, THIRD)), m(A, A));
+        const T first = std::atan2(SIGN * m(A, B), SIGN * m(A, THIRD));
+        const T middle =
+            std::atan2(SIGN * std::sqrt(m(A, B) * m(A, B) + m(A, THIRD) * m(A, THIRD)), m(A, A));
         const T cosine = std::cos(first);
         const T sine   = std::sin(first);
         const T last   = std::atan2(cosine * m(THIRD, B) - sine * m(THIRD, THIRD),
@@ -155,9 +155,8 @@ inline Vec3<T> euler_angles(const Mat3<T>& m)
     {
         // m = R_C(c) R_B(b) R_A(a): its row C is (-sin b, sin a cos b, cos a cos b)
         // in the mirrored frame
-        const T first = std::atan2(m(C, B), m(C, C));
-        const T middle =
-            std::atan2(-m(C, A), std::sqrt(m(C, B) * m(C, B) + m(C, C) * m(C, C)));
+        const T first  = std::atan2(m(C, B), m(C, C));
+        const T middle = std::atan2(-m(C, A), std::sqrt(m(C, B) * m(C, B) + m(C, C) * m(C, C)));
         const T cosine = std::cos(first);
         const T sine   = std::sin(first);
         const T last =
