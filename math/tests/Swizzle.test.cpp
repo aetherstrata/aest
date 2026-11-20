@@ -54,6 +54,13 @@ template <typename V, auto... Letters>
 concept HasMemberSwizzle = requires(V vector) { vector.swizzle(Letters...); };
 
 /**
+ * @brief A value with the swizzle member bgr(), which needs 3 components.
+ * @tparam V The type
+ */
+template <typename V>
+concept HasMemberBgr = requires(V view) { view.bgr(); };
+
+/**
  * @brief A view with the remainder compound assignment.
  * @tparam V The view type
  */
@@ -308,5 +315,43 @@ TEST_CASE("swizzle views are ranges that write through", "[math][swizzle]")
     // A const vector or a repeated index gives a copy, a vector range too
     const Vec3<float> c{1, 2, 3};
     CHECK(std::ranges::max(c.swizzle<Z, Z, X>()) == 3);
+}
+
+TEST_CASE("swizzle members name the components as in GLSL", "[math][swizzle]")
+{
+    constexpr Vec4<float> vector{1, 2, 3, 4};
+    STATIC_REQUIRE(vector.zyx() == Vec3<float>{3, 2, 1});
+    STATIC_REQUIRE(vector.bgra() == Vec4<float>{3, 2, 1, 4});
+    STATIC_REQUIRE(Vec2<float>{5, 6}.yxyx() == Vec4<float>{6, 5, 6, 5});
+    Vec4<float> mutableVector{1, 2, 3, 4};
+    STATIC_REQUIRE(std::is_same_v<decltype(mutableVector.xz()), Swizzle<Vec4<float>, 0, 2>>);
+    mutableVector.wx() = Vec2<float>{0, 9};
+    CHECK(mutableVector == Vec4<float>{9, 2, 3, 0});
+    STATIC_REQUIRE(sizeof(Vec3<float>) == 3 * sizeof(float));
+
+    // A temporary vector gets a copy
+    STATIC_REQUIRE(std::is_same_v<decltype(Vec4<float>{}.xz()), Vec2<float>>);
+}
+
+TEST_CASE("swizzle members of views map to the viewed vector", "[math][swizzle]")
+{
+    Vec4<float> vector{1, 2, 3, 4};
+    // Positions in the view map to the viewed vector: xyz then zx picks z, x
+    STATIC_REQUIRE(std::is_same_v<decltype(vector.xyz().zx()), Swizzle<Vec4<float>, 2, 0>>);
+    CHECK(vector.wzy().zx() == Vec2<float>{2, 4});
+    vector.xyz().zx() = Vec2<float>{9, 8};
+    CHECK(vector == Vec4<float>{8, 2, 9, 4});
+    const auto view = vector.wz();
+    view.yx()       = Vec2<float>{0, 7};
+    CHECK(vector == Vec4<float>{8, 2, 0, 7});
+
+    // Repeated components read a copy
+    STATIC_REQUIRE(std::is_same_v<decltype(vector.xyz().xxy()), Vec3<float>>);
+    CHECK(vector.xyz().xxy() == Vec3<float>{8, 8, 2});
+    CHECK(vector.zw().grr() == Vec3<float>{7, 0, 0});
+
+    // A view of 2 components has only the members of 2 components
+    STATIC_REQUIRE(HasMemberBgr<decltype(vector.xyz())>);
+    STATIC_REQUIRE(!HasMemberBgr<decltype(vector.zw())>);
 }
 } // namespace aest::math::tests

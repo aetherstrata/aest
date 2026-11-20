@@ -11,6 +11,7 @@ import std;
 export import :componentwise;
 export import :storage;
 import :swizzle;
+import :swizzle_members;
 import :vector_like;
 
 export namespace aest::math
@@ -44,7 +45,7 @@ concept Integer = std::integral<T> && !std::same_as<T, bool>;
  * @tparam Size The number of components, 1 to 4
  */
 template <typename T, std::size_t Size>
-struct Vector : Storage<T, Size>
+struct Vector : Storage<T, Size>, detail::SwizzleMembers<Size>
 {
     /** @brief Builds the zero vector. */
     constexpr Vector() noexcept = default;

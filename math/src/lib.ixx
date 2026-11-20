@@ -11,6 +11,7 @@ export import :storage;
 export import :componentwise;
 export import :component_iterator;
 export import :swizzle;
+export import :swizzle_members;
 export import :vector;
 export import :matrix;
 export import :matrix_functions;

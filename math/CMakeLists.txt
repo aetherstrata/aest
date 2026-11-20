@@ -30,6 +30,7 @@ aest_add_library(math
         src/Spline.cppm
         src/Storage.cppm
         src/Swizzle.cppm
+        src/SwizzleMembers.cppm
         src/Transform.cppm
         src/Trigonometric.cppm
         src/Vector.cppm

@@ -13,6 +13,7 @@ export module aest.math:swizzle;
 
 import std;
 import :component_iterator;
+import :swizzle_members;
 import :vector_like;
 
 export namespace aest::math
@@ -126,7 +127,7 @@ template <typename V, std::size_t... Indices>
     requires(VectorLike<V> && std::same_as<V, VectorOf<V>>
              && detail::valid_swizzle<SIZE_OF<V>, Indices...>()
              && detail::distinct_indices<Indices...>())
-class Swizzle
+class Swizzle : public detail::SwizzleMembers<sizeof...(Indices)>
 {
 public:
     /** @brief The element type. */
@@ -431,6 +432,28 @@ public:
         const ViewVector previous(*this);
         --*this;
         return previous;
+    }
+
+    /**
+     * @brief Swizzles the view, as GLSL's `v.xyz.zx`: positions in the view
+     *        map to the components of the viewed vector.
+     *
+     * A view of the vector when the picked components are all different, so
+     * that `v.xyz().zx() = Vec2<float>{1, 2}` writes `v.z` and `v.x`; a copy
+     * when they repeat. A view writes through even when const, as
+     * operator[]() does.
+     *
+     * @tparam Picked Positions in the view: 2 to 4, each less than #SIZE
+     * @return A view of the viewed vector, or a vector of the components.
+     */
+    template <std::size_t... Picked>
+        requires(detail::valid_swizzle<SIZE, Picked...>())
+    [[nodiscard]] constexpr auto swizzle() const noexcept
+    {
+        if constexpr (detail::distinct_indices<INDICES[Picked]...>())
+            return Swizzle<V, INDICES[Picked]...>{_vector};
+        else
+            return Vector<ValueType, sizeof...(Picked)>{_vector[INDICES[Picked]]...};
     }
 
 private:
