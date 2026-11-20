@@ -13,7 +13,7 @@ export module aest.math:integer;
 import std;
 import :common;
 import :vector;
-import :vector_like;
+import :shape;
 
 namespace aest::math::detail
 {

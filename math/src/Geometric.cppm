@@ -13,7 +13,7 @@ export module aest.math:geometric;
 import std;
 import :common;
 import :vector;
-import :vector_like;
+import :shape;
 
 export namespace aest::math
 {
@@ -41,8 +41,8 @@ constexpr ValueTypeOf<V> dot(const V& x, const Y& y)
  * @return The vector perpendicular to both, of length the area of the
  *         parallelogram they span, by the right-hand rule.
  */
-template <VectorLike L, VectorLike R>
-    requires(SameShape<L, R> && SIZE_OF<L> == 3 && Arithmetic<ValueTypeOf<L>>)
+template <VectorOfSize<3> L, SameShape<L> R>
+    requires Arithmetic<ValueTypeOf<L>>
 constexpr VectorOf<L> cross(const L& x, const R& y)
 {
     using T = ValueTypeOf<L>;
@@ -59,8 +59,8 @@ constexpr VectorOf<L> cross(const L& x, const R& y)
  * @return `x.x * y.y - x.y * y.x`: the signed area of the parallelogram they
  *         span, positive when @p y lies counterclockwise of @p x.
  */
-template <VectorLike L, VectorLike R>
-    requires(SameShape<L, R> && SIZE_OF<L> == 2 && Arithmetic<ValueTypeOf<L>>)
+template <VectorOfSize<2> L, SameShape<L> R>
+    requires Arithmetic<ValueTypeOf<L>>
 constexpr ValueTypeOf<L> cross(const L& x, const R& y)
 {
     return static_cast<ValueTypeOf<L>>(x[0] * y[1] - y[0] * x[1]);

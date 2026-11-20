@@ -19,7 +19,7 @@ import std;
 import :common;
 import :integer;
 import :vector;
-import :vector_like;
+import :shape;
 
 namespace aest::math::detail
 {

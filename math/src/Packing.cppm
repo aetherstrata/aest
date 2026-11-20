@@ -19,7 +19,7 @@ export module aest.math:packing;
 import std;
 import :common;
 import :vector;
-import :vector_like;
+import :shape;
 
 // Internal to the module: the argument types of the fixed layouts
 namespace aest::math

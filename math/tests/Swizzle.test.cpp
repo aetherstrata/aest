@@ -2,7 +2,7 @@
  * @copyright Copyright (c) 2026 Davide Pierotti, MIT License (see LICENSE.md)
  * @author Davide Pierotti
  * @file Swizzle.test.cpp
- * @brief Unit tests for `aest.math:swizzle` and `aest.math:vector_like`.
+ * @brief Unit tests for `aest.math:swizzle` and `aest.math:shape`.
  */
 
 #include <catch2/catch_test_macros.hpp>
@@ -217,8 +217,7 @@ TEST_CASE("swizzles leave vectors tightly packed", "[math][swizzle]")
     STATIC_REQUIRE(std::is_trivially_copyable_v<Vec3<float>>);
 }
 
-TEST_CASE("only vectors, their views and the transform marks are vector-like",
-          "[math][vector_like]")
+TEST_CASE("only vectors, their views and the transform marks are vector-like", "[math][shape]")
 {
     Vec3<float> vector{1, 2, 3};
     STATIC_REQUIRE(VectorLike<Vec3<float>>);

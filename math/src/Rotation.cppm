@@ -17,7 +17,7 @@ import :geometric;
 import :matrix;
 import :quaternion;
 import :vector;
-import :vector_like;
+import :shape;
 
 export namespace aest::math
 {
@@ -55,7 +55,7 @@ inline ValueTypeOf<V> angle(const V& x, const Y& y)
  * @return The angle in radians, -pi to pi, positive counterclockwise.
  */
 template <FloatVectorLike V, SameShape<V> Y>
-    requires(SIZE_OF<V> == 2)
+    requires VectorOfSize<V, 2>
 inline ValueTypeOf<V> oriented_angle(const V& x, const Y& y)
 {
     return std::atan2(x[0] * y[1] - x[1] * y[0], dot(x, y));
@@ -73,7 +73,7 @@ inline ValueTypeOf<V> oriented_angle(const V& x, const Y& y)
  *         looking down @p reference toward the origin.
  */
 template <FloatVectorLike V, SameShape<V> Y, SameShape<V> R>
-    requires(SIZE_OF<V> == 3)
+    requires VectorOfSize<V, 3>
 inline ValueTypeOf<V> oriented_angle(const V& x, const Y& y, const R& reference)
 {
     using T                = ValueTypeOf<V>;
@@ -96,7 +96,7 @@ inline ValueTypeOf<V> oriented_angle(const V& x, const Y& y, const R& reference)
  *         about an axis perpendicular to them.
  */
 template <FloatVectorLike V, SameShape<V> U>
-    requires(SIZE_OF<V> == 3)
+    requires VectorOfSize<V, 3>
 inline Quaternion<ValueTypeOf<V>> rotation(const V& from, const U& to)
 {
     using T = ValueTypeOf<V>;

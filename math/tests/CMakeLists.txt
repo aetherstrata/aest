@@ -25,6 +25,7 @@ aest_add_tests(math
         Relational.test.cpp
         Rotation.test.cpp
         Round.test.cpp
+        Shape.test.cpp
         Spline.test.cpp
         StructuredBinding.test.cpp
         Swizzle.test.cpp

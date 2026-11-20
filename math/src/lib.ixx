@@ -6,7 +6,7 @@
  */
 export module aest.math;
 
-export import :vector_like;
+export import :shape;
 export import :storage;
 export import :componentwise;
 export import :component_iterator;

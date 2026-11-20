@@ -12,7 +12,7 @@ export import :componentwise;
 export import :storage;
 import :swizzle;
 import :swizzle_members;
-import :vector_like;
+import :shape;
 
 export namespace aest::math
 {

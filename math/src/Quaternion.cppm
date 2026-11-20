@@ -22,7 +22,7 @@ import :matrix;
 import :matrix_functions;
 import :transform;
 import :vector;
-import :vector_like;
+import :shape;
 
 export namespace aest::math
 {
@@ -727,8 +727,8 @@ inline Quaternion<T> nlerp(const Quaternion<T>& from,
  * @param[in] axis The axis of rotation, of any non-zero length
  * @return The rotation, unit length.
  */
-template <VectorLike V>
-    requires(std::floating_point<ValueTypeOf<V>> && SIZE_OF<V> == 3)
+template <VectorOfSize<3> V>
+    requires std::floating_point<ValueTypeOf<V>>
 inline Quaternion<ValueTypeOf<V>> angle_axis(const ValueTypeOf<V> angle, const V& axis)
 {
     using T      = ValueTypeOf<V>;
@@ -747,8 +747,8 @@ inline Quaternion<ValueTypeOf<V>> angle_axis(const ValueTypeOf<V> angle, const V
  * @param[in] up The up direction, not parallel to @p direction
  * @return The rotation.
  */
-template <HandednessTag Handedness = RightHanded, VectorLike D, VectorLike U>
-    requires(std::floating_point<ValueTypeOf<D>> && SIZE_OF<D> == 3 && SameShape<D, U>)
+template <HandednessTag Handedness = RightHanded, VectorOfSize<3> D, SameShape<D> U>
+    requires std::floating_point<ValueTypeOf<D>>
 inline Quaternion<ValueTypeOf<D>> look_rotation(const D& direction, const U& up)
 {
     using T = ValueTypeOf<D>;

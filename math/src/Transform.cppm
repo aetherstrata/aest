@@ -20,7 +20,7 @@ import :geometric;
 import :matrix;
 import :matrix_functions;
 import :vector;
-import :vector_like;
+import :shape;
 
 export namespace aest::math
 {
@@ -180,8 +180,7 @@ struct Normal : Vector<T, N>
  * @param[in] value The coordinates
  * @return The point.
  */
-template <VectorLike V>
-    requires(SIZE_OF<V> == 2 || SIZE_OF<V> == 3)
+template <VectorOfSize<2, 3> V>
 constexpr Point<ValueTypeOf<V>, SIZE_OF<V>> point(const V& value)
 {
     return Point<ValueTypeOf<V>, SIZE_OF<V>>{VectorOf<V>{value}};
@@ -193,8 +192,7 @@ constexpr Point<ValueTypeOf<V>, SIZE_OF<V>> point(const V& value)
  * @param[in] value The components
  * @return The direction.
  */
-template <VectorLike V>
-    requires(SIZE_OF<V> == 2 || SIZE_OF<V> == 3)
+template <VectorOfSize<2, 3> V>
 constexpr Direction<ValueTypeOf<V>, SIZE_OF<V>> direction(const V& value)
 {
     return Direction<ValueTypeOf<V>, SIZE_OF<V>>{VectorOf<V>{value}};
@@ -206,8 +204,7 @@ constexpr Direction<ValueTypeOf<V>, SIZE_OF<V>> direction(const V& value)
  * @param[in] value The components
  * @return The normal.
  */
-template <VectorLike V>
-    requires(SIZE_OF<V> == 2 || SIZE_OF<V> == 3)
+template <VectorOfSize<2, 3> V>
 constexpr Normal<ValueTypeOf<V>, SIZE_OF<V>> normal(const V& value)
 {
     return Normal<ValueTypeOf<V>, SIZE_OF<V>>{VectorOf<V>{value}};
@@ -260,20 +257,23 @@ template <typename T, std::size_t N>
 inline constexpr bool IS_KIND<Normal<T, N>> = true;
 
 /**
- * @brief The element type and size of aest::math::Point,
- *        aest::math::Direction and aest::math::Normal, which read as
- *        vectors: those of the vector each one is.
+ * @brief The shape of aest::math::Point, aest::math::Direction and
+ *        aest::math::Normal, which read as vectors: that of the vector each
+ *        one is.
  * @tparam K The kind
  */
 template <typename K>
     requires IS_KIND<K>
-struct VectorShape<K>
+struct Shape<K>
 {
     /** @brief The element type. */
-    using ValueType = typename K::ValueType;
+    using Element = typename K::ValueType;
 
-    /** @brief The number of components. */
-    static constexpr std::size_t SIZE = K::size();
+    /** @brief The rank: 1. */
+    static constexpr std::size_t RANK = 1;
+
+    /** @brief The extents: the number of components. */
+    static constexpr std::array<std::size_t, 1> EXTENTS{K::size()};
 };
 } // namespace aest::math::detail
 
@@ -844,8 +844,8 @@ struct Chain
  * @param[in] offset How far to move points
  * @return The stage.
  */
-template <VectorLike V>
-    requires((SIZE_OF<V> == 2 || SIZE_OF<V> == 3) && Arithmetic<ValueTypeOf<V>>)
+template <VectorOfSize<2, 3> V>
+    requires Arithmetic<ValueTypeOf<V>>
 constexpr Translation<ValueTypeOf<V>, SIZE_OF<V>> translate(const V& offset)
 {
     return {VectorOf<V>{offset}};
@@ -885,8 +885,8 @@ constexpr Translation<detail::DeducedType<T, X, Y, Z...>, 2 + sizeof...(Z)> tran
  * @param[in] factors The scale factor of each axis
  * @return The stage.
  */
-template <VectorLike V>
-    requires((SIZE_OF<V> == 2 || SIZE_OF<V> == 3) && Arithmetic<ValueTypeOf<V>>)
+template <VectorOfSize<2, 3> V>
+    requires Arithmetic<ValueTypeOf<V>>
 constexpr Scaling<ValueTypeOf<V>, SIZE_OF<V>> scale(const V& factors)
 {
     return {VectorOf<V>{factors}};
@@ -938,8 +938,8 @@ inline Rotation<T, 2> rotate(const T angle)
  * @param[in] axis The axis of rotation, of any non-zero length
  * @return The stage.
  */
-template <VectorLike V>
-    requires(std::floating_point<ValueTypeOf<V>> && SIZE_OF<V> == 3)
+template <VectorOfSize<3> V>
+    requires std::floating_point<ValueTypeOf<V>>
 inline Rotation<ValueTypeOf<V>, 3> rotate(const ValueTypeOf<V> angle, const V& axis)
 {
     using T            = ValueTypeOf<V>;
@@ -998,10 +998,8 @@ inline Rotation<T, 3> rotate(const T angle, const X x, const Y y, const Z z)
  * @param[in] lambdaZ The factors of x and y added to z
  * @return The stage, an aest::math::Affine.
  */
-template <VectorLike P, VectorLike X, VectorLike Y, VectorLike Z>
-    requires(SIZE_OF<P> == 3 && Arithmetic<ValueTypeOf<P>>
-             && std::same_as<ValueTypeOf<X>, ValueTypeOf<P>> && SIZE_OF<X> == 2
-             && SameShape<X, Y> && SameShape<X, Z>)
+template <VectorOfSize<3> P, VectorOfSize<2> X, SameShape<X> Y, SameShape<X> Z>
+    requires(Arithmetic<ValueTypeOf<P>> && std::same_as<ValueTypeOf<X>, ValueTypeOf<P>>)
 constexpr Affine<ValueTypeOf<P>, 3> shear(const P& point,
                                           const X& lambdaX,
                                           const Y& lambdaY,
@@ -1030,8 +1028,8 @@ constexpr Affine<ValueTypeOf<P>, 3> shear(const P& point,
  * @param[in] lambdaY The factor of x added to y
  * @return The stage, an aest::math::Affine.
  */
-template <VectorLike P>
-    requires(SIZE_OF<P> == 2 && Arithmetic<ValueTypeOf<P>>)
+template <VectorOfSize<2> P>
+    requires Arithmetic<ValueTypeOf<P>>
 constexpr Affine<ValueTypeOf<P>, 2> shear(const P& point,
                                           const ValueTypeOf<P> lambdaX,
                                           const ValueTypeOf<P> lambdaY)
@@ -1084,8 +1082,8 @@ constexpr Affine<detail::DeducedType<T, X, Y, LX, LY>, 2> shear(const X pointX,
  * @param[in] normal The normal of the line or plane, of any non-zero length
  * @return The stage, an aest::math::Affine of linear part `I - n n^T`.
  */
-template <VectorLike V>
-    requires((SIZE_OF<V> == 2 || SIZE_OF<V> == 3) && std::floating_point<ValueTypeOf<V>>)
+template <VectorOfSize<2, 3> V>
+    requires std::floating_point<ValueTypeOf<V>>
 inline Affine<ValueTypeOf<V>, SIZE_OF<V>> flatten(const V& normal)
 {
     using T                 = ValueTypeOf<V>;
@@ -1133,8 +1131,8 @@ inline Affine<detail::DeducedType<T, X, Y, Z...>, 2 + sizeof...(Z)> flatten(cons
  * @param[in] normal The normal of the mirror, of any non-zero length
  * @return The stage, an aest::math::Affine of linear part `I - 2 n n^T`.
  */
-template <VectorLike V>
-    requires((SIZE_OF<V> == 2 || SIZE_OF<V> == 3) && std::floating_point<ValueTypeOf<V>>)
+template <VectorOfSize<2, 3> V>
+    requires std::floating_point<ValueTypeOf<V>>
 inline Affine<ValueTypeOf<V>, SIZE_OF<V>> mirror(const V& normal)
 {
     using T                 = ValueTypeOf<V>;
@@ -1404,9 +1402,8 @@ constexpr Matrix<T, Size, Size> operator|(const Matrix<T, Size, Size>& first,
  * @param[in] up The up direction, not parallel to the view direction
  * @return The matrix from world space to view space.
  */
-template <HandednessTag Handedness = RightHanded, VectorLike E, VectorLike C, VectorLike U>
-    requires(SIZE_OF<E> == 3
-             && std::floating_point<ValueTypeOf<E>> && SameShape<E, C> && SameShape<E, U>)
+template <HandednessTag Handedness = RightHanded, VectorOfSize<3> E, SameShape<E> C, SameShape<E> U>
+    requires std::floating_point<ValueTypeOf<E>>
 inline Mat4<ValueTypeOf<E>> look_at(const E& eye, const C& center, const U& up)
 {
     using T               = ValueTypeOf<E>;

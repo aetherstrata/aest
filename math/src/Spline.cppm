@@ -14,7 +14,7 @@ import std;
 import :common;
 import :componentwise;
 import :vector;
-import :vector_like;
+import :shape;
 
 export namespace aest::math
 {

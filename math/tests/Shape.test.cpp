@@ -1,0 +1,54 @@
+/**
+ * @copyright Copyright (c) 2026 Davide Pierotti, MIT License (see LICENSE.md)
+ * @author Davide Pierotti
+ * @file Shape.test.cpp
+ * @brief Unit tests for the shape concepts of `aest.math:shape`.
+ */
+
+#include <catch2/catch_test_macros.hpp>
+
+import std;
+import aest.math;
+
+namespace aest::math::tests
+{
+TEST_CASE("matrices are matrix-like and vectors are not", "[math][shape]")
+{
+    STATIC_REQUIRE(MatrixLike<Mat3<float>>);
+    STATIC_REQUIRE(MatrixLike<const Matrix<std::int32_t, 2, 4>&>);
+    STATIC_REQUIRE(!MatrixLike<Vec3<float>>);
+    STATIC_REQUIRE(!MatrixLike<float>);
+    STATIC_REQUIRE(!VectorLike<Mat3<float>>);
+}
+
+TEST_CASE("SameSize compares rank and extents, SameShape the element type too", "[math][shape]")
+{
+    Vec3<float> vector{1, 2, 3};
+    STATIC_REQUIRE(SameSize<float, bool>);
+    STATIC_REQUIRE(SameSize<Vec3<float>, Vec3<bool>>);
+    STATIC_REQUIRE(SameSize<decltype(vector.zyx()), Vec3<std::int32_t>>);
+    STATIC_REQUIRE(SameSize<Mat2x3<float>, Matrix<bool, 3, 2>>);
+    STATIC_REQUIRE(!SameSize<Vec3<float>, Vec4<float>>);
+    STATIC_REQUIRE(!SameSize<Matrix<float, 2, 3>, Matrix<float, 3, 2>>);
+    STATIC_REQUIRE(!SameSize<Vec2<float>, Mat2<float>>);
+    STATIC_REQUIRE(!SameSize<float, Vector<float, 1>>);
+
+    STATIC_REQUIRE(SameShape<Vec3<float>, decltype(vector.zyx())>);
+    STATIC_REQUIRE(SameShape<Mat3<float>, const Mat3<float>&>);
+    STATIC_REQUIRE(!SameShape<Vec3<float>, Vec3<double>>);
+    STATIC_REQUIRE(!SameShape<Mat3<float>, Mat3<double>>);
+    STATIC_REQUIRE(!SameShape<float, float>);
+}
+
+TEST_CASE("VectorOfSize accepts vector-like types of the listed sizes", "[math][shape]")
+{
+    Vec4<float> vector{1, 2, 3, 4};
+    STATIC_REQUIRE(VectorOfSize<Vec3<float>, 3>);
+    STATIC_REQUIRE(VectorOfSize<Vec2<std::int32_t>, 2, 3>);
+    STATIC_REQUIRE(VectorOfSize<decltype(vector.xyz()), 3>);
+    STATIC_REQUIRE(VectorOfSize<Point<float, 3>, 2, 3>);
+    STATIC_REQUIRE(!VectorOfSize<Vec4<float>, 2, 3>);
+    STATIC_REQUIRE(!VectorOfSize<Mat3<float>, 3>);
+    STATIC_REQUIRE(!VectorOfSize<float, 1>);
+}
+} // namespace aest::math::tests

@@ -16,7 +16,7 @@ import std;
 import :common;
 import :epsilon;
 import :vector;
-import :vector_like;
+import :shape;
 
 export namespace aest::math
 {

@@ -13,7 +13,7 @@ export module aest.math:swizzle;
 import std;
 import :component_iterator;
 import :swizzle_members;
-import :vector_like;
+import :shape;
 
 /**
  * @brief The indices of the components by their GLSL letters, `X` to `W`:
@@ -408,19 +408,22 @@ private:
 namespace aest::math::detail
 {
 /**
- * @brief The element type and size of aest::math::Swizzle: those of the
- *        view, not of the viewed vector.
+ * @brief The shape of aest::math::Swizzle: a vector of the element type
+ *        and size of the view, not of the viewed vector.
  * @tparam V The type of the viewed vector
  * @tparam Indices The viewed components
  */
 template <typename V, std::size_t... Indices>
-struct VectorShape<Swizzle<V, Indices...>>
+struct Shape<Swizzle<V, Indices...>>
 {
     /** @brief The element type. */
-    using ValueType = ValueTypeOf<V>;
+    using Element = ValueTypeOf<V>;
 
-    /** @brief The number of viewed components. */
-    static constexpr std::size_t SIZE = sizeof...(Indices);
+    /** @brief The rank: 1. */
+    static constexpr std::size_t RANK = 1;
+
+    /** @brief The extents: the number of viewed components. */
+    static constexpr std::array<std::size_t, 1> EXTENTS{sizeof...(Indices)};
 };
 
 /**

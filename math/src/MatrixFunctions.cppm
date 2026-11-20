@@ -12,7 +12,7 @@ import :epsilon;
 import :matrix;
 import :relational;
 import :vector;
-import :vector_like;
+import :shape;
 
 namespace aest::math
 {
@@ -307,8 +307,8 @@ constexpr Mat4<T> adjugate(const Mat4<T>& matrix)
  * @param[in] vector The vector
  * @return The skew-symmetric matrix of @p vector.
  */
-template <std::size_t Size = 3, VectorLike V>
-    requires((Size == 3 || Size == 4) && SIZE_OF<V> == 3 && Arithmetic<ValueTypeOf<V>>)
+template <std::size_t Size = 3, VectorOfSize<3> V>
+    requires((Size == 3 || Size == 4) && Arithmetic<ValueTypeOf<V>>)
 constexpr Matrix<ValueTypeOf<V>, Size, Size> matrix_cross(const V& vector)
 {
     using T   = ValueTypeOf<V>;
@@ -373,9 +373,8 @@ constexpr Matrix<T, Size, Size> inverse_transpose(const Matrix<T, Size, Size>& m
  * @param[in] row The row vector, whose size is the number of columns
  * @return The matrix whose element `(i, j)` is `column[i] * row[j]`.
  */
-template <VectorLike C, VectorLike R>
-    requires(std::same_as<ValueTypeOf<C>, ValueTypeOf<R>> && Arithmetic<ValueTypeOf<C>>
-             && SIZE_OF<C> >= 2 && SIZE_OF<R> >= 2)
+template <VectorOfSize<2, 3, 4> C, VectorOfSize<2, 3, 4> R>
+    requires(std::same_as<ValueTypeOf<C>, ValueTypeOf<R>> && Arithmetic<ValueTypeOf<C>>)
 constexpr Matrix<ValueTypeOf<C>, SIZE_OF<C>, SIZE_OF<R>> outer_product(const C& column,
                                                                        const R& row)
 {
@@ -547,7 +546,7 @@ constexpr Vector<bool, Columns> equal(const Matrix<T, Rows, Columns>& x,
 {
     Vector<bool, Columns> result;
     for (std::size_t column = 0; column < Columns; ++column)
-        result[column] = all(equal(x[column], y[column], detail::component(epsilon, column)));
+        result[column] = all(equal(x[column], y[column], detail::part<1>(epsilon, column)));
     return result;
 }
 
@@ -573,7 +572,7 @@ constexpr Vector<bool, Columns> not_equal(const Matrix<T, Rows, Columns>& x,
 {
     Vector<bool, Columns> result;
     for (std::size_t column = 0; column < Columns; ++column)
-        result[column] = any(not_equal(x[column], y[column], detail::component(epsilon, column)));
+        result[column] = any(not_equal(x[column], y[column], detail::part<1>(epsilon, column)));
     return result;
 }
 
@@ -599,7 +598,7 @@ constexpr Vector<bool, Columns> equal(const Matrix<T, Rows, Columns>& x,
 {
     Vector<bool, Columns> result;
     for (std::size_t column = 0; column < Columns; ++column)
-        result[column] = all(equal(x[column], y[column], detail::component(maxUlps, column)));
+        result[column] = all(equal(x[column], y[column], detail::part<1>(maxUlps, column)));
     return result;
 }
 
@@ -627,7 +626,7 @@ constexpr Vector<bool, Columns> not_equal(const Matrix<T, Rows, Columns>& x,
 {
     Vector<bool, Columns> result;
     for (std::size_t column = 0; column < Columns; ++column)
-        result[column] = any(not_equal(x[column], y[column], detail::component(maxUlps, column)));
+        result[column] = any(not_equal(x[column], y[column], detail::part<1>(maxUlps, column)));
     return result;
 }
 /// @}

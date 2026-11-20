@@ -9,7 +9,7 @@ export module aest.math:matrix;
 
 import std;
 import :vector;
-import :vector_like;
+import :shape;
 
 export namespace aest::math
 {

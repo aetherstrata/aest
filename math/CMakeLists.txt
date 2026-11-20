@@ -27,6 +27,7 @@ aest_add_library(math
         src/Relational.cppm
         src/Rotation.cppm
         src/Round.cppm
+        src/Shape.cppm
         src/Spline.cppm
         src/Storage.cppm
         src/Swizzle.cppm
@@ -34,7 +35,6 @@ aest_add_library(math
         src/Transform.cppm
         src/Trigonometric.cppm
         src/Vector.cppm
-        src/VectorLike.cppm
 )
 
 add_subdirectory(tests)

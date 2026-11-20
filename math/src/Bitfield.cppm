@@ -15,7 +15,7 @@ import std;
 import :common;
 import :integer;
 import :vector;
-import :vector_like;
+import :shape;
 
 namespace aest::math::detail
 {
@@ -224,9 +224,8 @@ constexpr GenTypeOf<G> bitfield_fill_zero(const G& value,
  * @param[in] value The components
  * @return The Morton code.
  */
-template <VectorLike V>
+template <VectorOfSize<2, 3, 4> V>
     requires(std::unsigned_integral<ValueTypeOf<V>> && !std::same_as<ValueTypeOf<V>, bool>
-             && SIZE_OF<V> >= 2 && SIZE_OF<V> <= 4
              && (SIZE_OF<V> * std::numeric_limits<ValueTypeOf<V>>::digits <= 64
                  || (SIZE_OF<V> == 3 && std::same_as<ValueTypeOf<V>, std::uint32_t>)))
 constexpr detail::InterleavedOf<ValueTypeOf<V>, SIZE_OF<V>> bitfield_interleave(const V& value)

@@ -14,7 +14,7 @@ export module aest.math:epsilon;
 import std;
 import :common;
 import :vector;
-import :vector_like;
+import :shape;
 
 namespace aest::math
 {
@@ -35,8 +35,7 @@ concept EpsilonOf = OperandOf<E, G> && std::floating_point<ElementTypeOf<E>>;
  */
 template <typename U, typename G>
 concept UlpsOf = std::same_as<std::remove_cvref_t<U>, std::int32_t>
-              || (VectorLike<G> && VectorLike<U> && std::same_as<ValueTypeOf<U>, std::int32_t>
-                  && SIZE_OF<U> == SIZE_OF<G>);
+              || (VectorLike<U> && SameSize<U, G> && std::same_as<ValueTypeOf<U>, std::int32_t>);
 } // namespace aest::math
 
 namespace aest::math::detail

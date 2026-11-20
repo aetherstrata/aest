@@ -25,7 +25,7 @@ import :matrix;
 import :matrix_functions;
 import :transform;
 import :vector;
-import :vector_like;
+import :shape;
 
 namespace aest::math::detail
 {
@@ -355,9 +355,8 @@ inline Mat4<T> tweaked_infinite_perspective(const T fovY,
  * @return The window coordinates of @p object: x and y in pixels, and its
  *         depth.
  */
-template <DepthTag Depth = ZeroToOne, VectorLike O, std::floating_point T, VectorLike V>
-    requires(SIZE_OF<O> == 3 && std::same_as<ValueTypeOf<O>, T> && SIZE_OF<V> == 4
-             && Arithmetic<ValueTypeOf<V>>)
+template <DepthTag Depth = ZeroToOne, VectorOfSize<3> O, std::floating_point T, VectorOfSize<4> V>
+    requires(std::same_as<ValueTypeOf<O>, T> && Arithmetic<ValueTypeOf<V>>)
 constexpr Vec3<T> project(const O& object,
                           const Mat4<T>& model,
                           const Mat4<T>& projection,
@@ -386,9 +385,8 @@ constexpr Vec3<T> project(const O& object,
  * @return The point in object space.
  * @pre `projection * model` is invertible.
  */
-template <DepthTag Depth = ZeroToOne, VectorLike W, std::floating_point T, VectorLike V>
-    requires(SIZE_OF<W> == 3 && std::same_as<ValueTypeOf<W>, T> && SIZE_OF<V> == 4
-             && Arithmetic<ValueTypeOf<V>>)
+template <DepthTag Depth = ZeroToOne, VectorOfSize<3> W, std::floating_point T, VectorOfSize<4> V>
+    requires(std::same_as<ValueTypeOf<W>, T> && Arithmetic<ValueTypeOf<V>>)
 constexpr Vec3<T> unproject(const W& window,
                             const Mat4<T>& model,
                             const Mat4<T>& projection,
@@ -418,9 +416,8 @@ constexpr Vec3<T> unproject(const W& window,
  * @return The matrix that maps the region to the whole clip volume; the
  *         identity if @p delta is not positive.
  */
-template <VectorLike C, VectorLike D, VectorLike V>
-    requires(SIZE_OF<C> == 2 && std::floating_point<ValueTypeOf<C>> && SameShape<C, D>
-             && SIZE_OF<V> == 4 && Arithmetic<ValueTypeOf<V>>)
+template <VectorOfSize<2> C, SameShape<C> D, VectorOfSize<4> V>
+    requires(std::floating_point<ValueTypeOf<C>> && Arithmetic<ValueTypeOf<V>>)
 constexpr Matrix<ValueTypeOf<C>, 4, 4> pick_matrix(const C& center,
                                                    const D& delta,
                                                    const V& viewport)

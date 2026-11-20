@@ -14,74 +14,19 @@ export module aest.math:common;
 
 import std;
 import :vector;
-import :vector_like;
+import :shape;
 
 // Internal to the module: what the common, epsilon and relational functions
 // accept, after GLSL's genType, and the vector-only arguments of the others.
 namespace aest::math
 {
 /**
- * @brief The types behind a scalar argument of the GLSL functions: the
- *        scalar is its own element type and result type.
- * @tparam G The scalar type
- */
-template <typename G>
-struct GenTraits
-{
-    /** @brief The element type. */
-    using Element = G;
-
-    /**
-     * @brief The result type with element type @p U: @p U itself.
-     * @tparam U The element type of the result
-     */
-    template <typename U>
-    using Rebind = U;
-};
-
-/**
- * @brief The types behind a vector-like argument of the functions: its
- *        element type, and a result that is an aest::math::Vector of its size.
- * @tparam G The vector-like type
- */
-template <VectorLike G>
-struct GenTraits<G>
-{
-    /** @brief The element type. */
-    using Element = ValueTypeOf<G>;
-
-    /**
-     * @brief The result type with element type @p U.
-     * @tparam U The element type of the result
-     */
-    template <typename U>
-    using Rebind = Vector<U, SIZE_OF<G>>;
-};
-
-/**
- * @brief The element type of a scalar or vector-like type: `float` for both
- *        `float` and `Vec3<float>`.
- * @tparam G The type, ignoring references and cv-qualifiers
- */
-template <typename G>
-using ElementTypeOf = typename GenTraits<std::remove_cvref_t<G>>::Element;
-
-/**
- * @brief The plain type a function on @p G returns: the scalar for scalars,
- *        the aest::math::Vector of the same size for vector-like types.
- * @tparam G The scalar or vector-like type
- * @tparam U The element type of the result, by default the one of @p G
- */
-template <typename G, typename U = ElementTypeOf<G>>
-using GenTypeOf = typename GenTraits<std::remove_cvref_t<G>>::template Rebind<U>;
-
-/**
  * @brief GLSL's genType: a scalar or a vector-like type, which the GLSL
  *        functions take alike and apply component by component.
  * @tparam G The type to check, ignoring references and cv-qualifiers
  */
 template <typename G>
-concept GenType = std::is_arithmetic_v<std::remove_cvref_t<G>> || VectorLike<G>;
+concept GenType = detail::Shaped<G> && detail::ShapeOf<G>::RANK <= 1;
 
 /**
  * @brief A GenType of floating-point elements, GLSL genFType.
@@ -487,7 +432,7 @@ constexpr VectorOf<V> lerp(const V& a, const B& b, const T& t)
  * @return `a ? y : x`, per component.
  */
 template <GenType G, SameGenType<G> Y, GenBool B>
-    requires(detail::size_or_zero<G>() == detail::size_or_zero<B>())
+    requires SameSize<B, G>
 constexpr GenTypeOf<G> mix(const G& x, const Y& y, const B& a)
 {
     using T = ElementTypeOf<G>;

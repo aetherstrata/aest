@@ -19,7 +19,7 @@ import :common;
 import :constants;
 import :geometric;
 import :vector;
-import :vector_like;
+import :shape;
 
 export namespace aest::math
 {

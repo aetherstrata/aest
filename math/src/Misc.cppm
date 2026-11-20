@@ -15,7 +15,7 @@ import std;
 import :common;
 import :geometric;
 import :vector;
-import :vector_like;
+import :shape;
 
 namespace aest::math::detail
 {
@@ -163,7 +163,7 @@ constexpr ValueTypeOf<V> linf_norm(const V& v)
  *         distance from the origin.
  */
 template <FloatVectorLike V>
-    requires(SIZE_OF<V> == 3)
+    requires VectorOfSize<V, 3>
 inline VectorOf<V> polar(const V& p)
 {
     using T              = ValueTypeOf<V>;
@@ -180,7 +180,7 @@ inline VectorOf<V> polar(const V& p)
  * @return The point on the unit sphere.
  */
 template <FloatVectorLike V>
-    requires(SIZE_OF<V> == 2)
+    requires VectorOfSize<V, 2>
 inline Vec3<ValueTypeOf<V>> euclidean(const V& angles)
 {
     using T                          = ValueTypeOf<V>;
@@ -198,7 +198,7 @@ inline Vec3<ValueTypeOf<V>> euclidean(const V& angles)
  * @return The point.
  */
 template <FloatVectorLike V>
-    requires(SIZE_OF<V> == 3)
+    requires VectorOfSize<V, 3>
 inline VectorOf<V> euclidean(const V& coordinates)
 {
     using T                                  = ValueTypeOf<V>;
