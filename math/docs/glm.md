@@ -101,7 +101,7 @@ Unlike GLM, every operation also accepts swizzle views.
 | `glm::determinant` | aest::math::determinant() |
 | `glm::inverse` | aest::math::inverse() |
 | `glm::affineInverse`, `glm::inverseTranspose` (GTC) | aest::math::affine_inverse(), aest::math::inverse_transpose() |
-| `glm::outerProduct`, `glm::matrixCompMult` | aest::math::outer_product(), aest::math::matrix_comp_mult() |
+| `glm::outerProduct`, `glm::matrixCompMult` | aest::math::outer_product(), aest::math::hadamard_product() |
 | `glm::row`, `glm::column` (GTC) | aest::math::row(), aest::math::column() |
 | `glm::equal(m, n)`, `glm::notEqual(m, n, epsilon)` (EXT) | aest::math::equal(), aest::math::not_equal(): one `bool` per column |
 | `glm::diagonal3x3` (GTX) | aest::math::diagonal() |

@@ -131,7 +131,7 @@ TEST_CASE("affine_inverse and inverse_transpose", "[math][matrix_functions]")
     STATIC_REQUIRE(inverse_transpose(matrix) == transpose(inverse(matrix)));
 }
 
-TEST_CASE("outer_product and matrix_comp_mult", "[math][matrix_functions]")
+TEST_CASE("outer_product and hadamard_product", "[math][matrix_functions]")
 {
 
     STATIC_REQUIRE(outer_product(Vec3<std::int32_t>{1, 2, 3}, Vec2<std::int32_t>{4, 5})

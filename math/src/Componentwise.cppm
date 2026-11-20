@@ -11,6 +11,13 @@ export module aest.math:componentwise;
 import std;
 import :vector_like;
 
+export namespace aest::math
+{
+template <typename T, std::size_t Rows, std::size_t Columns>
+    requires(Rows >= 2 && Rows <= 4 && Columns >= 2 && Columns <= 4)
+class Matrix;
+} // namespace aest::math
+
 namespace aest::math::detail
 {
 /**
@@ -72,6 +79,105 @@ constexpr auto componentwise(const Operation operation, const A&... arguments)
             result[index] = static_cast<R>(operation(component(arguments, index)...));
         return result;
     }
+}
+
+/**
+ * @brief A column of an argument: the column of a matrix, or a scalar
+ *        itself, which applies to every column.
+ * @tparam T The element type of the matrix
+ * @tparam Rows The number of rows of the matrix
+ * @tparam Columns The number of columns of the matrix
+ * @param[in] matrix The matrix
+ * @param[in] index The index of the column
+ * @return Column @p index of @p matrix.
+ */
+template <typename T, std::size_t Rows, std::size_t Columns>
+constexpr const Vector<T, Rows>& column_or_scalar(const Matrix<T, Rows, Columns>& matrix,
+                                                  const std::size_t index)
+{
+    return matrix[index];
+}
+
+/**
+ * @brief A column of a scalar argument: the scalar itself, which applies to
+ *        every column.
+ * @tparam S The scalar type
+ * @param[in] scalar The scalar
+ * @return @p scalar.
+ */
+template <typename S>
+constexpr S column_or_scalar(const S scalar, const std::size_t /*index*/)
+{
+    return scalar;
+}
+
+/**
+ * @brief Applies a scalar operation element by element to a matrix and
+ *        further arguments, column by column; a scalar argument applies to
+ *        every element.
+ * @tparam R The element type of the result
+ * @tparam Operation A callable taking one element of each argument
+ * @tparam T The element type of @p first
+ * @tparam Rows The number of rows
+ * @tparam Columns The number of columns
+ * @tparam A The types of the further arguments: scalars and matrices of the
+ *           shape of @p first
+ * @param[in] operation The operation
+ * @param[in] first The matrix
+ * @param[in] rest The further arguments
+ * @return The aest::math::Matrix of `operation(first(r, c), rest(r, c)...)`.
+ */
+template <typename R,
+          typename Operation,
+          typename T,
+          std::size_t Rows,
+          std::size_t Columns,
+          typename... A>
+constexpr Matrix<R, Rows, Columns> componentwise(const Operation operation,
+                                                 const Matrix<T, Rows, Columns>& first,
+                                                 const A&... rest)
+{
+    const auto columnAt = [&](const std::size_t index)
+    {
+        return componentwise<R>(operation, first[index], column_or_scalar(rest, index)...);
+    };
+    // Built from its columns at once, as the matrix product is: a loop into
+    // a zeroed result leaves GCC storing the zeros first
+    return [&]<std::size_t... Column>(std::index_sequence<Column...>)
+    {
+        return Matrix<R, Rows, Columns>{columnAt(Column)...};
+    }(std::make_index_sequence<Columns>{});
+}
+
+/**
+ * @brief Applies a scalar operation to a scalar and each element of a
+ *        matrix, as `s - m` does.
+ * @tparam R The element type of the result
+ * @tparam Operation A callable taking the scalar and one element
+ * @tparam S The scalar type
+ * @tparam T The element type of @p matrix
+ * @tparam Rows The number of rows
+ * @tparam Columns The number of columns
+ * @param[in] operation The operation
+ * @param[in] scalar The scalar
+ * @param[in] matrix The matrix
+ * @return The aest::math::Matrix of `operation(scalar, matrix(r, c))`.
+ */
+template <typename R,
+          typename Operation,
+          typename S,
+          typename T,
+          std::size_t Rows,
+          std::size_t Columns>
+    requires std::is_arithmetic_v<S>
+constexpr Matrix<R, Rows, Columns> componentwise(const Operation operation,
+                                                 const S scalar,
+                                                 const Matrix<T, Rows, Columns>& matrix)
+{
+    return [&]<std::size_t... Column>(std::index_sequence<Column...>)
+    {
+        return Matrix<R, Rows, Columns>{componentwise<R>(operation, scalar, matrix[Column])...};
+    }(std::make_index_sequence<Columns>{});
 }
 
 /**

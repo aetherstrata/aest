@@ -400,9 +400,7 @@ template <Arithmetic T, std::size_t Rows, std::size_t Columns>
 constexpr Matrix<T, Rows, Columns> hadamard_product(const Matrix<T, Rows, Columns>& x,
                                                     const Matrix<T, Rows, Columns>& y)
 {
-    Matrix<T, Rows, Columns> result;
-    std::ranges::transform(x, y, result.begin(), std::multiplies{});
-    return result;
+    return detail::componentwise<T>(std::multiplies{}, x, y);
 }
 
 /// @name Rows and columns

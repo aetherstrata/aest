@@ -428,7 +428,7 @@ the value or a power-of-2 multiple of it.
 | aest::math::adjugate() | The transpose of the cofactors, defined for singular and integer matrices too | 2×2 to 4×4 |
 | aest::math::matrix_cross() | The matrix of the cross product: `matrix_cross(a) * b == cross(a, b)`; `matrix_cross<4>(a)` pads it to 4×4 | 3×3, 4×4 |
 | aest::math::outer_product() | `column * row`, element `(i, j)` = `c[i] * r[j]` | Any |
-| aest::math::matrix_comp_mult() | Element-wise product; `*` is the matrix product | Any |
+| aest::math::hadamard_product() | Element-wise product; `*` is the matrix product | Any |
 | aest::math::row(), aest::math::column() | Read a row or column, or return a copy with one replaced | Any |
 | aest::math::equal(), aest::math::not_equal() | Compare column by column, exactly, within a tolerance or a number of ULPs, giving one `bool` per column | Any |
 

@@ -271,49 +271,6 @@ private:
 };
 } // namespace aest::math
 
-namespace aest::math::detail
-{
-/**
- * @brief Applies an operation to each pair of columns of two matrices.
- * @tparam T The element type
- * @tparam Rows The number of rows
- * @tparam Columns The number of columns
- * @tparam Operation A callable taking two columns and returning a column
- * @param[in] lhs The left-hand matrix
- * @param[in] rhs The right-hand matrix
- * @param[in] operation The operation
- * @return The matrix whose column `c` is `operation(lhs[c], rhs[c])`.
- */
-template <typename T, std::size_t Rows, std::size_t Columns, typename Operation>
-constexpr Matrix<T, Rows, Columns> zip_columns(const Matrix<T, Rows, Columns>& lhs,
-                                               const Matrix<T, Rows, Columns>& rhs,
-                                               const Operation operation)
-{
-    Matrix<T, Rows, Columns> result;
-    std::ranges::transform(lhs, rhs, result.begin(), operation);
-    return result;
-}
-
-/**
- * @brief Applies an operation to each column of a matrix.
- * @tparam T The element type
- * @tparam Rows The number of rows
- * @tparam Columns The number of columns
- * @tparam Operation A callable taking a column and returning a column
- * @param[in] matrix The matrix
- * @param[in] operation The operation
- * @return The matrix whose column `c` is `operation(matrix[c])`.
- */
-template <typename T, std::size_t Rows, std::size_t Columns, typename Operation>
-constexpr Matrix<T, Rows, Columns> map_columns(const Matrix<T, Rows, Columns>& matrix,
-                                               const Operation operation)
-{
-    Matrix<T, Rows, Columns> result;
-    std::ranges::transform(matrix, result.begin(), operation);
-    return result;
-}
-} // namespace aest::math::detail
-
 export namespace aest::math
 {
 /**
@@ -344,10 +301,7 @@ template <Arithmetic T, std::size_t Rows, std::size_t Columns>
 constexpr Matrix<T, Rows, Columns> operator+(const Matrix<T, Rows, Columns>& lhs,
                                              const Matrix<T, Rows, Columns>& rhs)
 {
-    return detail::zip_columns(lhs, rhs, [](const auto& a, const auto& b)
-    {
-        return a + b;
-    });
+    return detail::componentwise<T>(std::plus{}, lhs, rhs);
 }
 
 /**
@@ -363,10 +317,7 @@ template <Arithmetic T, std::size_t Rows, std::size_t Columns>
 constexpr Matrix<T, Rows, Columns> operator-(const Matrix<T, Rows, Columns>& lhs,
                                              const Matrix<T, Rows, Columns>& rhs)
 {
-    return detail::zip_columns(lhs, rhs, [](const auto& a, const auto& b)
-    {
-        return a - b;
-    });
+    return detail::componentwise<T>(std::minus{}, lhs, rhs);
 }
 
 /**
@@ -382,10 +333,7 @@ template <Arithmetic T, std::size_t Rows, std::size_t Columns>
 constexpr Matrix<T, Rows, Columns> operator+(const Matrix<T, Rows, Columns>& lhs,
                                              const std::type_identity_t<T> rhs)
 {
-    return detail::map_columns(lhs, [rhs](const auto& column)
-    {
-        return column + rhs;
-    });
+    return detail::componentwise<T>(std::plus{}, lhs, rhs);
 }
 
 /**
@@ -401,10 +349,7 @@ template <Arithmetic T, std::size_t Rows, std::size_t Columns>
 constexpr Matrix<T, Rows, Columns> operator-(const Matrix<T, Rows, Columns>& lhs,
                                              const std::type_identity_t<T> rhs)
 {
-    return detail::map_columns(lhs, [rhs](const auto& column)
-    {
-        return column - rhs;
-    });
+    return detail::componentwise<T>(std::minus{}, lhs, rhs);
 }
 
 /**
@@ -420,10 +365,7 @@ template <Arithmetic T, std::size_t Rows, std::size_t Columns>
 constexpr Matrix<T, Rows, Columns> operator*(const Matrix<T, Rows, Columns>& lhs,
                                              const std::type_identity_t<T> rhs)
 {
-    return detail::map_columns(lhs, [rhs](const auto& column)
-    {
-        return column * rhs;
-    });
+    return detail::componentwise<T>(std::multiplies{}, lhs, rhs);
 }
 
 /**
@@ -439,10 +381,7 @@ template <Arithmetic T, std::size_t Rows, std::size_t Columns>
 constexpr Matrix<T, Rows, Columns> operator/(const Matrix<T, Rows, Columns>& lhs,
                                              const std::type_identity_t<T> rhs)
 {
-    return detail::map_columns(lhs, [rhs](const auto& column)
-    {
-        return column / rhs;
-    });
+    return detail::componentwise<T>(std::divides{}, lhs, rhs);
 }
 
 /**
@@ -458,10 +397,7 @@ template <Arithmetic T, std::size_t Rows, std::size_t Columns>
 constexpr Matrix<T, Rows, Columns> operator+(const std::type_identity_t<T> lhs,
                                              const Matrix<T, Rows, Columns>& rhs)
 {
-    return detail::map_columns(rhs, [lhs](const auto& column)
-    {
-        return lhs + column;
-    });
+    return detail::componentwise<T>(std::plus{}, lhs, rhs);
 }
 
 /**
@@ -477,10 +413,7 @@ template <Arithmetic T, std::size_t Rows, std::size_t Columns>
 constexpr Matrix<T, Rows, Columns> operator-(const std::type_identity_t<T> lhs,
                                              const Matrix<T, Rows, Columns>& rhs)
 {
-    return detail::map_columns(rhs, [lhs](const auto& column)
-    {
-        return lhs - column;
-    });
+    return detail::componentwise<T>(std::minus{}, lhs, rhs);
 }
 
 /**
@@ -496,10 +429,7 @@ template <Arithmetic T, std::size_t Rows, std::size_t Columns>
 constexpr Matrix<T, Rows, Columns> operator*(const std::type_identity_t<T> lhs,
                                              const Matrix<T, Rows, Columns>& rhs)
 {
-    return detail::map_columns(rhs, [lhs](const auto& column)
-    {
-        return lhs * column;
-    });
+    return detail::componentwise<T>(std::multiplies{}, lhs, rhs);
 }
 
 /**
@@ -515,10 +445,7 @@ template <Arithmetic T, std::size_t Rows, std::size_t Columns>
 constexpr Matrix<T, Rows, Columns> operator/(const std::type_identity_t<T> lhs,
                                              const Matrix<T, Rows, Columns>& rhs)
 {
-    return detail::map_columns(rhs, [lhs](const auto& column)
-    {
-        return lhs / column;
-    });
+    return detail::componentwise<T>(std::divides{}, lhs, rhs);
 }
 
 /**
@@ -546,10 +473,7 @@ constexpr Matrix<T, Rows, Columns> operator+(const Matrix<T, Rows, Columns>& mat
 template <Arithmetic T, std::size_t Rows, std::size_t Columns>
 constexpr Matrix<T, Rows, Columns> operator-(const Matrix<T, Rows, Columns>& matrix)
 {
-    return detail::map_columns(matrix, [](const auto& column)
-    {
-        return -column;
-    });
+    return detail::componentwise<T>(std::negate{}, matrix);
 }
 
 /**
