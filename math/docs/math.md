@@ -78,50 +78,45 @@ const auto [qx, qy, qz, qw] = rotation;
 
 ## Swizzles
 
-A swizzle reads 2 to 4 components in any order, repeated or not, as GLSL's
-`v.zyx`. It is written `swizzle<2, 1, 0>(v)`, or `v.swizzle<2, 1, 0>()` on
-a vector. The free function works on any vector-like type, and in generic
-code it needs no `.template`.
-
-The namespace aest::math::letters also names the indices as in GLSL:
-`X` to `W`, `R` to `A` and `S` to `Q`, so `swizzle<B, G, R>(color)`. They
-live apart so that `using namespace aest::math;` brings no single-letter
-names along; opt in with `using namespace aest::math::letters;`.
-
-Each letter is an aest::math::ComponentIndex, an index carried in its
-type, so the member also takes them as arguments: `v.swizzle(B, G, R)`
-is the same swizzle as `v.swizzle<B, G, R>()`. In generic code, where the
-type of `v` depends on a template parameter, the member template needs
-`v.template swizzle<...>()`; the member with letter arguments does not,
-nor does the free `swizzle<B, G, R>(v)`. The examples below use the
-letters:
+A swizzle reads 1 to 4 components into 2 to 4, in any order, repeated or
+not, as GLSL's `v.zyx`. Vectors have a member for each, named as in GLSL
+with `xyzw` or `rgba`: `v.zyx()`, `color.bgra()`, `v.xxyy()`. A vector has
+only the members of its own components, so `Vec2` has `yx()` but no
+`xyz()`. In generic code, or for any vector-like type, the free function
+takes the indices, `swizzle<2, 1, 0>(v)`; the members call it. The
+namespace aest::math::letters names the indices `X` to `W`, so the same
+swizzle is `swizzle<Z, Y, X>(v)`; opt in with
+`using namespace aest::math::letters;`, which brings no other names.
 
 ```cpp
 constexpr Vec4<float> color{1, 2, 3, 4};
-constexpr Vec3 bgr = color.swizzle<B,G,R>();    // (3, 2, 1), a copy
-constexpr Vec4 wide = swizzle<X,Y,X,Y>(color);  // (1, 2, 1, 2)
+constexpr Vec3 bgr = color.bgr();    // (3, 2, 1), a copy
+constexpr Vec4 wide = color.xyxy();  // (1, 2, 1, 2)
 
 Vec4<float> v{1, 2, 3, 4};
-v.swizzle<X,Z>() = Vec2<float>{9, 8};      // v = (9, 2, 8, 4)
-swizzle<X, Y>(v) = swizzle<Y,X>(v);        // swap: (2, 9, 8, 4)
-v.swizzle<Z,W>() *= 2;                     // (2, 9, 16, 8)
-const Vec2 scaled = v.swizzle<X,Y>() * 2;  // views work in every operation
-v.swizzle(W, X) = Vec2<float>{0, 1};       // letter arguments: (1, 9, 16, 0)
+v.xz() = Vec2<float>{9, 8};          // v = (9, 2, 8, 4)
+v.xy() = v.yx();                     // swap: (2, 9, 8, 4)
+v.zw() *= 2;                         // (2, 9, 16, 8)
+const Vec2 scaled = v.xy() * 2;      // views work in every operation
+v.xyz().zx() = Vec2<float>{0, 1};    // a view of a view: (1, 9, 0, 8)
 ```
 
 On a non-const vector, a swizzle whose components are all different
 returns an aest::math::Swizzle. It is a view that writes through to the
 vector and reads as a vector, so it works in every operation and takes
 every assignment, compound or not, and `++`/`--`. Anything else returns a
-copy: a const vector, a temporary such as `make().swizzle<X,Y>()`, or
-repeated components such as `swizzle<X,X>(v)`. To keep the values, copy
-a view into a vector: `auto` keeps the view, which must not outlive its
-vector.
+copy: a const vector, a temporary such as `make().xy()`, or repeated
+components such as `v.xx()`. To keep the values, copy a view into a
+vector: `auto` keeps the view, which must not outlive its vector.
+
+A view has the swizzle members of its own size, which pick from the view:
+`v.xyz().zx()` is `v.zx()`, a view of `v` itself when the picked
+components are all different.
 
 A view is a range too, in its own order, and writes through:
-`for (float& c : v.swizzle<Z, X>()) c = 0;` clears `z` and `x`, and
-`std::ranges::fill(v.swizzle<Y, W>(), 1.F)` sets `y` and `w`. Its
-iterators point at the vector, so they stay valid after the view is gone.
+`for (float& c : v.zx()) c = 0;` clears `z` and `x`, and
+`std::ranges::fill(v.yw(), 1.F)` sets `y` and `w`. Its iterators point at
+the vector, so they stay valid after the view is gone.
 
 ## Vector-like types
 
@@ -306,8 +301,8 @@ const Vec3 lit = normal.map([](float c) { return c > 0; });
 
 aest::math::map() applies a function to each component; the element type
 of the result is what the function returns. Swizzle views have no
-members: call the free functions on them,
-`length(swizzle<X, Y>(v))`.
+members besides the swizzles: call the free functions on them,
+`length(v.xy())`.
 
 @note GLM's `v.length()` counts the components; here it is the Euclidean
 length, as `length(v)`.
@@ -560,9 +555,9 @@ and gives the quaternion `b * a`. `q * v` rotates a vector too.
 | dot(), length2(), conjugate(), inverse() | As for vectors; inverse() is `conjugate() / length2()` | Yes |
 | length(), normalize() | normalize() of zero gives the identity, as in GLM | No |
 | `.basis()`, `.matrix()` | The 3x3 rotation matrix; the 4x4 one | Yes |
-| `Quat<float>::from_matrix(m)`, `Quat<float>::from_euler<Y, X, Z>(a, b, c)` | From a rotation matrix; from Euler angles in any order (see below) | No |
+| `Quat<float>::from_matrix(m)`, `Quat<float>::from_euler<1, 0, 2>(a, b, c)` | From a rotation matrix; from Euler angles in any order (see below) | No |
 | angle_axis(), look_rotation() | About an axis of any length; turning the forward axis to a direction | No |
-| angle(), axis(), `euler_angles<Y, X, Z>(q)`, pitch(), yaw(), roll() | Take a rotation apart | No |
+| angle(), axis(), `euler_angles<1, 0, 2>(q)`, pitch(), yaw(), roll() | Take a rotation apart | No |
 | slerp(), nlerp() | Interpolate along the shorter arc; slerp() also takes a spin count | No |
 | equal(), not_equal() | Compare coefficient by coefficient, exactly or within a tolerance | Yes |
 
@@ -603,8 +598,8 @@ reads one back.
 
 ## Euler angles
 
-An order of Euler angles is a list of axes, the swizzle index constants
-`X`, `Y` and `Z` from `aest::math::letters`. The rotations turn about the
+An order of Euler angles is a list of axes, the index constants `X`, `Y`
+and `Z` from `aest::math::letters`. The rotations turn about the
 fixed world axes in the listed order, as the pipeline reads, so
 `rotate<Y, X, Z>(a, b, c)` is `rotate(a, y) | rotate(b, x) | rotate(c, z)`.
 The arguments follow the axes. The same orientation, turned about the

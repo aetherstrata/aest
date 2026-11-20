@@ -2,12 +2,11 @@
  * @copyright Copyright (c) 2026 Davide Pierotti, MIT License (see LICENSE.md)
  * @author Davide Pierotti
  * @file Swizzle.cppm
- * @brief Partition `aest.math:swizzle`: GLSL swizzles as `swizzle<2, 1, 0>(v)`
- *        and `v.swizzle<2, 1, 0>()` or `v.swizzle(Z, Y, X)`, and the Swizzle
- *        view that writes through to a vector.
+ * @brief Partition `aest.math:swizzle`: GLSL swizzles as `swizzle<2, 1, 0>(v)`,
+ *        which the members such as `v.zyx()` call, and the Swizzle view that
+ *        writes through to a vector.
  *
- * aest::math::letters names the indices `X` to `W`, `R` to `A` and `S` to
- * `Q`: `swizzle<B, G, R>(color)`.
+ * aest::math::letters names the indices `X` to `W`: `swizzle<Z, Y, X>(v)`.
  */
 export module aest.math:swizzle;
 
@@ -16,36 +15,10 @@ import :component_iterator;
 import :swizzle_members;
 import :vector_like;
 
-export namespace aest::math
-{
 /**
- * @brief A component index carried in a type: what the letters of
- *        aest::math::letters are.
- *
- * Passed as an argument, it gives the index to a member template by
- * deduction, so `v.swizzle(Z, Y, X)` needs no `.template` in generic code.
- * It converts to its index, so a letter also works where a
- * `std::size_t` is expected, as in `swizzle<Z, Y, X>(v)`.
- *
- * @tparam I The index
- */
-template <std::size_t I>
-struct ComponentIndex
-{
-    /** @brief The index. */
-    static constexpr std::size_t VALUE = I;
-
-    /**
-     * @brief The index, for template arguments and subscripts.
-     * @return @p I.
-     */
-    [[nodiscard]] constexpr operator std::size_t() const noexcept { return I; }
-};
-} // namespace aest::math
-
-/**
- * @brief The swizzle indices by their GLSL letters, as positions (`X` to
- *        `W`), colors (`R` to `A`) and texture coordinates (`S` to `Q`).
+ * @brief The indices of the components by their GLSL letters, `X` to `W`:
+ *        `swizzle<Z, Y, X>(v)`, and the axes of Euler angles,
+ *        `rotate<Y, X, Z>(a, b, c)`.
  *
  * In a namespace of their own, so that `using namespace aest::math;` does
  * not bring single-letter names along: opt in with
@@ -53,30 +26,14 @@ struct ComponentIndex
  */
 export namespace aest::math::letters
 {
-/** @brief The index of the first component, `x` as a position. */
-inline constexpr ComponentIndex<0> X{};
-/** @brief The index of the second component, `y` as a position. */
-inline constexpr ComponentIndex<1> Y{};
-/** @brief The index of the third component, `z` as a position. */
-inline constexpr ComponentIndex<2> Z{};
-/** @brief The index of the fourth component, `w` as a position. */
-inline constexpr ComponentIndex<3> W{};
-/** @brief The index of the first component, `r` as a color. */
-inline constexpr ComponentIndex<0> R{};
-/** @brief The index of the second component, `g` as a color. */
-inline constexpr ComponentIndex<1> G{};
-/** @brief The index of the third component, `b` as a color. */
-inline constexpr ComponentIndex<2> B{};
-/** @brief The index of the fourth component, `a` as a color. */
-inline constexpr ComponentIndex<3> A{};
-/** @brief The index of the first component, `s` as a texture coordinate. */
-inline constexpr ComponentIndex<0> S{};
-/** @brief The index of the second component, `t` as a texture coordinate. */
-inline constexpr ComponentIndex<1> T{};
-/** @brief The index of the third component, `p` as a texture coordinate. */
-inline constexpr ComponentIndex<2> P{};
-/** @brief The index of the fourth component, `q` as a texture coordinate. */
-inline constexpr ComponentIndex<3> Q{};
+/** @brief The index of the first component, `x`. */
+inline constexpr std::size_t X = 0;
+/** @brief The index of the second component, `y`. */
+inline constexpr std::size_t Y = 1;
+/** @brief The index of the third component, `z`. */
+inline constexpr std::size_t Z = 2;
+/** @brief The index of the fourth component, `w`. */
+inline constexpr std::size_t W = 3;
 } // namespace aest::math::letters
 
 namespace aest::math::detail
@@ -106,6 +63,9 @@ consteval bool distinct_indices()
     std::ranges::sort(indices);
     return std::ranges::adjacent_find(indices) == indices.end();
 }
+
+// Defined after aest::math::Swizzle, which befriends it
+struct SwizzleAccess;
 } // namespace aest::math::detail
 
 export namespace aest::math
@@ -117,7 +77,7 @@ export namespace aest::math
  *
  * It is vector-like, so it works in every operation; assigning to it, or
  * any compound assignment, writes the components of the vector it views.
- * Copy it into a vector, such as `Vec2<float> a = v.swizzle<0, 1>();`, to keep the
+ * Copy it into a vector, such as `Vec2<float> a = v.xy();`, to keep the
  * values: `auto` keeps the view, which must not outlive the vector.
  *
  * @tparam V The type of the viewed vector, an aest::math::Vector
@@ -212,7 +172,7 @@ public:
 
     /**
      * @brief The first viewed component, for ranged-for and the standard
-     *        algorithms: `for (float& c : v.swizzle<2, 0>()) c = 0;`.
+     *        algorithms: `for (float& c : v.zx()) c = 0;`.
      * @return A writable iterator into the viewed vector, in the order of
      *         the view; it needs the vector alive, not the view.
      */
@@ -434,29 +394,9 @@ public:
         return previous;
     }
 
-    /**
-     * @brief Swizzles the view, as GLSL's `v.xyz.zx`: positions in the view
-     *        map to the components of the viewed vector.
-     *
-     * A view of the vector when the picked components are all different, so
-     * that `v.xyz().zx() = Vec2<float>{1, 2}` writes `v.z` and `v.x`; a copy
-     * when they repeat. A view writes through even when const, as
-     * operator[]() does.
-     *
-     * @tparam Picked Positions in the view: 2 to 4, each less than #SIZE
-     * @return A view of the viewed vector, or a vector of the components.
-     */
-    template <std::size_t... Picked>
-        requires(detail::valid_swizzle<SIZE, Picked...>())
-    [[nodiscard]] constexpr auto swizzle() const noexcept
-    {
-        if constexpr (detail::distinct_indices<INDICES[Picked]...>())
-            return Swizzle<V, INDICES[Picked]...>{_vector};
-        else
-            return Vector<ValueType, sizeof...(Picked)>{_vector[INDICES[Picked]]...};
-    }
-
 private:
+    friend struct detail::SwizzleAccess;
+
     /** @brief The indices of the viewed components in the vector. */
     static constexpr std::array<std::size_t, sizeof...(Indices)> INDICES{Indices...};
 
@@ -481,6 +421,26 @@ struct VectorShape<Swizzle<V, Indices...>>
 
     /** @brief The number of viewed components. */
     static constexpr std::size_t SIZE = sizeof...(Indices);
+};
+
+/**
+ * @brief Reaches the vector a view views, for the swizzle() of a view,
+ *        which folds both swizzles into one view of that vector.
+ */
+struct SwizzleAccess
+{
+    /**
+     * @brief The vector a view views.
+     * @tparam V The type of the viewed vector
+     * @tparam Indices The viewed components
+     * @param[in] view The view
+     * @return The viewed vector, which a const view writes through too.
+     */
+    template <typename V, std::size_t... Indices>
+    [[nodiscard]] static constexpr V& vector(const Swizzle<V, Indices...>& view) noexcept
+    {
+        return view._vector;
+    }
 };
 } // namespace aest::math::detail
 
@@ -525,5 +485,32 @@ template <std::size_t... Indices, typename T, std::size_t Size>
 constexpr Swizzle<Vector<T, Size>, Indices...> swizzle(Vector<T, Size>& vector)
 {
     return Swizzle<Vector<T, Size>, Indices...>{vector};
+}
+
+/**
+ * @brief Swizzles a view, as GLSL's `v.xyz.zx`: positions in the view map
+ *        to the components of the viewed vector, `swizzle<1, 0>(v.zx())`
+ *        picks `v.x` and `v.z`.
+ *
+ * A view of the viewed vector when the picked components are all
+ * different, so `v.xyz().zx() = Vec2<float>{1, 2}` writes `v.z` and `v.x`;
+ * a copy when they repeat. A view writes through even when const, as its
+ * subscript does.
+ *
+ * @tparam Picked Positions in the view: 2 to 4, each less than its size
+ * @tparam V The type of the viewed vector
+ * @tparam Indices The components the view views
+ * @param[in] view The view
+ * @return A view of the viewed vector, or a vector of the components.
+ */
+template <std::size_t... Picked, typename V, std::size_t... Indices>
+    requires(detail::valid_swizzle<sizeof...(Indices), Picked...>())
+constexpr auto swizzle(const Swizzle<V, Indices...>& view) noexcept
+{
+    constexpr std::array<std::size_t, sizeof...(Indices)> viewed{Indices...};
+    if constexpr (detail::distinct_indices<viewed[Picked]...>())
+        return Swizzle<V, viewed[Picked]...>{detail::SwizzleAccess::vector(view)};
+    else
+        return Vector<ValueTypeOf<V>, sizeof...(Picked)>{view[Picked]...};
 }
 } // namespace aest::math
