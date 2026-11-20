@@ -41,7 +41,7 @@ struct Aest
      * @param[in] vector The vector
      * @return The reversed copy.
      */
-    static Vec3 reverse(const Vec3& vector) { return vector.swizzle<2, 1, 0>(); }
+    static Vec3 reverse(const Vec3& vector) { return vector.zyx(); }
 
     /**
      * @brief A right-handed view matrix, looking up the y axis.

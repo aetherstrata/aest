@@ -4,7 +4,7 @@
  * @file ComponentIterator.cppm
  * @brief Partition `aest.math:component_iterator`: the iterator over the
  *        components a swizzle view picks, for ranged-for and the standard
- *        algorithms: `for (float& c : v.swizzle<2, 0>()) c = 0;`.
+ *        algorithms: `for (float& c : v.zx()) c = 0;`.
  *
  * A view's components are scattered through the viewed vector, in its own
  * order, so the iterator holds the vector and a position, and maps the

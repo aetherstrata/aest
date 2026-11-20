@@ -126,8 +126,8 @@ TEST_CASE("min, max and clamp take a vector or a scalar bound", "[math][common]"
 
     // Views mix with vectors
     Vec4<float> vector{-2, 3, 0.5F, 9};
-    CHECK(clamp(vector.swizzle<1, 0>(), 0, 1) == Vec2<float>{1, 0});
-    CHECK(max(vector.swizzle<0, 3>(), Vec2<float>{3, 2}) == Vec2<float>{3, 9});
+    CHECK(clamp(vector.yx(), 0, 1) == Vec2<float>{1, 0});
+    CHECK(max(vector.xw(), Vec2<float>{3, 2}) == Vec2<float>{3, 9});
 }
 
 TEST_CASE("lerp, mix, step and smoothstep interpolate", "[math][common]")

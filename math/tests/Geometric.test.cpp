@@ -123,12 +123,12 @@ TEST_CASE("views work in the geometric functions", "[math][geometric]")
 {
     Vec4<float> point{3, 9, 4, 1};
     CHECK(length(swizzle<0, 2>(point)) == 5);
-    CHECK(dot(point.swizzle<0, 1, 2>(), Vec3<float>{1, 0, 0}) == 3);
-    CHECK(normalize(point.swizzle<0, 2>()) == Vec2<float>{0.6F, 0.8F});
+    CHECK(dot(point.xyz(), Vec3<float>{1, 0, 0}) == 3);
+    CHECK(normalize(point.xz()) == Vec2<float>{0.6F, 0.8F});
 
     // Found by argument-dependent lookup
-    CHECK(length(point.swizzle<0, 2>()) == 5);
-    CHECK(cross(Vec3<float>{1, 0, 0}, point.swizzle<0, 1, 2>()) == Vec3<float>{0, -4, 9});
+    CHECK(length(point.xz()) == 5);
+    CHECK(cross(Vec3<float>{1, 0, 0}, point.xyz()) == Vec3<float>{0, -4, 9});
 }
 
 TEST_CASE("vector members chain as the free functions", "[math][vector]")
@@ -149,7 +149,7 @@ TEST_CASE("vector members chain as the free functions", "[math][vector]")
 
     // Views have no members: the free functions take them
     Vec3<float> vector{3, 4, 0};
-    STATIC_REQUIRE(!HasNormalizeMember<decltype(vector.swizzle<0, 1>())>);
-    CHECK(normalize(vector.swizzle<0, 1>()) == Vec2<float>{0.6F, 0.8F});
+    STATIC_REQUIRE(!HasNormalizeMember<decltype(vector.xy())>);
+    CHECK(normalize(vector.xy()) == Vec2<float>{0.6F, 0.8F});
 }
 } // namespace aest::math::tests

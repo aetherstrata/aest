@@ -116,8 +116,8 @@ TEST_CASE("equal and not_equal take a number of ULPs", "[math][relational]")
 TEST_CASE("views work in the relational functions", "[math][relational]")
 {
     Vec4<float> vector{1, 5, 2, 6};
-    CHECK(less_than(vector.swizzle<0, 2>(), vector.swizzle<1, 3>()) == Vec2<bool>{true, true});
+    CHECK(less_than(vector.xz(), vector.yw()) == Vec2<bool>{true, true});
     CHECK(any(equal(swizzle<0, 1>(vector), Vec2<float>{0, 5})));
-    CHECK(all(equal(vector.swizzle<0, 1>(), Vec2<float>{1.25F, 5}, 0.5F)));
+    CHECK(all(equal(vector.xy(), Vec2<float>{1.25F, 5}, 0.5F)));
 }
 } // namespace aest::math::tests

@@ -113,7 +113,7 @@ TEST_CASE("points, directions and normals are vectors", "[math][transform]")
     constexpr auto moved = point(Vec3<float>{1, 2, 3}) | translate(Vec3<float>{1});
     STATIC_REQUIRE(moved.x() == 2 && moved.z() == 4);
     STATIC_REQUIRE(Vec3<float>{moved} == Vec3<float>{2, 3, 4});
-    STATIC_REQUIRE(moved.swizzle<0, 2>() == Vec2<float>{2, 4});
+    STATIC_REQUIRE(moved.xz() == Vec2<float>{2, 4});
     STATIC_REQUIRE(Point3{1, 2, 3} == Vec3<float>{1, 2, 3});
     STATIC_REQUIRE(Point3{} == Vec3<float>{});
     STATIC_REQUIRE(Point3{Vec3<float>{5, 6, 7}}.y() == 6);

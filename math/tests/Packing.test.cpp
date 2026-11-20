@@ -146,7 +146,7 @@ TEST_CASE("the GLSL words put the first component lowest", "[math][packing]")
 
     // A view packs as the vector it reads as
     Vec4<float> color{0.25F, 0.5F, 0.75F, 1};
-    CHECK(pack_unorm2x16(color.swizzle<3, 0>()) == pack_unorm2x16(Vec2<float>{1, 0.25F}));
+    CHECK(pack_unorm2x16(color.ar()) == pack_unorm2x16(Vec2<float>{1, 0.25F}));
 }
 
 TEST_CASE("the small unorm layouts pack fields of their widths", "[math][packing]")

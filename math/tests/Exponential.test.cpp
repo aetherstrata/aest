@@ -47,6 +47,6 @@ TEST_CASE("exponential functions work component by component", "[math][exponenti
 
     // Views read as vectors
     Vec2<double> vector{16, 25};
-    CHECK(sqrt(vector.swizzle<1, 0>()) == Vec2<double>{5, 4});
+    CHECK(sqrt(vector.yx()) == Vec2<double>{5, 4});
 }
 } // namespace aest::math::tests

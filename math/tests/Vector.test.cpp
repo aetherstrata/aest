@@ -226,7 +226,7 @@ TEST_CASE("map applies a function to each component", "[math][vector]")
 
     // Views take the free function
     Vec4<float> vector{1, 2, 3, 4};
-    CHECK(map(vector.swizzle<3, 0>(), twice) == Vec2<float>{8, 2});
+    CHECK(map(vector.wx(), twice) == Vec2<float>{8, 2});
 }
 
 TEST_CASE("vectors of other fixed-width integers", "[math][vector]")
