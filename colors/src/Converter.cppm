@@ -25,8 +25,11 @@ namespace aest::colors
  * @return The hue in degrees, in the [-60, 300) range; 0 when @p delta is 0.
  *         The color constructors wrap negative hues.
  */
-constexpr float hue_of(
-    const float r, const float g, const float b, const float max, const float delta)
+constexpr float hue_of(const float r,
+                       const float g,
+                       const float b,
+                       const float max,
+                       const float delta)
 {
     if (delta == 0)
         return 0;

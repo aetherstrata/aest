@@ -145,7 +145,8 @@ public:
      * @return The moved iterator.
      */
     [[nodiscard]] friend constexpr ComponentIterator operator+(
-        ComponentIterator iterator, const difference_type offset) noexcept
+        ComponentIterator iterator,
+        const difference_type offset) noexcept
     {
         return iterator += offset;
     }
@@ -169,7 +170,8 @@ public:
      * @return The moved iterator.
      */
     [[nodiscard]] friend constexpr ComponentIterator operator-(
-        ComponentIterator iterator, const difference_type offset) noexcept
+        ComponentIterator iterator,
+        const difference_type offset) noexcept
     {
         return iterator -= offset;
     }
@@ -206,7 +208,8 @@ public:
      * @return The order of their positions.
      */
     [[nodiscard]] friend constexpr std::strong_ordering operator<=>(
-        const ComponentIterator& lhs, const ComponentIterator& rhs) noexcept
+        const ComponentIterator& lhs,
+        const ComponentIterator& rhs) noexcept
     {
         return lhs._index <=> rhs._index;
     }

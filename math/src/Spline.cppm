@@ -47,8 +47,11 @@ concept CurveValue = GenFloat<G> && std::same_as<G, GenTypeOf<G>>;
  * @return The point of the curve at @p t.
  */
 template <GenFloat G, SameGenType<G> P1, SameGenType<G> P2, SameGenType<G> P3>
-constexpr GenTypeOf<G> catmull_rom(
-    const G& p0, const P1& p1, const P2& p2, const P3& p3, const ElementTypeOf<G> t)
+constexpr GenTypeOf<G> catmull_rom(const G& p0,
+                                   const P1& p1,
+                                   const P2& p2,
+                                   const P3& p3,
+                                   const ElementTypeOf<G> t)
 {
     using T    = ElementTypeOf<G>;
     const T t2 = t * t;
@@ -81,8 +84,11 @@ constexpr GenTypeOf<G> catmull_rom(
  * @return The point of the curve at @p t.
  */
 template <GenFloat G, SameGenType<G> M0, SameGenType<G> P1, SameGenType<G> M1>
-constexpr GenTypeOf<G> hermite(
-    const G& p0, const M0& m0, const P1& p1, const M1& m1, const ElementTypeOf<G> t)
+constexpr GenTypeOf<G> hermite(const G& p0,
+                               const M0& m0,
+                               const P1& p1,
+                               const M1& m1,
+                               const ElementTypeOf<G> t)
 {
     using T    = ElementTypeOf<G>;
     const T t2 = t * t;
@@ -113,8 +119,11 @@ constexpr GenTypeOf<G> hermite(
  * @return `((a t + b) t + c) t + d`.
  */
 template <GenFloat G, SameGenType<G> B, SameGenType<G> C, SameGenType<G> D>
-constexpr GenTypeOf<G> cubic(
-    const G& a, const B& b, const C& c, const D& d, const ElementTypeOf<G> t)
+constexpr GenTypeOf<G> cubic(const G& a,
+                             const B& b,
+                             const C& c,
+                             const D& d,
+                             const ElementTypeOf<G> t)
 {
     using T = ElementTypeOf<G>;
     return detail::componentwise<T>(
@@ -139,8 +148,11 @@ constexpr GenTypeOf<G> cubic(
  * @return The point of the curve at @p t, by the Bernstein polynomials.
  */
 template <GenFloat G, SameGenType<G> P1, SameGenType<G> P2, SameGenType<G> P3>
-constexpr GenTypeOf<G> bezier(
-    const G& p0, const P1& p1, const P2& p2, const P3& p3, const ElementTypeOf<G> t)
+constexpr GenTypeOf<G> bezier(const G& p0,
+                              const P1& p1,
+                              const P2& p2,
+                              const P3& p3,
+                              const ElementTypeOf<G> t)
 {
     using T    = ElementTypeOf<G>;
     const T s  = T{1} - t;

@@ -846,8 +846,11 @@ namespace
  * @param[in] z Expected Z
  * @param[in] margin Tolerance of each channel
  */
-void check_xyz(
-    const XYZ& color, const double x, const double y, const double z, const double margin)
+void check_xyz(const XYZ& color,
+               const double x,
+               const double y,
+               const double z,
+               const double margin)
 {
     CHECK_THAT(color.x(), WithinAbs(x, margin));
     CHECK_THAT(color.y(), WithinAbs(y, margin));

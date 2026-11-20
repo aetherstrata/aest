@@ -11,6 +11,7 @@ AccessModifierOffset: -4
 
 AllowShortLambdasOnASingleLine: Empty
 AllowShortFunctionsOnASingleLine: Inline
+AllowAllParametersOfDeclarationOnNextLine: false
 PackParameters:
   BinPack: OnePerLine
 BraceWrapping:

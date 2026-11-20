@@ -111,8 +111,9 @@ using Vector3 = math::Vec3<double>;
 using Matrix3 = math::Mat3<double>;
 
 /** @brief The Bradford cone response matrix, used to adapt a white point. */
-constexpr Matrix3 BRADFORD = Matrix3::from_rows(
-    {0.8951, 0.2664, -0.1614}, {-0.7502, 1.7135, 0.0367}, {0.0389, -0.0685, 1.0296});
+constexpr Matrix3 BRADFORD = Matrix3::from_rows({0.8951, 0.2664, -0.1614},
+                                                {-0.7502, 1.7135, 0.0367},
+                                                {0.0389, -0.0685, 1.0296});
 
 /**
  * @brief The XYZ of a chromaticity at luminance Y = 1.

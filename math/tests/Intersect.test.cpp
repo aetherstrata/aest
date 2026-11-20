@@ -30,8 +30,8 @@ void check_near(const Vector<float, N>& value, const Vector<float, N>& expected)
         CHECK_THAT(component, WithinAbs(expectedComponent, 1e-5));
 }
 
-constexpr Triangle<float> TRIANGLE{
-    {0, 0, 0}, {2, 0, 0}, {0, 2, 0}}; ///< A triangle in the plane z = 0.
+/// A triangle in the plane z = 0.
+constexpr Triangle<float> TRIANGLE{{0, 0, 0}, {2, 0, 0}, {0, 2, 0}};
 } // namespace
 
 TEST_CASE("shapes are aggregates in 3D by default", "[math][intersect]")
