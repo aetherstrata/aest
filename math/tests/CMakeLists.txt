@@ -1,39 +1,39 @@
 aest_add_tests(math
-    SOURCES Bitfield.test.cpp
-        ClipSpace.test.cpp
-        Common.test.cpp
-        Constants.test.cpp
-        Coordinates.test.cpp
-        Decompose.test.cpp
-        DualQuaternion.test.cpp
-        Epsilon.test.cpp
-        EulerAngles.test.cpp
-        Exponential.test.cpp
-        Format.test.cpp
-        Geometric.test.cpp
+    SOURCES core/Constants.test.cpp
+        core/Matrix.test.cpp
+        core/Shape.test.cpp
+        core/StructuredBinding.test.cpp
+        core/Swizzle.test.cpp
+        core/Vector.test.cpp
+        functions/Bitfield.test.cpp
+        functions/Common.test.cpp
+        functions/Coordinates.test.cpp
+        functions/Epsilon.test.cpp
+        functions/Exponential.test.cpp
+        functions/Geometric.test.cpp
+        functions/Integer.test.cpp
+        functions/MatrixFunctions.test.cpp
+        functions/Norms.test.cpp
+        functions/Packing.test.cpp
+        functions/Projection.test.cpp
+        functions/Reciprocal.test.cpp
+        functions/Relational.test.cpp
+        functions/Round.test.cpp
+        functions/Trigonometric.test.cpp
+        transform/ClipSpace.test.cpp
+        transform/Decompose.test.cpp
+        transform/Transform.test.cpp
+        rotation/DualQuaternion.test.cpp
+        rotation/EulerAngles.test.cpp
+        rotation/Quaternion.test.cpp
+        rotation/RotationFunctions.test.cpp
+        geometry/Intersect.test.cpp
+        geometry/Spline.test.cpp
+        procedural/Noise.test.cpp
+        procedural/Random.test.cpp
+        interop/Format.test.cpp
+        interop/Hash.test.cpp
         Glm.test.cpp
-        Hash.test.cpp
-        Integer.test.cpp
-        Intersect.test.cpp
-        Matrix.test.cpp
-        MatrixFunctions.test.cpp
-        Norms.test.cpp
-        Noise.test.cpp
-        Packing.test.cpp
-        Projection.test.cpp
-        Quaternion.test.cpp
-        Random.test.cpp
-        Reciprocal.test.cpp
-        Relational.test.cpp
-        RotationFunctions.test.cpp
-        Round.test.cpp
-        Shape.test.cpp
-        Spline.test.cpp
-        StructuredBinding.test.cpp
-        Swizzle.test.cpp
-        Transform.test.cpp
-        Trigonometric.test.cpp
-        Vector.test.cpp
 )
 
 # GLM is the reference implementation the parity tests compare against
