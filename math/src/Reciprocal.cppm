@@ -13,7 +13,6 @@
 export module aest.math:reciprocal;
 
 import std;
-import :common;
 import :constants;
 import :vector;
 import :shape;

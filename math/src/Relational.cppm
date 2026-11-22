@@ -13,7 +13,6 @@
 export module aest.math:relational;
 
 import std;
-import :common;
 import :epsilon;
 import :vector;
 import :shape;

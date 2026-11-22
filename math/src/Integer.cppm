@@ -11,7 +11,6 @@
 export module aest.math:integer;
 
 import std;
-import :common;
 import :vector;
 import :shape;
 

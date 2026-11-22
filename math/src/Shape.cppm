@@ -4,7 +4,8 @@
  * @file Shape.cppm
  * @brief Partition `aest.math:shape`: the element type, rank and extents of
  *        scalars, vectors and matrices, and the concepts built on them, such
- *        as VectorLike, which every vector operation accepts.
+ *        as VectorLike, which every vector operation accepts, and Arithmetic,
+ *        which their element types satisfy.
  */
 export module aest.math:shape;
 
@@ -211,10 +212,27 @@ concept SameShape =
  */
 template <typename V, std::size_t... Sizes>
 concept VectorOfSize = VectorLike<V> && ((SIZE_OF<V> == Sizes) || ...);
+
+/**
+ * @brief An element type with arithmetic: an integer or floating-point type
+ *        other than `bool`.
+ * @tparam T The type to check
+ */
+template <typename T>
+concept Arithmetic = (std::integral<T> || std::floating_point<T>) && !std::same_as<T, bool>;
+
+/**
+ * @brief An integer element type other than `bool`, which has the bitwise
+ *        operators and `%`.
+ * @tparam T The type to check
+ */
+template <typename T>
+concept Integer = std::integral<T> && !std::same_as<T, bool>;
 } // namespace aest::math
 
 // Internal to the module: the element and result types of the functions
-// that take scalars and vectors alike.
+// that take scalars and vectors alike, after GLSL's genType, and the
+// vector-only arguments of the others.
 namespace aest::math
 {
 /**
@@ -234,4 +252,108 @@ using ElementTypeOf = typename detail::ShapeOf<G>::Element;
  */
 template <detail::Shaped G, typename U = ElementTypeOf<G>>
 using GenTypeOf = typename decltype(detail::rebind_shape<G, U>())::type;
+
+/**
+ * @brief GLSL's genType: a scalar or a vector-like type, which the GLSL
+ *        functions take alike and apply component by component.
+ * @tparam G The type to check, ignoring references and cv-qualifiers
+ */
+template <typename G>
+concept GenType = detail::Shaped<G> && detail::ShapeOf<G>::RANK <= 1;
+
+/**
+ * @brief A GenType of floating-point elements, GLSL genFType.
+ * @tparam G The type to check
+ */
+template <typename G>
+concept GenFloat = GenType<G> && std::floating_point<ElementTypeOf<G>>;
+
+/**
+ * @brief A GenType of integer or floating-point elements, not `bool`.
+ * @tparam G The type to check
+ */
+template <typename G>
+concept GenArithmetic = GenType<G> && Arithmetic<ElementTypeOf<G>>;
+
+/**
+ * @brief A GenType of integer elements, not `bool`, GLSL genIType and
+ *        genUType together.
+ * @tparam G The type to check
+ */
+template <typename G>
+concept GenInteger = GenType<G> && Integer<ElementTypeOf<G>>;
+
+/**
+ * @brief A GenType of unsigned integer elements, GLSL genUType.
+ * @tparam G The type to check
+ */
+template <typename G>
+concept GenUnsigned = GenInteger<G> && std::unsigned_integral<ElementTypeOf<G>>;
+
+/**
+ * @brief A GenType of `bool` elements, GLSL genBType.
+ * @tparam G The type to check
+ */
+template <typename G>
+concept GenBool = GenType<G> && std::same_as<ElementTypeOf<G>, bool>;
+
+/**
+ * @brief An operand of the same type as @p G: a scalar of the same type, or
+ *        a vector-like value of the same element type and size.
+ * @tparam A The operand type
+ * @tparam G The type of the main argument
+ */
+template <typename A, typename G>
+concept SameGenType =
+    (VectorLike<G> && SameShape<A, G>)
+    || (!VectorLike<G> && std::same_as<std::remove_cvref_t<A>, std::remove_cvref_t<G>>);
+
+/**
+ * @brief An operand that combines with @p G component by component: one of
+ *        the same type, or for a vector @p G also a scalar, which applies to
+ *        every component (`clamp(v, 0, 1)`). `bool` is no such scalar.
+ * @tparam A The operand type
+ * @tparam G The type of the main argument
+ */
+template <typename A, typename G>
+concept OperandOf =
+    SameGenType<A, G>
+    || (VectorLike<G> && std::is_arithmetic_v<std::remove_cvref_t<A>>
+        && !std::same_as<std::remove_cvref_t<A>, bool> && std::convertible_to<A, ElementTypeOf<G>>);
+
+/**
+ * @brief A vector-like type of floating-point elements: what the
+ *        exponential, trigonometric and floating-point geometric functions
+ *        take.
+ * @tparam V The type to check, ignoring references and cv-qualifiers
+ */
+template <typename V>
+concept FloatVectorLike = VectorLike<V> && std::floating_point<ValueTypeOf<V>>;
+
+/**
+ * @brief A vector-like type of integer or floating-point elements, not
+ *        `bool`: what dot() and the squared lengths take.
+ * @tparam V The type to check, ignoring references and cv-qualifiers
+ */
+template <typename V>
+concept ArithmeticVectorLike = VectorLike<V> && Arithmetic<ValueTypeOf<V>>;
+
+/**
+ * @brief A vector-like type of unsigned integer elements, not `bool`: what
+ *        the vector forms of the `<bit>` functions take, as `<bit>` does.
+ * @tparam V The type to check, ignoring references and cv-qualifiers
+ */
+template <typename V>
+concept UnsignedVectorLike =
+    VectorLike<V> && Integer<ValueTypeOf<V>> && std::unsigned_integral<ValueTypeOf<V>>;
+
+/**
+ * @brief A vector-like type of @p N elements of type @p T: the input of a
+ *        packed layout.
+ * @tparam V The type to check, ignoring references and cv-qualifiers
+ * @tparam T The element type
+ * @tparam N The number of elements
+ */
+template <typename V, typename T, std::size_t N>
+concept VectorOfShape = VectorLike<V> && std::same_as<ValueTypeOf<V>, T> && SIZE_OF<V> == N;
 } // namespace aest::math

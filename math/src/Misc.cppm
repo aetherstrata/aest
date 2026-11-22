@@ -12,7 +12,6 @@
 export module aest.math:misc;
 
 import std;
-import :common;
 import :geometric;
 import :vector;
 import :shape;

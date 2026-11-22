@@ -11,7 +11,8 @@
 export module aest.math:exponential;
 
 import std;
-import :common;
+import :vector;
+import :shape;
 
 export namespace aest::math
 {

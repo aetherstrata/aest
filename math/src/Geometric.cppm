@@ -11,7 +11,6 @@
 export module aest.math:geometric;
 
 import std;
-import :common;
 import :vector;
 import :shape;
 

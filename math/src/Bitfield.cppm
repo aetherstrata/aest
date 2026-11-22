@@ -12,7 +12,6 @@
 export module aest.math:bitfield;
 
 import std;
-import :common;
 import :integer;
 import :vector;
 import :shape;

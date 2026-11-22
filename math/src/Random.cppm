@@ -15,7 +15,6 @@
 export module aest.math:random;
 
 import std;
-import :common;
 import :constants;
 import :geometric;
 import :vector;

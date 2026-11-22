@@ -13,8 +13,9 @@
 export module aest.math:trigonometric;
 
 import std;
-import :common;
 import :constants;
+import :vector;
+import :shape;
 
 export namespace aest::math
 {

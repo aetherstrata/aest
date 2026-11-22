@@ -17,23 +17,8 @@
 export module aest.math:packing;
 
 import std;
-import :common;
 import :vector;
 import :shape;
-
-// Internal to the module: the argument types of the fixed layouts
-namespace aest::math
-{
-/**
- * @brief A vector-like type of @p N elements of type @p T: the input of a
- *        packed layout.
- * @tparam V The type to check, ignoring references and cv-qualifiers
- * @tparam T The element type
- * @tparam N The number of elements
- */
-template <typename V, typename T, std::size_t N>
-concept VectorOfShape = VectorLike<V> && std::same_as<ValueTypeOf<V>, T> && SIZE_OF<V> == N;
-} // namespace aest::math
 
 namespace aest::math::detail
 {

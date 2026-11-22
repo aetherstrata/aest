@@ -12,7 +12,6 @@
 export module aest.math:epsilon;
 
 import std;
-import :common;
 import :vector;
 import :shape;
 

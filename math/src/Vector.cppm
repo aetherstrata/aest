@@ -17,22 +17,6 @@ import :shape;
 export namespace aest::math
 {
 /**
- * @brief An element type with arithmetic: an integer or floating-point type
- *        other than `bool`.
- * @tparam T The type to check
- */
-template <typename T>
-concept Arithmetic = (std::integral<T> || std::floating_point<T>) && !std::same_as<T, bool>;
-
-/**
- * @brief An integer element type other than `bool`, which has the bitwise
- *        operators and `%`.
- * @tparam T The type to check
- */
-template <typename T>
-concept Integer = std::integral<T> && !std::same_as<T, bool>;
-
-/**
  * @brief A vector of @p Size components, GLSL style, 1 to 4 of them, read
  *        and written through `x()` to `w()` as the size allows, or `v[i]`.
  *

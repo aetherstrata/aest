@@ -11,7 +11,6 @@
 export module aest.math:spline;
 
 import std;
-import :common;
 import :componentwise;
 import :vector;
 import :shape;
