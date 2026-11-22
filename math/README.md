@@ -36,3 +36,15 @@ target_link_libraries(app PRIVATE aest::math)
 | `examples/`   | Usage examples (`-DAEST_BUILD_EXAMPLES=ON`)           |
 | `benchmarks/` | Benchmarks against GLM (`-DAEST_BUILD_BENCHMARKS=ON`) |
 | `docs/`       | Additional Doxygen pages                              |
+
+The partitions in `src/` are grouped by topic:
+
+| Folder        | Partitions                                                    |
+|---------------|---------------------------------------------------------------|
+| `core/`       | Vectors, matrices, swizzles, constants and their shape traits |
+| `functions/`  | GLSL and GLM functions on scalars, vectors and matrices       |
+| `transform/`  | The transform pipeline, clip space and decomposition          |
+| `rotation/`   | Quaternions, dual quaternions and Euler angles                |
+| `geometry/`   | Intersections and splines                                     |
+| `procedural/` | Noise and random numbers                                      |
+| `interop/`    | `std::formatter` and `std::hash`                              |

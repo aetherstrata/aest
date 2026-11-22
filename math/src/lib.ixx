@@ -3,46 +3,61 @@
  * @author Davide Pierotti
  * @file lib.ixx
  * @brief Primary interface of `aest.math`, re-exporting its partitions.
+ *
+ * The partitions are grouped by the folder of `src/` they live in.
  */
 export module aest.math;
 
+// core/: vectors, matrices and what they are built on
+export import :component_iterator;
+export import :componentwise;
+export import :constants;
+export import :matrix;
 export import :shape;
 export import :storage;
-export import :componentwise;
-export import :component_iterator;
 export import :swizzle;
 export import :swizzle_members;
 export import :vector;
-export import :matrix;
-export import :matrix_functions;
-export import :constants;
-export import :common;
-export import :exponential;
-export import :trigonometric;
-export import :reciprocal;
-export import :geometric;
-export import :epsilon;
-export import :relational;
-export import :integer;
+
+// functions/: functions on scalars, vectors and matrices
 export import :bitfield;
-export import :round;
+export import :common;
+export import :coordinates;
+export import :epsilon;
+export import :exponential;
+export import :geometric;
+export import :integer;
+export import :matrix_functions;
+export import :norms;
 export import :packing;
-export import :noise;
-export import :random;
-export import :hash;
+export import :projection;
+export import :reciprocal;
+export import :relational;
+export import :round;
+export import :trigonometric;
+
+// transform/: the transform pipeline, clip space and decomposition
+export import :clip_space;
 export import :conventions;
+export import :decompose;
 export import :kinds;
 export import :stages;
 export import :transform;
-export import :clip_space;
+
+// rotation/: quaternions, dual quaternions and Euler angles
+export import :dual_quaternion;
 export import :euler_angles;
 export import :quaternion;
-export import :dual_quaternion;
-export import :projection;
 export import :rotation_functions;
-export import :decompose;
+
+// geometry/: intersections and curves
 export import :intersect;
 export import :spline;
-export import :norms;
-export import :coordinates;
+
+// procedural/: noise and random numbers
+export import :noise;
+export import :random;
+
+// interop/: `std::formatter` and `std::hash`
 export import :format;
+export import :hash;
