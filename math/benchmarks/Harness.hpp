@@ -196,4 +196,76 @@ void measure(benchmark::State& state, Operation&& operation, const std::vector<I
     }
     state.SetItemsProcessed(state.iterations());
 }
+
+/**
+ * @brief Normalizes every vector of a pool.
+ * @tparam V The vector type
+ * @tparam F The type of @p normalize
+ * @param[in] vectors The pool
+ * @param[in] normalize The normalizing function of the backend
+ * @return The unit vectors.
+ */
+template <typename V, typename F>
+std::vector<V> unit(const std::vector<V>& vectors, F normalize)
+{
+    std::vector<V> result;
+    for (const V& v : vectors)
+        result.push_back(normalize(v - V{1.25F}));
+    return result;
+}
+
+/**
+ * @brief The unit directions, for aest: the samples centered and normalized.
+ * @return The pool.
+ */
+inline const std::vector<math::Vec3<float>>& aest_directions()
+{
+    static const std::vector<math::Vec3<float>> pool =
+        unit(samples<Aest>().vec3s, [](const math::Vec3<float>& v)
+    {
+        return math::normalize(v);
+    });
+    return pool;
+}
+
+/**
+ * @brief The same unit directions, for GLM.
+ * @return The pool.
+ */
+inline const std::vector<glm::vec3>& glm_directions()
+{
+    static const std::vector<glm::vec3> pool = unit(samples<Glm>().vec3s, [](const glm::vec3& v)
+    {
+        return glm::normalize(v);
+    });
+    return pool;
+}
+
+/**
+ * @brief The other unit directions, for aest.
+ * @return The pool.
+ */
+inline const std::vector<math::Vec3<float>>& aest_other_directions()
+{
+    static const std::vector<math::Vec3<float>> pool =
+        unit(samples<Aest>().otherVec3s, [](const math::Vec3<float>& v)
+    {
+        return math::normalize(v);
+    });
+    return pool;
+}
+
+/**
+ * @brief The same other unit directions, for GLM.
+ * @return The pool.
+ */
+inline const std::vector<glm::vec3>& glm_other_directions()
+{
+    static const std::vector<glm::vec3> pool =
+        unit(samples<Glm>().otherVec3s, [](const glm::vec3& v)
+    {
+        return glm::normalize(v);
+    });
+    return pool;
+}
 } // namespace bench

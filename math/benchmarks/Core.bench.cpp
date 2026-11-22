@@ -1,9 +1,9 @@
 /**
  * @copyright Copyright (c) 2026 Davide Pierotti, MIT License (see LICENSE.md)
  * @author Davide Pierotti
- * @file Vector.bench.cpp
- * @brief Benchmarks of the vector operators, swizzles and iteration, against
- *        GLM.
+ * @file Core.bench.cpp
+ * @brief Benchmarks of the vector operators, swizzles and iteration, and the
+ *        matrix products, against GLM.
  */
 
 #include "Harness.hpp"
@@ -136,6 +136,34 @@ void vec4_square_ranged(benchmark::State& state)
         return vector;
     }, samples<Aest>().vec4s);
 }
+
+/**
+ * @brief Times the product of two 4x4 matrices.
+ * @tparam Backend `Aest` or `Glm`
+ * @param[in,out] state The benchmark state
+ */
+template <typename Backend>
+void mat4_mul(benchmark::State& state)
+{
+    measure(state, [](const auto& lhs, const auto& rhs)
+    {
+        return lhs * rhs;
+    }, samples<Backend>().mat4s, samples<Backend>().otherMat4s);
+}
+
+/**
+ * @brief Times the product of a 4x4 matrix and a 4D column vector.
+ * @tparam Backend `Aest` or `Glm`
+ * @param[in,out] state The benchmark state
+ */
+template <typename Backend>
+void mat4_mul_vec4(benchmark::State& state)
+{
+    measure(state, [](const auto& matrix, const auto& vector)
+    {
+        return matrix * vector;
+    }, samples<Backend>().mat4s, samples<Backend>().vec4s);
+}
 } // namespace
 
 BENCHMARK(vec4_add<Aest>);
@@ -154,4 +182,8 @@ BENCHMARK(vec4_sum_indexed<Glm>);
 BENCHMARK(vec4_square_indexed<Aest>);
 BENCHMARK(vec4_square_ranged);
 BENCHMARK(vec4_square_indexed<Glm>);
+BENCHMARK(mat4_mul<Aest>);
+BENCHMARK(mat4_mul<Glm>);
+BENCHMARK(mat4_mul_vec4<Aest>);
+BENCHMARK(mat4_mul_vec4<Glm>);
 } // namespace bench

@@ -1,12 +1,10 @@
 aest_add_benchmarks(math
-    SOURCES DualQuaternion.bench.cpp
+    SOURCES Core.bench.cpp
         Functions.bench.cpp
         Geometry.bench.cpp
-        Geometric.bench.cpp
-        Matrix.bench.cpp
-        Quaternion.bench.cpp
+        Procedural.bench.cpp
+        Rotation.bench.cpp
         Transform.bench.cpp
-        Vector.bench.cpp
 )
 
 # Each benchmark runs once on aest and once on GLM, the reference

@@ -2,21 +2,94 @@
  * @copyright Copyright (c) 2026 Davide Pierotti, MIT License (see LICENSE.md)
  * @author Davide Pierotti
  * @file Functions.bench.cpp
- * @brief Benchmarks of the GLSL common, exponential and trigonometric
- *        functions on vectors, against GLM.
+ * @brief Benchmarks of the GLSL common, exponential, trigonometric and
+ *        geometric functions, the matrix functions and the angle between
+ *        vectors, against GLM.
  *
  * The functions are called unqualified: argument-dependent lookup picks
  * `aest::math` or `glm` from the argument types.
  */
 
+// The GTX extensions are experimental in GLM
+#define GLM_ENABLE_EXPERIMENTAL
 #include "Harness.hpp"
 
-#include <glm/gtc/noise.hpp>
+#include <glm/gtx/vector_angle.hpp>
 
 namespace bench
 {
 namespace
 {
+/**
+ * @brief Times the transpose of a 4x4 matrix.
+ * @tparam Backend `Aest` or `Glm`
+ * @param[in,out] state The benchmark state
+ */
+template <typename Backend>
+void mat4_transpose(benchmark::State& state)
+{
+    measure(state, [](const auto& matrix)
+    {
+        return transpose(matrix);
+    }, samples<Backend>().mat4s);
+}
+
+/**
+ * @brief Times the determinant of a 3x3 matrix.
+ * @tparam Backend `Aest` or `Glm`
+ * @param[in,out] state The benchmark state
+ */
+template <typename Backend>
+void mat3_determinant(benchmark::State& state)
+{
+    measure(state, [](const auto& matrix)
+    {
+        return determinant(matrix);
+    }, samples<Backend>().mat3s);
+}
+
+/**
+ * @brief Times the inverse of a 3x3 matrix.
+ * @tparam Backend `Aest` or `Glm`
+ * @param[in,out] state The benchmark state
+ */
+template <typename Backend>
+void mat3_inverse(benchmark::State& state)
+{
+    measure(state, [](const auto& matrix)
+    {
+        return inverse(matrix);
+    }, samples<Backend>().mat3s);
+}
+
+/**
+ * @brief Times the determinant of a 4x4 matrix.
+ * @tparam Backend `Aest` or `Glm`
+ * @param[in,out] state The benchmark state
+ */
+template <typename Backend>
+void mat4_determinant(benchmark::State& state)
+{
+    measure(state, [](const auto& matrix)
+    {
+        return determinant(matrix);
+    }, samples<Backend>().mat4s);
+}
+
+/**
+ * @brief Times the inverse of a 4x4 matrix.
+ * @tparam Backend `Aest` or `Glm`
+ * @param[in,out] state The benchmark state
+ */
+template <typename Backend>
+void mat4_inverse(benchmark::State& state)
+{
+    measure(state, [](const auto& matrix)
+    {
+        return inverse(matrix);
+    }, samples<Backend>().mat4s);
+}
+
 /**
  * @brief Times the linear blend of two 4D vectors.
  * @tparam Backend `Aest` or `Glm`
@@ -91,34 +164,90 @@ void vec4_sin(benchmark::State& state)
 }
 
 /**
- * @brief Times classic Perlin noise at a 3D position.
+ * @brief Times the dot product of two 4D vectors.
  * @tparam Backend `Aest` or `Glm`
  * @param[in,out] state The benchmark state
  */
 template <typename Backend>
-void vec3_perlin(benchmark::State& state)
+void vec4_dot(benchmark::State& state)
 {
-    measure(state, [](const auto& position)
+    measure(state, [](const auto& lhs, const auto& rhs)
     {
-        return perlin(position);
+        return dot(lhs, rhs);
+    }, samples<Backend>().vec4s, samples<Backend>().otherVec4s);
+}
+
+/**
+ * @brief Times the cross product of two 3D vectors.
+ * @tparam Backend `Aest` or `Glm`
+ * @param[in,out] state The benchmark state
+ */
+template <typename Backend>
+void vec3_cross(benchmark::State& state)
+{
+    measure(state, [](const auto& lhs, const auto& rhs)
+    {
+        return cross(lhs, rhs);
+    }, samples<Backend>().vec3s, samples<Backend>().otherVec3s);
+}
+
+/**
+ * @brief Times the normalization of a 3D vector.
+ * @tparam Backend `Aest` or `Glm`
+ * @param[in,out] state The benchmark state
+ */
+template <typename Backend>
+void vec3_normalize(benchmark::State& state)
+{
+    measure(state, [](const auto& vector)
+    {
+        return normalize(vector);
     }, samples<Backend>().vec3s);
 }
 
 /**
- * @brief Times simplex noise at a 3D position.
+ * @brief Times the reflection of a 3D vector off another.
  * @tparam Backend `Aest` or `Glm`
  * @param[in,out] state The benchmark state
  */
 template <typename Backend>
-void vec3_simplex(benchmark::State& state)
+void vec3_reflect(benchmark::State& state)
 {
-    measure(state, [](const auto& position)
+    measure(state, [](const auto& incident, const auto& normal)
     {
-        return simplex(position);
-    }, samples<Backend>().vec3s);
+        return reflect(incident, normal);
+    }, samples<Backend>().vec3s, samples<Backend>().otherVec3s);
+}
+
+/** @brief Times the angle between two directions, aest. @param[in,out] state The benchmark state */
+void angle_between_aest(benchmark::State& state)
+{
+    measure(state, [](const math::Vec3<float>& x, const math::Vec3<float>& y)
+    {
+        return math::angle(x, y);
+    }, aest_directions(), aest_other_directions());
+}
+
+/** @brief Times the angle between two directions, GLM. @param[in,out] state The benchmark state */
+void angle_between_glm(benchmark::State& state)
+{
+    measure(state, [](const glm::vec3& x, const glm::vec3& y)
+    {
+        return glm::angle(x, y);
+    }, glm_directions(), glm_other_directions());
 }
 } // namespace
 
+BENCHMARK(mat4_transpose<Aest>);
+BENCHMARK(mat4_transpose<Glm>);
+BENCHMARK(mat3_determinant<Aest>);
+BENCHMARK(mat3_determinant<Glm>);
+BENCHMARK(mat3_inverse<Aest>);
+BENCHMARK(mat3_inverse<Glm>);
+BENCHMARK(mat4_determinant<Aest>);
+BENCHMARK(mat4_determinant<Glm>);
+BENCHMARK(mat4_inverse<Aest>);
+BENCHMARK(mat4_inverse<Glm>);
 BENCHMARK(vec4_lerp<Aest>);
 BENCHMARK(vec4_lerp<Glm>);
 BENCHMARK(vec4_clamp<Aest>);
@@ -129,8 +258,14 @@ BENCHMARK(vec4_sqrt<Aest>);
 BENCHMARK(vec4_sqrt<Glm>);
 BENCHMARK(vec4_sin<Aest>);
 BENCHMARK(vec4_sin<Glm>);
-BENCHMARK(vec3_perlin<Aest>);
-BENCHMARK(vec3_perlin<Glm>);
-BENCHMARK(vec3_simplex<Aest>);
-BENCHMARK(vec3_simplex<Glm>);
+BENCHMARK(vec4_dot<Aest>);
+BENCHMARK(vec4_dot<Glm>);
+BENCHMARK(vec3_cross<Aest>);
+BENCHMARK(vec3_cross<Glm>);
+BENCHMARK(vec3_normalize<Aest>);
+BENCHMARK(vec3_normalize<Glm>);
+BENCHMARK(vec3_reflect<Aest>);
+BENCHMARK(vec3_reflect<Glm>);
+BENCHMARK(angle_between_aest);
+BENCHMARK(angle_between_glm);
 } // namespace bench

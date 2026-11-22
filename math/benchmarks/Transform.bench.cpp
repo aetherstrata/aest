@@ -4,15 +4,18 @@
  * @file Transform.bench.cpp
  * @brief Benchmarks of the transform pipeline against GLM's matrices: a
  *        point through a chain, building and folding a chain, inverting one,
- *        and moving a normal.
+ *        moving a normal, the view and projection matrices, and decomposition.
  *
  * The angle and axis come from the inputs, so the compiler cannot fold the
  * rotation's sine and cosine away.
  */
 
+// The GTX extensions are experimental in GLM
+#define GLM_ENABLE_EXPERIMENTAL
 #include "Harness.hpp"
 
 #include <glm/gtc/matrix_inverse.hpp>
+#include <glm/gtx/matrix_decompose.hpp>
 
 namespace bench
 {
@@ -21,6 +24,99 @@ namespace
 using math::Vec3;
 
 constexpr float ANGLE = 0.7F; ///< The angle of the prebuilt transforms.
+
+/**
+ * @brief Times a view matrix from an eye and a target.
+ * @tparam Backend `Aest` or `Glm`
+ * @param[in,out] state The benchmark state
+ */
+template <typename Backend>
+void mat4_look_at(benchmark::State& state)
+{
+    measure(state, [](const auto& eye, const auto& center)
+    {
+        return Backend::look_at(eye, center);
+    }, samples<Backend>().vec3s, samples<Backend>().otherVec3s);
+}
+
+/**
+ * @brief Times a perspective projection, depth 0 to 1, from the near plane.
+ * @tparam Backend `Aest` or `Glm`
+ * @param[in,out] state The benchmark state
+ */
+template <typename Backend>
+void mat4_perspective(benchmark::State& state)
+{
+    measure(state, [](const auto& vector)
+    {
+        if constexpr (std::same_as<Backend, Aest>)
+            return Backend::perspective(vector.x());
+        else
+            return Backend::perspective(vector.x);
+    }, samples<Backend>().vec3s);
+}
+
+/**
+ * @brief Model matrices, scale, then rotation, then translation, for aest.
+ * @return The pool.
+ */
+const std::vector<math::Mat4<float>>& aest_models()
+{
+    static const std::vector<math::Mat4<float>> pool = []
+    {
+        std::vector<math::Mat4<float>> result;
+        const auto& s = samples<Aest>();
+        for (std::size_t index = 0; index < SAMPLE_COUNT; ++index)
+            result.push_back((math::scale(s.otherVec3s[index]) | math::rotate(1.F, s.vec3s[index])
+                              | math::translate(s.vec3s[index]))
+                                 .matrix());
+        return result;
+    }();
+    return pool;
+}
+
+/**
+ * @brief The same model matrices, for GLM.
+ * @return The pool.
+ */
+const std::vector<glm::mat4>& glm_models()
+{
+    static const std::vector<glm::mat4> pool = []
+    {
+        std::vector<glm::mat4> result;
+        const auto& s = samples<Glm>();
+        for (std::size_t index = 0; index < SAMPLE_COUNT; ++index)
+            result.push_back(glm::scale(glm::rotate(glm::translate(glm::mat4{1}, s.vec3s[index]),
+                                                    1.F, glm::normalize(s.vec3s[index])),
+                                        s.otherVec3s[index]));
+        return result;
+    }();
+    return pool;
+}
+
+/** @brief Times taking a model matrix apart, aest. @param[in,out] state The benchmark state */
+void decompose_aest(benchmark::State& state)
+{
+    measure(state, [](const math::Mat4<float>& m)
+    {
+        return math::decompose(m);
+    }, aest_models());
+}
+
+/** @brief Times taking a model matrix apart, GLM. @param[in,out] state The benchmark state */
+void decompose_glm(benchmark::State& state)
+{
+    measure(state, [](const glm::mat4& m)
+    {
+        glm::vec3 scale{0};
+        glm::quat orientation{1, 0, 0, 0};
+        glm::vec3 translation{0};
+        glm::vec3 skew{0};
+        glm::vec4 perspective{0};
+        glm::decompose(m, scale, orientation, translation, skew, perspective);
+        return orientation;
+    }, glm_models());
+}
 
 /**
  * @brief The aest model: move, turn about @p axis, scale.
@@ -171,6 +267,12 @@ void normal_matrix_glm(benchmark::State& state)
 }
 } // namespace
 
+BENCHMARK(mat4_look_at<Aest>);
+BENCHMARK(mat4_look_at<Glm>);
+BENCHMARK(mat4_perspective<Aest>);
+BENCHMARK(mat4_perspective<Glm>);
+BENCHMARK(decompose_aest);
+BENCHMARK(decompose_glm);
 BENCHMARK(point_through_chain);
 BENCHMARK(point_through_folded);
 BENCHMARK(point_through_glm);
