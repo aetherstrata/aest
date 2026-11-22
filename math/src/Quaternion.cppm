@@ -234,8 +234,10 @@ struct Quaternion : Storage<T, 4>
         return {qw * inverseLength, qx * inverseLength, qy * inverseLength, qz * inverseLength};
     }
 
-    /** @brief Conjugate, GLM `conjugate`. @return `(w, -x, -y, -z)`: the inverse rotation of a unit
-     * quaternion. */
+    /**
+     * @brief Conjugate
+     * @return `(w, -x, -y, -z)`: the inverse rotation of a unit quaternion.
+     */
     [[nodiscard]] constexpr Quaternion conjugate() const noexcept
     {
         const auto [qx, qy, qz, qw] = *this;
@@ -243,7 +245,7 @@ struct Quaternion : Storage<T, 4>
     }
 
     /**
-     * @brief Inverse, GLM `inverse`: what aest::math::inverse() returns.
+     * @brief Inverse: what aest::math::inverse() returns.
      * @return `conjugate() / length2()`, which undoes this one in a product.
      */
     [[nodiscard]] constexpr Quaternion inverse() const noexcept
@@ -252,13 +254,13 @@ struct Quaternion : Storage<T, 4>
         const auto [qx, qy, qz, qw] = *this;
         return {qw * scale, -qx * scale, -qy * scale, -qz * scale};
     }
-    /// @}
 
+    /// @}
     /// @name As a transform stage, for a unit quaternion
     /// @{
 
     /**
-     * @brief Rotates a vector, as GLM's `q * v`.
+     * @brief Rotates a vector
      * @param[in] v The vector
      * @return @p v turned by this rotation.
      */
@@ -271,24 +273,38 @@ struct Quaternion : Storage<T, 4>
         return v + ((uv * qw) + uuv) * T{2};
     }
 
-    /** @brief Rotates a point. @param[in] p The point @return @p p turned. */
+    /**
+     * @brief Rotates a point.
+     * @param[in] p The point
+     * @return @p p turned.
+     */
     [[nodiscard]] constexpr Vec3<T> point(const Vec3<T>& p) const noexcept
     {
         return rotate_vector(p);
     }
-    /** @brief Rotates a direction. @param[in] d The direction @return @p d turned. */
+
+    /**
+     * @brief Rotates a direction.
+     * @param[in] d The direction
+     * @return @p d turned.
+     */
     [[nodiscard]] constexpr Vec3<T> direction(const Vec3<T>& d) const noexcept
     {
         return rotate_vector(d);
     }
-    /** @brief Rotates a normal. @param[in] n The normal @return @p n turned. */
+
+    /** @brief Rotates a normal.
+     * @param[in] n The normal
+     * @return @p n turned.
+     */
     [[nodiscard]] constexpr Vec3<T> normal(const Vec3<T>& n) const noexcept
     {
         return rotate_vector(n);
     }
 
     /**
-     * @brief Rotates homogeneous coordinates. @param[in] v The coordinates
+     * @brief Rotates homogeneous coordinates.
+     * @param[in] v The coordinates
      * @return @p v with its first 3 components turned.
      */
     [[nodiscard]] constexpr Vec4<T> homogeneous(const Vec4<T>& v) const noexcept
@@ -319,12 +335,24 @@ struct Quaternion : Storage<T, 4>
                 Vec3<T>{T{2} * (qxz + qwy), T{2} * (qyz - qwx), T{1} - T{2} * (qxx + qyy)}};
     }
 
-    /** @brief The homogeneous matrix, GLM `mat4_cast`. @return The 4x4 rotation matrix. */
+    /**
+     * @brief The homogeneous matrix
+     * @return The 4x4 rotation matrix.
+     */
     [[nodiscard]] constexpr Mat4<T> matrix() const noexcept { return Mat4<T>{basis()}; }
-    /** @brief The matrix for normals. @return basis(), its own inverse transpose. */
+
+    /**
+     * @brief The matrix for normals
+     * @return basis(), its own inverse transpose.
+     */
     [[nodiscard]] constexpr Mat3<T> normal_matrix() const noexcept { return basis(); }
-    /** @brief The stage as an affine transform. @return basis() and no offset. */
+
+    /**
+     * @brief The stage as an affine transform
+     * @return basis() and no offset.
+     */
     [[nodiscard]] constexpr Affine<T, 3> affine() const noexcept { return {basis(), Vec3<T>{}}; }
+
     /**
      * @brief This rotation applied after an affine transform.
      * @param[in] before The transform applied first
@@ -363,7 +391,8 @@ constexpr bool operator==(const Quaternion<T>& lhs, const Quaternion<T>& rhs)
 }
 
 /**
- * @brief Unary plus. @tparam T The element type
+ * @brief Unary plus.
+ * @tparam T The element type
  * @param[in] q The quaternion
  * @return @p q.
  */
@@ -374,7 +403,8 @@ constexpr Quaternion<T> operator+(const Quaternion<T>& q)
 }
 
 /**
- * @brief Negation; the same rotation. @tparam T The element type
+ * @brief Negation; the same rotation.
+ * @tparam T The element type
  * @param[in] q The quaternion
  * @return `-q`.
  */
@@ -385,7 +415,8 @@ constexpr Quaternion<T> operator-(const Quaternion<T>& q)
 }
 
 /**
- * @brief Coefficient-wise sum. @tparam T The element type
+ * @brief Coefficient-wise sum.
+ * @tparam T The element type
  * @param[in] lhs The first quaternion
  * @param[in] rhs The second quaternion
  * @return `lhs + rhs`.
@@ -397,7 +428,8 @@ constexpr Quaternion<T> operator+(const Quaternion<T>& lhs, const Quaternion<T>&
 }
 
 /**
- * @brief Coefficient-wise difference. @tparam T The element type
+ * @brief Coefficient-wise difference.
+ * @tparam T The element type
  * @param[in] lhs The first quaternion
  * @param[in] rhs The second quaternion
  * @return `lhs - rhs`.
