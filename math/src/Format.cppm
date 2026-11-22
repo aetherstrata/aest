@@ -19,10 +19,10 @@ export module aest.math:format;
 
 import std;
 import :dual_quaternion;
+import :kinds;
 import :matrix;
 import :quaternion;
 import :swizzle;
-import :transform;
 import :vector;
 
 namespace aest::math::detail

@@ -21,6 +21,7 @@ export module aest.math:clip_space;
 
 import std;
 import :constants;
+import :conventions;
 import :matrix;
 import :matrix_functions;
 import :transform;

@@ -17,7 +17,7 @@ export module aest.math:euler_angles;
 
 import std;
 import :matrix;
-import :transform;
+import :stages;
 import :vector;
 
 namespace aest::math::detail

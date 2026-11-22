@@ -27,7 +27,7 @@ namespace aest::math::detail
  * @brief The element type, rank and extents of a type of `aest.math`: a
  *        scalar here, aest::math::Vector and aest::math::Matrix here,
  *        aest::math::Swizzle in `:swizzle`, the transform kinds in
- *        `:transform`. Other types have no members.
+ *        `:kinds`. Other types have no members.
  *
  * Each specialization has `Element`, `RANK` (0 for a scalar, 1 for a vector,
  * 2 for a matrix) and `EXTENTS`, a `std::array` of `RANK` sizes: the size of

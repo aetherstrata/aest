@@ -16,7 +16,7 @@ import std;
 import :geometric;
 import :matrix;
 import :quaternion;
-import :transform;
+import :stages;
 import :vector;
 
 export namespace aest::math

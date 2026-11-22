@@ -15,12 +15,13 @@ export module aest.math:quaternion;
 
 import std;
 import :constants;
+import :conventions;
 import :euler_angles;
 import :geometric;
 import :storage;
 import :matrix;
 import :matrix_functions;
-import :transform;
+import :stages;
 import :vector;
 import :shape;
 

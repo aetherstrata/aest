@@ -4,6 +4,7 @@ aest_add_library(math
         src/ClipSpace.cppm
         src/Common.cppm
         src/Componentwise.cppm
+        src/Conventions.cppm
         src/ComponentIterator.cppm
         src/Constants.cppm
         src/Decompose.cppm
@@ -16,6 +17,7 @@ aest_add_library(math
         src/Hash.cppm
         src/Integer.cppm
         src/Intersect.cppm
+        src/Kinds.cppm
         src/Matrix.cppm
         src/Misc.cppm
         src/MatrixFunctions.cppm
@@ -29,6 +31,7 @@ aest_add_library(math
         src/Round.cppm
         src/Shape.cppm
         src/Spline.cppm
+        src/Stages.cppm
         src/Storage.cppm
         src/Swizzle.cppm
         src/SwizzleMembers.cppm
