@@ -79,19 +79,20 @@ const auto [qx, qy, qz, qw] = rotation;
 ## Swizzles
 
 A swizzle reads 1 to 4 components into 2 to 4, in any order, repeated or
-not, as GLSL's `v.zyx`. Vectors have a member for each, named as in GLSL
-with `xyzw` or `rgba`: `v.zyx()`, `color.bgra()`, `v.xxyy()`. A vector has
-only the members of its own components, so `Vec2` has `yx()` but no
-`xyz()`. In generic code, or for any vector-like type, the free function
-takes the indices, `swizzle<2, 1, 0>(v)`; the members call it. The
-namespace aest::math::letters names the indices `X` to `W`, so the same
-swizzle is `swizzle<Z, Y, X>(v)`; opt in with
+not, as GLSL's `v.zyx`. Vectors have a member for each, named with GLSL's
+`xyzw`: `v.zyx()`, `v.zyxw()`, `v.xxyy()`; GLSL's `rgba` and `stpq` names
+are left out, so each swizzle has one name. A vector has only the members
+of its own components, so `Vec2` has `yx()` but no `xyz()`. In generic
+code, or for any vector-like type, the free function takes the indices,
+`swizzle<2, 1, 0>(v)`; the members call it. The namespace
+aest::math::letters names the indices `X` to `W`, so the same swizzle is
+`swizzle<Z, Y, X>(v)`; opt in with
 `using namespace aest::math::letters;`, which brings no other names.
 
 ```cpp
-constexpr Vec4<float> color{1, 2, 3, 4};
-constexpr Vec3 bgr = color.bgr();    // (3, 2, 1), a copy
-constexpr Vec4 wide = color.xyxy();  // (1, 2, 1, 2)
+constexpr Vec4<float> u{1, 2, 3, 4};
+constexpr Vec3 back = u.zyx();       // (3, 2, 1), a copy
+constexpr Vec4 wide = u.xyxy();      // (1, 2, 1, 2)
 
 Vec4<float> v{1, 2, 3, 4};
 v.xz() = Vec2<float>{9, 8};          // v = (9, 2, 8, 4)

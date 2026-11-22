@@ -28,11 +28,11 @@ constexpr auto reversed(const V& vector)
 }
 
 /**
- * @brief A value with the swizzle member bgr(), which needs 3 components.
+ * @brief A value with the swizzle member zyx(), which needs 3 components.
  * @tparam V The type
  */
 template <typename V>
-concept HasMemberBgr = requires(V view) { view.bgr(); };
+concept HasMemberZyx = requires(V view) { view.zyx(); };
 
 /**
  * @brief A view with the remainder compound assignment.
@@ -268,7 +268,7 @@ TEST_CASE("swizzle members name the components as in GLSL", "[math][swizzle]")
 {
     constexpr Vec4<float> vector{1, 2, 3, 4};
     STATIC_REQUIRE(vector.zyx() == Vec3<float>{3, 2, 1});
-    STATIC_REQUIRE(vector.bgra() == Vec4<float>{3, 2, 1, 4});
+    STATIC_REQUIRE(vector.zyxw() == Vec4<float>{3, 2, 1, 4});
     STATIC_REQUIRE(Vec2<float>{5, 6}.yxyx() == Vec4<float>{6, 5, 6, 5});
     Vec4<float> mutableVector{1, 2, 3, 4};
     STATIC_REQUIRE(std::is_same_v<decltype(mutableVector.xz()), Swizzle<Vec4<float>, 0, 2>>);
@@ -295,10 +295,10 @@ TEST_CASE("swizzle members of views map to the viewed vector", "[math][swizzle]"
     // Repeated components read a copy
     STATIC_REQUIRE(std::is_same_v<decltype(vector.xyz().xxy()), Vec3<float>>);
     CHECK(vector.xyz().xxy() == Vec3<float>{8, 8, 2});
-    CHECK(vector.zw().grr() == Vec3<float>{7, 0, 0});
+    CHECK(vector.zw().yxx() == Vec3<float>{7, 0, 0});
 
     // A view of 2 components has only the members of 2 components
-    STATIC_REQUIRE(HasMemberBgr<decltype(vector.xyz())>);
-    STATIC_REQUIRE(!HasMemberBgr<decltype(vector.zw())>);
+    STATIC_REQUIRE(HasMemberZyx<decltype(vector.xyz())>);
+    STATIC_REQUIRE(!HasMemberZyx<decltype(vector.zw())>);
 }
 } // namespace aest::math::tests

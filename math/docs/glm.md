@@ -27,7 +27,7 @@ the rest carries over unchanged.
 | `m[c][r]` | `m[c][r]` or `m(r, c)` | `m(r, c)` reads in mathematical order |
 | - | `Mat3<float>::from_rows(r0, r1, r2)` | Writes a matrix as on paper |
 | `v.length()` | - | The component count is the template argument `N`; aest's `v.length()` is the Euclidean length |
-| `v.xy`, `v.bgr` | `v.xy()`, `v.bgr()`; `swizzle<2, 1, 0>(v)` or `swizzle<Z, Y, X>(v)` with `aest::math::letters` in generic code | Writable on non-const vectors, and on views: `v.xyz().zx()` |
+| `v.xy`, `v.bgr` | `v.xy()`, `v.zyx()`; `swizzle<2, 1, 0>(v)` or `swizzle<Z, Y, X>(v)` with `aest::math::letters` in generic code | Writable on non-const vectors, and on views: `v.xyz().zx()` |
 | `v.x`, `v.r`, `v.s` | `v.x()`, `v[0]` | Accessors `x()` to `w()`, writable: `v.x() = 1`; `q.w()` likewise on quaternions |
 | `for (int i = 0; i < v.length(); ++i)` | `for (float& c : v)` | Vectors and swizzle views are ranges of their components, matrices of their columns; `v.size()`, `m.size()` give the counts |
 
@@ -191,6 +191,8 @@ A call ported from GLM for OpenGL keeps its meaning as
   macros: macros do not cross module boundaries; conventions are template
   arguments instead.
 - Aligned and SIMD types: the types stay tightly packed.
+- The `rgba` and `stpq` swizzle names: write `v.zyx()` for `v.bgr`, so each
+  swizzle has one name.
 - `gtc/color_space`: use `aest.colors`.
 - GTX `io` and the `fast_*` approximations.
 - From GTX `quaternion`: `squad`, `intermediate`, `exp`, `log`, `pow`,
