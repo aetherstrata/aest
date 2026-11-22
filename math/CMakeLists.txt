@@ -45,4 +45,14 @@ aest_add_library(math
 add_subdirectory(tests)
 add_subdirectory(benchmarks)
 
-aest_add_examples(math SOURCES examples/basic.cpp examples/camera.cpp examples/orbit.cpp)
+aest_add_examples(math
+    SOURCES examples/basic.cpp
+        examples/camera.cpp
+        examples/orbit.cpp
+        examples/path.cpp
+        examples/picking.cpp
+        examples/shading.cpp
+        examples/skinning.cpp
+        examples/spatial_hash.cpp
+        examples/terrain.cpp
+)
