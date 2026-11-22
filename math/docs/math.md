@@ -637,7 +637,7 @@ are directions on the unit sphere.
 |----------|------|-------------|
 | angle() | The angle between two vectors, 0 to pi, accurate near both | No |
 | oriented_angle() | The signed angle, in 2D, or in 3D about a reference axis | No |
-| rotation() | The shortest rotation from one direction to another, a quaternion | No |
+| rotation_between() | The shortest rotation from one direction to another, a quaternion | No |
 | axis_angle() | The axis and the angle, 0 to pi, of a rotation matrix | No |
 | interpolate() | Between two rigid 4x4 transforms: slerp() and a linear translation | No |
 | slerp() | Between two unit vectors, at a steady turn | No |

@@ -262,7 +262,7 @@ void rotation_between_aest(benchmark::State& state)
 {
     measure(state, [](const math::Vec3<float>& from, const math::Vec3<float>& to)
     {
-        return math::rotation(from, to);
+        return math::rotation_between(from, to);
     }, aest_directions(), aest_other_directions());
 }
 

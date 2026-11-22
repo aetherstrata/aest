@@ -23,11 +23,12 @@ aest_add_library(math
         src/MatrixFunctions.cppm
         src/Noise.cppm
         src/Packing.cppm
+        src/Projection.cppm
         src/Quaternion.cppm
         src/Random.cppm
         src/Reciprocal.cppm
         src/Relational.cppm
-        src/Rotation.cppm
+        src/RotationFunctions.cppm
         src/Round.cppm
         src/Shape.cppm
         src/Spline.cppm

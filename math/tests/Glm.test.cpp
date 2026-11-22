@@ -1413,7 +1413,7 @@ TEST_CASE("angles, rotations and projections match GLM", "[math][glm]")
                                                 glm::normalize(glm::vec2{gy})),
                              1e-3F));
 
-        const math::Quat<float> turn = math::rotation(vx, vy);
+        const math::Quat<float> turn = math::rotation_between(vx, vy);
         const glm::quat glmTurn      = glm::rotation(gx, gy);
         CHECK_THAT(std::abs(math::dot(
                        turn, math::Quat<float>{glmTurn.w, glmTurn.x, glmTurn.y, glmTurn.z})),
@@ -1448,8 +1448,9 @@ TEST_CASE("angles, rotations and projections match GLM", "[math][glm]")
             glm::translate(glm::mat4{1}, gr) * glm::mat4_cast(glm::rotation(gx, gy));
         const glm::mat4 glmTo =
             glm::translate(glm::mat4{1}, gx) * glm::rotate(glm::mat4{1}, angle, gy);
-        const math::Mat4<float> from = (math::rotation(vx, vy) | math::translate(vr)).matrix();
-        const math::Mat4 to          = (math::rotate(angle, vy) | math::translate(vx)).matrix();
+        const math::Mat4<float> from =
+            (math::rotation_between(vx, vy) | math::translate(vr)).matrix();
+        const math::Mat4 to = (math::rotate(angle, vy) | math::translate(vx)).matrix();
         check_near(math::interpolate(from, to, t), glm::interpolate(glmFrom, glmTo, t), 1e-3F);
     }
 }

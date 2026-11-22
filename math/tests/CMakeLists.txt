@@ -19,11 +19,12 @@ aest_add_tests(math
         Misc.test.cpp
         Noise.test.cpp
         Packing.test.cpp
+        Projection.test.cpp
         Quaternion.test.cpp
         Random.test.cpp
         Reciprocal.test.cpp
         Relational.test.cpp
-        Rotation.test.cpp
+        RotationFunctions.test.cpp
         Round.test.cpp
         Shape.test.cpp
         Spline.test.cpp
