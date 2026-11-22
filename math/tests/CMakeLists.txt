@@ -3,6 +3,7 @@ aest_add_tests(math
         ClipSpace.test.cpp
         Common.test.cpp
         Constants.test.cpp
+        Coordinates.test.cpp
         Decompose.test.cpp
         DualQuaternion.test.cpp
         Epsilon.test.cpp
@@ -16,7 +17,7 @@ aest_add_tests(math
         Intersect.test.cpp
         Matrix.test.cpp
         MatrixFunctions.test.cpp
-        Misc.test.cpp
+        Norms.test.cpp
         Noise.test.cpp
         Packing.test.cpp
         Projection.test.cpp

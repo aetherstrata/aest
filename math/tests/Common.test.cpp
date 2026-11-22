@@ -189,4 +189,12 @@ TEST_CASE("fma, frexp and ldexp decompose floating-point values", "[math][common
     CHECK(exponent == Vec3<std::int32_t>{4, 0, 2});
     CHECK(ldexp(significand, exponent) == Vec3<float>{8, 0.75F, -3});
 }
+
+TEST_CASE("min and max take many values", "[math][common]")
+{
+    STATIC_REQUIRE(min(Vec3<float>{1, 5, 3}, Vec3<float>{4, 2, 6}, Vec3<float>{7, 8, 0})
+                   == Vec3<float>{1, 2, 0});
+    STATIC_REQUIRE(max(Vec3<float>{1, 5, 3}, Vec3<float>{4, 2, 6}, 4.F, Vec3<float>{7, 0, 0})
+                   == Vec3<float>{7, 5, 6});
+}
 } // namespace aest::math::tests

@@ -152,4 +152,13 @@ TEST_CASE("vector members chain as the free functions", "[math][vector]")
     STATIC_REQUIRE(!HasNormalizeMember<decltype(vector.xy())>);
     CHECK(normalize(vector.xy()) == Vec2<float>{0.6F, 0.8F});
 }
+
+TEST_CASE("the 2D cross product is a signed area", "[math][geometric]")
+{
+    STATIC_REQUIRE(cross(Vec2<float>{1, 0}, Vec2<float>{0, 1}) == 1);
+    STATIC_REQUIRE(cross(Vec2<float>{0, 1}, Vec2<float>{1, 0}) == -1);
+    STATIC_REQUIRE(cross(Vec2<float>{2, 4}, Vec2<float>{1, 2}) == 0);
+    STATIC_REQUIRE(cross(Vec2<float>{3, 1}, Vec2<float>{1, 2})
+                   == cross(Vec3<float>{3, 1, 0}, Vec3<float>{1, 2, 0}).z());
+}
 } // namespace aest::math::tests

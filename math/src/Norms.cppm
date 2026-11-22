@@ -1,15 +1,15 @@
 /**
  * @copyright Copyright (c) 2026 Davide Pierotti, MIT License (see LICENSE.md)
  * @author Davide Pierotti
- * @file Misc.cppm
- * @brief Partition `aest.math:misc`: sums and products of the components,
- *        norms and polar coordinates.
+ * @file Norms.cppm
+ * @brief Partition `aest.math:norms`: sums and products of the components,
+ *        and norms.
  *
  * The smallest and largest component are `std::ranges::min(v)` and `std::ranges::max(v)`,
  * since vectors are ranges. sum(), product(), l1_norm() and linf_norm() are `constexpr`;
  * the others need `<cmath>`.
  */
-export module aest.math:misc;
+export module aest.math:norms;
 
 import std;
 import :geometric;
@@ -147,61 +147,5 @@ constexpr ValueTypeOf<V> linf_norm(const V& v)
     for (const T component : VectorOf<V>{v})
         result = std::max(result, detail::magnitude(component));
     return result;
-}
-
-/**
- * @brief Polar coordinates of a 3D point: what euclidean() turns back into it.
- *
- * @remarks Unlike GLM, whose third component is the xz distance of the unit vector,
- *          here it is the length, so `euclidean(polar(p)) == p`.
- *
- * @tparam V The type of @p p, vector-like of 3 floating-point elements
- * @param[in] p The point, not the origin
- * @return The latitude, the angle above the xz plane, -pi/2 to pi/2; the
- *         longitude, the angle about y from +z toward +x, -pi to pi; and the
- *         distance from the origin.
- */
-template <FloatVectorLike V>
-    requires VectorOfSize<V, 3>
-inline VectorOf<V> polar(const V& p)
-{
-    using T              = ValueTypeOf<V>;
-    const auto [x, y, z] = VectorOf<V>{p};
-    const T radius       = length(p);
-    return {std::asin(std::clamp(y / radius, T{-1}, T{1})), std::atan2(x, z), radius};
-}
-
-/**
- * @brief The unit vector of a latitude and a longitude
- * @tparam V The type of @p angles, vector-like of 2 floating-point elements
- * @param[in] angles The latitude and the longitude, in radians, as polar()
- *                   gives them
- * @return The point on the unit sphere.
- */
-template <FloatVectorLike V>
-    requires VectorOfSize<V, 2>
-inline Vec3<ValueTypeOf<V>> euclidean(const V& angles)
-{
-    using T                          = ValueTypeOf<V>;
-    const auto [latitude, longitude] = VectorOf<V>{angles};
-    const T cosLatitude              = std::cos(latitude);
-    return {cosLatitude * std::sin(longitude), std::sin(latitude),
-            cosLatitude * std::cos(longitude)};
-}
-
-/**
- * @brief The point of polar coordinates, as polar() gives them.
- * @tparam V The type of @p coordinates, vector-like of 3 floating-point elements
- * @param[in] coordinates The latitude and the longitude, in radians, and the
- *                        distance from the origin
- * @return The point.
- */
-template <FloatVectorLike V>
-    requires VectorOfSize<V, 3>
-inline VectorOf<V> euclidean(const V& coordinates)
-{
-    using T                                  = ValueTypeOf<V>;
-    const auto [latitude, longitude, radius] = VectorOf<V>{coordinates};
-    return euclidean(Vec2<T>{latitude, longitude}) * radius;
 }
 } // namespace aest::math

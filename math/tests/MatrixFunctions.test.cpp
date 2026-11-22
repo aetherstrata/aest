@@ -175,4 +175,25 @@ TEST_CASE("equal and not_equal compare matrices column by column", "[math][matri
     STATIC_REQUIRE(equal(a, c, Vec3<std::int32_t>{0, 0, 2}) == Bools{true, true, true});
     STATIC_REQUIRE(not_equal(a, c, 1) == Bools{false, false, true});
 }
+
+TEST_CASE("adjugates and cross product matrices", "[math][matrix_functions]")
+{
+    // The adjugate times the matrix is the determinant times the identity
+    constexpr auto m2 = Mat2<float>::from_rows({1, 2}, {3, 4});
+    STATIC_REQUIRE(adjugate(m2) * m2 == Mat2<float>{determinant(m2)});
+    constexpr auto m3 = Mat3<float>::from_rows({2, 0, 1}, {1, 3, 2}, {1, 1, 1});
+    STATIC_REQUIRE(adjugate(m3) * m3 == Mat3<float>{determinant(m3)});
+    constexpr auto m4 =
+        Mat4<float>::from_rows({1, 0, 2, 0}, {0, 1, 0, 3}, {2, 0, 1, 0}, {0, 1, 0, 2});
+    STATIC_REQUIRE(adjugate(m4) * m4 == Mat4<float>{determinant(m4)});
+
+    // Defined for singular and integer matrices too
+    constexpr auto singular = Mat3<std::int32_t>::from_rows({1, 2, 3}, {2, 4, 6}, {0, 1, 1});
+    STATIC_REQUIRE(adjugate(singular) * singular == Mat3<std::int32_t>{});
+
+    constexpr Vec3<float> a{1, 2, 3};
+    constexpr Vec3<float> b{-2, 0.5F, 4};
+    STATIC_REQUIRE(matrix_cross(a) * b == cross(a, b));
+    STATIC_REQUIRE(matrix_cross<4>(a) * Vec4<float>{b, 1} == Vec4<float>{cross(a, b), 0});
+}
 } // namespace aest::math::tests

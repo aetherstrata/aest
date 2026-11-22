@@ -717,8 +717,9 @@ aest::math::CurveValue describes; the functions also take swizzles.
 
 ## Components and norms
 
-The `:misc` partition sums the components and measures vectors by other
-norms than the Euclidean one:
+The `:norms` partition sums the components and measures vectors by other
+norms than the Euclidean one; `:coordinates` converts to and from polar
+coordinates:
 
 | Function | Does | `constexpr` |
 |----------|------|-------------|

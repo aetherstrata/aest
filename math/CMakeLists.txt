@@ -7,6 +7,7 @@ aest_add_library(math
         src/Conventions.cppm
         src/ComponentIterator.cppm
         src/Constants.cppm
+        src/Coordinates.cppm
         src/Decompose.cppm
         src/DualQuaternion.cppm
         src/Epsilon.cppm
@@ -19,7 +20,7 @@ aest_add_library(math
         src/Intersect.cppm
         src/Kinds.cppm
         src/Matrix.cppm
-        src/Misc.cppm
+        src/Norms.cppm
         src/MatrixFunctions.cppm
         src/Noise.cppm
         src/Packing.cppm
