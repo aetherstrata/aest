@@ -1,0 +1,53 @@
+# Geometry {#math_geometry}
+
+Intersections, closest points and cubic curves.
+
+## Intersections
+
+aest::math::Ray, aest::math::Line, aest::math::Segment, aest::math::Plane
+and aest::math::Sphere are aggregates in 3D by default, or 2D as
+`Ray<float, 2>`; aest::math::Triangle is 3D. `Ray<float>`, `Plane<double>` and the like
+fix the element type. A ray and a line are `origin + t * direction`, `t >= 0`
+for a ray; the direction needs no unit length, and the parameters `t` the
+functions return are distances only when it has one. A plane holds the
+points `p` with `dot(normal, p) == distance`; `Plane<float>::through(point, normal)`
+builds one.
+
+```cpp
+const Ray<float> ray{eye, direction};
+if (const auto hit = intersect(ray, Triangle<float>{a, b, c}))
+    shade(ray.at(hit->distance), hit->barycentric);   // u and v weigh b and c
+if (const auto t = intersect(ray, Sphere<float>{center, radius}))
+    hits.push_back(*t);
+```
+
+| Function | Does | `constexpr` |
+|----------|------|-------------|
+| `intersect(ray, plane)`, `intersect(line, plane)` | The parameter `t` of the hit, or nothing | Yes |
+| `intersect(ray, sphere)` | The first `t >= 0`, where it leaves when the ray starts inside | No |
+| `intersect(line, sphere)` | aest::math::SphereHits: the `entry` and `exit` parameters | No |
+| `intersect(ray, triangle)`, `intersect(line, triangle)` | aest::math::TriangleHit: the parameter and the barycentric coordinates, from either side | Yes |
+| closest_point() | The point of a line, ray, segment or plane nearest another | Yes |
+| triangle_normal() | The unit normal, facing the side the corners turn counterclockwise from | No |
+
+## Splines
+
+Each cubic curve is a free function on scalars or vector-like values of
+floating-point elements, and a small aggregate that keeps the control points:
+
+```cpp
+const Vec3 p = catmull_rom(p0, p1, p2, p3, t);  // from p1 at 0 to p2 at 1
+constexpr CatmullRom path{p0, p1, p2, p3};      // CatmullRom<Vec3<float>>
+const Vec3 q = path(0.5f);
+const float h = hermite(0.f, 1.f, 1.f, 0.f, t);  // point, tangent, point, tangent
+```
+
+| Function | Type | Curve |
+|----------|------|-------|
+| catmull_rom() | aest::math::CatmullRom | Through the middle two points, tangents from the neighbours |
+| hermite() | aest::math::Hermite | Between two points with given tangents |
+| bezier() | aest::math::Bezier | From the first point to the last, pulled toward the middle two |
+| cubic() | aest::math::Cubic | The polynomial `a t^3 + b t^2 + c t + d` |
+
+All are `constexpr`. The types take scalars or aest::math::Vector, as
+aest::math::CurveValue describes; the functions also take swizzles.
