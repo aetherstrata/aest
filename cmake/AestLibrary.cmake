@@ -67,7 +67,7 @@ function(aest_add_library name)
     set(target "aest_${name}")
     _aest_package_name(${name} package)
 
-    # Sources are flat in src/; the install tree separates libraries instead.
+    # Module paths under src/ carry into the install tree, one folder per library.
     if(name STREQUAL "aest")
         set(module_install_dir "${CMAKE_INSTALL_INCLUDEDIR}/aest")
     else()

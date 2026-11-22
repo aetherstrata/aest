@@ -17,7 +17,7 @@ For library `<lib>`, every layer uses the same name:
 | CMake package     | `aest-<lib>`                                |
 | vcpkg port        | `aest-<lib>`                                |
 | main interface    | `<lib>/src/lib.ixx`                         |
-| module partitions | `<lib>/src/<p>.cppm`                        |
+| module partitions | `<lib>/src/[<folder>/]<p>.cppm`             |
 
 The umbrella is named plain `aest` at every layer and only re-exports.
 
@@ -26,8 +26,9 @@ The umbrella is named plain `aest` at every layer and only re-exports.
 - Public API is modules only. A library gets an `include/` folder solely for
   macros that cannot be expressed in a module, nested as
   `include/aest/<lib>/*.hpp` so include paths stay unique; `aest_add_library`
-  picks it up automatically. `src/` stays flat: module names come from the
-  `export module` declaration, not the file path.
+  picks it up automatically. `src/` may group partitions into topic folders
+  (`math/src/core/`); module names come from the `export module`
+  declaration, not the file path, so moving a file renames nothing.
 - The standard library comes from `import std;`, never from `#include`:
   module units put it after `export module aest.<lib>;`, with no global module
   fragment unless a third-party header needs one. Other translation units
