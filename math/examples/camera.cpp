@@ -35,20 +35,19 @@ int main()
 
     // A point through it: the perspective division gives normalized device coordinates
     const Vec3 ndc = point(Vec3<float>{1, 0, 0}) | model | view | projection;
-    std::printf("ndc   %.3f %.3f %.3f\n", ndc.x(), ndc.y(), ndc.z());
+    std::println("ndc   {:.3f}", ndc);
     const Vec4 clip = mvp * Vec4<float>{1, 0, 0, 1};
-    std::printf("clip  %.3f %.3f %.3f %.3f\n", clip.x(), clip.y(), clip.z(), clip.w());
+    std::println("clip  {:.3f}", clip);
 
     // The same point in pixels of a 1920x1080 window, and back
     const Mat4 modelView = (model | view).matrix();
-    const math::Vec4 viewport{0, 0, 1920, 1080};
+    const Vec4 viewport{0, 0, 1920, 1080};
     const Vec3 window = math::project(Vec3<float>{1, 0, 0}, modelView, projection, viewport);
     const Vec3 back   = math::unproject(window, modelView, projection, viewport);
-    std::printf("pixel %.1f %.1f, depth %.4f\n", window.x(), window.y(), window.z());
-    std::printf("back  %.3f %.3f %.3f\n", back.x(), back.y(), back.z());
+    std::println("pixel {:.1f}, depth {:.4f}", window.xy(), window.z());
+    std::println("back  {:.3f}", back);
 
     // From world space back to object space, exactly and without a 4x4 inverse
     const Vec3 object = point(Vec3<float>{0, 0, -5}) | math::inverse(model);
-    std::printf("object of the world point (0, 0, -5): %.3f %.3f %.3f\n", object.x(), object.y(),
-                object.z());
+    std::println("object of the world point (0, 0, -5): {:.3f}", object);
 }
