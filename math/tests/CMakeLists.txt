@@ -33,7 +33,12 @@ aest_add_tests(math
         procedural/Random.test.cpp
         interop/Format.test.cpp
         interop/Hash.test.cpp
-        Glm.test.cpp
+        glm/Core.test.cpp
+        glm/Functions.test.cpp
+        glm/Geometry.test.cpp
+        glm/Procedural.test.cpp
+        glm/Rotation.test.cpp
+        glm/Transform.test.cpp
 )
 
 # GLM is the reference implementation the parity tests compare against
