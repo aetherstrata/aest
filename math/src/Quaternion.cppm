@@ -167,31 +167,19 @@ struct Quaternion : Storage<T, 4>
      */
     [[nodiscard]] static inline Quaternion from_matrix(const Mat3<T>& m) noexcept
     {
-        const T fourXSquaredMinus1 = m[0][0] - m[1][1] - m[2][2];
-        const T fourYSquaredMinus1 = m[1][1] - m[0][0] - m[2][2];
-        const T fourZSquaredMinus1 = m[2][2] - m[0][0] - m[1][1];
-        const T fourWSquaredMinus1 = m[0][0] + m[1][1] + m[2][2];
+        const std::array<T, 4> fourSquaredMinus1{
+            m[0][0] + m[1][1] + m[2][2], ///< W
+            m[0][0] - m[1][1] - m[2][2], ///< X
+            m[1][1] - m[0][0] - m[2][2], ///< Y
+            m[2][2] - m[0][0] - m[1][1]  ///< Z
+        };
 
-        std::int32_t biggestIndex  = 0;
-        T fourBiggestSquaredMinus1 = fourWSquaredMinus1;
-        if (fourXSquaredMinus1 > fourBiggestSquaredMinus1)
-        {
-            fourBiggestSquaredMinus1 = fourXSquaredMinus1;
-            biggestIndex             = 1;
-        }
-        if (fourYSquaredMinus1 > fourBiggestSquaredMinus1)
-        {
-            fourBiggestSquaredMinus1 = fourYSquaredMinus1;
-            biggestIndex             = 2;
-        }
-        if (fourZSquaredMinus1 > fourBiggestSquaredMinus1)
-        {
-            fourBiggestSquaredMinus1 = fourZSquaredMinus1;
-            biggestIndex             = 3;
-        }
+        const auto itMax        = std::ranges::max_element(fourSquaredMinus1);
+        const auto biggestIndex = std::distance(fourSquaredMinus1.begin(), itMax);
 
-        const T biggest = std::sqrt(fourBiggestSquaredMinus1 + T{1}) * T{0.5};
+        const T biggest = std::sqrt(*itMax + T{1}) * T{0.5};
         const T mult    = T{0.25} / biggest;
+
         switch (biggestIndex)
         {
         case 0:
