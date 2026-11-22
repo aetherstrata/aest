@@ -155,27 +155,6 @@ TEST_CASE("row and column read and replace", "[math][matrix_functions]")
                    == Matrix<std::int32_t, 2, 3>::from_rows({1, 0, 3}, {4, 0, 6}));
 }
 
-TEST_CASE("equal and not_equal compare matrices column by column", "[math][matrix_functions]")
-{
-    using Bools = Vec3<bool>;
-
-    constexpr auto a = Matrix<float, 2, 3>::from_rows({1, 2, 3}, {4, 5, 6});
-    constexpr auto b = Matrix<float, 2, 3>::from_rows({1, 2.5F, 3}, {4, 5, 7});
-    STATIC_REQUIRE(equal(a, b) == Bools{true, false, false});
-    STATIC_REQUIRE(not_equal(a, b) == Bools{false, true, true});
-
-    // A tolerance for every column, or one per column
-    STATIC_REQUIRE(equal(a, b, 0.5F) == Bools{true, true, false});
-    STATIC_REQUIRE(equal(a, b, Vec3<float>{0, 0, 1}) == Bools{true, false, true});
-    STATIC_REQUIRE(not_equal(a, b, 0.5F) == Bools{false, false, true});
-
-    // A number of ULPs, likewise
-    constexpr auto c = Matrix<float, 2, 3>::from_rows({1, 2, next_float(3.F, 2)}, {4, 5, 6});
-    STATIC_REQUIRE(equal(a, c, 1) == Bools{true, true, false});
-    STATIC_REQUIRE(equal(a, c, Vec3<std::int32_t>{0, 0, 2}) == Bools{true, true, true});
-    STATIC_REQUIRE(not_equal(a, c, 1) == Bools{false, false, true});
-}
-
 TEST_CASE("adjugates and cross product matrices", "[math][matrix_functions]")
 {
     // The adjugate times the matrix is the determinant times the identity

@@ -4,7 +4,8 @@
  * @file Relational.cppm
  * @brief Partition `aest.math:relational`: the GLSL vector relational
  *        functions, less_than(), equal(), any(), all() and the others, and
- *        GLM's comparisons within a tolerance or a number of ULPs.
+ *        GLM's comparisons within a tolerance or a number of ULPs, of vectors
+ *        and, column by column, of matrices.
  *
  * The plain comparisons take vectors, as in GLSL; on scalars use the C++
  * operators. Those with a tolerance or ULPs take scalars too. All are
@@ -13,7 +14,9 @@
 export module aest.math:relational;
 
 import std;
+import :componentwise;
 import :epsilon;
+import :matrix;
 import :vector;
 import :shape;
 
@@ -242,4 +245,149 @@ constexpr Vector<bool, SIZE_OF<V>> logical_not(const V& vector)
 {
     return detail::componentwise<bool>(std::logical_not{}, vector);
 }
+
+/// @name Column-wise comparisons
+/// @{
+
+/**
+ * @brief Compares two matrices column by column; `==` compares them whole
+ * @tparam T The element type
+ * @tparam Rows The number of rows
+ * @tparam Columns The number of columns
+ * @param[in] x The first matrix
+ * @param[in] y The second matrix
+ * @return The `bool` vector of whether each column of @p x equals the one of @p y.
+ */
+template <typename T, std::size_t Rows, std::size_t Columns>
+constexpr Vector<bool, Columns> equal(const Matrix<T, Rows, Columns>& x,
+                                      const Matrix<T, Rows, Columns>& y)
+{
+    Vector<bool, Columns> result;
+    std::ranges::transform(x, y, result.begin(), std::equal_to{});
+    return result;
+}
+
+/**
+ * @brief Compares two matrices column by column, GLM `notEqual`.
+ * @tparam T The element type
+ * @tparam Rows The number of rows
+ * @tparam Columns The number of columns
+ * @param[in] x The first matrix
+ * @param[in] y The second matrix
+ * @return The `bool` vector of whether each column of @p x differs from
+ *         the one of @p y in some element.
+ */
+template <typename T, std::size_t Rows, std::size_t Columns>
+constexpr Vector<bool, Columns> not_equal(const Matrix<T, Rows, Columns>& x,
+                                          const Matrix<T, Rows, Columns>& y)
+{
+    return logical_not(equal(x, y));
+}
+
+/**
+ * @brief Compares two matrices column by column within a tolerance
+ * @tparam T The element type, a floating-point type
+ * @tparam Rows The number of rows
+ * @tparam Columns The number of columns
+ * @tparam E A floating-point scalar, or a vector of one tolerance per column
+ * @param[in] x The first matrix
+ * @param[in] y The second matrix
+ * @param[in] epsilon The tolerance
+ * @return The `bool` vector of whether every element of each column is
+ *         within @p epsilon of the one of @p y, inclusive.
+ */
+template <std::floating_point T,
+          std::size_t Rows,
+          std::size_t Columns,
+          EpsilonOf<Vector<T, Columns>> E>
+constexpr Vector<bool, Columns> equal(const Matrix<T, Rows, Columns>& x,
+                                      const Matrix<T, Rows, Columns>& y,
+                                      const E& epsilon)
+{
+    Vector<bool, Columns> result;
+    for (std::size_t column = 0; column < Columns; ++column)
+        result[column] = all(equal(x[column], y[column], detail::part<1>(epsilon, column)));
+    return result;
+}
+
+/**
+ * @brief Compares two matrices column by column within a tolerance
+ * @tparam T The element type, a floating-point type
+ * @tparam Rows The number of rows
+ * @tparam Columns The number of columns
+ * @tparam E A floating-point scalar, or a vector of one tolerance per column
+ * @param[in] x The first matrix
+ * @param[in] y The second matrix
+ * @param[in] epsilon The tolerance
+ * @return The `bool` vector of whether some element of each column is
+ *         farther than @p epsilon from the one of @p y.
+ */
+template <std::floating_point T,
+          std::size_t Rows,
+          std::size_t Columns,
+          EpsilonOf<Vector<T, Columns>> E>
+constexpr Vector<bool, Columns> not_equal(const Matrix<T, Rows, Columns>& x,
+                                          const Matrix<T, Rows, Columns>& y,
+                                          const E& epsilon)
+{
+    Vector<bool, Columns> result;
+    for (std::size_t column = 0; column < Columns; ++column)
+        result[column] = any(not_equal(x[column], y[column], detail::part<1>(epsilon, column)));
+    return result;
+}
+
+/**
+ * @brief Compares two matrices column by column within a number of ULPs
+ * @tparam T The element type, a floating-point type
+ * @tparam Rows The number of rows
+ * @tparam Columns The number of columns
+ * @tparam U `std::int32_t`, or a `std::int32_t` vector of one count per column
+ * @param[in] x The first matrix
+ * @param[in] y The second matrix
+ * @param[in] maxUlps The largest distance allowed
+ * @return The `bool` vector of whether every element of each column is at
+ *         most @p maxUlps from the one of @p y.
+ */
+template <std::floating_point T,
+          std::size_t Rows,
+          std::size_t Columns,
+          UlpsOf<Vector<T, Columns>> U>
+constexpr Vector<bool, Columns> equal(const Matrix<T, Rows, Columns>& x,
+                                      const Matrix<T, Rows, Columns>& y,
+                                      const U& maxUlps)
+{
+    Vector<bool, Columns> result;
+    for (std::size_t column = 0; column < Columns; ++column)
+        result[column] = all(equal(x[column], y[column], detail::part<1>(maxUlps, column)));
+    return result;
+}
+
+/**
+ * @brief Compares two matrices column by column within a number of ULPs,
+ *        GLM `notEqual` with an `int`.
+ * @tparam T The element type, a floating-point type
+ * @tparam Rows The number of rows
+ * @tparam Columns The number of columns
+ * @tparam U `std::int32_t`, or a `std::int32_t` vector of one count per
+ *           column
+ * @param[in] x The first matrix
+ * @param[in] y The second matrix
+ * @param[in] maxUlps The largest distance of equal elements
+ * @return The `bool` vector of whether some element of each column is more
+ *         than @p maxUlps from the one of @p y.
+ */
+template <std::floating_point T,
+          std::size_t Rows,
+          std::size_t Columns,
+          UlpsOf<Vector<T, Columns>> U>
+constexpr Vector<bool, Columns> not_equal(const Matrix<T, Rows, Columns>& x,
+                                          const Matrix<T, Rows, Columns>& y,
+                                          const U& maxUlps)
+{
+    Vector<bool, Columns> result;
+    for (std::size_t column = 0; column < Columns; ++column)
+        result[column] = any(not_equal(x[column], y[column], detail::part<1>(maxUlps, column)));
+    return result;
+}
+/// @}
 } // namespace aest::math
