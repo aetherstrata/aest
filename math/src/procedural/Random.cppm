@@ -51,16 +51,15 @@ namespace aest::math::detail
 template <std::int32_t Bits, RandomBitGenerator Generator>
 constexpr std::uint64_t random_bits(Generator& generator)
 {
-    constexpr auto bitsPerDraw =
-        static_cast<std::int32_t>(std::bit_width(Generator::max() - Generator::min()));
-    std::uint64_t bits = 0;
+    constexpr std::int32_t bitsPerDraw = std::bit_width(Generator::max() - Generator::min());
+    std::uint64_t bits                 = 0;
     for (std::int32_t drawn = 0; drawn < Bits; drawn += bitsPerDraw)
     {
         const auto draw = static_cast<std::uint64_t>(generator() - Generator::min());
         // A draw of 64 bits is always the only one
-        bits = bitsPerDraw >= 64 ? draw : (bits << static_cast<std::uint32_t>(bitsPerDraw)) | draw;
+        bits = bitsPerDraw >= 64 ? draw : (bits << bitsPerDraw) | draw;
     }
-    return Bits >= 64 ? bits : bits & ((std::uint64_t{1} << static_cast<std::uint32_t>(Bits)) - 1);
+    return Bits >= 64 ? bits : bits & ((std::uint64_t{1} << Bits) - 1);
 }
 
 /**
@@ -75,7 +74,7 @@ template <std::floating_point T, RandomBitGenerator Generator>
 constexpr T unit_random(Generator& generator)
 {
     constexpr std::int32_t digits = std::numeric_limits<T>::digits;
-    constexpr T scale             = T{1} / static_cast<T>(std::uint64_t{1} << digits);
+    constexpr T scale             = T{1} / T{std::uint64_t{1} << digits};
     return static_cast<T>(random_bits<digits>(generator)) * scale;
 }
 
@@ -97,9 +96,8 @@ constexpr T integer_random(const T low, const T high, Generator& generator)
     if (span == U{0})
         return low;
     // Draws of the span's width; fewer than half are rejected
-    const auto width = static_cast<std::int32_t>(std::bit_width(span));
-    const auto mask  = width >= 64 ? ~std::uint64_t{0}
-                                   : (std::uint64_t{1} << static_cast<std::uint32_t>(width)) - 1;
+    const std::int32_t width = std::bit_width(span);
+    const auto mask          = width >= 64 ? ~std::uint64_t{0} : (std::uint64_t{1} << width) - 1;
     for (;;)
     {
         const std::uint64_t draw = random_bits<std::numeric_limits<U>::digits>(generator) & mask;

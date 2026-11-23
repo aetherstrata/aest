@@ -184,7 +184,7 @@ public:
     /** @brief One past the last viewed component. @return A writable iterator. */
     [[nodiscard]] constexpr ComponentIterator<V, Indices...> end() const noexcept
     {
-        return {&_vector, static_cast<std::ptrdiff_t>(SIZE)};
+        return {&_vector, std::ptrdiff_t{SIZE}};
     }
 
     /** @brief The number of viewed components. @return #SIZE. */

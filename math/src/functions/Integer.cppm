@@ -290,7 +290,7 @@ constexpr GenTypeOf<G, std::int32_t> find_msb(const G& value)
         if constexpr (std::is_signed_v<T>)
             if (component < T{0})
                 bits = static_cast<U>(~bits);
-        return static_cast<std::int32_t>(std::bit_width(bits)) - 1;
+        return std::bit_width(bits) - 1;
     }, value);
 }
 /// @}

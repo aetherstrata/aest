@@ -53,9 +53,9 @@ constexpr GenTypeOf<G> sign(const G& x)
     return detail::componentwise<T>([](const T value)
     {
         if constexpr (std::is_unsigned_v<T>)
-            return static_cast<T>(T{0} < value ? 1 : 0);
+            return T{0} < value ? T{1} : T{0};
         else
-            return static_cast<T>(T{0} < value ? 1 : value < T{0} ? -1 : 0);
+            return T{0} < value ? T{1} : value < T{0} ? T{-1} : T{0};
     }, x);
 }
 

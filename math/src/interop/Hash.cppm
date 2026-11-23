@@ -40,9 +40,9 @@ constexpr std::size_t mix_hash(std::size_t value)
     else
     {
         value ^= value >> 16U;
-        value *= static_cast<std::size_t>(0x21F0'AAADU);
+        value *= 0x21F0'AAADU;
         value ^= value >> 15U;
-        value *= static_cast<std::size_t>(0x735A'2D97U);
+        value *= 0x735A'2D97U;
         value ^= value >> 15U;
     }
     return value;

@@ -51,7 +51,7 @@ template <std::size_t A, std::size_t B, std::size_t C>
 void check_euler(glm::mat4 (*build)(const float&, const float&, const float&),
                  void (*extract)(const glm::mat4&, float&, float&, float&))
 {
-    std::mt19937 generator(static_cast<std::uint32_t>(A * 9 + B * 3 + C));
+    std::mt19937 generator(std::uint32_t{A * 9 + B * 3 + C});
     std::uniform_real_distribution<float> distribution(-3, 3);
     for (std::int32_t trial = 0; trial < 50; ++trial)
     {

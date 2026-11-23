@@ -79,7 +79,7 @@ constexpr std::uint32_t encode_float5(const float value)
     const std::uint32_t mantissa = bits & ((1U << FLOAT32_MANTISSA) - 1);
 
     if (exponent > FLOAT5_MAX_EXPONENT - FLOAT5_BIAS)
-        return static_cast<std::uint32_t>(FLOAT5_MAX_EXPONENT + 1) << Mantissa; // infinity
+        return std::uint32_t{FLOAT5_MAX_EXPONENT + 1} << Mantissa; // infinity
 
     // The significand with its implicit 1, and how far to shift it into the
     // mantissa: further for subnormals, whose exponent is fixed at 1 - bias
@@ -136,8 +136,7 @@ constexpr float decode_float5(const std::uint32_t bits)
 template <std::int32_t Mantissa>
 constexpr std::uint32_t to_unsigned_float5(const float value)
 {
-    constexpr std::uint32_t infinity = static_cast<std::uint32_t>(FLOAT5_MAX_EXPONENT + 1)
-                                    << Mantissa;
+    constexpr std::uint32_t infinity = std::uint32_t{FLOAT5_MAX_EXPONENT + 1} << Mantissa;
     if (value != value)
         return infinity | ((1U << Mantissa) - 1);
     if (value <= 0.F)
@@ -261,7 +260,7 @@ constexpr F from_snorm(const std::int64_t value, const std::int64_t max)
  */
 constexpr std::uint64_t field_mask(const std::int32_t width)
 {
-    return (std::uint64_t{1} << static_cast<std::uint32_t>(width)) - 1;
+    return (std::uint64_t{1} << width) - 1;
 }
 
 /**
@@ -280,7 +279,7 @@ constexpr W join_fields(const std::array<std::uint64_t, N>& fields,
     std::int32_t offset = 0;
     for (std::size_t index = 0; index < N; ++index)
     {
-        word |= (fields[index] & field_mask(widths[index])) << static_cast<std::uint32_t>(offset);
+        word |= (fields[index] & field_mask(widths[index])) << offset;
         offset += widths[index];
     }
     return static_cast<W>(word);
@@ -301,7 +300,7 @@ constexpr std::array<std::uint64_t, N> split_fields(const std::uint64_t word,
     std::int32_t offset = 0;
     for (std::size_t index = 0; index < N; ++index)
     {
-        fields[index] = (word >> static_cast<std::uint32_t>(offset)) & field_mask(widths[index]);
+        fields[index] = (word >> offset) & field_mask(widths[index]);
         offset += widths[index];
     }
     return fields;
@@ -315,7 +314,7 @@ constexpr std::array<std::uint64_t, N> split_fields(const std::uint64_t word,
  */
 constexpr std::int64_t sign_extend(const std::uint64_t field, const std::int32_t width)
 {
-    const std::uint64_t top = std::uint64_t{1} << static_cast<std::uint32_t>(width - 1);
+    const std::uint64_t top = std::uint64_t{1} << (width - 1);
     return static_cast<std::int64_t>(field ^ top) - static_cast<std::int64_t>(top);
 }
 
@@ -620,8 +619,7 @@ constexpr Vec2<float> unpack_snorm2x16(const std::uint32_t word)
 template <VectorOfShape<float, 2> V>
 constexpr std::uint32_t pack_half2x16(const V& value)
 {
-    return static_cast<std::uint32_t>(detail::to_half(value[0]))
-         | static_cast<std::uint32_t>(detail::to_half(value[1])) << 16U;
+    return detail::to_half(value[0]) | std::uint32_t{detail::to_half(value[1])} << 16U;
 }
 
 /**
@@ -841,7 +839,7 @@ constexpr std::uint32_t pack_i3x10_1x2(const V& value)
 {
     const auto bits = [](const std::int32_t component)
     {
-        return static_cast<std::uint64_t>(static_cast<std::uint32_t>(component));
+        return std::uint64_t{static_cast<std::uint32_t>(component)};
     };
     return detail::join_fields<std::uint32_t>(
         std::array<std::uint64_t, 4>{bits(value[0]), bits(value[1]), bits(value[2]),

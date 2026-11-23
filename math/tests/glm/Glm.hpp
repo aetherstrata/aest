@@ -32,8 +32,7 @@ using Catch::Matchers::WithinRel;
 template <std::size_t Rows, std::size_t Columns>
 void fill(std::mt19937& generator,
           math::Matrix<float, Rows, Columns>& matrix,
-          glm::mat<static_cast<glm::length_t>(Columns), static_cast<glm::length_t>(Rows), float>&
-              reference)
+          glm::mat<glm::length_t{Columns}, glm::length_t{Rows}, float>& reference)
 {
     std::uniform_real_distribution<float> distribution(-2.F, 2.F);
     for (std::size_t column = 0; column < Columns; ++column)
@@ -111,11 +110,9 @@ inline math::Vec4<float> draw(std::mt19937& generator,
  *            near 0
  */
 template <std::size_t Rows, std::size_t Columns>
-void check_near(
-    const math::Matrix<float, Rows, Columns>& matrix,
-    const glm::mat<static_cast<glm::length_t>(Columns), static_cast<glm::length_t>(Rows), float>&
-        reference,
-    const float tolerance)
+void check_near(const math::Matrix<float, Rows, Columns>& matrix,
+                const glm::mat<glm::length_t{Columns}, glm::length_t{Rows}, float>& reference,
+                const float tolerance)
 {
     for (std::size_t column = 0; column < Columns; ++column)
         for (std::size_t row = 0; row < Rows; ++row)

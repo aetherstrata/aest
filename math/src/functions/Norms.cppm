@@ -130,7 +130,7 @@ inline ValueTypeOf<V> lx_norm(const V& v)
     else if constexpr (P == 2)
         return std::sqrt(total);
     else
-        return std::pow(total, T{1} / static_cast<T>(P));
+        return std::pow(total, T{1} / T{P});
 }
 
 /**
