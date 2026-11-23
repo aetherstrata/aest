@@ -20,9 +20,9 @@ int main()
 
     // The forearm runs along y; a vertex on its skin, 1 from the axis,
     // halfway between the elbow bone and the wrist bone
-    const Vec3<float> axis{0, 1, 0};
-    const Vec3<float> vertex{1, 0.5F, 0};
-    const std::array<float, 2> weights{0.5F, 0.5F};
+    const Vec3 axis{0.F, 1.F, 0.F};
+    const Vec3 vertex{1.F, 0.5F, 0.F};
+    const std::array weights{0.5F, 0.5F};
 
     std::println("twist   matrices: radius  dual quaternions: radius");
     for (const float degrees : {0.F, 45.F, 90.F, 135.F, 170.F})
@@ -37,11 +37,10 @@ int main()
         const Vec4 byMatrix = blended * Vec4<float>{vertex, 1};
 
         // Dual quaternion skinning: blend the rigid transforms themselves
-        const std::array<DualQuat<float>, 2> bones{
-            DualQuat<float>::identity(),
-            DualQuat<float>{math::angle_axis(angle, axis), Vec3<float>{0}}};
-        const DualQuat<float> skin = math::dlb<float>(bones, weights);
-        const Vec3 byDual          = math::point(vertex) | skin;
+        const std::array bones{DualQuat<float>::identity(),
+                               DualQuat{math::angle_axis(angle, axis), Vec3{0.F}}};
+        const DualQuat skin = math::dlb<float>(bones, weights);
+        const Vec3 byDual   = math::point(vertex) | skin;
 
         // The distance from the arm's axis is the arm's thickness at the vertex
         std::println("{:5.0f}   {:16.3f}  {:24.3f}", degrees, math::length(byMatrix.xz()),

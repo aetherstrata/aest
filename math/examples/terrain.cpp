@@ -15,7 +15,7 @@ namespace math = aest::math;
 using math::Vec2;
 
 /** @brief The size of the map, in cells. */
-constexpr Vec2<std::int32_t> SIZE{64, 20};
+constexpr Vec2<std::uint32_t> SIZE{64, 20};
 
 /**
  * @brief The height of the terrain: octaves of Perlin noise, each twice as
@@ -56,11 +56,10 @@ char symbol(const float h)
 
 int main()
 {
-    std::vector<std::string> map(static_cast<std::size_t>(SIZE.y()));
-    for (std::int32_t y = 0; y < SIZE.y(); ++y)
-        for (std::int32_t x = 0; x < SIZE.x(); ++x)
-            map[static_cast<std::size_t>(y)] +=
-                symbol(height(Vec2<float>{static_cast<float>(x), static_cast<float>(y)}));
+    std::vector<std::string> map(SIZE.y());
+    for (std::uint32_t y = 0; y < SIZE.y(); ++y)
+        for (std::uint32_t x = 0; x < SIZE.x(); ++x)
+            map[y] += symbol(height(Vec2{static_cast<float>(x), static_cast<float>(y)}));
 
     // Trees go on grass only. One seed gives the same forest with every
     // compiler: the random functions use their own arithmetic
@@ -68,9 +67,8 @@ int main()
     std::int32_t planted = 0;
     for (std::int32_t attempt = 0; attempt < 120; ++attempt)
     {
-        const Vec2<std::int32_t> cell =
-            math::linear_rand(Vec2<std::int32_t>{0}, SIZE - 1, generator);
-        char& ground = map[static_cast<std::size_t>(cell.y())][static_cast<std::size_t>(cell.x())];
+        const Vec2 cell = math::linear_rand(Vec2{0U}, SIZE - 1U, generator);
+        char& ground    = map[cell.y()][cell.x()];
         if (ground == ',')
         {
             ground = 'T';
@@ -80,5 +78,6 @@ int main()
 
     for (const std::string& row : map)
         std::println("{}", row);
+
     std::println("{} trees; ~ water  . sand  , grass  n hills  ^ peaks", planted);
 }

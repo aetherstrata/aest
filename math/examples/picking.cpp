@@ -23,26 +23,25 @@ int main()
     const Vec4<float> viewport{0, 0, 1280, 720};
 
     // The scene
-    const math::Sphere<float> ball{Vec3<float>{1, 1, 0}, 1};
-    const math::Plane<float> ground =
-        math::Plane<float>::through(Vec3<float>{0}, Vec3<float>{0, 1, 0});
-    const math::Triangle<float> sign{Vec3<float>{-3, 0, -1}, Vec3<float>{-1, 0, -1},
-                                     Vec3<float>{-2, 2, -1}};
+    const math::Sphere ball{Vec3<float>{1, 1, 0}, 1.0F};
+    const math::Plane ground = math::Plane<float>::through(Vec3<float>{0}, Vec3<float>{0, 1, 0});
+    const math::Triangle<float> sign{{-3, 0, -1}, {-1, 0, -1}, {-2, 2, -1}};
 
     // Clicks on the ball, the sign, the ground and the sky: the pixels where
     // project() puts points of the scene. Window coordinates have y up, from
     // the bottom left, as OpenGL's do
-    const auto pixel = [&](const Vec3<float>& world)
+    const auto pixel = [&](const Vec3<float>& world) -> Vec3<float>
     {
-        return Vec3<float>{math::project(world, view, projection, viewport).xy(), 0};
+        return {math::project(world, view, projection, viewport).xy(), 0};
     };
+
     for (const Vec3<float> click : {pixel(ball.center), pixel(Vec3<float>{-2, 0.7F, -1}),
                                     pixel(Vec3<float>{0.5F, 0, 2}), Vec3<float>{640, 700, 0}})
     {
         // The click on the near plane, depth 0, and on the far plane, depth 1
         const Vec3 near = math::unproject(click, view, projection, viewport);
         const Vec3 far  = math::unproject(Vec3<float>{click.xy(), 1}, view, projection, viewport);
-        const math::Ray<float> ray{near, math::normalize(far - near)};
+        const math::Ray ray{near, math::normalize(far - near)};
 
         // The nearest hit wins; with a unit direction, each t is a distance
         std::string_view picked = "nothing";

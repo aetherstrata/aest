@@ -58,7 +58,8 @@ int main()
                     for (const Vec3<float>& particle : bucket->second)
                     {
                         ++tested;
-                        found += math::distance(particle, probe) <= CELL_SIZE ? 1 : 0;
+                        if (math::distance(particle, probe) <= CELL_SIZE)
+                            ++found;
                     }
 
     // The same answer by brute force, testing every particle
@@ -66,6 +67,7 @@ int main()
     {
         return math::distance(particle, probe) <= CELL_SIZE;
     });
+
     std::println("probe {} in cell {}: {} neighbors, {} tested (brute force: {} of {})", probe,
                  center, found, tested, brute, particles.size());
 }
