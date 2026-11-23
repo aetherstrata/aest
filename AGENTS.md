@@ -38,6 +38,12 @@ The umbrella is named plain `aest` at every layer and only re-exports.
 - Number types: fixed-width `std::` aliases from `<cstdint>` (`std::uint8_t`,
   `std::int64_t`), never plain `int`/`long long` or unqualified `uint8_t`.
   `float`/`double` stay: Clang and MSVC lack `std::float32_t`.
+- Numeric conversions are implicit wherever the value always survives:
+  integral promotions, widening signed to signed or unsigned to unsigned,
+  `float` to `double`. Where a conversion must be spelled out, prefer
+  list-initialization (`std::int64_t{count}`, `Vec2<std::size_t>{cell}`),
+  which rejects narrowing at compile time; `static_cast` is for the
+  conversions list-initialization refuses.
 - `constexpr` marks only functions that evaluate at compile time on GCC,
   Clang and MSVC. `<cmath>` is constexpr in C++26 (`std::fabs`, `std::pow`,
   `std::sqrt`), but not yet on every one of them: write the math inline
