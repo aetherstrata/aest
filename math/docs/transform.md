@@ -12,7 +12,7 @@ applies `a`, then `b`.
 using namespace aest::math; // radians() takes a scalar, which brings no namespace
 
 const Vec3<float> position{1, 0, 0};
-const auto model  = rotate(radians(90.f), 0, 1, 0) | translate(0, 0, -5);
+const auto model  = rotate(radians(90.F), 0, 1, 0) | translate(0, 0, -5);
 const Vec3 moved  = point(position) | model;        // turned, then moved
 const Vec3 back   = point(moved) | inverse(model);  // exact, no 4x4 inverse
 const Mat4 matrix = model.matrix();                 // one matrix for the GPU
@@ -105,9 +105,9 @@ arguments, the handedness then the depth range:
 ```cpp
 using namespace aest::math; // the projections take scalars
 
-const Mat4 vulkan  = perspective(radians(60.f), 16.f / 9, 0.1f, 100);
-const Mat4 opengl  = perspective<RightHanded, NegativeOneToOne>(radians(60.f), 16.f / 9, 0.1f, 100);
-const Mat4 reverse = infinite_perspective<RightHanded, ReversedZ>(radians(60.f), 16.f / 9, 0.1f);
+const Mat4 vulkan  = perspective(radians(60.F), 16.F / 9, 0.1F, 100);
+const Mat4 opengl  = perspective<RightHanded, NegativeOneToOne>(radians(60.F), 16.F / 9, 0.1F, 100);
+const Mat4 reverse = infinite_perspective<RightHanded, ReversedZ>(radians(60.F), 16.F / 9, 0.1F);
 ```
 
 Reversed Z, with a greater-than depth test, spreads the precision of a
@@ -121,7 +121,7 @@ Where GLM spells the convention in the name, `perspectiveRH_NO`, aest
 takes it as template arguments, `perspective<RightHanded, NegativeOneToOne>()`;
 the defaults fill in what is left out. The planes are named `nearPlane` and `farPlane`, since `near`
 and `far` are macros in `<windows.h>`. Scalars after the first convert to
-its type: `ortho(0.f, 800, 600, 0)`.
+its type: `ortho(0.F, 800, 600, 0)`.
 
 | Function | Does | `constexpr` |
 |----------|------|-------------|
@@ -147,7 +147,7 @@ between:
 ```cpp
 if (auto parts = decompose(model))
 {
-    parts->rotation = slerp(parts->rotation, target, 0.5f);
+    parts->rotation = slerp(parts->rotation, target, 0.5F);
     model           = parts->matrix();
 }
 ```

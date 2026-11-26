@@ -38,8 +38,8 @@ floating-point elements, and a small aggregate that keeps the control points:
 ```cpp
 const Vec3 p = catmull_rom(p0, p1, p2, p3, t);  // from p1 at 0 to p2 at 1
 constexpr CatmullRom path{p0, p1, p2, p3};      // CatmullRom<Vec3<float>>
-const Vec3 q = path(0.5f);
-const float h = hermite(0.f, 1.f, 1.f, 0.f, t);  // point, tangent, point, tangent
+const Vec3 q = path(0.5F);
+const float h = hermite(0.F, 1.F, 1.F, 0.F, t);  // point, tangent, point, tangent
 ```
 
 | Function | Type | Curve |

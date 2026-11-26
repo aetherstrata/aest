@@ -14,12 +14,12 @@ as in GLM and glTF, so a quaternion copies to a GPU buffer as a `vec4`.
 ```cpp
 using namespace aest::math; // radians() takes a scalar, which brings no namespace
 
-const Quat<float> swing  = angle_axis(radians(90.f), Vec3<float>{0, 1, 0});
-const Quat<float> tilt   = angle_axis(radians(-30.f), Vec3<float>{1, 0, 0});
+const Quat<float> swing  = angle_axis(radians(90.F), Vec3<float>{0, 1, 0});
+const Quat<float> tilt   = angle_axis(radians(-30.F), Vec3<float>{1, 0, 0});
 const Quat<float> both   = tilt | swing;                    // tilt, then swing: still a quaternion
 const Vec3 moved         = point(p) | translate(t) | both;  // a rotation stage in any chain
 const Vec3 turned        = both * v;                        // or rotate a vector directly
-const Quat<float> middle = slerp(Quat<float>::identity(), both, 0.5f);
+const Quat<float> middle = slerp(Quat<float>::identity(), both, 0.5F);
 ```
 
 A quaternion is a transform stage, so it rotates points, directions and

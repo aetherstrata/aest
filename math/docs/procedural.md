@@ -13,9 +13,9 @@ webgl-noise, to the bit when the floating-point flags match (fused
 multiply-adds, as `-march=x86-64-v3` allows, can change the last bits).
 
 ```cpp
-const float height = perlin(Vec2<float>{x, y} * 0.05f);                   // terrain
-const float tile   = perlin(Vec2<float>{u, v} * 8.f, Vec2<float>{8, 8});  // seamless 8x8 tile
-const float cloud  = simplex(Vec3<float>{x, y, time} * 0.1f);             // animated
+const float height = perlin(Vec2<float>{x, y} * 0.05F);                   // terrain
+const float tile   = perlin(Vec2<float>{u, v} * 8.F, Vec2<float>{8, 8});  // seamless 8x8 tile
+const float cloud  = simplex(Vec3<float>{x, y, time} * 0.1F);             // animated
 ```
 
 ## Random
@@ -35,7 +35,7 @@ libraries: one seed gives the same values with every compiler.
 
 ```cpp
 std::mt19937 generator(seed);
-const Vec3 velocity = ball_rand(2.f, generator);
+const Vec3 velocity = ball_rand(2.F, generator);
 const Vec4 color    = linear_rand(Vec4<float>{0}, Vec4<float>{1}, generator);
 ```
 

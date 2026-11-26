@@ -170,7 +170,7 @@ Unlike GLM, every operation also accepts swizzle views.
 | `glm::matrixCross3(v)`, `glm::matrixCross4(v)` (GTX) | `matrix_cross(v)`, `matrix_cross<4>(v)` |
 | `glm::adjugate(m)` (GTX `matrix_operation`) | aest::math::adjugate() |
 | `glm::diagonal4x4(v)` and the other square sizes (GTX) | aest::math::diagonal() |
-| `glm::shearX2D(m, s)`, `glm::shearY2D(m, s)` (GTX `transform2`) | `shear(Vec2<float>{}, s, 0.0f)`, `shear(Vec2<float>{}, 0.0f, s)`: one stage, about a point |
+| `glm::shearX2D(m, s)`, `glm::shearY2D(m, s)` (GTX `transform2`) | `shear(Vec2<float>{}, s, 0.0F)`, `shear(Vec2<float>{}, 0.0F, s)`: one stage, about a point |
 | `glm::shearX3D(m, s, t)` ... `glm::shearZ3D` (GTX) | shear() of 3D, whose factors name the axis they move: `shearX3D(m, s, t)` is `shear(p, Vec2<float>{}, Vec2<float>{s, 0}, Vec2<float>{t, 0})` |
 | `glm::proj2D(m, n)`, `glm::proj3D(m, n)` (GTX) | `flatten(n)`: a stage, the normal of any length |
 | `glm::reflect2D(m, n, d)`, `glm::reflect3D(m, n, d)` (GTX) | `mirror(n)` across the origin; for a distance, `translate(d * n) \| mirror(n) \| translate(-d * n)` for a unit `n` |

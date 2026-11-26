@@ -21,16 +21,16 @@ radians() and degrees(), and the relational, epsilon, integer, bitfield
 and rounding functions.
 
 ```cpp
-constexpr Vec3 c  = clamp(Vec3<float>{-1, 0.5f, 2}, 0, 1);                 // (0, 0.5, 1)
-constexpr Vec2 m  = lerp(Vec2<float>{0, 10}, Vec2<float>{10, 20}, 0.25f);  // (2.5, 12.5)
-constexpr float e = aest::math::smoothstep(0.f, 1.f, 0.5f);                // 0.5
+constexpr Vec3 c  = clamp(Vec3<float>{-1, 0.5F, 2}, 0, 1);                 // (0, 0.5, 1)
+constexpr Vec2 m  = lerp(Vec2<float>{0, 10}, Vec2<float>{10, 20}, 0.25F);  // (2.5, 12.5)
+constexpr float e = aest::math::smoothstep(0.F, 1.F, 0.5F);                // 0.5
 const Vec2 s      = sin(radians(Vec2<float>{90, 180}));                    // (1, 0)
 ```
 
 Arguments follow GLSL's genType: floor() and the other floating-point
 functions take `float` and `double` elements, abs(), min() and the like
 also integers. Where GLSL takes a scalar for a vector argument,
-such as the bounds of `clamp(v, 0, 1)` or the edge of `step(0.5f, v)`, any
+such as the bounds of `clamp(v, 0, 1)` or the edge of `step(0.5F, v)`, any
 arithmetic scalar but `bool` works, converted to the element type; a vector
 never stands in for a scalar.
 
@@ -71,7 +71,7 @@ and keep the sign; the multiple must be positive. round_multiple() goes halfway 
 from zero, round_power_of_two() to the smaller power.
 
 Calls on vectors find the functions by argument-dependent lookup. Calls
-on scalars need the namespace, `aest::math::sign(-1.f)`: scalars have no
+on scalars need the namespace, `aest::math::sign(-1.F)`: scalars have no
 associated namespace.
 
 ### Vector members
@@ -111,8 +111,8 @@ older form with a strict `<`. A scalar tolerance or ULP count applies to
 every component; a vector gives one per component:
 
 ```cpp
-static_assert(all(equal(Vec2<float>{1, 2}, Vec2<float>{1.1f, 2}, 0.25f)));  // tolerance
-static_assert(aest::math::equal(1.f, aest::math::next_float(1.f, 2), 4)); // ULPs
+static_assert(all(equal(Vec2<float>{1, 2}, Vec2<float>{1.1F, 2}, 0.25F)));  // tolerance
+static_assert(aest::math::equal(1.F, aest::math::next_float(1.F, 2), 4)); // ULPs
 ```
 
 next_float() and prev_float() step through the representable numbers, and
@@ -128,7 +128,7 @@ integer of the type you name; `std::bit_cast` turns the vector into a
 word, since vectors are tightly packed:
 
 ```cpp
-const auto bytes      = pack_unorm<std::uint8_t>(Vec4<float>{1, 0.5f, 0, 1}); // Vec4<std::uint8_t>{255, 128, 0, 255}
+const auto bytes      = pack_unorm<std::uint8_t>(Vec4<float>{1, 0.5F, 0, 1}); // Vec4<std::uint8_t>{255, 128, 0, 255}
 const auto halves     = pack_half(Vec4<float>{1, 2, 3, 4});    // Vec4<std::uint16_t>
 const std::uint64_t w = std::bit_cast<std::uint64_t>(halves);  // RGBA16F
 const Vec4 back       = unpack_half(halves);
@@ -174,7 +174,7 @@ All are `constexpr`. `==` compares whole matrices; equal() gives a `bool`
 vector with one component per column, as GLM's `ext/matrix_relational`:
 
 ```cpp
-static_assert(all(equal(Mat4<float>{1}, inverse(Mat4<float>{1}), 1e-6f)));
+static_assert(all(equal(Mat4<float>{1}, inverse(Mat4<float>{1}), 1e-6F)));
 ```
 
 ## Angles, projections and orthonormal bases
