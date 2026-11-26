@@ -48,7 +48,7 @@ constexpr Space random_color(Generator& generator)
 {
     // linear_rand() draws the components in order, red first
     const math::Vec3 channels =
-        math::linear_rand(math::Vec3<float>{0.f}, math::Vec3<float>{1.f}, generator);
+        math::linear_rand(math::Vec3<float>{0.F}, math::Vec3<float>{1.F}, generator);
     return Space{channels.x(), channels.y(), channels.z()};
 }
 
@@ -77,8 +77,8 @@ constexpr Color random_hue(const Color& color,
                            [[maybe_unused]] In<Space> space = {})
 {
     // Degrees in a full turn of the hue circle
-    constexpr float fullTurn = 360.f;
+    constexpr float fullTurn = 360.F;
     return convert<Color>(
-        Hue<Space>::set(convert<Space>(color), math::linear_rand(0.f, fullTurn, generator)));
+        Hue<Space>::set(convert<Space>(color), math::linear_rand(0.F, fullTurn, generator)));
 }
 } // namespace aest::colors

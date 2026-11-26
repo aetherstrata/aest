@@ -18,7 +18,7 @@ import :space;
 namespace aest::colors
 {
 /** @brief Viewing flare WCAG adds to both luminances of a contrast ratio. */
-constexpr float CONTRAST_FLARE = 0.05f;
+constexpr float CONTRAST_FLARE = 0.05F;
 
 /**
  * @brief Interpolates every channel of two colors, alpha included.
@@ -47,7 +47,7 @@ constexpr Space lerp_channels(const Space& from, const Space& to, const float am
  */
 constexpr float chroma_scale(const float from, const float to, const float end)
 {
-    return from == end ? 1.f : (to - end) / (from - end);
+    return from == end ? 1.F : (to - end) / (from - end);
 }
 } // namespace aest::colors
 
@@ -105,7 +105,7 @@ constexpr Color lighten(const Color& color,
     const auto working    = convert<Space>(color);
     const float lightness = Lightness<Space>::get(working);
     return convert<Color>(
-        Lightness<Space>::set(working, lightness + (1 - lightness) * clamp(amount), 1.f));
+        Lightness<Space>::set(working, lightness + (1 - lightness) * clamp(amount), 1.F));
 }
 
 /**
@@ -132,7 +132,7 @@ constexpr Color darken(const Color& color,
 {
     const auto working = convert<Space>(color);
     return convert<Color>(
-        Lightness<Space>::set(working, Lightness<Space>::get(working) * (1 - clamp(amount)), 0.f));
+        Lightness<Space>::set(working, Lightness<Space>::get(working) * (1 - clamp(amount)), 0.F));
 }
 
 /**
@@ -467,7 +467,7 @@ template <SaturationSpace Space = OKLCH, ColorType Color>
     requires ConvertibleTo<Space, Color> && ConvertibleTo<Color, Space>
 constexpr Color grayscale(const Color& color, [[maybe_unused]] In<Space> space = {})
 {
-    return convert<Color>(Saturation<Space>::set(convert<Space>(color), 0.f));
+    return convert<Color>(Saturation<Space>::set(convert<Space>(color), 0.F));
 }
 
 /**
@@ -529,7 +529,7 @@ template <HueSpace Space = OKLCH, ColorType Color>
     requires ConvertibleTo<Space, Color> && ConvertibleTo<Color, Space>
 constexpr Color complement(const Color& color, [[maybe_unused]] In<Space> space = {})
 {
-    return rotate_hue<Space>(color, 180.f);
+    return rotate_hue<Space>(color, 180.F);
 }
 
 /**
@@ -559,7 +559,7 @@ namespace aest::colors
  * Converting an sRGB gray leaves float noise of about 1e-7 in its chroma; a
  * just noticeable difference is about 0.02.
  */
-constexpr float ACHROMATIC_CHROMA = 1e-4f;
+constexpr float ACHROMATIC_CHROMA = 1e-4F;
 
 /**
  * @brief Interpolates between two hues along the arc @p mode picks, as in
@@ -623,7 +623,7 @@ constexpr float lerp_hues(const float from,
                           const HueMode mode)
 {
     if (fromGray && toGray)
-        return 0.f;
+        return 0.F;
     return lerp_hue(fromGray ? to : from, toGray ? from : to, amount, mode);
 }
 
@@ -920,7 +920,7 @@ template <BoundedRGBSpace RGB>
 struct Saturation<BasicHSL<RGB>>
 {
     /** @brief The saturation of the most colorful colors. */
-    static constexpr float MAX = 1.f;
+    static constexpr float MAX = 1.F;
 
     /**
      * @brief Get the saturation of @p color.
@@ -949,7 +949,7 @@ template <BoundedRGBSpace RGB>
 struct Saturation<BasicHSV<RGB>>
 {
     /** @brief The saturation of the most colorful colors. */
-    static constexpr float MAX = 1.f;
+    static constexpr float MAX = 1.F;
 
     /**
      * @brief Get the saturation of @p color.

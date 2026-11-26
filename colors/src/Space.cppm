@@ -30,7 +30,7 @@ struct In
 
 /**
  * @brief Selects the color space an operation works in, e.g.
- * `lighten(color, 0.2f, in<HSL>)`.
+ * `lighten(color, 0.2F, in<HSL>)`.
  * @tparam Space The color space.
  */
 export template <ColorType Space>

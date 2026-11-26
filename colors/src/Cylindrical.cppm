@@ -44,7 +44,7 @@ public:
 
     /** @brief Default constructor initializes the color to opaque black (0, 0, 0, 1). */
     constexpr BasicHSL()
-        : ColorBase<BasicHSL>(1.0f, 0.0f, 0.0f, 0.0f)
+        : ColorBase<BasicHSL>(1.0F, 0.0F, 0.0F, 0.0F)
     {}
 
     /**
@@ -55,7 +55,7 @@ public:
      * @param[in] a Alpha channel value (default 1.0)
      * @pre Every channel is finite: NaN and infinities are undefined behavior.
      */
-    constexpr BasicHSL(const float h, const float s, const float l, const float a = 1.0f)
+    constexpr BasicHSL(const float h, const float s, const float l, const float a = 1.0F)
         : ColorBase<BasicHSL>(a, wrap_hue(h), clamp(s), clamp(l))
     {}
 
@@ -111,7 +111,7 @@ public:
 
     /** @brief Default constructor initializes the color to opaque black (0, 0, 0, 1). */
     constexpr BasicHSV()
-        : ColorBase<BasicHSV>(1.0f, 0.0f, 0.0f, 0.0f)
+        : ColorBase<BasicHSV>(1.0F, 0.0F, 0.0F, 0.0F)
     {}
 
     /**
@@ -122,7 +122,7 @@ public:
      * @param[in] a Alpha channel value (default 1.0)
      * @pre Every channel is finite: NaN and infinities are undefined behavior.
      */
-    constexpr BasicHSV(const float h, const float s, const float v, const float a = 1.0f)
+    constexpr BasicHSV(const float h, const float s, const float v, const float a = 1.0F)
         : ColorBase<BasicHSV>(a, wrap_hue(h), clamp(s), clamp(v))
     {}
 

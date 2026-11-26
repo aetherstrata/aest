@@ -34,10 +34,10 @@ constexpr float hue_of(const float r,
     if (delta == 0)
         return 0;
     if (max == r)
-        return 60.0f * ((g - b) / delta);
+        return 60.0F * ((g - b) / delta);
     if (max == g)
-        return 60.0f * ((b - r) / delta + 2);
-    return 60.0f * ((r - g) / delta + 4);
+        return 60.0F * ((b - r) / delta + 2);
+    return 60.0F * ((r - g) / delta + 4);
 }
 
 /**
@@ -58,7 +58,7 @@ constexpr RGB rgb_from_hue(const float hue,
 {
     // Distance from the middle of the current pair of 60 degree sectors;
     // std::fmod and std::fabs are not constexpr on every supported compiler yet
-    const float sector   = hue / 60.0f;
+    const float sector   = hue / 60.0F;
     const float distance = sector - 2 * static_cast<std::int32_t>(sector / 2) - 1;
     const float second   = chroma * (1 - (distance < 0 ? -distance : distance));
 
@@ -406,7 +406,7 @@ struct Converter<BasicHSV<RGB>, RGB>
         const float min   = std::min({r, g, b});
         const float delta = max - min;
 
-        const float s = max == 0.0f ? 0.0f : delta / max;
+        const float s = max == 0.0F ? 0.0F : delta / max;
 
         return BasicHSV<RGB>{hue_of(r, g, b, max, delta), s, max, color.alpha()};
     }

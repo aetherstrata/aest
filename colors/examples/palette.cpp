@@ -18,13 +18,13 @@ constexpr std::size_t PALETTE_SIZE = 6;
  * @brief Smallest ΔE_OK between two colors of the random palette; about 0.02
  *        is just noticeable, so this keeps series easy to tell apart.
  */
-constexpr float MIN_DIFFERENCE = 0.1f;
+constexpr float MIN_DIFFERENCE = 0.1F;
 
 /** @brief Draws before giving up on a palette that cannot fit. */
 constexpr std::int32_t MAX_DRAWS = 1000;
 
 /** @brief The golden angle in degrees, 360 / φ². */
-constexpr float GOLDEN_ANGLE = 137.507764f;
+constexpr float GOLDEN_ANGLE = 137.507764F;
 
 /**
  * @brief Print a palette as hex codes.
@@ -49,7 +49,7 @@ int main()
     const SRGB base = from_hex(0x3B'82'F6);
 
     // A fixed seed to give the same palette on every run and every platform
-    std::mt19937 generator{2026u};
+    std::mt19937 generator{2026U};
     std::vector<SRGB> random{base};
 
     for (std::int32_t draw = 0; draw < MAX_DRAWS && random.size() < PALETTE_SIZE; ++draw)

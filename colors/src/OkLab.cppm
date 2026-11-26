@@ -55,7 +55,7 @@ public:
 
     /** @brief Default constructor initializes the color to opaque black (0, 0, 0, 1). */
     constexpr OKLab()
-        : ColorBase(1.0f, 0.0f, 0.0f, 0.0f)
+        : ColorBase(1.0F, 0.0F, 0.0F, 0.0F)
     {}
 
     /**
@@ -66,7 +66,7 @@ public:
      * @param[in] alpha Alpha channel value (default 1.0)
      * @pre Every channel is finite: NaN and infinities are undefined behavior.
      */
-    constexpr OKLab(const float l, const float a, const float b, const float alpha = 1.0f)
+    constexpr OKLab(const float l, const float a, const float b, const float alpha = 1.0F)
         : ColorBase(alpha, l, a, b)
     {}
 
@@ -110,7 +110,7 @@ public:
 
     /** @brief Default constructor initializes the color to opaque black (0, 0, 0, 1). */
     constexpr OKLCH()
-        : ColorBase(1.0f, 0.0f, 0.0f, 0.0f)
+        : ColorBase(1.0F, 0.0F, 0.0F, 0.0F)
     {}
 
     /**
@@ -121,7 +121,7 @@ public:
      * @param[in] alpha Alpha channel value (default 1.0)
      * @pre Every channel is finite: NaN and infinities are undefined behavior.
      */
-    constexpr OKLCH(const float l, const float c, const float h, const float alpha = 1.0f)
+    constexpr OKLCH(const float l, const float c, const float h, const float alpha = 1.0F)
         : ColorBase(alpha, l, non_negative(c), wrap_hue(h))
     {}
 

@@ -21,7 +21,7 @@ inline constexpr std::uint8_t BYTE_MAX = 255;
  */
 constexpr float clamp(const float value)
 {
-    return std::clamp(value, 0.f, 1.f);
+    return std::clamp(value, 0.F, 1.F);
 }
 
 /**
@@ -31,7 +31,7 @@ constexpr float clamp(const float value)
  */
 constexpr float non_negative(const float value)
 {
-    return std::max(value, 0.f);
+    return std::max(value, 0.F);
 }
 
 /**
@@ -51,7 +51,7 @@ constexpr float to_float(const std::uint8_t value)
  */
 constexpr std::uint8_t to_byte(const float value)
 {
-    return static_cast<std::uint8_t>(value * BYTE_MAX + 0.5f);
+    return static_cast<std::uint8_t>(value * BYTE_MAX + 0.5F);
 }
 
 /**
@@ -122,7 +122,7 @@ constexpr float wrap_hue(const float hue)
     if (wrapped < 0)
         wrapped += static_cast<float>(fullTurn);
 
-    return wrapped == fullTurn ? 0.f : wrapped;
+    return wrapped == fullTurn ? 0.F : wrapped;
 }
 
 /**
@@ -387,7 +387,7 @@ public:
 
     /** @brief Default constructor initializes the color to opaque black (0, 0, 0, 1). */
     constexpr XYZ()
-        : ColorBase(1.0f, 0.0f, 0.0f, 0.0f)
+        : ColorBase(1.0F, 0.0F, 0.0F, 0.0F)
     {}
 
     /**
@@ -398,7 +398,7 @@ public:
      * @param[in] a Alpha channel value (default 1.0)
      * @pre Every channel is finite: NaN and infinities are undefined behavior.
      */
-    constexpr XYZ(const float x, const float y, const float z, const float a = 1.0f)
+    constexpr XYZ(const float x, const float y, const float z, const float a = 1.0F)
         : ColorBase(a, x, y, z)
     {}
 

@@ -290,7 +290,7 @@ public:
 
     /** @brief Default constructor initializes the color to opaque black (0, 0, 0, 1). */
     constexpr BasicRGB()
-        : ColorBase<BasicRGB>(1.0f, 0.0f, 0.0f, 0.0f)
+        : ColorBase<BasicRGB>(1.0F, 0.0F, 0.0F, 0.0F)
     {}
 
     /**
@@ -301,7 +301,7 @@ public:
      * @param[in] a Alpha channel value (default 1.0)
      * @pre Every channel is finite: NaN and infinities are undefined behavior.
      */
-    constexpr BasicRGB(const float r, const float g, const float b, const float a = 1.0f)
+    constexpr BasicRGB(const float r, const float g, const float b, const float a = 1.0F)
         : ColorBase<BasicRGB>(a, Transfer::clamp(r), Transfer::clamp(g), Transfer::clamp(b))
     {}
 

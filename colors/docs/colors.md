@@ -44,7 +44,7 @@ Rec2100PQ and Rec2100HLG are the HDR signals of
 @ref colors_ref_transfer "BT.2408" reference white, aest::colors::REFERENCE_WHITE_NITS,
 203 cd/m²: PQ encodes it to 58% and reaches 10000 cd/m² at linear 49.26; HLG encodes it to 75% and reaches
 its peak at linear 3.77, without an OOTF. For a luminance in cd/m², divide
-by REFERENCE_WHITE_NITS first, as in `tf::PQ::encode(1000.f / REFERENCE_WHITE_NITS)`.
+by REFERENCE_WHITE_NITS first, as in `tf::PQ::encode(1000.F / REFERENCE_WHITE_NITS)`.
 
 - aest::colors::BasicHSL, aest::colors::BasicHSV - hue, saturation and
   lightness or value, over an encoded RGB space: `BasicHSL<DisplayP3>` reaches
@@ -126,8 +126,8 @@ gamut, so P3 colors composite without clipping to sRGB.
 
 Operations are free functions. Each works in a default color space, fixed so
 results never change silently; another space is picked as the first
-template argument, as in `lighten<HSL>(color, 0.2f)`, or with a trailing
-aest::colors::in tag, as in `lighten(color, 0.2f, in<HSL>)`, which is the
+template argument, as in `lighten<HSL>(color, 0.2F)`, or with a trailing
+aest::colors::in tag, as in `lighten(color, 0.2F, in<HSL>)`, which is the
 same call. The result has the input's type. A space supports an operation by
 specializing the operation's trait.
 
@@ -176,7 +176,7 @@ mix() of two different types is deleted, so convert one into the other's
 type first, into the wider gamut:
 
 ```cpp
-const DisplayP3 blend = mix(convert<DisplayP3>(srgbColor), p3Color, 0.5f);
+const DisplayP3 blend = mix(convert<DisplayP3>(srgbColor), p3Color, 0.5F);
 ```
 
 ## Hue interpolation
@@ -193,7 +193,7 @@ An aest::colors::HueMode picks the arc, as in @ref colors_ref_operations "CSS Co
 
 ```cpp
 // Red to blue through green instead of through magenta
-const SRGB rainbow = mix<OKLCH>(red, blue, 0.5f, HueMode::longer);
+const SRGB rainbow = mix<OKLCH>(red, blue, 0.5F, HueMode::longer);
 ```
 
 The space is named explicitly, since the default, linear light, has no hue.
@@ -215,7 +215,7 @@ the other color, so a gradient from gray to red stays red. Without a mode,
 
 ```cpp
 const SRGB text = from_hex(0x777777);
-const bool readable = contrast_ratio(text, css::white) >= 4.5f; // false: 4.48
+const bool readable = contrast_ratio(text, css::white) >= 4.5F; // false: 4.48
 ```
 
 ## Random colors
@@ -262,7 +262,7 @@ space and keeps alpha. @ref colors_ref_tonemap lists their sources.
 | aest::colors::tonemap::aces_fitted() | Stephen Hill's fit of the ACES RRT and sRGB ODT, in LinSRGB: filmic contrast, desaturated highlights, clamped to [0, 1] |
 
 ```cpp
-const LinSRGB hdr{4.f, 2.f, 0.5f};
+const LinSRGB hdr{4.F, 2.F, 0.5F};
 const SRGB pixel = convert<SRGB>(tonemap::aces_fitted(hdr));
 ```
 

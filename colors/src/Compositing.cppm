@@ -55,7 +55,7 @@ public:
 
     /** @brief Default constructor initializes the color to opaque black (0, 0, 0, 1). */
     constexpr Premultiplied()
-        : Premultiplied(Space{0.0f, 0.0f, 0.0f, 1.0f})
+        : Premultiplied(Space{0.0F, 0.0F, 0.0F, 1.0F})
     {}
 
     /**
@@ -66,7 +66,7 @@ public:
      * @param[in] a Alpha channel value (default 1.0)
      * @pre Every channel is finite: NaN and infinities are undefined behavior.
      */
-    constexpr Premultiplied(const float ch1, const float ch2, const float ch3, const float a = 1.0f)
+    constexpr Premultiplied(const float ch1, const float ch2, const float ch3, const float a = 1.0F)
         : Premultiplied(Space{ch1, ch2, ch3, a})
     {}
 
@@ -193,7 +193,7 @@ struct Converter<Space, Premultiplied<Space>>
     {
         const float alpha = color.alpha();
         if (alpha == 0)
-            return Space{0.0f, 0.0f, 0.0f, 0.0f};
+            return Space{0.0F, 0.0F, 0.0F, 0.0F};
 
         return Space{color.ch1() / alpha, color.ch2() / alpha, color.ch3() / alpha, alpha};
     }

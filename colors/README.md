@@ -13,7 +13,7 @@ constexpr SRGB coral = aest::colors::from_hex(0xFF7F50);
 std::string hex = aest::colors::hex_string(coral);       // "#FF7F50"
 HSL hsl = aest::colors::convert<HSL>(coral);             // SRGB -> HSL
 HSL green = aest::colors::from_rgba<HSL>(0, 120, 80);    // SRGB bytes -> HSL
-SRGB faded = aest::colors::css::teal.opacity(0.5f);      // named CSS colors
+SRGB faded = aest::colors::css::teal.opacity(0.5F);      // named CSS colors
 ```
 
 ## Usage

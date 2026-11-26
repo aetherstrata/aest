@@ -16,8 +16,8 @@ using namespace aest::colors;
 
 const SRGB a = css::red;
 const SRGB b = css::lime;
-const SRGB physical = mix(a, b, 0.5f);           // blends in LinSRGB
-const SRGB encoded  = mix<SRGB>(a, b, 0.5f);     // darker midpoint, like CSS
+const SRGB physical = mix(a, b, 0.5F);           // blends in LinSRGB
+const SRGB encoded  = mix<SRGB>(a, b, 0.5F);     // darker midpoint, like CSS
 ```
 
 ## Scene-referred and display-referred values
@@ -28,8 +28,8 @@ brightest color SRGB can encode, and the arithmetic operators keep it:
 
 ```cpp
 LinSRGB light = from_hex<LinSRGB>(0xFFCC88);
-light *= 4.f;                      // exposure: scales the light, keeps alpha
-const LinSRGB lit = light * LinSRGB{0.25f, 0.5f, 0.5f}; // surface albedo
+light *= 4.F;                      // exposure: scales the light, keeps alpha
+const LinSRGB lit = light * LinSRGB{0.25F, 0.5F, 0.5F}; // surface albedo
 ```
 
 SRGB is *display-referred*: [0, 1] is all the display can show. Converting
@@ -48,7 +48,7 @@ multiply-add, and the result is right for any pair of alphas.
 
 ```cpp
 const SRGB background = css::navy;
-const SRGB glass{1.f, 1.f, 1.f, 0.25f};
+const SRGB glass{1.F, 1.F, 1.F, 0.25F};
 const SRGB result = over(glass, background); // SRGB, the background's type
 ```
 
@@ -58,7 +58,7 @@ GPU blend unit does, and convert it back to straight alpha once at the end:
 ```cpp
 using Layer = Premultiplied<LinSRGB>;
 
-Layer frame = convert<Layer>(LinSRGB{0.f, 0.f, 0.f});
+Layer frame = convert<Layer>(LinSRGB{0.F, 0.F, 0.F});
 for (const LinSRGB& layer : layers)            // back to front
     frame = over(layer, frame);
 const SRGB pixel = convert<SRGB>(frame);

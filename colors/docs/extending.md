@@ -80,9 +80,9 @@ aest::colors::Converter.
 struct Gamma22
 {
     static constexpr std::string_view PREFIX = "Gamma22";
-    static float encode(float value) { return std::pow(value, 1.f / 2.2f); }
-    static float decode(float value) { return std::pow(value, 2.2f); }
-    static constexpr float clamp(float value) { return std::clamp(value, 0.f, 1.f); }
+    static float encode(float value) { return std::pow(value, 1.F / 2.2F); }
+    static float decode(float value) { return std::pow(value, 2.2F); }
+    static constexpr float clamp(float value) { return std::clamp(value, 0.F, 1.F); }
 };
 ```
 

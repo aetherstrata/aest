@@ -13,25 +13,25 @@ import :color;
 namespace aest::colors
 {
 /** @brief Exponent of the sRGB transfer function. */
-constexpr float SRGB_GAMMA = 2.4f;
+constexpr float SRGB_GAMMA = 2.4F;
 
 /**
  * @brief Offset alpha of the Rec. 709 OETF, solved so that its two segments
  *        meet; ITU-R BT.2020 gives it, BT.709 rounds it to 1.099.
  */
-constexpr float REC709_ALPHA = 1.09929682680944f;
+constexpr float REC709_ALPHA = 1.09929682680944F;
 
 /**
  * @brief Linear light beta where the Rec. 709 OETF turns from its linear
  *        segment to its power curve; BT.709 rounds it to 0.018.
  */
-constexpr float REC709_BETA = 0.018053968510807f;
+constexpr float REC709_BETA = 0.018053968510807F;
 
 /** @brief Slope of the linear segment of the Rec. 709 OETF. */
-constexpr float REC709_SLOPE = 4.5f;
+constexpr float REC709_SLOPE = 4.5F;
 
 /** @brief Exponent of the power curve of the Rec. 709 OETF. */
-constexpr float REC709_EXPONENT = 0.45f;
+constexpr float REC709_EXPONENT = 0.45F;
 
 /** @brief Luminance of the PQ signal 1.0 in cd/m², the peak of SMPTE ST 2084. */
 constexpr double PQ_PEAK_NITS = 10000.0;
@@ -108,12 +108,12 @@ concept HDRTransfer = TransferFunction<T> && requires { requires T::IS_HDR; };
  *        ITU-R BT.2408, and the scale of every linear space.
  *
  * Divide an absolute luminance by it to get a linear value, as in
- * `tf::PQ::encode(1000.f / REFERENCE_WHITE_NITS)` for the PQ signal of
+ * `tf::PQ::encode(1000.F / REFERENCE_WHITE_NITS)` for the PQ signal of
  * 1000 cd/m², or the linear headroom of a 1000 cd/m² display.
  *
  * @see @ref colors_ref_transfer "ITU-R BT.2408"
  */
-export inline constexpr float REFERENCE_WHITE_NITS = 203.f;
+export inline constexpr float REFERENCE_WHITE_NITS = 203.F;
 } // namespace aest::colors
 
 /** @brief Transfer function tags, the second parameter of BasicRGB. */
@@ -172,11 +172,11 @@ struct SRGB
      */
     static float encode(const float value)
     {
-        if (value >= 1.f)
-            return 1.f;
+        if (value >= 1.F)
+            return 1.F;
 
-        return value <= 0.0031308f ? 12.92f * value
-                                   : 1.055f * std::pow(value, 1.0f / SRGB_GAMMA) - 0.055f;
+        return value <= 0.0031308F ? 12.92F * value
+                                   : 1.055F * std::pow(value, 1.0F / SRGB_GAMMA) - 0.055F;
     }
 
     /**
@@ -190,7 +190,7 @@ struct SRGB
         if (value == 1)
             return 1;
 
-        return value <= 0.04045f ? value / 12.92f : std::pow((value + 0.055f) / 1.055f, SRGB_GAMMA);
+        return value <= 0.04045F ? value / 12.92F : std::pow((value + 0.055F) / 1.055F, SRGB_GAMMA);
     }
 
     /**
@@ -228,12 +228,12 @@ struct Rec709
      */
     static float encode(const float value)
     {
-        if (value >= 1.f)
-            return 1.f;
+        if (value >= 1.F)
+            return 1.F;
 
         return value < REC709_BETA
                  ? REC709_SLOPE * value
-                 : REC709_ALPHA * std::pow(value, REC709_EXPONENT) - (REC709_ALPHA - 1.f);
+                 : REC709_ALPHA * std::pow(value, REC709_EXPONENT) - (REC709_ALPHA - 1.F);
     }
 
     /**
@@ -250,7 +250,7 @@ struct Rec709
 
         return value < REC709_SLOPE * REC709_BETA
                  ? value / REC709_SLOPE
-                 : std::pow((value + (REC709_ALPHA - 1.f)) / REC709_ALPHA, 1.f / REC709_EXPONENT);
+                 : std::pow((value + (REC709_ALPHA - 1.F)) / REC709_ALPHA, 1.F / REC709_EXPONENT);
     }
 
     /**

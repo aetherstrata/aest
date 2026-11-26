@@ -187,7 +187,7 @@ Each is written once, generically, and works in a *working space*:
 
 The working space is a template parameter with a default, picked either
 explicitly or with a trailing aest::colors::in tag:
-`lighten<HSL>(color, 0.2f)` is `lighten(color, 0.2f, in<HSL>)`. A concept on
+`lighten<HSL>(color, 0.2F)` is `lighten(color, 0.2F, in<HSL>)`. A concept on
 the trait (`LightnessSpace`, `SaturationSpace`, `HueSpace`,
 `InterpolationSpace`, `EuclideanSpace`) rejects
 spaces where the operation has no meaning, such as Euclidean distance over a
