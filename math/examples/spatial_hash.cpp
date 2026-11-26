@@ -46,12 +46,12 @@ int main()
     std::println("{} particles in {} cells", particles.size(), grid.size());
 
     // The neighbors of a probe within one cell size: they can only be in
-    // its cell or the 26 around it, which mdiota() visits
+    // its cell or the 26 around it, which lattice() visits
     const Vec3<float> probe{1, -2, 0.5F};
     const Cell center  = cell_of(probe);
     std::size_t found  = 0;
     std::size_t tested = 0;
-    for (const Cell offset : math::mdiota({-1, -1, -1}, {1, 1, 1}))
+    for (const Cell offset : math::lattice({-1, -1, -1}, {1, 1, 1}))
     {
         const auto bucket = grid.find(center + offset);
 

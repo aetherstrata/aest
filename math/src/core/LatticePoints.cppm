@@ -1,11 +1,11 @@
 /**
  * @copyright Copyright (c) 2026 Davide Pierotti, MIT License (see LICENSE.md)
  * @author Davide Pierotti
- * @file MdIota.cppm
- * @brief Partition `aest.math:md_iota`: a multidimensional `std::views::iota`
- *        over integer vectors, so one ranged-for replaces nested loops:
- *        `for (auto [x, y, z] : mdiota(4, 4, 4))`, or
- *        `for (auto [dx, dy, dz] : mdiota({-1, -1, -1}, {1, 1, 1}))`.
+ * @file LatticePoints.cppm
+ * @brief Partition `aest.math:lattice_points`: the integer lattice points
+ *        of a box, a multidimensional `std::views::iota`, so one ranged-for
+ *        replaces nested loops: `for (auto [x, y, z] : lattice(4, 4, 4))`,
+ *        or `for (auto [dx, dy, dz] : lattice({-1, -1, -1}, {1, 1, 1}))`.
  *
  * The range visits every integer vector in a box, `x` fastest, like nested
  * loops with `x` innermost: from zero up to sizes, as `i < size` does, or
@@ -13,7 +13,7 @@
  * reference to the range, so iterators outlive the range, and the range is
  * a borrowed view. Everything is `constexpr`.
  */
-export module aest.math:md_iota;
+export module aest.math:lattice_points;
 
 import std;
 import :shape;
@@ -22,16 +22,17 @@ import :vector;
 export namespace aest::math
 {
 /**
- * @brief The integer vectors in a box, bounds included, `x` fastest: a
- *        sized forward view whose elements are aest::math::Vector values.
+ * @brief The integer lattice points of a box, bounds included, `x`
+ *        fastest: a sized forward view whose elements are
+ *        aest::math::Vector values.
  *
- * aest::math::mdiota() builds it.
+ * aest::math::lattice() builds it.
  *
  * @tparam T The element type, an integer
  * @tparam Size The number of components, 1 to 4
  */
 template <Integer T, std::size_t Size>
-class MdIota : public std::ranges::view_interface<MdIota<T, Size>>
+class LatticePoints : public std::ranges::view_interface<LatticePoints<T, Size>>
 {
 public:
     /**
@@ -142,7 +143,7 @@ public:
      * @param[in] first The corner with the smallest components, visited first
      * @param[in] last The corner with the largest components, visited last
      */
-    constexpr MdIota(const Vector<T, Size>& first, const Vector<T, Size>& last) noexcept
+    constexpr LatticePoints(const Vector<T, Size>& first, const Vector<T, Size>& last) noexcept
         : _first(first)
         , _last(last)
     {}
@@ -188,7 +189,7 @@ private:
 
 /**
  * @brief The integer vectors between two corners, bounds included, `x`
- *        fastest: `mdiota(Vec2{0, 0}, Vec2{2, 1})` visits (0, 0), (1, 0),
+ *        fastest: `lattice(Vec2{0, 0}, Vec2{2, 1})` visits (0, 0), (1, 0),
  *        (2, 0), (0, 1), (1, 1), (2, 1).
  * @tparam F The type of @p first, a vector-like type of integers
  * @tparam L The type of @p last, of the same shape
@@ -199,15 +200,15 @@ private:
  */
 template <VectorLike F, SameShape<F> L>
     requires Integer<ValueTypeOf<F>>
-[[nodiscard]] constexpr MdIota<ValueTypeOf<F>, SIZE_OF<F>> mdiota(const F& first,
-                                                                  const L& last) noexcept
+[[nodiscard]] constexpr LatticePoints<ValueTypeOf<F>, SIZE_OF<F>> lattice(const F& first,
+                                                                          const L& last) noexcept
 {
     return {first, last};
 }
 
 /**
  * @brief The integer vectors between two corners given as braced lists,
- *        bounds included, `x` fastest: `mdiota({-1, -1, -1}, {1, 1, 1})`
+ *        bounds included, `x` fastest: `lattice({-1, -1, -1}, {1, 1, 1})`
  *        visits the 27 cells around a cell, itself included.
  *
  * A braced list has no type to deduce a vector from, but it deduces the
@@ -224,8 +225,8 @@ template <VectorLike F, SameShape<F> L>
  */
 template <Integer T, std::size_t Size>
     requires(Size >= 1 && Size <= 4)
-[[nodiscard]] constexpr MdIota<T, Size> mdiota(const T (&first)[Size],
-                                               const T (&last)[Size]) noexcept
+[[nodiscard]] constexpr LatticePoints<T, Size> lattice(const T (&first)[Size],
+                                                       const T (&last)[Size]) noexcept
 {
     return {Vector<T, Size>{std::span<const T, Size>{first}},
             Vector<T, Size>{std::span<const T, Size>{last}}};
@@ -234,7 +235,7 @@ template <Integer T, std::size_t Size>
 /**
  * @brief The integer vectors from zero up to @p size, excluded, `x`
  *        fastest, as nested `for (i = 0; i < size; ++i)` loops visit them:
- *        `mdiota(Vec2{3, 2})` visits (0, 0), (1, 0), (2, 0), (0, 1), (1, 1),
+ *        `lattice(Vec2{3, 2})` visits (0, 0), (1, 0), (2, 0), (0, 1), (1, 1),
  *        (2, 1).
  * @tparam V The type of @p size, a vector-like type of integers
  * @param[in] size How many integers to visit along each axis; the box is
@@ -243,7 +244,7 @@ template <Integer T, std::size_t Size>
  */
 template <VectorLike V>
     requires Integer<ValueTypeOf<V>>
-[[nodiscard]] constexpr MdIota<ValueTypeOf<V>, SIZE_OF<V>> mdiota(const V& size) noexcept
+[[nodiscard]] constexpr LatticePoints<ValueTypeOf<V>, SIZE_OF<V>> lattice(const V& size) noexcept
 {
     const VectorOf<V> extents = size;
     VectorOf<V> first{};
@@ -262,7 +263,7 @@ template <VectorLike V>
 
 /**
  * @brief The integer vectors from zero up to one size per axis, excluded,
- *        `x` fastest: `mdiota(4, 3)` replaces
+ *        `x` fastest: `lattice(4, 3)` replaces
  *        `for (y = 0; y < 3; ++y) for (x = 0; x < 4; ++x)`.
  * @tparam T The element type, an integer
  * @tparam Rest The types of the sizes after the first, all @p T
@@ -273,17 +274,17 @@ template <VectorLike V>
  */
 template <Integer T, std::same_as<T>... Rest>
     requires(sizeof...(Rest) <= 3)
-[[nodiscard]] constexpr MdIota<T, 1 + sizeof...(Rest)> mdiota(const T size,
-                                                              const Rest... rest) noexcept
+[[nodiscard]] constexpr LatticePoints<T, 1 + sizeof...(Rest)> lattice(const T size,
+                                                                      const Rest... rest) noexcept
 {
-    return mdiota(Vector<T, 1 + sizeof...(Rest)>{size, rest...});
+    return lattice(Vector<T, 1 + sizeof...(Rest)>{size, rest...});
 }
 } // namespace aest::math
 
-// aest::math::MdIota is borrowed: its iterators hold the box, so they stay
+// aest::math::LatticePoints is borrowed: its iterators hold the box, so they stay
 // valid after the view is gone. Hidden from Doxygen, which cannot match a
 // specialization of a variable template to its declaration.
 /// @cond
 template <typename T, std::size_t Size>
-constexpr bool std::ranges::enable_borrowed_range<aest::math::MdIota<T, Size>> = true;
+constexpr bool std::ranges::enable_borrowed_range<aest::math::LatticePoints<T, Size>> = true;
 /// @endcond

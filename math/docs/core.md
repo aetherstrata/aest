@@ -116,34 +116,35 @@ A view is a range too, in its own order, and writes through:
 `std::ranges::fill(v.yw(), 1.F)` sets `y` and `w`. Its iterators point at
 the vector, so they stay valid after the view is gone.
 
-## Iterating over a box
+## Lattice points
 
-aest::math::mdiota() is a multidimensional `std::views::iota`: it visits
-every integer vector in a box, `x` fastest, so one ranged-for replaces
-nested loops. Given sizes, one per axis or as a vector, the box runs from
+aest::math::lattice() visits the integer lattice points of a box, every
+integer vector in it, `x` fastest: a multidimensional `std::views::iota`,
+so one ranged-for replaces nested loops. Given sizes, one per axis or as a vector, the box runs from
 zero up to each size, excluded, as `for (i = 0; i < size; ++i)` does; a
 size of 0 or less makes it empty. Given two corners, it runs from the
 first to the second, both included, as the neighborhood of a grid cell
 does. The corners are vectors, swizzle views of them as in every vector
-operation (`mdiota(low.xz(), high.xz())`), or braced lists of integers.
+operation (`lattice(low.xz(), high.xz())`), or braced lists of integers.
 
 ```cpp
 // Every texel of a 4x3 tile, row by row, instead of two loops
-for (const auto [x, y] : mdiota(4, 3))
+for (const auto [x, y] : lattice(4, 3))
     shade(x, y);
 
 // The 27 cells around a cell, itself included, instead of three loops
-for (const Vec3<std::int32_t> offset : mdiota({-1, -1, -1}, {1, 1, 1}))
+for (const Vec3<std::int32_t> offset : lattice({-1, -1, -1}, {1, 1, 1}))
     visit(cell + offset);
 ```
 
 A braced list has no type, so no template can deduce a vector from it;
-mdiota() takes braced corners through an array reference, which deduces
+lattice() takes braced corners through an array reference, which deduces
 the element type and the size from the braces, `int` for plain literals.
 
-It returns an aest::math::MdIota, a sized forward view whose elements are
-vectors by value, so the standard algorithms and views work on it:
-`std::ranges::count_if(mdiota({-2, -2}, {2, 2}), inside)`. A box whose
+It returns an aest::math::LatticePoints, a sized forward view whose
+elements are vectors by value, so the standard algorithms and views work
+on it:
+`std::ranges::count_if(lattice({-2, -2}, {2, 2}), inside)`. A box whose
 second corner is below the first along any axis is empty. The iterators
 hold the box, so they stay valid after the view is gone.
 

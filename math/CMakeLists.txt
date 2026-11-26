@@ -3,8 +3,8 @@ aest_add_library(math
         src/core/ComponentIterator.cppm
         src/core/Componentwise.cppm
         src/core/Constants.cppm
+        src/core/LatticePoints.cppm
         src/core/Matrix.cppm
-        src/core/MdIota.cppm
         src/core/Shape.cppm
         src/core/Storage.cppm
         src/core/Swizzle.cppm
