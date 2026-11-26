@@ -46,21 +46,25 @@ int main()
     std::println("{} particles in {} cells", particles.size(), grid.size());
 
     // The neighbors of a probe within one cell size: they can only be in
-    // its cell or the 26 around it
+    // its cell or the 26 around it, which mditer() visits
     const Vec3<float> probe{1, -2, 0.5F};
     const Cell center  = cell_of(probe);
     std::size_t found  = 0;
     std::size_t tested = 0;
-    for (std::int32_t dz = -1; dz <= 1; ++dz)
-        for (std::int32_t dy = -1; dy <= 1; ++dy)
-            for (std::int32_t dx = -1; dx <= 1; ++dx)
-                if (const auto bucket = grid.find(center + Cell{dx, dy, dz}); bucket != grid.end())
-                    for (const Vec3<float>& particle : bucket->second)
-                    {
-                        ++tested;
-                        if (math::distance(particle, probe) <= CELL_SIZE)
-                            ++found;
-                    }
+    for (const Cell offset : math::mditer(1, 1, 1))
+    {
+        const auto bucket = grid.find(center + offset);
+
+        if (bucket == grid.end())
+            continue;
+
+        for (const Vec3<float>& particle : bucket->second)
+        {
+            tested++;
+            if (math::distance(particle, probe) <= CELL_SIZE)
+                found++;
+        }
+    }
 
     // The same answer by brute force, testing every particle
     const auto brute = std::ranges::count_if(particles, [&](const Vec3<float>& particle)

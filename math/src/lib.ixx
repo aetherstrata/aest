@@ -13,6 +13,7 @@ export import :component_iterator;
 export import :componentwise;
 export import :constants;
 export import :matrix;
+export import :md_iota;
 export import :shape;
 export import :storage;
 export import :swizzle;

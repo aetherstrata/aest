@@ -116,6 +116,32 @@ A view is a range too, in its own order, and writes through:
 `std::ranges::fill(v.yw(), 1.F)` sets `y` and `w`. Its iterators point at
 the vector, so they stay valid after the view is gone.
 
+## Iterating over a box
+
+aest::math::mditer() is a multidimensional `std::views::iota`: it visits
+every integer vector in a box, bounds included, `x` fastest, so one
+ranged-for replaces nested loops. Given radii, the box runs from `-radius`
+to `radius` on each axis, as the neighborhood of a grid cell does; given
+two corners, it runs from the first to the second. Radii and corners are
+vectors or swizzle views of them, as in every vector operation:
+`mditer(low.xz(), high.xz())`.
+
+```cpp
+// The 27 cells around a cell, itself included, instead of three loops
+for (const auto [dx, dy, dz] : mditer(1, 1, 1))
+    visit(cell + Vec3<std::int32_t>{dx, dy, dz});
+
+// Every texel of a 4x3 tile, row by row
+for (const Vec2<std::int32_t> texel : mditer(Vec2<std::int32_t>{0, 0}, Vec2<std::int32_t>{3, 2}))
+    shade(texel);
+```
+
+It returns an aest::math::MdIota, a sized forward view whose elements are
+vectors by value, so the standard algorithms and views work on it:
+`std::ranges::count_if(mditer(2, 2), inside)`. A box whose second corner
+is below the first along any axis is empty. The iterators hold the box,
+so they stay valid after the view is gone.
+
 ## Vector-like types
 
 Every vector operation, matrix products included, accepts an

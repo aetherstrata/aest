@@ -1,6 +1,7 @@
 aest_add_tests(math
     SOURCES core/Constants.test.cpp
         core/Matrix.test.cpp
+        core/MdIota.test.cpp
         core/Shape.test.cpp
         core/StructuredBinding.test.cpp
         core/Swizzle.test.cpp
