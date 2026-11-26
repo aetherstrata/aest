@@ -118,29 +118,34 @@ the vector, so they stay valid after the view is gone.
 
 ## Iterating over a box
 
-aest::math::mditer() is a multidimensional `std::views::iota`: it visits
-every integer vector in a box, bounds included, `x` fastest, so one
-ranged-for replaces nested loops. Given radii, the box runs from `-radius`
-to `radius` on each axis, as the neighborhood of a grid cell does; given
-two corners, it runs from the first to the second. Radii and corners are
-vectors or swizzle views of them, as in every vector operation:
-`mditer(low.xz(), high.xz())`.
+aest::math::mdiota() is a multidimensional `std::views::iota`: it visits
+every integer vector in a box, `x` fastest, so one ranged-for replaces
+nested loops. Given sizes, one per axis or as a vector, the box runs from
+zero up to each size, excluded, as `for (i = 0; i < size; ++i)` does; a
+size of 0 or less makes it empty. Given two corners, it runs from the
+first to the second, both included, as the neighborhood of a grid cell
+does. The corners are vectors, swizzle views of them as in every vector
+operation (`mdiota(low.xz(), high.xz())`), or braced lists of integers.
 
 ```cpp
-// The 27 cells around a cell, itself included, instead of three loops
-for (const auto [dx, dy, dz] : mditer(1, 1, 1))
-    visit(cell + Vec3<std::int32_t>{dx, dy, dz});
+// Every texel of a 4x3 tile, row by row, instead of two loops
+for (const auto [x, y] : mdiota(4, 3))
+    shade(x, y);
 
-// Every texel of a 4x3 tile, row by row
-for (const Vec2<std::int32_t> texel : mditer(Vec2<std::int32_t>{0, 0}, Vec2<std::int32_t>{3, 2}))
-    shade(texel);
+// The 27 cells around a cell, itself included, instead of three loops
+for (const Vec3<std::int32_t> offset : mdiota({-1, -1, -1}, {1, 1, 1}))
+    visit(cell + offset);
 ```
+
+A braced list has no type, so no template can deduce a vector from it;
+mdiota() takes braced corners through an array reference, which deduces
+the element type and the size from the braces, `int` for plain literals.
 
 It returns an aest::math::MdIota, a sized forward view whose elements are
 vectors by value, so the standard algorithms and views work on it:
-`std::ranges::count_if(mditer(2, 2), inside)`. A box whose second corner
-is below the first along any axis is empty. The iterators hold the box,
-so they stay valid after the view is gone.
+`std::ranges::count_if(mdiota({-2, -2}, {2, 2}), inside)`. A box whose
+second corner is below the first along any axis is empty. The iterators
+hold the box, so they stay valid after the view is gone.
 
 ## Vector-like types
 

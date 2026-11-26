@@ -4,12 +4,14 @@
  * @file MdIota.cppm
  * @brief Partition `aest.math:md_iota`: a multidimensional `std::views::iota`
  *        over integer vectors, so one ranged-for replaces nested loops:
- *        `for (auto [dx, dy, dz] : mditer(1, 1, 1))`.
+ *        `for (auto [x, y, z] : mdiota(4, 4, 4))`, or
+ *        `for (auto [dx, dy, dz] : mdiota({-1, -1, -1}, {1, 1, 1}))`.
  *
- * The range visits every integer vector in a box, bounds included, `x`
- * fastest, like nested loops with `x` innermost. Its iterator holds the
- * box, not a reference to the range, so iterators outlive the range, and
- * the range is a borrowed view. Everything is `constexpr`.
+ * The range visits every integer vector in a box, `x` fastest, like nested
+ * loops with `x` innermost: from zero up to sizes, as `i < size` does, or
+ * between two corners, both included. Its iterator holds the box, not a
+ * reference to the range, so iterators outlive the range, and the range is
+ * a borrowed view. Everything is `constexpr`.
  */
 export module aest.math:md_iota;
 
@@ -23,7 +25,7 @@ export namespace aest::math
  * @brief The integer vectors in a box, bounds included, `x` fastest: a
  *        sized forward view whose elements are aest::math::Vector values.
  *
- * aest::math::mditer() builds it.
+ * aest::math::mdiota() builds it.
  *
  * @tparam T The element type, an integer
  * @tparam Size The number of components, 1 to 4
@@ -173,10 +175,10 @@ public:
         return count;
     }
 
-    /** @brief The corner with the smallest components. @return It. */
+    /** @brief The corner with the smallest components. @return A read-only view over it. */
     [[nodiscard]] constexpr const Vector<T, Size>& first() const noexcept { return _first; }
 
-    /** @brief The corner with the largest components. @return It. */
+    /** @brief The corner with the largest components. @return A read-only view over it. */
     [[nodiscard]] constexpr const Vector<T, Size>& last() const noexcept { return _last; }
 
 private:
@@ -186,7 +188,7 @@ private:
 
 /**
  * @brief The integer vectors between two corners, bounds included, `x`
- *        fastest: `mditer(Vec2{0, 0}, Vec2{2, 1})` visits (0, 0), (1, 0),
+ *        fastest: `mdiota(Vec2{0, 0}, Vec2{2, 1})` visits (0, 0), (1, 0),
  *        (2, 0), (0, 1), (1, 1), (2, 1).
  * @tparam F The type of @p first, a vector-like type of integers
  * @tparam L The type of @p last, of the same shape
@@ -197,44 +199,84 @@ private:
  */
 template <VectorLike F, SameShape<F> L>
     requires Integer<ValueTypeOf<F>>
-[[nodiscard]] constexpr MdIota<ValueTypeOf<F>, SIZE_OF<F>> mditer(const F& first,
+[[nodiscard]] constexpr MdIota<ValueTypeOf<F>, SIZE_OF<F>> mdiota(const F& first,
                                                                   const L& last) noexcept
 {
     return {first, last};
 }
 
 /**
- * @brief The integer vectors from `-radius` to `radius`, bounds included,
- *        `x` fastest: the neighborhood of a cell, itself included.
- * @tparam V The type of @p radius, a vector-like type of signed integers
- * @param[in] radius How far to reach on each axis, not negative
- * @return The view over the box, which copies the radii.
+ * @brief The integer vectors between two corners given as braced lists,
+ *        bounds included, `x` fastest: `mdiota({-1, -1, -1}, {1, 1, 1})`
+ *        visits the 27 cells around a cell, itself included.
+ *
+ * A braced list has no type to deduce a vector from, but it deduces the
+ * element type and length of an array reference, so this overload is what
+ * lets the braces through; the elements all have one type, `int` for plain
+ * literals.
+ *
+ * @tparam T The element type, an integer
+ * @tparam Size The number of components, 1 to 4
+ * @param[in] first The corner with the smallest components, visited first
+ * @param[in] last The corner with the largest components, visited last
+ * @return The view over the box; empty when a component of @p last is below
+ *         the one of @p first.
  */
-template <VectorLike V>
-    requires std::signed_integral<ValueTypeOf<V>>
-[[nodiscard]] constexpr MdIota<ValueTypeOf<V>, SIZE_OF<V>> mditer(const V& radius) noexcept
+template <Integer T, std::size_t Size>
+    requires(Size >= 1 && Size <= 4)
+[[nodiscard]] constexpr MdIota<T, Size> mdiota(const T (&first)[Size],
+                                               const T (&last)[Size]) noexcept
 {
-    return {-radius, radius};
+    return {Vector<T, Size>{std::span<const T, Size>{first}},
+            Vector<T, Size>{std::span<const T, Size>{last}}};
 }
 
 /**
- * @brief The integer vectors from `-radius` to `radius`, bounds included,
- *        `x` fastest, one radius per axis: `mditer(1, 1, 1)` visits the 27
- *        vectors from (-1, -1, -1) to (1, 1, 1), replacing three nested
- *        loops.
- * @tparam T The element type, a signed integer
- * @tparam Rest The types of the radii after the first, all @p T
- * @param[in] radius How far to reach along `x`, not negative
- * @param[in] rest How far to reach along `y`, `z` and `w`, as many as the
- *                 vectors have components after `x`
+ * @brief The integer vectors from zero up to @p size, excluded, `x`
+ *        fastest, as nested `for (i = 0; i < size; ++i)` loops visit them:
+ *        `mdiota(Vec2{3, 2})` visits (0, 0), (1, 0), (2, 0), (0, 1), (1, 1),
+ *        (2, 1).
+ * @tparam V The type of @p size, a vector-like type of integers
+ * @param[in] size How many integers to visit along each axis; the box is
+ *                 empty when one is 0 or less
  * @return The view over the box.
  */
-template <std::signed_integral T, std::same_as<T>... Rest>
+template <VectorLike V>
+    requires Integer<ValueTypeOf<V>>
+[[nodiscard]] constexpr MdIota<ValueTypeOf<V>, SIZE_OF<V>> mdiota(const V& size) noexcept
+{
+    const VectorOf<V> extents = size;
+    VectorOf<V> first{};
+    VectorOf<V> last{};
+    for (std::size_t axis = 0; axis < SIZE_OF<V>; ++axis)
+    {
+        // An empty axis gets the empty bounds (1, 0): for unsigned
+        // elements, 0 - 1 would wrap to the largest value instead
+        if (extents[axis] > 0)
+            last[axis] = static_cast<ValueTypeOf<V>>(extents[axis] - 1);
+        else
+            first[axis] = 1;
+    }
+    return {first, last};
+}
+
+/**
+ * @brief The integer vectors from zero up to one size per axis, excluded,
+ *        `x` fastest: `mdiota(4, 3)` replaces
+ *        `for (y = 0; y < 3; ++y) for (x = 0; x < 4; ++x)`.
+ * @tparam T The element type, an integer
+ * @tparam Rest The types of the sizes after the first, all @p T
+ * @param[in] size How many integers to visit along `x`
+ * @param[in] rest How many to visit along `y`, `z` and `w`, as many as the
+ *                 vectors have components after `x`
+ * @return The view over the box; empty when a size is 0 or less.
+ */
+template <Integer T, std::same_as<T>... Rest>
     requires(sizeof...(Rest) <= 3)
-[[nodiscard]] constexpr MdIota<T, 1 + sizeof...(Rest)> mditer(const T radius,
+[[nodiscard]] constexpr MdIota<T, 1 + sizeof...(Rest)> mdiota(const T size,
                                                               const Rest... rest) noexcept
 {
-    return mditer(Vector<T, 1 + sizeof...(Rest)>{radius, rest...});
+    return mdiota(Vector<T, 1 + sizeof...(Rest)>{size, rest...});
 }
 } // namespace aest::math
 
