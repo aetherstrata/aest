@@ -32,9 +32,9 @@ void print_role(const char* name, const aest::colors::SRGB& color)
     const bool useWhite  = onWhite >= onBlack;
     const float contrast = useWhite ? onWhite : onBlack;
 
-    std::cout << std::format("{:<8} {}  text {}  {:5.2f}:1 {}\n", name, hex_string(color),
-                             useWhite ? "white" : "black", contrast,
-                             contrast >= AA_CONTRAST ? "AA" : "fails AA");
+    std::println("{:<8} {}  text {}  {:5.2f}:1 {}", name, hex_string(color),
+                 useWhite ? "white" : "black", contrast,
+                 contrast >= AA_CONTRAST ? "AA" : "fails AA");
 }
 } // namespace
 

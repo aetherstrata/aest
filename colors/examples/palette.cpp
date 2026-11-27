@@ -31,12 +31,12 @@ constexpr float GOLDEN_ANGLE = 137.507764F;
  * @param[in] name The label of the palette
  * @param[in] palette The colors to print
  */
-void print_palette(const char* name, const std::vector<aest::colors::SRGB>& palette)
+void print_palette(const std::string_view name, const std::vector<aest::colors::SRGB>& palette)
 {
-    std::printf("%-8s", name);
+    std::string line = std::format("{:<8}", name);
     for (const aest::colors::SRGB& color : palette)
-        std::printf(" %s", aest::colors::hex_string(color).c_str());
-    std::printf("\n");
+        line += std::format(" {}", aest::colors::hex_string(color));
+    std::println("{}", line);
 }
 } // namespace
 

@@ -21,15 +21,15 @@ constexpr std::int32_t STOPS = 7;
  * @param[in] mix The gradient to sample
  */
 template <typename Mix>
-void print_gradient(const char* name, const Mix& mix)
+void print_gradient(const std::string_view name, const Mix& mix)
 {
-    std::printf("%-15s", name);
+    std::string line = std::format("{:<15}", name);
     for (std::int32_t stop = 0; stop < STOPS; ++stop)
     {
         const float amount = static_cast<float>(stop) / (STOPS - 1);
-        std::printf(" %s", aest::colors::hex_string(mix(amount)).c_str());
+        line += std::format(" {}", aest::colors::hex_string(mix(amount)));
     }
-    std::printf("\n");
+    std::println("{}", line);
 }
 } // namespace
 
