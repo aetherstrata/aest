@@ -12,14 +12,17 @@ the compiler keeps them apart: an SRGB value cannot be passed where an HSL
 one is expected, and the conversion between them is always explicit.
 
 - aest::colors::ColorBase holds the channels and alpha, and gives every space
-  the generic observers `ch1()`, `ch2()`, `ch3()` and `alpha()`, opacity()
-  and `==`. It is a CRTP base, so these return and compare the derived type.
+  the generic observers `ch<I>()`, `channels()`, `ch1()`, `ch2()`,
+  `ch3()` and `alpha()`, opacity() and `==`. It is a CRTP base, so these return and compare the derived type.
 - Each space adds named accessors for its channels (`red()`, `hue()`, ...)
   and a constructor taking `(ch1, ch2, ch3, alpha)` that enforces the range
-  of the space.
+  of the space, which the constructor from a `std::array` of the channels
+  and alpha delegates to.
 - aest::colors::ColorType is the concept the rest of the library is written
-  against: the four observers, a `TYPE` name for formatting, and the
-  four-channel constructor. A type outside the library can satisfy it.
+  against: `CHANNELS`, `ch<I>()` for each channel, `channels()` and
+  `alpha()`, a `TYPE` name for formatting, and the constructor from an
+  array of the channels and alpha, which also takes what `channels()`
+  returns. A type outside the library can satisfy it.
 - Mixins add behavior only where it is meaningful.
   aest::colors::ColorArithmetic gives `+`, `-` and `*` between colors and
   scaling by a scalar, and only the linear RGB spaces and XYZ inherit it:

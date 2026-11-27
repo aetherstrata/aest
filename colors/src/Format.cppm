@@ -11,7 +11,8 @@ import std;
 import :color;
 
 /**
- * @brief Formats a color as `TYPE(ch1, ch2, ch3, alpha)`.
+ * @brief Formats a color as `TYPE(channels..., alpha)`, every channel in
+ *        order, then alpha: `SRGB(1.000, 0.500, 0.000, 1.000)`.
  *
  * The format spec is a floating-point spec applied to every channel, so
  * `{:.1f}` prints one decimal each; an empty spec prints three decimals.
@@ -40,26 +41,32 @@ struct std::formatter<Color>
     auto format(const Color& color, std::format_context& ctx) const
     {
         auto out = std::format_to(ctx.out(), "{}(", Color::TYPE);
-        std::string_view separator;
-        for (const float value : {color.ch1(), color.ch2(), color.ch3(), color.alpha()})
+        for (const float value : color.channels())
         {
-            out       = std::ranges::copy(separator, out).out;
-            separator = ", ";
-            if (_useDefault)
-            {
-                out = std::format_to(out, "{:.3f}", value);
-            }
-            else
-            {
-                ctx.advance_to(out);
-                out = _channel.format(value, ctx);
-            }
+            out = write(value, ctx, out);
+            out = std::ranges::copy(std::string_view{", "}, out).out;
         }
+        out    = write(color.alpha(), ctx, out);
         *out++ = ')';
         return out;
     }
 
 private:
+    /**
+     * @brief Write one channel value with the parsed spec.
+     * @param[in] value The channel value
+     * @param[in,out] ctx The format context to write to
+     * @param[in] out Where to write, in the output of @p ctx
+     * @return The output iterator past the written characters.
+     */
+    auto write(const float value, std::format_context& ctx, std::format_context::iterator out) const
+    {
+        if (_useDefault)
+            return std::format_to(out, "{:.3f}", value);
+        ctx.advance_to(out);
+        return _channel.format(value, ctx);
+    }
+
     std::formatter<float> _channel; ///< Formatter for each channel, set by a non-empty spec
     bool _useDefault = true;        ///< Whether the spec was empty, printing three decimals
 };

@@ -19,8 +19,8 @@ import :space;
 namespace aest::colors
 {
 /**
- * @brief Euclidean distance between the three channels of two colors,
- *        ignoring alpha.
+ * @brief Euclidean distance between the channels of two colors, ignoring
+ *        alpha.
  * @tparam Space A color space whose channels form Cartesian coordinates
  * @param[in] color1 First color
  * @param[in] color2 Second color
@@ -29,11 +29,13 @@ namespace aest::colors
 template <ColorType Space>
 float channel_distance(const Space& color1, const Space& color2)
 {
-    const float diff1 = color1.ch1() - color2.ch1();
-    const float diff2 = color1.ch2() - color2.ch2();
-    const float diff3 = color1.ch3() - color2.ch3();
-
-    return std::sqrt(diff1 * diff1 + diff2 * diff2 + diff3 * diff3);
+    float sum = 0;
+    for (const auto [channel1, channel2] : std::views::zip(color1.channels(), color2.channels()))
+    {
+        const float diff = channel1 - channel2;
+        sum += diff * diff;
+    }
+    return std::sqrt(sum);
 }
 
 /**

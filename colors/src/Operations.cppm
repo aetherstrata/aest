@@ -22,8 +22,7 @@ constexpr float CONTRAST_FLARE = 0.05F;
 
 /**
  * @brief Interpolates every channel of two colors, alpha included.
- * @tparam Space A color space whose channels interpolate linearly, built from
- *         `(ch1, ch2, ch3, alpha)`
+ * @tparam Space A color space whose channels interpolate linearly
  * @param[in] from The color at @p amount 0
  * @param[in] to The color at @p amount 1
  * @param[in] amount Position between the two colors, in the 0-1 range
@@ -32,9 +31,11 @@ constexpr float CONTRAST_FLARE = 0.05F;
 template <ColorType Space>
 constexpr Space lerp_channels(const Space& from, const Space& to, const float amount)
 {
-    return Space{std::lerp(from.ch1(), to.ch1(), amount), std::lerp(from.ch2(), to.ch2(), amount),
-                 std::lerp(from.ch3(), to.ch3(), amount),
-                 std::lerp(from.alpha(), to.alpha(), amount)};
+    std::array<float, Space::CHANNELS> channels{};
+    for (auto&& [channel, start, end] : std::views::zip(channels, from.channels(), to.channels()))
+        channel = std::lerp(start, end, amount);
+
+    return Space{channels, std::lerp(from.alpha(), to.alpha(), amount)};
 }
 
 /**

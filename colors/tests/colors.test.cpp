@@ -353,34 +353,59 @@ TEST_CASE("Conversions chain through the conversion tree", "[colors][conversions
 
 namespace
 {
-/** @brief A color space outside the conversion tree, with no converters. */
+/**
+ * @brief A color space of one channel outside the conversion tree, with no
+ *        converters and no aest::colors::ColorBase.
+ */
 struct Gray
 {
     static constexpr std::string_view TYPE = "Gray"; ///< Color space name.
+    static constexpr std::size_t CHANNELS  = 1;      ///< The gray level only.
 
     /**
-     * @brief Construct a gray from channel values; only the first one is kept.
+     * @brief Construct a gray from its level and alpha.
      * @param[in] value Gray level
-     * @param[in] unused1 Ignored
-     * @param[in] unused2 Ignored
      * @param[in] alphaValue Alpha channel value
      */
-    constexpr Gray(const float value,
-                   [[maybe_unused]] const float unused1,
-                   [[maybe_unused]] const float unused2,
-                   const float alphaValue = 1.F)
+    constexpr Gray(const float value, const float alphaValue = 1.F)
         : _value(value)
         , _alpha(alphaValue)
     {}
 
+    /**
+     * @brief Construct a gray from its channels and alpha.
+     * @param[in] channels The gray level
+     * @param[in] alphaValue Alpha channel value
+     */
+    explicit constexpr Gray(const std::array<float, 1> channels, const float alphaValue = 1.F)
+        : Gray(std::get<0>(channels), alphaValue)
+    {}
+
     /** @brief Alpha channel. @return The alpha value. */
     [[nodiscard]] constexpr float alpha() const { return _alpha; }
-    /** @brief First channel. @return The gray level. */
-    [[nodiscard]] constexpr float ch1() const { return _value; }
-    /** @brief Second channel. @return The gray level. */
-    [[nodiscard]] constexpr float ch2() const { return _value; }
-    /** @brief Third channel. @return The gray level. */
-    [[nodiscard]] constexpr float ch3() const { return _value; }
+
+    /**
+     * @brief A channel by index.
+     * @tparam I The channel index, 0
+     * @return The gray level.
+     */
+    template <std::size_t I>
+        requires(I == 0)
+    [[nodiscard]] constexpr float ch() const
+    {
+        return _value;
+    }
+
+    /** @brief The channels in order. @return The gray level. */
+    [[nodiscard]] constexpr std::array<float, 1> channels() const { return {_value}; }
+
+    /**
+     * @brief Compare two grays channel by channel.
+     * @param[in] lhs First gray
+     * @param[in] rhs Second gray
+     * @return Whether the level and alpha are equal.
+     */
+    friend constexpr bool operator==(const Gray& lhs, const Gray& rhs) = default;
 
     float _value; ///< Gray level
     float _alpha; ///< Alpha channel value
@@ -397,6 +422,55 @@ TEST_CASE("ConvertibleTo follows converters and the conversion tree", "[colors][
     STATIC_REQUIRE(ConvertibleTo<Gray, Gray>);
     STATIC_REQUIRE_FALSE(ConvertibleTo<SRGB, Gray>);
     STATIC_REQUIRE_FALSE(ConvertibleTo<Gray, HSL>);
+}
+
+namespace
+{
+/**
+ * @brief Check that a color copies through channels() and alpha().
+ * @tparam Space The color space
+ * @param[in] color The color to copy
+ */
+template <ColorType Space>
+void check_round_trip(const Space& color)
+{
+    CHECK(Space{color.channels(), color.alpha()} == color);
+}
+} // namespace
+
+TEST_CASE("colors build from an array of their channels", "[colors]")
+{
+    // Every space copies through channels() and alpha()
+    check_round_trip(SRGB{1.F, 0.5F, 0.25F, 0.75F});
+    check_round_trip(LinSRGB{2.F, 0.5F, 0.F});
+    check_round_trip(DisplayP3{0.F, 1.F, 0.5F});
+    check_round_trip(HSL{120.F, 0.5F, 0.25F});
+    check_round_trip(HSV{240.F, 1.F, 0.5F, 0.5F});
+    check_round_trip(OKLab{0.5F, 0.1F, -0.1F});
+    check_round_trip(OKLCH{0.5F, 0.1F, 300.F});
+    check_round_trip(CIELab{50.F, 20.F, -30.F});
+    check_round_trip(CIELCH{50.F, 30.F, 90.F});
+    check_round_trip(XYZ{0.5F, 1.F, 0.25F});
+    check_round_trip(Premultiplied<LinSRGB>{0.25F, 0.5F, 0.F, 0.5F});
+    check_round_trip(Gray{0.5F, 0.25F});
+
+    // Braced lists build the array, and the space's rules apply to it
+    STATIC_REQUIRE(HSL{{-90, 2, 0.5F}, 0.5F} == HSL{270.F, 1.F, 0.5F, 0.5F});
+    STATIC_REQUIRE(SRGB{{1, 0, 0}} == SRGB{1.F, 0.F, 0.F});
+    STATIC_REQUIRE(OKLCH{{0.5F, -1, 0}}.chroma() == 0.F);
+    STATIC_REQUIRE(Premultiplied<LinSRGB>{{0.25F, 0.5F, 0}, 0.5F}
+                   == Premultiplied<LinSRGB>{0.25F, 0.5F, 0.F, 0.5F});
+
+    // A whole array, as the generic operations build one
+    constexpr std::array<float, 3> channels{0.F, 0.5F, 1.F};
+    STATIC_REQUIRE(SRGB{channels}.blue() == 1.F);
+    STATIC_REQUIRE(SRGB{channels, 0.25F}.opacity(1.F) == SRGB{channels});
+}
+
+TEST_CASE("std::format prints as many channels as the space has", "[colors]")
+{
+    CHECK(std::format("{}", Gray{0.5F, 0.25F}) == "Gray(0.500, 0.250)");
+    CHECK(std::format("{:.1f}", Gray{1.F}) == "Gray(1.0, 1.0)");
 }
 
 TEST_CASE("HSL and HSV clamp saturation, lightness and value", "[colors]")

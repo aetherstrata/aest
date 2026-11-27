@@ -126,36 +126,41 @@ constexpr float wrap_hue(const float hue)
 }
 
 /**
- * @brief Base class for color representations.
+ * @brief Base class for color representations: N channels and alpha.
+ *
+ * The channels are stored in order, as the derived space names them, and
+ * read-only from outside: each space clamps or wraps them in its
+ * constructor, and alpha always stays in the 0-1 range.
+ *
  * @tparam Derived The derived color class
+ * @tparam N The number of channels, alpha excluded: 3 for every space today,
+ *           1 for a grayscale one, 4 for CMYK
  */
-export template <typename Derived>
+export template <typename Derived, std::size_t N = 3>
+    requires(N >= 1)
 struct ColorBase
 {
     /// Lets the derived color reach the private constructor and channels.
     friend Derived;
 
+    /** @brief The number of channels, alpha excluded. */
+    static constexpr std::size_t CHANNELS = N;
+
 private:
-    float _a;   ///< Alpha channel value in the 0-1 range.
-    float _ch1; ///< First channel value
-    float _ch2; ///< Second channel value
-    float _ch3; ///< Third channel value
+    float _a;                       ///< Alpha channel value in the 0-1 range.
+    std::array<float, N> _channels; ///< The channel values, in order
 
     /**
      * @brief Construct a color from raw channel values.
+     * @tparam Channels The channel types, all `float`
      * @param[in] alpha Alpha channel value, clamped to the 0-1 range
-     * @param[in] channel1 First channel value, stored as is
-     * @param[in] channel2 Second channel value, stored as is
-     * @param[in] channel3 Third channel value, stored as is
+     * @param[in] channels The N channel values, in order, stored as is
      */
-    explicit constexpr ColorBase(const float alpha,
-                                 const float channel1,
-                                 const float channel2,
-                                 const float channel3)
+    template <std::same_as<float>... Channels>
+        requires(sizeof...(Channels) == N)
+    explicit constexpr ColorBase(const float alpha, const Channels... channels)
         : _a(clamp(alpha))
-        , _ch1(channel1)
-        , _ch2(channel2)
-        , _ch3(channel3)
+        , _channels{channels...}
     {}
 
 public:
@@ -168,12 +173,36 @@ public:
     [[nodiscard]] constexpr float alpha() const noexcept { return _a; }
 
     /**
+     * @brief Get a channel value by its compile-time index.
+     * @tparam I The index of the channel, from 0
+     * @return The channel value
+     * @note There are no guarantees on the value range.
+     *       Refer to the derived class for more information.
+     */
+    template <std::size_t I>
+        requires(I < N)
+    [[nodiscard]] constexpr float ch() const noexcept
+    {
+        return std::get<I>(_channels);
+    }
+
+    /**
+     * @brief Get the channel values, in order, alpha excluded.
+     * @return The N channels, which the derived color is constructible from
+     *         together with an alpha: `Derived{color.channels(), alpha}`
+     */
+    [[nodiscard]] constexpr const std::array<float, N>& channels() const noexcept
+    {
+        return _channels;
+    }
+
+    /**
      * @brief Get the first channel value
      * @return The first channel value
      * @note There are no guarantees on the value range.
      *       Refer to the derived class for more information.
      */
-    [[nodiscard]] constexpr float ch1() const noexcept { return _ch1; }
+    [[nodiscard]] constexpr float ch1() const noexcept { return ch<0>(); }
 
     /**
      * @brief Get the second channel value
@@ -181,7 +210,11 @@ public:
      * @note There are no guarantees on the value range.
      *       Refer to the derived class for more information.
      */
-    [[nodiscard]] constexpr float ch2() const noexcept { return _ch2; }
+    [[nodiscard]] constexpr float ch2() const noexcept
+        requires(N >= 2)
+    {
+        return ch<1>();
+    }
 
     /**
      * @brief Get the third channel value
@@ -189,7 +222,11 @@ public:
      * @note There are no guarantees on the value range.
      *       Refer to the derived class for more information.
      */
-    [[nodiscard]] constexpr float ch3() const noexcept { return _ch3; }
+    [[nodiscard]] constexpr float ch3() const noexcept
+        requires(N >= 3)
+    {
+        return ch<2>();
+    }
 
     /// @}
     /// @name Modifiers
@@ -201,7 +238,7 @@ public:
      */
     [[nodiscard]] constexpr Derived opacity(const float alpha) const
     {
-        return Derived{_ch1, _ch2, _ch3, alpha};
+        return Derived{_channels, alpha};
     }
 
     /// @}
@@ -215,8 +252,7 @@ public:
      */
     friend constexpr bool operator==(const Derived color1, const Derived color2)
     {
-        return color1._ch1 == color2._ch1 && color1._ch2 == color2._ch2
-            && color1._ch3 == color2._ch3 && color1._a == color2._a;
+        return color1._channels == color2._channels && color1._a == color2._a;
     }
 
     ///@}
@@ -402,47 +438,79 @@ public:
         : ColorBase(a, x, y, z)
     {}
 
+    /**
+     * @brief Construct a color from its channels in order, then alpha, as
+     *        channels() and alpha() read them back.
+     * @param[in] channels The X, Y and Z tristimulus values, as the channel constructor takes them
+     * @param[in] a Alpha channel value (default 1.0)
+     * @pre Every channel is finite: NaN and infinities are undefined behavior.
+     */
+    explicit constexpr XYZ(const std::array<float, 3> channels, const float a = 1.0F)
+        : XYZ(std::get<0>(channels), std::get<1>(channels), std::get<2>(channels), a)
+    {}
+
     ///@name Color Channels
     ///@{
     /**
      * @brief Get the X tristimulus value.
      * @return The X value
      */
-    [[nodiscard]] constexpr float x() const noexcept { return _ch1; }
+    [[nodiscard]] constexpr float x() const noexcept { return ch1(); }
 
     /**
      * @brief Get the Y tristimulus value, the relative luminance.
      * @return The Y value
      */
-    [[nodiscard]] constexpr float y() const noexcept { return _ch2; }
+    [[nodiscard]] constexpr float y() const noexcept { return ch2(); }
 
     /**
      * @brief Get the Z tristimulus value.
      * @return The Z value
      */
-    [[nodiscard]] constexpr float z() const noexcept { return _ch3; }
+    [[nodiscard]] constexpr float z() const noexcept { return ch3(); }
     ///@}
 };
+
+/**
+ * @brief Whether @p T reads each channel through `ch<I>()`.
+ * @tparam T The type to check
+ * @tparam I The channel indices, 0 to `T::CHANNELS - 1`
+ * @return `true` if every channel reads as a `float`.
+ */
+template <typename T, std::size_t... I>
+consteval bool has_channels(std::index_sequence<I...> /*indices*/)
+{
+    return (requires(const T& color) {
+        { color.template ch<I>() } -> std::same_as<float>;
+    } && ...);
+}
 
 /**
  * @brief Concept to check if a type is a color
  * @tparam T the type to check
  *
- * A type satisfies the ColorType concept if it has the following members:
+ * A type satisfies the ColorType concept if it has the following members,
+ * as aest::colors::ColorBase gives them:
+ * - a static CHANNELS, the number of channels, alpha excluded, at least 1
+ * - float ch<I>() const for each channel index I below CHANNELS
+ * - channels() const, the CHANNELS channel values in order, alpha
+ *   excluded, as a range of float
  * - float alpha() const
- * - float ch1() const
- * - float ch2() const
- * - float ch3() const
  * - a static TYPE convertible to std::string_view
- * - a constructor taking `(ch1, ch2, ch3, alpha)`, used by the operations
- *   to build results
+ * - a constructor taking a `std::array<float, CHANNELS>` of the channels,
+ *   then alpha, used by the operations to build results
+ * - a constructor taking what channels() returns, then alpha, so that
+ *   `T{color.channels(), color.alpha()}` copies a color
  */
 export template <typename T>
-concept ColorType = requires(const T& color) {
-    { color.alpha() } -> std::same_as<float>;
-    { color.ch1() } -> std::same_as<float>;
-    { color.ch2() } -> std::same_as<float>;
-    { color.ch3() } -> std::same_as<float>;
-    { T::TYPE } -> std::convertible_to<std::string_view>;
-} && std::constructible_from<T, float, float, float, float>;
+concept ColorType =
+    requires(const T& color) {
+        { T::CHANNELS } -> std::convertible_to<std::size_t>;
+        { color.alpha() } -> std::same_as<float>;
+        { color.channels() } -> std::ranges::sized_range;
+        requires std::same_as<std::ranges::range_value_t<decltype(color.channels())>, float>;
+        requires std::constructible_from<T, decltype(color.channels()), float>;
+        { T::TYPE } -> std::convertible_to<std::string_view>;
+    } && T::CHANNELS >= 1 && has_channels<T>(std::make_index_sequence<T::CHANNELS>{})
+    && std::constructible_from<T, std::array<float, T::CHANNELS>, float>;
 } // namespace aest::colors

@@ -70,25 +70,36 @@ public:
         : ColorBase(alpha, l, a, b)
     {}
 
+    /**
+     * @brief Construct a color from its channels in order, then alpha, as
+     *        channels() and alpha() read them back.
+     * @param[in] channels The lightness, a and b, as the channel constructor takes them
+     * @param[in] alpha Alpha channel value (default 1.0)
+     * @pre Every channel is finite: NaN and infinities are undefined behavior.
+     */
+    explicit constexpr OKLab(const std::array<float, 3> channels, const float alpha = 1.0F)
+        : OKLab(std::get<0>(channels), std::get<1>(channels), std::get<2>(channels), alpha)
+    {}
+
     ///@name Color Channels
     ///@{
     /**
      * @brief Get the perceived lightness, 1 being D65 white.
      * @return The L channel
      */
-    [[nodiscard]] constexpr float lightness() const noexcept { return _ch1; }
+    [[nodiscard]] constexpr float lightness() const noexcept { return ch1(); }
 
     /**
      * @brief Get the green-red axis, negative toward green.
      * @return The a channel
      */
-    [[nodiscard]] constexpr float a() const noexcept { return _ch2; }
+    [[nodiscard]] constexpr float a() const noexcept { return ch2(); }
 
     /**
      * @brief Get the blue-yellow axis, negative toward blue.
      * @return The b channel
      */
-    [[nodiscard]] constexpr float b() const noexcept { return _ch3; }
+    [[nodiscard]] constexpr float b() const noexcept { return ch3(); }
     ///@}
 };
 
@@ -125,25 +136,36 @@ public:
         : ColorBase(alpha, l, non_negative(c), wrap_hue(h))
     {}
 
+    /**
+     * @brief Construct a color from its channels in order, then alpha, as
+     *        channels() and alpha() read them back.
+     * @param[in] channels The lightness, chroma and hue, as the channel constructor takes them
+     * @param[in] alpha Alpha channel value (default 1.0)
+     * @pre Every channel is finite: NaN and infinities are undefined behavior.
+     */
+    explicit constexpr OKLCH(const std::array<float, 3> channels, const float alpha = 1.0F)
+        : OKLCH(std::get<0>(channels), std::get<1>(channels), std::get<2>(channels), alpha)
+    {}
+
     ///@name Color Channels
     ///@{
     /**
      * @brief Get the perceived lightness, 1 being D65 white.
      * @return The L channel
      */
-    [[nodiscard]] constexpr float lightness() const noexcept { return _ch1; }
+    [[nodiscard]] constexpr float lightness() const noexcept { return ch1(); }
 
     /**
      * @brief Get the chroma, the distance from gray.
      * @return The chroma, 0 or greater
      */
-    [[nodiscard]] constexpr float chroma() const noexcept { return _ch2; }
+    [[nodiscard]] constexpr float chroma() const noexcept { return ch2(); }
 
     /**
      * @brief Get the hue angle in the 0-360 range.
      * @return The hue in degrees
      */
-    [[nodiscard]] constexpr float hue() const noexcept { return _ch3; }
+    [[nodiscard]] constexpr float hue() const noexcept { return ch3(); }
     ///@}
 };
 

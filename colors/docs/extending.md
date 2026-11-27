@@ -8,8 +8,16 @@ Recipes for adding to `aest.colors`, inside the library or from user code.
 1. **Define the type.** Derive from aest::colors::ColorBase (CRTP), or write
    any type satisfying aest::colors::ColorType. Give it:
    - a `static constexpr std::string_view TYPE`, printed by `std::format`;
-   - a constructor taking `(ch1, ch2, ch3, alpha)` that brings each channel
-     into the range of the space (clamp, wrap a hue, ...);
+   - its number of channels, alpha excluded, as `static constexpr
+     std::size_t CHANNELS`, each channel as `ch<I>()` and all of them as
+     `channels()`, which ColorBase gives from its second template argument
+     (3 by default);
+   - a constructor taking its channels, then alpha, as `(ch1, ch2, ch3,
+     alpha)`, that brings each channel into the range of the space (clamp,
+     wrap a hue, ...);
+   - an `explicit` constructor taking a `std::array<float, CHANNELS>` of
+     them, then alpha, that delegates to the one above, so the operations
+     build results and `Space{color.channels(), alpha}` copies a color;
    - named accessors for its channels.
    Inherit aest::colors::ColorArithmetic only if adding and multiplying the
    channels is physically meaningful.

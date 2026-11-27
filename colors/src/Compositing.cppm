@@ -70,6 +70,17 @@ public:
         : Premultiplied(Space{ch1, ch2, ch3, a})
     {}
 
+    /**
+     * @brief Construct a color from its channels in order, then alpha, as
+     *        channels() and alpha() read them back.
+     * @param[in] channels The channels, already multiplied by @p a
+     * @param[in] a Alpha channel value (default 1.0)
+     * @pre Every channel is finite: NaN and infinities are undefined behavior.
+     */
+    explicit constexpr Premultiplied(const std::array<float, 3> channels, const float a = 1.0F)
+        : Premultiplied(std::get<0>(channels), std::get<1>(channels), std::get<2>(channels), a)
+    {}
+
     ///@name Arithmetic operators
     ///@{
     /**

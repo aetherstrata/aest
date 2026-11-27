@@ -305,25 +305,36 @@ public:
         : ColorBase<BasicRGB>(a, Transfer::clamp(r), Transfer::clamp(g), Transfer::clamp(b))
     {}
 
+    /**
+     * @brief Construct a color from its channels in order, then alpha, as
+     *        channels() and alpha() read them back.
+     * @param[in] channels The red, green and blue, as the channel constructor takes them
+     * @param[in] a Alpha channel value (default 1.0)
+     * @pre Every channel is finite: NaN and infinities are undefined behavior.
+     */
+    explicit constexpr BasicRGB(const std::array<float, 3> channels, const float a = 1.0F)
+        : BasicRGB(std::get<0>(channels), std::get<1>(channels), std::get<2>(channels), a)
+    {}
+
     ///@name Color Channels
     ///@{
     /**
      * @brief Get the red channel value.
      * @return The red channel value, in the range of @p Transfer
      */
-    [[nodiscard]] constexpr float red() const noexcept { return this->_ch1; }
+    [[nodiscard]] constexpr float red() const noexcept { return this->ch1(); }
 
     /**
      * @brief Get the green channel value.
      * @return The green channel value, in the range of @p Transfer
      */
-    [[nodiscard]] constexpr float green() const noexcept { return this->_ch2; }
+    [[nodiscard]] constexpr float green() const noexcept { return this->ch2(); }
 
     /**
      * @brief Get the blue channel value.
      * @return The blue channel value, in the range of @p Transfer
      */
-    [[nodiscard]] constexpr float blue() const noexcept { return this->_ch3; }
+    [[nodiscard]] constexpr float blue() const noexcept { return this->ch3(); }
 
     ///@}
 };
