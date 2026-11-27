@@ -77,7 +77,7 @@ constexpr auto componentwise(const Operation operation, const A&... arguments)
     }
     else
     {
-        using Leading                = typename decltype(leading_type<rank, A...>())::type;
+        using Leading                = decltype(leading_type<rank, A...>())::type;
         using Result                 = GenTypeOf<Leading, R>;
         constexpr std::size_t length = ShapeOf<Leading>::EXTENTS[rank - 1];
 

@@ -35,7 +35,7 @@ class ComponentIterator
 {
 public:
     /** @brief The element type, without `const`. */
-    using value_type = std::remove_cv_t<std::remove_reference_t<decltype(std::declval<V&>()[0])>>;
+    using value_type = std::remove_cvref_t<decltype(std::declval<V&>()[0])>;
     /** @brief The type of the distance between two iterators. */
     using difference_type = std::ptrdiff_t;
     /** @brief The type a dereference gives: a reference to the component. */
@@ -228,7 +228,9 @@ private:
     [[nodiscard]] static constexpr std::size_t component(const difference_type position) noexcept
     {
         if constexpr (sizeof...(Indices) == 0)
+        {
             return static_cast<std::size_t>(position);
+        }
         else
         {
             constexpr std::array<std::size_t, sizeof...(Indices)> INDICES{Indices...};

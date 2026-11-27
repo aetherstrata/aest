@@ -277,8 +277,12 @@ float de_2000(const Color1& color1, const Color2& color2)
 {
     const CIELab lab1 = convert<CIELab>(color1);
     const CIELab lab2 = convert<CIELab>(color2);
-    const double l1 = lab1.lightness(), a1 = lab1.a(), b1 = lab1.b();
-    const double l2 = lab2.lightness(), a2 = lab2.a(), b2 = lab2.b();
+    const double l1   = lab1.lightness();
+    const double a1   = lab1.a();
+    const double b1   = lab1.b();
+    const double l2   = lab2.lightness();
+    const double a2   = lab2.a();
+    const double b2   = lab2.b();
 
     // Rescale a* so that the differences between near-grays are not understated
     const double meanChroma = (std::hypot(a1, b1) + std::hypot(a2, b2)) / 2;

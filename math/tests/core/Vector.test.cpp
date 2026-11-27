@@ -329,12 +329,12 @@ TEST_CASE("vectors are contiguous ranges of their components", "[math][vector]")
     Vec4<float> v{4, 1, 3, 2};
     std::ranges::sort(v);
     CHECK(v == Vec4<float>{1, 2, 3, 4});
-    std::sort(v.begin(), v.end(), std::greater{});
+    std::ranges::sort(v, std::greater{});
     CHECK(v == Vec4<float>{4, 3, 2, 1});
     CHECK(std::ranges::max(Vec3<float>{2, 7, 5}) == 7);
     CHECK(std::accumulate(v.begin(), v.end(), 0.F) == 10);
 
-    const auto it = v.begin();
+    auto* const it = v.begin();
     CHECK(it[2] == 2);
     CHECK(*(it + 3) == 1);
     CHECK(v.end() - it == 4);

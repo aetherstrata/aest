@@ -188,7 +188,7 @@ template <typename Operation, typename... Inputs>
 void measure(benchmark::State& state, Operation&& operation, const std::vector<Inputs>&... inputs)
 {
     std::size_t index = 0;
-    for ([[maybe_unused]] auto iteration : state)
+    for ([[maybe_unused]] const auto iteration : state)
     {
         auto result = std::forward<Operation>(operation)(inputs[index]...);
         benchmark::DoNotOptimize(result);

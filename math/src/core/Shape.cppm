@@ -165,7 +165,7 @@ concept MatrixLike = detail::Shaped<M> && detail::ShapeOf<M>::RANK == 2;
  * @tparam V The vector-like type
  */
 template <VectorLike V>
-using ValueTypeOf = typename detail::ShapeOf<V>::Element;
+using ValueTypeOf = detail::ShapeOf<V>::Element;
 
 /**
  * @brief The number of elements of a vector-like type.
@@ -241,7 +241,7 @@ namespace aest::math
  * @tparam G The type, ignoring references and cv-qualifiers
  */
 template <detail::Shaped G>
-using ElementTypeOf = typename detail::ShapeOf<G>::Element;
+using ElementTypeOf = detail::ShapeOf<G>::Element;
 
 /**
  * @brief The plain type a function on @p G returns: the scalar for scalars,
@@ -251,7 +251,7 @@ using ElementTypeOf = typename detail::ShapeOf<G>::Element;
  * @tparam U The element type of the result, by default the one of @p G
  */
 template <detail::Shaped G, typename U = ElementTypeOf<G>>
-using GenTypeOf = typename decltype(detail::rebind_shape<G, U>())::type;
+using GenTypeOf = decltype(detail::rebind_shape<G, U>())::type;
 
 /**
  * @brief GLSL's genType: a scalar or a vector-like type, which the GLSL

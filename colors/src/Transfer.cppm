@@ -162,7 +162,7 @@ struct Linear
 struct SRGB
 {
     /** @brief Prefix of the color space name: none, encoded spaces go by the gamut name. */
-    static constexpr std::string_view PREFIX = "";
+    static constexpr std::string_view PREFIX{};
 
     /**
      * @brief Encodes linear light into an sRGB channel value.

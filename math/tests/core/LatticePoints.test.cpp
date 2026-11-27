@@ -34,11 +34,11 @@ TEST_CASE("lattice replaces nested loops, x fastest", "[math][lattice_points]")
     for (std::int32_t dz = -1; dz <= 1; ++dz)
         for (std::int32_t dy = -1; dy <= 1; ++dy)
             for (std::int32_t dx = -1; dx <= 1; ++dx)
-                expected.push_back({dx, dy, dz});
+                expected.emplace_back(dx, dy, dz);
 
     std::vector<Vec3<std::int32_t>> visited;
     for (const auto [dx, dy, dz] : lattice({-1, -1, -1}, {1, 1, 1}))
-        visited.push_back({dx, dy, dz});
+        visited.emplace_back(dx, dy, dz);
 
     CHECK(visited == expected);
     CHECK(lattice({-1, -1, -1}, {1, 1, 1}).size() == 27);
@@ -49,11 +49,11 @@ TEST_CASE("lattice of sizes starts from zero, sizes excluded", "[math][lattice_p
     std::vector<Vec2<std::int32_t>> expected;
     for (std::int32_t y = 0; y < 2; ++y)
         for (std::int32_t x = 0; x < 3; ++x)
-            expected.push_back({x, y});
+            expected.emplace_back(x, y);
 
     std::vector<Vec2<std::int32_t>> visited;
     for (const auto [x, y] : lattice(3, 2))
-        visited.push_back({x, y});
+        visited.emplace_back(x, y);
     CHECK(visited == expected);
 
     // A vector of sizes is the same box, and the sizes differ per axis

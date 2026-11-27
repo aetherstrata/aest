@@ -74,7 +74,7 @@ template <BoundedRGBSpace RGB>
 struct LinearSpaceOf<BasicHSL<RGB>>
 {
     /** @brief The linear space. */
-    using type = typename LinearSpaceOf<RGB>::type;
+    using type = LinearSpaceOf<RGB>::type;
 };
 
 /**
@@ -85,7 +85,7 @@ template <BoundedRGBSpace RGB>
 struct LinearSpaceOf<BasicHSV<RGB>>
 {
     /** @brief The linear space. */
-    using type = typename LinearSpaceOf<RGB>::type;
+    using type = LinearSpaceOf<RGB>::type;
 };
 
 /** @brief XYZ is linear already. */

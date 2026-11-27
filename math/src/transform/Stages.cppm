@@ -433,7 +433,7 @@ template <TransformStage First, TransformStage Second>
              && First::DIMENSION == Second::DIMENSION)
 struct Chain
 {
-    using ValueType                        = typename First::ValueType; ///< The element type.
+    using ValueType                        = First::ValueType; ///< The element type.
     static constexpr std::size_t DIMENSION = First::DIMENSION; ///< The dimension it works in.
 
     First first;   ///< The stage applied first.

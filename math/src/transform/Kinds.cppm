@@ -187,7 +187,7 @@ template <typename K>
 struct Shape<K>
 {
     /** @brief The element type. */
-    using Element = typename K::ValueType;
+    using Element = K::ValueType;
 
     /** @brief The rank: 1. */
     static constexpr std::size_t RANK = 1;

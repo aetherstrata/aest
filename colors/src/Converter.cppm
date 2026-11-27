@@ -62,7 +62,9 @@ constexpr RGB rgb_from_hue(const float hue,
     const float distance = sector - 2 * static_cast<std::int32_t>(sector / 2) - 1;
     const float second   = chroma * (1 - (distance < 0 ? -distance : distance));
 
-    float r = 0, g = 0, b = 0;
+    float r = 0;
+    float g = 0;
+    float b = 0;
     if (hue < 60)
     {
         r = chroma;
@@ -206,10 +208,12 @@ template <ColorType Ancestor, ColorType Space>
 constexpr Ancestor ascend(const Space& color)
 {
     if constexpr (std::is_same_v<Ancestor, Space>)
+    {
         return color;
+    }
     else
     {
-        using Parent = typename ParentSpace<Space>::type;
+        using Parent = ParentSpace<Space>::type;
         return ascend<Ancestor>(Converter<Parent, Space>::convert(color));
     }
 }
@@ -225,10 +229,12 @@ template <ColorType Descendant, ColorType Space>
 constexpr Descendant descend(const Space& color)
 {
     if constexpr (std::is_same_v<Descendant, Space>)
+    {
         return color;
+    }
     else
     {
-        using Parent = typename ParentSpace<Descendant>::type;
+        using Parent = ParentSpace<Descendant>::type;
         return Converter<Descendant, Parent>::convert(descend<Parent>(color));
     }
 }
@@ -263,10 +269,12 @@ export template <ColorType ColorOut, ColorType ColorIn>
 constexpr ColorOut convert(const ColorIn& color)
 {
     if constexpr (DirectConverter<ColorOut, ColorIn>)
+    {
         return Converter<ColorOut, ColorIn>::convert(color);
+    }
     else
     {
-        using Ancestor = typename CommonAncestor<ColorIn, ColorOut>::type;
+        using Ancestor = CommonAncestor<ColorIn, ColorOut>::type;
         return descend<ColorOut>(ascend<Ancestor>(color));
     }
 }

@@ -78,7 +78,7 @@ template <typename B>
 void vec3_catmull_rom(benchmark::State& state)
 {
     const auto& points = samples<B>().vec3s;
-    measure(state, [](const typename B::Vec3& p0, const typename B::Vec3& p1)
+    measure(state, [](const B::Vec3& p0, const B::Vec3& p1)
     {
         if constexpr (std::same_as<B, Aest>)
             return math::catmull_rom(p0, p1, p0 * 2.F, p1 * 2.F, 0.3F);

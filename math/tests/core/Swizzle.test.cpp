@@ -229,7 +229,7 @@ TEST_CASE("only vectors, their views and the transform marks are vector-like", "
     STATIC_REQUIRE(VectorLike<Point<float, 3>>);
 
     // A view of a view views the same vector, folding the indices
-    auto view = vector.zyx();
+    const auto view = vector.zyx();
     STATIC_REQUIRE(std::is_same_v<decltype(swizzle<0, 1>(view)), Swizzle<Vec3<float>, 2, 1>>);
     CHECK(swizzle<0, 1>(view) == Vec2<float>{3, 2});
     STATIC_REQUIRE(std::is_same_v<decltype(swizzle<0, 0>(view)), Vec2<float>>);

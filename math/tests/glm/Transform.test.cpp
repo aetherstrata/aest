@@ -229,10 +229,10 @@ TEST_CASE("2D shears, projections and mirrors match GLM", "[math][glm]")
 {
     const glm::mat3 identity3{1};
     const glm::mat4 identity4{1};
-    check_near((math::shear(math::Vec2<float>{}, 0.5F, 0.F)).matrix(),
-               glm::shearX2D(identity3, 0.5F), 0);
-    check_near((math::shear(math::Vec2<float>{}, 0.F, -2.F)).matrix(),
-               glm::shearY2D(identity3, -2.F), 0);
+    check_near(math::shear(math::Vec2<float>{}, 0.5F, 0.F).matrix(), glm::shearX2D(identity3, 0.5F),
+               0);
+    check_near(math::shear(math::Vec2<float>{}, 0.F, -2.F).matrix(), glm::shearY2D(identity3, -2.F),
+               0);
 
     // GLM's proj2D takes a 3D normal, and its reflections a distance from the origin
     const math::Vec2 n2 = math::normalize(math::Vec2<float>{1, 2});
