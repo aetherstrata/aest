@@ -66,6 +66,9 @@ const Vec2 sum           = uadd_carry(a, b, carry);                         // a
 const std::uint64_t code = bitfield_interleave(Vec2<std::uint32_t>{x, y});  // Morton code
 ```
 
+`examples/morton.cpp` sorts points along the Z-order curve by their Morton
+codes, so that neighbors in space sit next to each other in memory.
+
 round_power_of_two() and the multiples round signed values by magnitude
 and keep the sign; the multiple must be positive. round_multiple() goes halfway away
 from zero, round_power_of_two() to the smaller power.
@@ -152,6 +155,9 @@ range and rounds halfway away from zero, as GLSL specifies; NaN packs to
 0. The floating-point formats round to nearest even. The integer type of
 pack_unorm() must have fewer bits than the significand, so `std::uint32_t`
 takes `double`. All of them are `constexpr`.
+
+`examples/vertex_packing.cpp` packs mesh vertices into 20 bytes, half-float
+positions, 10-bit normals and 8-bit colors, and measures the round trip.
 
 ## Matrix functions
 

@@ -49,6 +49,9 @@ add_subdirectory(benchmarks)
 aest_add_examples(math
     SOURCES examples/basic.cpp
         examples/camera.cpp
+        examples/gizmo.cpp
+        examples/mesh_normals.cpp
+        examples/morton.cpp
         examples/orbit.cpp
         examples/path.cpp
         examples/picking.cpp
@@ -56,4 +59,5 @@ aest_add_examples(math
         examples/skinning.cpp
         examples/spatial_hash.cpp
         examples/terrain.cpp
+        examples/vertex_packing.cpp
 )

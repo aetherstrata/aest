@@ -155,3 +155,6 @@ if (auto parts = decompose(model))
 The matrix comes back divided by its element (3, 3), the same transform in
 homogeneous coordinates. For a transform with no skew or perspective, the
 parts also make a pipeline: `scale(s) | rotation | translate(t)`.
+
+`examples/gizmo.cpp` edits an object as an editor's gizmo does: the matrix
+taken apart, its yaw changed through euler_angles(), and put back together.

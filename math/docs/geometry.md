@@ -30,6 +30,11 @@ if (const auto t = intersect(ray, Sphere<float>{center, radius}))
 | closest_point() | The point of a line, ray, segment or plane nearest another | Yes |
 | triangle_normal() | The unit normal, facing the side the corners turn counterclockwise from | No |
 
+`examples/picking.cpp` casts the mouse into the scene against these shapes.
+`examples/mesh_normals.cpp` builds smooth vertex normals from
+triangle_normal(), weighted by area and by angle, and carries them through
+a non-uniform scale with `normal(n)`.
+
 ## Splines
 
 Each cubic curve is a free function on scalars or vector-like values of
