@@ -11,13 +11,12 @@ export module aest.math:swizzle_members;
 
 import std;
 
-//! @cond Doxygen_Suppress
+/// @cond Doxygen_Suppress
 namespace aest::math::detail
 {
-// Each member forwards to the free aest::math::swizzle(), found through
-// the argument, aest::math::Vector or aest::math::Swizzle: it picks a view
-// or a copy by the value category of the object, and folds a swizzle of a
-// view into one view of the viewed vector
+// Each member forwards to the free aest::math::swizzle(), found through the argument,
+// aest::math::Vector or aest::math::Swizzle: it picks a view or a copy by the value
+// category of the object, and folds a swizzle of a view into one view of the viewed vector
 template <std::size_t Size>
 struct SwizzleMembers
 {};
@@ -2462,4 +2461,4 @@ struct SwizzleMembers<4>
     }
 };
 } // namespace aest::math::detail
-//! @endcond
+/// @endcond

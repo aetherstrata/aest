@@ -117,6 +117,7 @@ constexpr float decode_float5(const std::uint32_t bits)
     if (exponent == FLOAT5_MAX_EXPONENT + 1)
         return mantissa == 0 ? std::numeric_limits<float>::infinity()
                              : std::numeric_limits<float>::quiet_NaN();
+
     if (exponent == 0)
         return static_cast<float>(mantissa) * power_of_two(1 - FLOAT5_BIAS - Mantissa);
 
@@ -393,7 +394,8 @@ constexpr Vector<float, sizeof...(Widths)> unpack_snorm_fields(const std::uint64
 
 export namespace aest::math
 {
-// Per component
+/// @name Per component
+/// @{
 
 /**
  * @brief Quantizes to unsigned normalized integers
@@ -513,7 +515,9 @@ constexpr GenTypeOf<G, float> unpack_half(const G& x)
     }, x);
 }
 
-// GLSL words
+/// @}
+/// @name GLSL words
+/// @{
 
 /**
  * @brief Packs 4 components into unsigned normalized bytes, GLSL
@@ -633,7 +637,9 @@ constexpr Vec2<float> unpack_half2x16(const std::uint32_t word)
             detail::from_half(static_cast<std::uint16_t>(word >> 16U))};
 }
 
-// Small unsigned normalized layouts
+/// @}
+/// @name Small unsigned normalized layouts
+/// @{
 
 /**
  * @brief Packs 2 components into 4-bit unsigned normalized fields
@@ -748,7 +754,9 @@ constexpr Vec3<float> unpack_unorm2x3_1x2(const std::uint8_t byte)
     return detail::unpack_unorm_fields<3, 3, 2>(byte);
 }
 
-// 10-10-10-2 layouts
+/// @}
+/// @name 10-10-10-2 layouts
+/// @{
 
 /**
  * @brief Packs 4 components into three 10-bit and one 2-bit unsigned normalized fields
@@ -821,7 +829,7 @@ constexpr std::uint32_t pack_u3x10_1x2(const V& value)
  */
 constexpr Vec4<std::uint32_t> unpack_u3x10_1x2(const std::uint32_t word)
 {
-    const auto fields = detail::split_fields(word, std::array<std::int32_t, 4>{10, 10, 10, 2});
+    const auto fields = detail::split_fields(word, std::array{10, 10, 10, 2});
     return {static_cast<std::uint32_t>(fields[0]), static_cast<std::uint32_t>(fields[1]),
             static_cast<std::uint32_t>(fields[2]), static_cast<std::uint32_t>(fields[3])};
 }
@@ -855,7 +863,7 @@ constexpr std::uint32_t pack_i3x10_1x2(const V& value)
  */
 constexpr Vec4<std::int32_t> unpack_i3x10_1x2(const std::uint32_t word)
 {
-    constexpr std::array<std::int32_t, 4> widths{10, 10, 10, 2};
+    constexpr std::array widths{10, 10, 10, 2};
     const auto fields = detail::split_fields(word, widths);
     Vec4<std::int32_t> result;
     for (const auto [component, field, width] : std::views::zip(result, fields, widths))
@@ -863,7 +871,9 @@ constexpr Vec4<std::int32_t> unpack_i3x10_1x2(const std::uint32_t word)
     return result;
 }
 
-// Floating-point layouts
+/// @}
+/// @name Floating-point layouts
+/// @{
 
 /**
  * @brief Packs 3 components into two 11-bit and one 10-bit unsigned floats
@@ -962,4 +972,5 @@ constexpr Vec3<float> unpack_f3x9_e1x5(const std::uint32_t word)
             static_cast<float>((word >> 9U) & 0x1FFU) * scale,
             static_cast<float>((word >> 18U) & 0x1FFU) * scale};
 }
+/// @}
 } // namespace aest::math
