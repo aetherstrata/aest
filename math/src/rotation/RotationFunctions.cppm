@@ -2,21 +2,20 @@
  * @copyright Copyright (c) 2026 Davide Pierotti, MIT License (see LICENSE.md)
  * @author Davide Pierotti
  * @file RotationFunctions.cppm
- * @brief Partition `aest.math:rotation_functions`: the rotation between two
- *        directions, the axis and angle of a rotation matrix, and the
+ * @brief Partition `aest.math:rotation_functions`: the axis and angle of a
+ *        rotation, as a quaternion, a matrix or a stage, and the
  *        interpolation of rigid transforms
  *
- * The rotations are quaternions, unlike the aest::math::Rotation stage that
- * rotate() builds. All need `<cmath>` and run at run time.
+ * All need `<cmath>` and run at run time.
  */
 export module aest.math:rotation_functions;
 
 import std;
-import :common;
 import :constants;
 import :geometric;
 import :matrix;
 import :quaternion;
+import :stages;
 import :vector;
 import :shape;
 
@@ -26,41 +25,11 @@ export namespace aest::math
 /// @{
 
 /**
- * @brief The shortest rotation that turns one direction into another
- * @tparam V The type of @p from, vector-like of 3 floating-point elements
- * @tparam U The type of @p to, of the same shape
- * @param[in] from The direction to turn, not zero
- * @param[in] to The direction to turn it to, not zero
- * @return The rotation, unit length; for opposite directions, a half turn
- *         about an axis perpendicular to them.
- */
-template <FloatVectorLike V, SameShape<V> U>
-    requires VectorOfSize<V, 3>
-inline Quaternion<ValueTypeOf<V>> rotation_between(const V& from, const U& to)
-{
-    using T = ValueTypeOf<V>;
-
-    // (|from||to| + from.to, from x to) is the rotation by the angle between
-    // them, at twice the length of a unit one: normalizing halves the angle.
-    // Only for opposite directions is all of it lost to rounding.
-    const T lengths = std::sqrt(length2(from) * length2(to));
-    const Quaternion<T> raw{lengths + dot(from, to), cross(from, to)};
-    const T tolerance = lengths * EPSILON<T> * T{4};
-    if (length2(raw) > tolerance * tolerance)
-        return normalize(raw);
-
-    // Opposite: any perpendicular axis will do. Cross with the coordinate
-    // axis least aligned with `from`, which cannot be parallel to it.
-    const Vec3<T> f{from};
-    const auto [mx, my, mz] = abs(f);
-    const Vec3<T> other = mx <= my && mx <= mz
-                            ? Vec3<T>{T{1}, T{0}, T{0}}
-                            : (my <= mz ? Vec3<T>{T{0}, T{1}, T{0}} : Vec3<T>{T{0}, T{0}, T{1}});
-    return Quaternion<T>{T{0}, normalize(cross(f, other))};
-}
-
-/**
  * @brief The axis and angle of a rotation, what axis_angle() returns.
+ *
+ * An aggregate, so it unpacks into a structured binding:
+ * `const auto [axis, angle] = axis_angle(q);`.
+ *
  * @tparam T The element type
  */
 template <std::floating_point T>
@@ -71,18 +40,43 @@ struct AxisAngle
 };
 
 /**
- * @brief The axis and angle of a rotation matrix
+ * @brief The axis and angle of a rotation: what Quaternion::from_axis_angle()
+ *        and rotate() turn back into it.
+ *
+ * Of the two axis-angle pairs that give a rotation, it returns the one with
+ * the angle from 0 to pi; a larger turn comes back as the smaller one about
+ * the opposite axis.
+ *
  * @tparam T The element type
- * @param[in] m The rotation matrix, orthonormal
+ * @param[in] q The rotation, unit length
  * @return The axis and an angle from 0 to pi; +z and 0 for the identity,
  *         which has no axis.
  */
 template <std::floating_point T>
+inline AxisAngle<T> axis_angle(const Quaternion<T>& q)
+{
+    // q and -q are the same rotation: the one with w >= 0 turns by at most pi
+    const auto [x, y, z, w] = q.w() < T{0} ? -q : q;
+    const T sinSquared      = x * x + y * y + z * z;
+    if (sinSquared <= T{0})
+        return {Vec3<T>{T{0}, T{0}, T{1}}, T{0}};
+
+    // asin is the accurate one near the identity, acos near a half turn
+    const T sine = std::sqrt(sinSquared);
+    const T half = w > COS_ONE_OVER_TWO<T> ? std::asin(sine) : std::acos(w);
+    return {Vec3<T>{x, y, z} / sine, half * T{2}};
+}
+
+/**
+ * @brief The axis and angle of a rotation matrix
+ * @tparam T The element type
+ * @param[in] m The rotation matrix, orthonormal
+ * @return The axis and an angle from 0 to pi, as for a quaternion.
+ */
+template <std::floating_point T>
 inline AxisAngle<T> axis_angle(const Mat3<T>& m)
 {
-    const Quaternion<T> q        = Quaternion<T>::from_matrix(m);
-    const Quaternion<T> positive = q.w() < T{0} ? -q : q;
-    return {axis(positive), angle(positive)};
+    return axis_angle(Quaternion<T>::from_matrix(m));
 }
 
 /**
@@ -90,12 +84,24 @@ inline AxisAngle<T> axis_angle(const Mat3<T>& m)
  *        transform matrix
  * @tparam T The element type
  * @param[in] m The transform, whose upper-left 3x3 block is a rotation
- * @return The axis and an angle from 0 to pi, as for a 3x3 matrix.
+ * @return The axis and an angle from 0 to pi, as for a quaternion.
  */
 template <std::floating_point T>
 inline AxisAngle<T> axis_angle(const Mat4<T>& m)
 {
     return axis_angle(Mat3<T>{m});
+}
+
+/**
+ * @brief The axis and angle of a rotation stage
+ * @tparam T The element type
+ * @param[in] r The stage, as rotate() builds it
+ * @return The axis and an angle from 0 to pi, as for a quaternion.
+ */
+template <std::floating_point T>
+inline AxisAngle<T> axis_angle(const Rotation<T, 3>& r)
+{
+    return axis_angle(r.basis);
 }
 
 /**

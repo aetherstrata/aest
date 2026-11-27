@@ -38,7 +38,7 @@ int main()
             const float t       = static_cast<float>(step) / STEPS;
             const Vec3 position = curve(t);
             const Vec3 heading  = math::normalize(curve(t + 0.01F) - position);
-            const Quat to       = math::look_rotation(heading, up); // needs a unit direction
+            const Quat to       = Quat<float>::look_toward(heading, up); // needs a unit direction
 
             // The orientation turns the camera's forward, -z, along the path
             const Vec3 forward = math::direction(Vec3<float>{0, 0, -1}) | to;

@@ -163,13 +163,13 @@ struct DualQuaternion
     /** @brief Turns a direction. @param[in] d The direction @return @p d turned. */
     [[nodiscard]] constexpr Vec3<T> direction(const Vec3<T>& d) const noexcept
     {
-        return real.rotate_vector(d);
+        return real.direction(d);
     }
 
     /** @brief Turns a normal. @param[in] n The normal @return @p n turned. */
     [[nodiscard]] constexpr Vec3<T> normal(const Vec3<T>& n) const noexcept
     {
-        return real.rotate_vector(n);
+        return real.direction(n);
     }
 
     /**
@@ -178,7 +178,7 @@ struct DualQuaternion
      */
     [[nodiscard]] constexpr Vec4<T> homogeneous(const Vec4<T>& v) const noexcept
     {
-        return {real.rotate_vector(Vec3<T>{v}) + translation() * v.w(), v.w()};
+        return {real.direction(Vec3<T>{v}) + translation() * v.w(), v.w()};
     }
 
     /** @brief The stage as an affine transform. @return The rotation matrix and the translation. */

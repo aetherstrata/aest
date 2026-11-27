@@ -60,7 +60,7 @@ TEST_CASE("a value-initialized decomposition is the identity", "[math][decompose
 
 TEST_CASE("decompose takes translation, rotation and scale apart", "[math][decompose]")
 {
-    const Quat<float> turn = angle_axis(1.1F, Vec3<float>{1, -2, 0.5F});
+    const Quat<float> turn = Quat<float>::from_axis_angle(1.1F, Vec3<float>{1, -2, 0.5F});
     const Mat4 model =
         (scale(Vec3<float>{2, 0.5F, 3}) | turn | translate(Vec3<float>{4, -5, 6})).matrix();
     const auto parts = decompose(model);

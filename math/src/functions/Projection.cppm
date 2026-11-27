@@ -54,7 +54,7 @@ inline ValueTypeOf<V> angle(const V& x, const Y& y)
  */
 template <FloatVectorLike V, SameShape<V> Y>
     requires VectorOfSize<V, 2>
-inline ValueTypeOf<V> oriented_angle(const V& x, const Y& y)
+inline ValueTypeOf<V> signed_angle(const V& x, const Y& y)
 {
     return std::atan2(x[0] * y[1] - x[1] * y[0], dot(x, y));
 }
@@ -72,7 +72,7 @@ inline ValueTypeOf<V> oriented_angle(const V& x, const Y& y)
  */
 template <FloatVectorLike V, SameShape<V> Y, SameShape<V> R>
     requires VectorOfSize<V, 3>
-inline ValueTypeOf<V> oriented_angle(const V& x, const Y& y, const R& reference)
+inline ValueTypeOf<V> signed_angle(const V& x, const Y& y, const R& reference)
 {
     using T                = ValueTypeOf<V>;
     const VectorOf<V> axis = cross(x, y);

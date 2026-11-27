@@ -185,7 +185,7 @@ are directions on the unit sphere.
 | Function | Does | `constexpr` |
 |----------|------|-------------|
 | angle() | The angle between two vectors, 0 to pi, accurate near both | No |
-| oriented_angle() | The signed angle, in 2D, or in 3D about a reference axis | No |
+| signed_angle() | The signed angle, in 2D, or in 3D about a reference axis | No |
 | slerp() | Between two unit vectors, at a steady turn | No |
 | proj(), perp() | The part of a vector along another, and the part across it | Yes |
 | orthonormalize() | One step of Gram-Schmidt; on a 3x3 matrix, all of it | No |

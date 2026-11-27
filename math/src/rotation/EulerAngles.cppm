@@ -182,4 +182,22 @@ inline Vec3<T> euler_angles(const Mat4<T>& m)
 {
     return euler_angles<A, B, C>(Mat3<T>{m});
 }
+
+/**
+ * @brief The Euler angles of a rotation stage: what rotate() with the same
+ *        axes turns back into it.
+ * @tparam A The first axis to apply
+ * @tparam B The second axis
+ * @tparam C The third axis
+ * @tparam T The element type, a floating-point type
+ * @param[in] r The stage
+ * @return The angles about @p A, @p B and @p C, in radians, as for a 3x3
+ *         matrix.
+ */
+template <std::size_t A, std::size_t B, std::size_t C, std::floating_point T>
+    requires EulerOrder<A, B, C>
+inline Vec3<T> euler_angles(const Rotation<T, 3>& r)
+{
+    return euler_angles<A, B, C>(r.basis);
+}
 } // namespace aest::math

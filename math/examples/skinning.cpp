@@ -37,8 +37,9 @@ int main()
         const Vec4 byMatrix = blended * Vec4<float>{vertex, 1};
 
         // Dual quaternion skinning: blend the rigid transforms themselves
-        const std::array bones{DualQuat<float>::identity(),
-                               DualQuat{math::angle_axis(angle, axis), Vec3{0.F}}};
+        const std::array bones{
+            DualQuat<float>::identity(),
+            DualQuat{math::Quat<float>::from_axis_angle(angle, axis), Vec3{0.F}}};
         const DualQuat skin = math::dlb<float>(bones, weights);
         const Vec3 byDual   = math::point(vertex) | skin;
 

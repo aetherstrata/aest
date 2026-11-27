@@ -689,11 +689,11 @@ TEST_CASE("angles, slerp, projections and orthonormal bases match GLM", "[math][
         const float t = (r.w + 1) / 2;
 
         CHECK_THAT(math::angle(vx, vy), WithinAbs(glm::angle(gx, gy), 1e-3F));
-        CHECK_THAT(math::oriented_angle(vx, vy, vr),
+        CHECK_THAT(math::signed_angle(vx, vy, vr),
                    WithinAbs(glm::orientedAngle(gx, gy, gr), 1e-3F));
         const math::Vec2 vx2 = math::normalize(math::Vec2<float>{vx});
         const math::Vec2 vy2 = math::normalize(math::Vec2<float>{vy});
-        CHECK_THAT(math::oriented_angle(vx2, vy2),
+        CHECK_THAT(math::signed_angle(vx2, vy2),
                    WithinAbs(glm::orientedAngle(glm::normalize(glm::vec2{gx}),
                                                 glm::normalize(glm::vec2{gy})),
                              1e-3F));

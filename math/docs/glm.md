@@ -122,8 +122,10 @@ Unlike GLM, every operation also accepts swizzle views.
 | `glm::quat q;`, `glm::quat(1, 0, 0, 0)` | `Quat<float> q;` is zero; `Quat<float>::identity()`, or `Quat<float>{1, 0, 0, 0}` with `w` first as in GLM |
 | `q * v` | `q * v`, or `point(v) \| q` in a pipeline |
 | `q1 * q2` | `q1 * q2`, or `q2 \| q1`: the pipe applies its left side first |
-| `glm::angleAxis(angle, axis)` | aest::math::angle_axis(): the axis needs no normalizing |
-| `glm::quatLookAt`, `glm::quatLookAtRH`, `glm::quatLookAtLH` | aest::math::look_rotation(), `look_rotation<LeftHanded>()` |
+| `glm::angleAxis(angle, axis)` | `Quat<float>::from_axis_angle(angle, axis)`: the axis needs no normalizing |
+| `glm::quatLookAt`, `glm::quatLookAtRH`, `glm::quatLookAtLH` | `Quat<float>::look_toward(d, up)`, `look_toward<LeftHanded>(d, up)` |
+| `glm::angle(q)`, `glm::axis(q)` | `axis_angle(q)`, an aest::math::AxisAngle: the angle 0 to pi, where GLM's runs to 2 pi |
+| `glm::pitch(q)`, `glm::yaw(q)`, `glm::roll(q)` | `euler_angles<X, Y, Z>(q)`, which returns `(pitch, yaw, roll)` |
 | `glm::quat(eulerAngles)`, `glm::eulerAngles` | `Quat<float>::from_euler<X, Y, Z>(x, y, z)`, `euler_angles<X, Y, Z>(q)` |
 | `glm::eulerAngleX(a)` ... `glm::eulerAngleZ(a)` (GTX) | `rotate<X>(a).matrix()` ... `rotate<Z>(a).matrix()` |
 | `glm::eulerAngleYXZ(y, x, z)` and the other orders (GTX) | `rotate<Z, X, Y>(z, x, y)`: GLM names the matrix product, which applies the last axis first; aest lists the axes in the order they apply |
@@ -136,12 +138,12 @@ Unlike GLM, every operation also accepts swizzle views.
 | `glm::intersectLineSphere(p0, p1, c, r, ...)` (GTX) | `intersect(Line<float>{p0, p1 - p0}, Sphere<float>{c, r})`: the parameters where it enters and leaves; the points are `line.at(t)` |
 | `glm::closestPointOnLine(p, a, b)` (GTX) | `closest_point(Segment<float>{a, b}, p)`; also lines, rays and planes |
 | `glm::triangleNormal(a, b, c)` (GTX) | `triangle_normal(Triangle<float>{a, b, c})` |
-| `glm::angle(x, y)`, `glm::orientedAngle` (GTX) | aest::math::angle(), aest::math::oriented_angle(): any length, accurate near 0 and pi |
-| `glm::rotation(from, to)` (GTX) | aest::math::rotation_between(): any length |
-| `glm::orientation(normal, up)` (GTX) | `rotation_between(up, normal).matrix()` |
+| `glm::angle(x, y)`, `glm::orientedAngle` (GTX) | aest::math::angle(), aest::math::signed_angle(): any length, accurate near 0 and pi |
+| `glm::rotation(from, to)` (GTX) | `Quat<float>::between(from, to)`: any length |
+| `glm::orientation(normal, up)` (GTX) | `Quat<float>::between(up, normal).matrix()` |
 | `glm::rotateX(v, a)` ... , `glm::rotate(v, a, axis)` (GTX `rotate_vector`) | The pipeline: `direction(v) \| rotate<X>(a)`, `direction(v) \| rotate(a, axis)` |
 | `glm::slerp(x, y, t)` (vectors, GTX) | aest::math::slerp(): linear for nearly equal vectors, where GLM divides by zero |
-| `glm::axisAngle(m, axis, angle)` (GTX) | `axis_angle(m)`, an aest::math::AxisAngle; +z for the identity, where GLM gives +x |
+| `glm::axisAngle(m, axis, angle)` (GTX) | `axis_angle(m)`, an aest::math::AxisAngle, also of a quaternion or a stage; +z for the identity, where GLM gives +x |
 | `glm::axisAngleMatrix(axis, angle)`, `glm::extractMatrixRotation(m)` (GTX) | `rotate(angle, axis).matrix()`, `Mat4<float>{Mat3<float>{m}}` |
 | `glm::interpolate(m1, m2, t)` (GTX) | aest::math::interpolate() |
 | `glm::orthonormalize`, `glm::proj`, `glm::perp` (GTX) | Same names; the second vector needs no unit length |

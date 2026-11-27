@@ -22,8 +22,8 @@ int main()
     // and to its right. Tilt down first, in the camera's frame, then swing
     // round the vertical: the pipe applies left to right.
     const Quat start = Quat<float>::identity();
-    const Quat end   = math::angle_axis(math::radians(-40.F), Vec3<float>{1, 0, 0})
-                     | math::angle_axis(math::radians(90.F), Vec3<float>{0, 1, 0});
+    const Quat end   = Quat<float>::from_axis_angle(math::radians(-40.F), Vec3<float>{1, 0, 0})
+                     | Quat<float>::from_axis_angle(math::radians(90.F), Vec3<float>{0, 1, 0});
 
     for (std::int32_t frame = 0; frame <= 4; ++frame)
     {

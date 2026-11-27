@@ -1,7 +1,15 @@
 # Rotations {#math_rotation}
 
-Quaternions, dual quaternions, Euler angles and the rotation between two
-directions.
+Quaternions, dual quaternions, Euler angles, and the axis and angle of a
+rotation.
+
+The names follow one rule. A rotation is built from what describes it: the
+free rotate() builds the aest::math::Rotation stage, a matrix, and the static
+`Quat<T>::from_axis_angle()`, `from_euler()`, `from_matrix()`, `between()`
+and `look_toward()` build a quaternion. A rotation is taken apart by
+axis_angle() and euler_angles(), which take a quaternion, a 3x3 or 4x4
+matrix, or a stage alike. angle() and signed_angle() are only ever the angle
+between two vectors.
 
 ## Quaternions
 
@@ -14,8 +22,8 @@ as in GLM and glTF, so a quaternion copies to a GPU buffer as a `vec4`.
 ```cpp
 using namespace aest::math; // radians() takes a scalar, which brings no namespace
 
-const Quat<float> swing  = angle_axis(radians(90.F), Vec3<float>{0, 1, 0});
-const Quat<float> tilt   = angle_axis(radians(-30.F), Vec3<float>{1, 0, 0});
+const auto swing        = Quat<float>::from_axis_angle(radians(90.F), Vec3<float>{0, 1, 0});
+const auto tilt         = Quat<float>::from_axis_angle(radians(-30.F), Vec3<float>{1, 0, 0});
 const Quat<float> both   = tilt | swing;                    // tilt, then swing: still a quaternion
 const Vec3 moved         = point(p) | translate(t) | both;  // a rotation stage in any chain
 const Vec3 turned        = both * v;                        // or rotate a vector directly
@@ -34,8 +42,10 @@ and gives the quaternion `b * a`. `q * v` rotates a vector too.
 | length(), normalize() | normalize() of zero gives the identity, as in GLM | No |
 | `.basis()`, `.matrix()` | The 3x3 rotation matrix; the 4x4 one | Yes |
 | `Quat<float>::from_matrix(m)`, `Quat<float>::from_euler<1, 0, 2>(a, b, c)` | From a rotation matrix; from Euler angles in any order (see below) | No |
-| angle_axis(), look_rotation() | About an axis of any length; turning the forward axis to a direction | No |
-| angle(), axis(), `euler_angles<1, 0, 2>(q)`, pitch(), yaw(), roll() | Take a rotation apart | No |
+| `Quat<float>::from_axis_angle(a, axis)` | About an axis of any length | No |
+| `Quat<float>::between(from, to)` | The shortest rotation from one direction to another, both of any length | No |
+| `Quat<float>::look_toward(d, up)` | Turns the forward axis, -z, or +z with `look_toward<LeftHanded>`, to a direction | No |
+| axis_angle(), `euler_angles<1, 0, 2>(q)` | Take a rotation apart | No |
 | slerp(), nlerp() | Interpolate along the shorter arc; slerp() also takes a spin count | No |
 | equal(), not_equal() | Compare coefficient by coefficient, exactly or within a tolerance | Yes |
 
@@ -104,15 +114,17 @@ first and last axes line up, only their sum is fixed.
 |----------|------|-------------|
 | `rotate<A, B, C>(a, b, c)` | The rotation stage of Euler angles | No |
 | `Quat<float>::from_euler<A, B, C>(a, b, c)` | The same rotation as a quaternion | No |
-| `euler_angles<A, B, C>(m)` | The angles of a 3x3 or 4x4 matrix or a quaternion | No |
+| `euler_angles<A, B, C>(r)` | The angles of a 3x3 or 4x4 matrix, a rotation stage or a quaternion | No |
 
-## Rotations between directions
+## Axis and angle
 
-Unlike GLM, these take vectors of any length. The rotations are
-quaternions, unlike the aest::math::Rotation stage that rotate() builds.
+axis_angle() returns an aest::math::AxisAngle, the unit axis and the angle,
+which unpacks as `const auto [axis, angle] = axis_angle(q);`.
+Of the two pairs that give each rotation, it picks the angle from 0 to pi: a
+larger turn comes back as the smaller one about the opposite axis, and the
+identity as +z and 0.
 
 | Function | Does | `constexpr` |
 |----------|------|-------------|
-| rotation_between() | The shortest rotation from one direction to another, a quaternion | No |
-| axis_angle() | The axis and the angle, 0 to pi, of a rotation matrix | No |
+| axis_angle() | The axis and the angle, 0 to pi, of a quaternion, a 3x3 or 4x4 rotation matrix, or a rotation stage | No |
 | interpolate() | Between two rigid 4x4 transforms: slerp() and a linear translation | No |

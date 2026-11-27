@@ -73,6 +73,7 @@ void check_order()
     check_near(Mat3<double>{euler.matrix()}, Mat3<double>{chain.matrix()});
     check_near(euler_angles<A, B, C>(euler.basis), angles);
     check_near(euler_angles<A, B, C>(euler.matrix()), angles);
+    check_near(euler_angles<A, B, C>(euler), angles);
 
     // Any angles give some that make the same matrix
     const Vec3 wide{2.8, -2.9, 1.7};

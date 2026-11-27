@@ -103,8 +103,13 @@ TEST_CASE("quaternions match GLM", "[math][glm]")
         check_near(math::normalize(a * 3.F), glm::normalize(ga * 3.F), 1e-6F);
         CHECK_THAT(math::dot(a, b), WithinRel(glm::dot(ga, gb), 1e-5F) || WithinAbs(0, 1e-6F));
         CHECK_THAT(math::length(a * 2.F), WithinRel(glm::length(ga * 2.F), 1e-6F));
-        CHECK_THAT(math::angle(a), WithinRel(glm::angle(ga), 1e-4F) || WithinAbs(0, 1e-4F));
-        check_near(math::Vec4<float>{math::axis(a), 0}, glm::vec4{glm::axis(ga), 0}, 1e-4F);
+        // GLM's angle runs to 2 pi; aest gives the turn under pi, about the opposite axis
+        const math::AxisAngle<float> parts = math::axis_angle(a);
+        const bool over                    = glm::angle(ga) > math::PI<float>;
+        const float glmAngle    = over ? math::TWO_PI<float> - glm::angle(ga) : glm::angle(ga);
+        const glm::vec3 glmAxis = over ? -glm::axis(ga) : glm::axis(ga);
+        CHECK_THAT(parts.angle, WithinRel(glmAngle, 1e-4F) || WithinAbs(0, 1e-4F));
+        check_near(math::Vec4<float>{parts.axis, 0}, glm::vec4{glmAxis, 0}, 1e-4F);
 
         const float t = (vv.w() + 3) / 6;
         check_near(math::slerp(a, b, t), glm::slerp(ga, gb, t), 1e-4F);
@@ -112,7 +117,8 @@ TEST_CASE("quaternions match GLM", "[math][glm]")
 
         // GLM's angleAxis wants a unit axis; aest normalizes it
         const glm::vec3 unitAxis = glm::normalize(g3);
-        check_near(math::angle_axis(vv.w(), v3), glm::angleAxis(v.w, unitAxis), 1e-5F);
+        check_near(math::Quat<float>::from_axis_angle(vv.w(), v3), glm::angleAxis(v.w, unitAxis),
+                   1e-5F);
 
         const math::Vec3 euler{vv.x() * 0.4F, vv.y() * 0.4F, vv.z() * 0.4F};
         const glm::vec3 glmEuler{v.x * 0.4F, v.y * 0.4F, v.z * 0.4F};
@@ -126,10 +132,11 @@ TEST_CASE("quaternions match GLM", "[math][glm]")
                    glm::vec4{glm::eulerAngles(ga), 0}, 1e-4F);
 
         const math::Vec3<float> look = math::normalize(v3);
-        check_near(math::look_rotation(look, math::Vec3<float>{0, 1, 0}),
+        check_near(math::Quat<float>::look_toward(look, math::Vec3<float>{0, 1, 0}),
                    glm::quatLookAtRH(unitAxis, glm::vec3{0, 1, 0}), 1e-4F);
-        check_near(math::look_rotation<math::LeftHanded>(look, math::Vec3<float>{0, 1, 0}),
-                   glm::quatLookAtLH(unitAxis, glm::vec3{0, 1, 0}), 1e-4F);
+        check_near(
+            math::Quat<float>::look_toward<math::LeftHanded>(look, math::Vec3<float>{0, 1, 0}),
+            glm::quatLookAtLH(unitAxis, glm::vec3{0, 1, 0}), 1e-4F);
     }
 }
 
@@ -179,7 +186,7 @@ TEST_CASE("rotations between directions, axis-angle and interpolation match GLM"
         const glm::vec3 gy = glm::normalize(glm::vec3{y});
         const glm::vec3 gr{r};
         const float t                = (r.w + 1) / 2;
-        const math::Quat<float> turn = math::rotation_between(vx, vy);
+        const math::Quat<float> turn = math::Quat<float>::between(vx, vy);
         const glm::quat glmTurn      = glm::rotation(gx, gy);
         CHECK_THAT(std::abs(math::dot(
                        turn, math::Quat<float>{glmTurn.w, glmTurn.x, glmTurn.y, glmTurn.z})),
@@ -201,7 +208,7 @@ TEST_CASE("rotations between directions, axis-angle and interpolation match GLM"
         const glm::mat4 glmTo =
             glm::translate(glm::mat4{1}, gx) * glm::rotate(glm::mat4{1}, angle, gy);
         const math::Mat4<float> from =
-            (math::rotation_between(vx, vy) | math::translate(vr)).matrix();
+            (math::Quat<float>::between(vx, vy) | math::translate(vr)).matrix();
         const math::Mat4 to = (math::rotate(angle, vy) | math::translate(vx)).matrix();
         check_near(math::interpolate(from, to, t), glm::interpolate(glmFrom, glmTo, t), 1e-3F);
     }

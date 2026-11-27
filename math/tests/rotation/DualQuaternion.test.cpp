@@ -34,7 +34,7 @@ void check_near(const A& value, const B& expected)
 /** @brief A quarter turn about +z. @return The rotation. */
 Quat<float> quarter_turn()
 {
-    return angle_axis(HALF_PI<float>, Vec3<float>{0, 0, 1});
+    return Quat<float>::from_axis_angle(HALF_PI<float>, Vec3<float>{0, 0, 1});
 }
 } // namespace
 
@@ -90,7 +90,8 @@ TEST_CASE("dual quaternions turn, then move", "[math][dual_quaternion]")
 TEST_CASE("dual quaternions compose and invert", "[math][dual_quaternion]")
 {
     const DualQuat<float> a{quarter_turn(), Vec3<float>{1, 2, 3}};
-    const DualQuat<float> b{angle_axis(0.7F, Vec3<float>{1, 1, 0}), Vec3<float>{-4, 0, 2}};
+    const DualQuat<float> b{Quat<float>::from_axis_angle(0.7F, Vec3<float>{1, 1, 0}),
+                            Vec3<float>{-4, 0, 2}};
     const Vec3<float> p{0.5F, -1, 2};
 
     // a | b applies a first, as a * b applies b first

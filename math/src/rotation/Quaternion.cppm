@@ -8,8 +8,8 @@
  *
  * Arithmetic, the product, conjugate(), inverse(), dot(), the conversion to a
  * matrix and the rotation of vectors are `constexpr`; what needs `<cmath>`,
- * such as normalize(), slerp(), angle_axis() and the Euler angles, runs at
- * run time.
+ * such as normalize(), slerp(), Quaternion::from_axis_angle() and the Euler
+ * angles, runs at run time.
  */
 export module aest.math:quaternion;
 
@@ -208,6 +208,90 @@ struct Quaternion : Storage<T, 4>
         return from_matrix(Mat3<T>{m});
     }
 
+    /**
+     * @brief The rotation about an axis; the rotate() of the pipeline as a
+     *        quaternion, GLM `angleAxis`.
+     *
+     * Unlike GLM, the axis needs no normalizing, as for rotate().
+     *
+     * @tparam V The type of @p axis, vector-like of 3 elements of type @p T
+     * @param[in] angle The angle in radians, counterclockwise looking down
+     *                  @p axis toward the origin
+     * @param[in] axis The axis of rotation, of any non-zero length
+     * @return The rotation, unit length.
+     */
+    template <VectorOfSize<3> V>
+        requires std::same_as<ValueTypeOf<V>, T>
+    [[nodiscard]] static inline Quaternion from_axis_angle(const T angle, const V& axis) noexcept
+    {
+        const T half = angle * T{0.5};
+        return {std::cos(half), math::normalize(Vec3<T>{axis}) * std::sin(half)};
+    }
+
+    /**
+     * @brief The shortest rotation that turns one direction into another,
+     *        GLM `rotation`.
+     * @tparam V The type of @p from, vector-like of 3 elements of type @p T
+     * @tparam U The type of @p to, of the same shape
+     * @param[in] from The direction to turn, of any non-zero length
+     * @param[in] to The direction to turn it to, of any non-zero length
+     * @return The rotation, unit length; for opposite directions, a half turn
+     *         about an axis perpendicular to them.
+     */
+    template <VectorOfSize<3> V, SameShape<V> U>
+        requires std::same_as<ValueTypeOf<V>, T>
+    [[nodiscard]] static inline Quaternion between(const V& from, const U& to) noexcept
+    {
+        const Vec3<T> f{from};
+        const Vec3<T> g{to};
+
+        // (|f||g| + f.g, f x g) is the rotation by the angle between them, at
+        // twice the length of a unit one: normalizing halves the angle. Only
+        // for opposite directions is all of it lost to rounding.
+        const T lengths = std::sqrt(f.length2() * g.length2());
+        const Quaternion raw{lengths + dot(f, g), cross(f, g)};
+        const T tolerance = lengths * EPSILON<T> * T{4};
+        if (raw.length2() > tolerance * tolerance)
+            return raw.normalize();
+
+        // Opposite: any perpendicular axis will do. Cross with the coordinate
+        // axis least aligned with `f`, which cannot be parallel to it.
+        const T mx          = std::abs(f.x());
+        const T my          = std::abs(f.y());
+        const T mz          = std::abs(f.z());
+        const Vec3<T> other = mx <= my && mx <= mz ? Vec3<T>{T{1}, T{0}, T{0}}
+                                                   : (my <= mz ? Vec3<T>{T{0}, T{1}, T{0}}
+                                                               : Vec3<T>{T{0}, T{0}, T{1}});
+        return {T{0}, math::normalize(cross(f, other))};
+    }
+
+    /**
+     * @brief The rotation that turns the forward axis toward a direction, GLM
+     *        `quatLookAt`: -z right-handed, +z left-handed.
+     *
+     * It orients an object; aest::math::look_at() builds the view matrix of
+     * a camera instead.
+     *
+     * @tparam Handedness aest::math::RightHanded, the default, or
+     *                    aest::math::LeftHanded
+     * @tparam D The type of @p direction, vector-like of 3 elements of type @p T
+     * @tparam U The type of @p up, of the same shape
+     * @param[in] direction The direction to look in, unit length
+     * @param[in] up The up direction, not parallel to @p direction
+     * @return The rotation.
+     */
+    template <HandednessTag Handedness = RightHanded, VectorOfSize<3> D, SameShape<D> U>
+        requires std::same_as<ValueTypeOf<D>, T>
+    [[nodiscard]] static inline Quaternion look_toward(const D& direction, const U& up) noexcept
+    {
+        const Vec3<T> forward{direction};
+        const Vec3<T> back  = std::same_as<Handedness, RightHanded> ? -forward : forward;
+        const Vec3<T> right = cross(Vec3<T>{up}, back);
+        const Vec3<T> unitSide =
+            right * (T{1} / std::sqrt(std::max(T{0.00001}, dot(right, right))));
+        return from_matrix(Mat3<T>{unitSide, cross(back, unitSide), back});
+    }
+
     /// @name Chaining members, which call the free functions
     /// @{
 
@@ -261,28 +345,11 @@ struct Quaternion : Storage<T, 4>
     /// @{
 
     /**
-     * @brief Rotates a vector
-     * @param[in] v The vector
-     * @return @p v turned by this rotation.
-     */
-    [[nodiscard]] constexpr Vec3<T> rotate_vector(const Vec3<T>& v) const noexcept
-    {
-        const auto [qx, qy, qz, qw] = *this;
-        const Vec3<T> axisPart{qx, qy, qz};
-        const Vec3<T> uv  = cross(axisPart, v);
-        const Vec3<T> uuv = cross(axisPart, uv);
-        return v + ((uv * qw) + uuv) * T{2};
-    }
-
-    /**
      * @brief Rotates a point.
      * @param[in] p The point
      * @return @p p turned.
      */
-    [[nodiscard]] constexpr Vec3<T> point(const Vec3<T>& p) const noexcept
-    {
-        return rotate_vector(p);
-    }
+    [[nodiscard]] constexpr Vec3<T> point(const Vec3<T>& p) const noexcept { return direction(p); }
 
     /**
      * @brief Rotates a direction.
@@ -291,17 +358,18 @@ struct Quaternion : Storage<T, 4>
      */
     [[nodiscard]] constexpr Vec3<T> direction(const Vec3<T>& d) const noexcept
     {
-        return rotate_vector(d);
+        const auto [qx, qy, qz, qw] = *this;
+        const Vec3<T> axisPart{qx, qy, qz};
+        const Vec3<T> uv  = cross(axisPart, d);
+        const Vec3<T> uuv = cross(axisPart, uv);
+        return d + ((uv * qw) + uuv) * T{2};
     }
 
     /** @brief Rotates a normal.
      * @param[in] n The normal
      * @return @p n turned.
      */
-    [[nodiscard]] constexpr Vec3<T> normal(const Vec3<T>& n) const noexcept
-    {
-        return rotate_vector(n);
-    }
+    [[nodiscard]] constexpr Vec3<T> normal(const Vec3<T>& n) const noexcept { return direction(n); }
 
     /**
      * @brief Rotates homogeneous coordinates.
@@ -310,7 +378,7 @@ struct Quaternion : Storage<T, 4>
      */
     [[nodiscard]] constexpr Vec4<T> homogeneous(const Vec4<T>& v) const noexcept
     {
-        return {rotate_vector(Vec3<T>{v}), v.w()};
+        return {direction(Vec3<T>{v}), v.w()};
     }
 
     /**
@@ -469,7 +537,7 @@ template <std::floating_point T, VectorLike V>
     requires SameShape<V, Vec3<T>>
 constexpr Vec3<T> operator*(const Quaternion<T>& q, const V& v)
 {
-    return q.rotate_vector(VectorOf<V>{v});
+    return q.direction(VectorOf<V>{v});
 }
 
 /**
@@ -735,131 +803,6 @@ inline Quaternion<T> nlerp(const Quaternion<T>& from,
 {
     const Quaternion<T> closer = dot(from, to) < T{0} ? -to : to;
     return normalize(from + (closer - from) * t);
-}
-
-/**
- * @brief The rotation about an axis; the rotate() of the pipeline as a quaternion.
- *
- * Unlike GLM, the axis needs no normalizing, as for rotate().
- *
- * @tparam V The type of @p axis, vector-like of 3 floating-point elements
- * @param[in] angle The angle in radians, counterclockwise looking down
- *                  @p axis toward the origin
- * @param[in] axis The axis of rotation, of any non-zero length
- * @return The rotation, unit length.
- */
-template <VectorOfSize<3> V>
-    requires std::floating_point<ValueTypeOf<V>>
-inline Quaternion<ValueTypeOf<V>> angle_axis(const ValueTypeOf<V> angle, const V& axis)
-{
-    using T      = ValueTypeOf<V>;
-    const T half = angle * T{0.5};
-    return {std::cos(half), normalize(axis) * std::sin(half)};
-}
-
-/**
- * @brief The rotation that turns the forward axis to a direction, GLM
- *        `quatLookAt`: -z right-handed, +z left-handed.
- * @tparam Handedness aest::math::RightHanded, the default, or
- *                    aest::math::LeftHanded
- * @tparam D The type of @p direction, vector-like of 3 floating-point elements
- * @tparam U The type of @p up, of the same shape
- * @param[in] direction The direction to look in, unit length
- * @param[in] up The up direction, not parallel to @p direction
- * @return The rotation.
- */
-template <HandednessTag Handedness = RightHanded, VectorOfSize<3> D, SameShape<D> U>
-    requires std::floating_point<ValueTypeOf<D>>
-inline Quaternion<ValueTypeOf<D>> look_rotation(const D& direction, const U& up)
-{
-    using T = ValueTypeOf<D>;
-    const Vec3<T> forward{direction};
-    const Vec3<T> back     = std::same_as<Handedness, RightHanded> ? -forward : forward;
-    const Vec3<T> right    = cross(up, back);
-    const Vec3<T> unitSide = right * (T{1} / std::sqrt(std::max(T{0.00001}, dot(right, right))));
-    return Quaternion<T>::from_matrix(Mat3<T>{unitSide, cross(back, unitSide), back});
-}
-
-/**
- * @brief The angle of a rotation
- * @tparam T The element type
- * @param[in] q The rotation, unit length
- * @return The angle in radians, 0 to 2 pi.
- */
-template <std::floating_point T>
-inline T angle(const Quaternion<T>& q)
-{
-    const auto [x, y, z, w] = q;
-    if (std::abs(w) > COS_ONE_OVER_TWO<T>)
-    {
-        const T a = std::asin(std::sqrt(x * x + y * y + z * z)) * T{2};
-        return w < T{0} ? PI<T> * T{2} - a : a;
-    }
-    return std::acos(w) * T{2};
-}
-
-/**
- * @brief The axis of a rotation
- * @tparam T The element type
- * @param[in] q The rotation, unit length
- * @return The unit axis; +z for the identity, which has none.
- */
-template <std::floating_point T>
-inline Vec3<T> axis(const Quaternion<T>& q)
-{
-    const auto [x, y, z, w] = q;
-    const T sinSquared      = T{1} - w * w;
-    if (sinSquared <= T{0})
-        return {T{0}, T{0}, T{1}};
-    const T scale = T{1} / std::sqrt(sinSquared);
-    return {x * scale, y * scale, z * scale};
-}
-
-/**
- * @brief The pitch of a rotation, its angle about x
- * @tparam T The element type
- * @param[in] q The rotation, unit length
- * @return The pitch in radians.
- */
-template <std::floating_point T>
-inline T pitch(const Quaternion<T>& q)
-{
-    const auto [x, y, z, w] = q;
-    const T sine            = T{2} * (y * z + w * x);
-    const T cosine          = w * w - x * x - y * y + z * z;
-    if (std::abs(cosine) <= EPSILON<T> && std::abs(sine) <= EPSILON<T>)
-        return T{2} * std::atan2(x, w);
-    return std::atan2(sine, cosine);
-}
-
-/**
- * @brief The yaw of a rotation, its angle about y
- * @tparam T The element type
- * @param[in] q The rotation, unit length
- * @return The yaw in radians, -pi/2 to pi/2.
- */
-template <std::floating_point T>
-inline T yaw(const Quaternion<T>& q)
-{
-    const auto [x, y, z, w] = q;
-    return std::asin(std::clamp(T{-2} * (x * z - w * y), T{-1}, T{1}));
-}
-
-/**
- * @brief The roll of a rotation, its angle about z
- * @tparam T The element type
- * @param[in] q The rotation, unit length
- * @return The roll in radians.
- */
-template <std::floating_point T>
-inline T roll(const Quaternion<T>& q)
-{
-    const auto [x, y, z, w] = q;
-    const T sine            = T{2} * (x * y + w * z);
-    const T cosine          = w * w + x * x - y * y - z * z;
-    if (std::abs(cosine) <= EPSILON<T> && std::abs(sine) <= EPSILON<T>)
-        return T{0};
-    return std::atan2(sine, cosine);
 }
 
 /**

@@ -97,17 +97,17 @@ void euler_extract_glm(benchmark::State& state)
 
 /** @brief Times the rotation between two directions, aest. @param[in,out] state The benchmark
  * state */
-void rotation_between_aest(benchmark::State& state)
+void between_aest(benchmark::State& state)
 {
     measure(state, [](const math::Vec3<float>& from, const math::Vec3<float>& to)
     {
-        return math::rotation_between(from, to);
+        return math::Quat<float>::between(from, to);
     }, aest_directions(), aest_other_directions());
 }
 
 /** @brief Times the rotation between two directions, GLM. @param[in,out] state The benchmark
  * state */
-void rotation_between_glm(benchmark::State& state)
+void between_glm(benchmark::State& state)
 {
     measure(state, [](const glm::vec3& from, const glm::vec3& to)
     {
@@ -399,8 +399,8 @@ BENCHMARK(euler_rotate_aest);
 BENCHMARK(euler_rotate_glm);
 BENCHMARK(euler_extract_aest);
 BENCHMARK(euler_extract_glm);
-BENCHMARK(rotation_between_aest);
-BENCHMARK(rotation_between_glm);
+BENCHMARK(between_aest);
+BENCHMARK(between_glm);
 BENCHMARK(dualquat_mul_aest);
 BENCHMARK(dualquat_mul_glm);
 BENCHMARK(dualquat_point_aest);

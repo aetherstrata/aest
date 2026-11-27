@@ -46,7 +46,7 @@ void check_near(const Matrix<float, N, N>& value, const Matrix<float, N, N>& exp
 constexpr float QUARTER = HALF_PI<float>; ///< A quarter turn.
 } // namespace
 
-TEST_CASE("angle and oriented_angle measure between vectors", "[math][projection]")
+TEST_CASE("angle and signed_angle measure between vectors", "[math][projection]")
 {
     CHECK_THAT(angle(Vec3<float>{1, 0, 0}, Vec3<float>{0, 3, 0}), WithinAbs(QUARTER, 1e-6));
     CHECK_THAT(angle(Vec3<float>{2, 0, 0}, Vec3<float>{-1, 0, 0}), WithinAbs(PI<float>, 1e-6));
@@ -55,11 +55,11 @@ TEST_CASE("angle and oriented_angle measure between vectors", "[math][projection
     // Accurate for tiny angles, where acos of the dot product gives 0
     CHECK_THAT(angle(Vec3<float>{1, 0, 0}, Vec3<float>{1, 1e-4F, 0}), WithinAbs(1e-4, 1e-9));
 
-    CHECK_THAT(oriented_angle(Vec2<float>{1, 0}, Vec2<float>{0, 2}), WithinAbs(QUARTER, 1e-6));
-    CHECK_THAT(oriented_angle(Vec2<float>{1, 0}, Vec2<float>{0, -2}), WithinAbs(-QUARTER, 1e-6));
-    CHECK_THAT(oriented_angle(Vec3<float>{1, 0, 0}, Vec3<float>{0, 1, 0}, Vec3<float>{0, 0, 1}),
+    CHECK_THAT(signed_angle(Vec2<float>{1, 0}, Vec2<float>{0, 2}), WithinAbs(QUARTER, 1e-6));
+    CHECK_THAT(signed_angle(Vec2<float>{1, 0}, Vec2<float>{0, -2}), WithinAbs(-QUARTER, 1e-6));
+    CHECK_THAT(signed_angle(Vec3<float>{1, 0, 0}, Vec3<float>{0, 1, 0}, Vec3<float>{0, 0, 1}),
                WithinAbs(QUARTER, 1e-6));
-    CHECK_THAT(oriented_angle(Vec3<float>{1, 0, 0}, Vec3<float>{0, 1, 0}, Vec3<float>{0, 0, -1}),
+    CHECK_THAT(signed_angle(Vec3<float>{1, 0, 0}, Vec3<float>{0, 1, 0}, Vec3<float>{0, 0, -1}),
                WithinAbs(-QUARTER, 1e-6));
 }
 

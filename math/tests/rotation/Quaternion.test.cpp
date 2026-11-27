@@ -14,6 +14,7 @@ import aest.math;
 namespace aest::math::tests
 {
 using Catch::Matchers::WithinAbs;
+using Catch::Matchers::WithinRel;
 
 namespace
 {
@@ -114,7 +115,7 @@ TEST_CASE("conjugate, inverse and length", "[math][quaternion]")
 
 TEST_CASE("quaternions rotate vectors", "[math][quaternion]")
 {
-    const Quat<float> quarter = angle_axis(radians(90.F), Vec3<float>{0, 0, 2});
+    const Quat<float> quarter = Quat<float>::from_axis_angle(radians(90.F), Vec3<float>{0, 0, 2});
     check_near(quarter * Vec3<float>{1, 0, 0}, Vec3<float>{0, 1, 0});
     check_near(point(Vec3<float>{1, 0, 0}) | quarter, Vec3<float>{0, 1, 0});
     check_near(direction(Vec3<float>{0, 1, 0}) | quarter, Vec3<float>{-1, 0, 0});
@@ -134,7 +135,7 @@ TEST_CASE("quaternions rotate vectors", "[math][quaternion]")
 
 TEST_CASE("quaternions join chains", "[math][quaternion]")
 {
-    const Quat<float> quarter = angle_axis(radians(90.F), Vec3<float>{0, 0, 1});
+    const Quat<float> quarter = Quat<float>::from_axis_angle(radians(90.F), Vec3<float>{0, 0, 1});
     const auto model          = translate(Vec3<float>{1, 0, 0}) | quarter | scale(Vec3<float>{2});
     check_near(point(Vec3<float>{0, 0, 0}) | model, Vec3<float>{0, 2, 0});
     check_near(point(point(Vec3<float>{0, 0, 0}) | model) | inverse(model), Vec3<float>{0, 0, 0});
@@ -161,12 +162,10 @@ TEST_CASE("quaternions convert to and from matrices and Euler angles", "[math][q
     const Quat<float> fromEuler =
         Quat<float>::from_euler<X, Y, Z>(angles.x(), angles.y(), angles.z());
     check_near(euler_angles<X, Y, Z>(fromEuler), angles);
-    CHECK_THAT(pitch(fromEuler), WithinAbs(0.3, 1e-5));
-    CHECK_THAT(yaw(fromEuler), WithinAbs(-0.4, 1e-5));
-    CHECK_THAT(roll(fromEuler), WithinAbs(1.2, 1e-5));
 
     // One axis turns about it alone
-    check_same_rotation(Quat<float>::from_euler<X>(0.5F), angle_axis(0.5F, Vec3<float>{1, 0, 0}));
+    check_same_rotation(Quat<float>::from_euler<X>(0.5F),
+                        Quat<float>::from_axis_angle(0.5F, Vec3<float>{1, 0, 0}));
 
     // The quaternion and the matrix of the same order agree, in any order
     check_same_rotation(Quat<float>::from_euler<Y, X, Z>(0.3F, -0.4F, 1.2F),
@@ -177,26 +176,45 @@ TEST_CASE("quaternions convert to and from matrices and Euler angles", "[math][q
                         Quat<float>::from_matrix(rotate<X, Z>(0.3F, -0.4F).basis));
 }
 
-TEST_CASE("angle and axis take a rotation apart", "[math][quaternion]")
+TEST_CASE("axis_angle takes a quaternion apart", "[math][quaternion]")
 {
-    const Quat<float> q = angle_axis(1.25F, Vec3<float>{1, 2, 2});
-    CHECK_THAT(angle(q), WithinAbs(1.25, 1e-5));
-    check_near(axis(q), Vec3<float>{1, 2, 2} / 3);
-    CHECK(axis(Quat<float>::identity()) == Vec3<float>{0, 0, 1});
-    CHECK_THAT(angle(Quat<float>::identity()), WithinAbs(0, 1e-6));
+    const AxisAngle<float> parts =
+        axis_angle(Quat<float>::from_axis_angle(1.25F, Vec3<float>{1, 2, 2}));
+    CHECK_THAT(parts.angle, WithinAbs(1.25, 1e-5));
+    check_near(parts.axis, Vec3<float>{1, 2, 2} / 3);
+
+    // -q is the same rotation, and gives the same axis and angle
+    const AxisAngle<float> negated =
+        axis_angle(-Quat<float>::from_axis_angle(1.25F, Vec3<float>{1, 2, 2}));
+    CHECK_THAT(negated.angle, WithinAbs(1.25, 1e-5));
+    check_near(negated.axis, Vec3<float>{1, 2, 2} / 3);
+
+    // A turn over pi comes back under it, about the opposite axis
+    const AxisAngle<float> over =
+        axis_angle(Quat<float>::from_axis_angle(4.F, Vec3<float>{1, 0, 0}));
+    CHECK_THAT(over.angle, WithinAbs(TWO_PI<float> - 4, 1e-5));
+    check_near(over.axis, Vec3<float>{-1, 0, 0});
+
+    // Near the identity the angle stays accurate
+    CHECK_THAT(axis_angle(Quat<float>::from_axis_angle(1e-4F, Vec3<float>{0, 1, 0})).angle,
+               WithinRel(1e-4F, 1e-3F));
+
+    const AxisAngle<float> none = axis_angle(Quat<float>::identity());
+    CHECK(none.axis == Vec3<float>{0, 0, 1});
+    CHECK_THAT(none.angle, WithinAbs(0, 1e-6));
 }
 
 TEST_CASE("slerp and nlerp interpolate along the shorter arc", "[math][quaternion]")
 {
     const Quat<float> from = Quat<float>::identity();
-    const Quat<float> to   = angle_axis(radians(90.F), Vec3<float>{0, 0, 1});
+    const Quat<float> to   = Quat<float>::from_axis_angle(radians(90.F), Vec3<float>{0, 0, 1});
     check_same_rotation(slerp(from, to, 0.F), from);
     check_same_rotation(slerp(from, to, 1.F), to);
-    CHECK_THAT(angle(slerp(from, to, 0.5F)), WithinAbs(radians(45.F), 1e-5));
-    CHECK_THAT(angle(slerp(from, to, 0.25F)), WithinAbs(radians(22.5F), 1e-5));
+    CHECK_THAT(axis_angle(slerp(from, to, 0.5F)).angle, WithinAbs(radians(45.F), 1e-5));
+    CHECK_THAT(axis_angle(slerp(from, to, 0.25F)).angle, WithinAbs(radians(22.5F), 1e-5));
 
     // -to is the same rotation: still the short way, not 270 degrees
-    CHECK_THAT(angle(slerp(from, -to, 0.5F)), WithinAbs(radians(45.F), 1e-5));
+    CHECK_THAT(axis_angle(slerp(from, -to, 0.5F)).angle, WithinAbs(radians(45.F), 1e-5));
 
     // One spin adds a full turn on the way
     check_same_rotation(slerp(from, to, 1.F, 1), to);
@@ -208,13 +226,13 @@ TEST_CASE("slerp and nlerp interpolate along the shorter arc", "[math][quaternio
     check_same_rotation(nlerp(from, -to, 1.F), to);
 }
 
-TEST_CASE("look_rotation turns the forward axis to a direction", "[math][quaternion]")
+TEST_CASE("look_toward turns the forward axis to a direction", "[math][quaternion]")
 {
     const Vec3 target = normalize(Vec3<float>{1, 0, -1});
     const Vec3<float> up{0, 1, 0};
-    check_near(look_rotation(target, up) * Vec3<float>{0, 0, -1}, target);
-    check_near(look_rotation<LeftHanded>(target, up) * Vec3<float>{0, 0, 1}, target);
-    check_near(look_rotation(target, up) * up, up);
+    check_near(Quat<float>::look_toward(target, up) * Vec3<float>{0, 0, -1}, target);
+    check_near(Quat<float>::look_toward<LeftHanded>(target, up) * Vec3<float>{0, 0, 1}, target);
+    check_near(Quat<float>::look_toward(target, up) * up, up);
 }
 
 TEST_CASE("quaternions compare coefficient by coefficient", "[math][quaternion]")
