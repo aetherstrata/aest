@@ -30,8 +30,11 @@ TEST_CASE("hex_string formats as #RRGGBB", "[colors]")
 
 TEST_CASE("std::format prints the color space and channels", "[colors]")
 {
-    CHECK(std::format("{}", SRGB{1.F, 0.F, 0.5F, 0.25F}) == "SRGB(1.000, 0.000, 0.500, 0.250)");
-    CHECK(std::format("{}", HSL{-90.F, 1.F, 0.5F}) == "HSL(270.000, 1.000, 0.500, 1.000)");
+    CHECK(std::format("{}", SRGB{1.F, 0.F, 0.5F, 0.25F}) == "SRGB(1, 0, 0.5, 0.25)");
+    CHECK(std::format("{}", HSL{-90.F, 1.F, 0.5F}) == "HSL(270, 1, 0.5, 1)");
+
+    // Each channel in the shortest form that reads back the same float
+    CHECK(std::format("{}", XYZ{0.1F, 1.F / 3, 1e-7F}) == "XYZ(0.1, 0.33333334, 1e-07, 1)");
 }
 
 TEST_CASE("std::format applies the spec to each channel", "[colors]")
@@ -39,6 +42,31 @@ TEST_CASE("std::format applies the spec to each channel", "[colors]")
     const SRGB color{1.F, 0.F, 0.5F, 0.75F};
     CHECK(std::format("{:.1f}", color) == "SRGB(1.0, 0.0, 0.5, 0.8)");
     CHECK(std::format("{:5.2f}", color) == "SRGB( 1.00,  0.00,  0.50,  0.75)");
+}
+
+TEST_CASE("operator<< writes each channel as the stream writes a float", "[colors]")
+{
+    std::ostringstream stream;
+    stream << SRGB{1.F, 0.F, 0.5F, 0.25F} << ' ' << XYZ{0.1F, 1.F / 3, 1e-7F};
+    CHECK(stream.str() == "SRGB(1, 0, 0.5, 0.25) XYZ(0.1, 0.333333, 1e-07, 1)");
+
+    // The number format of the stream applies to every channel
+    std::ostringstream fixed;
+    fixed << std::fixed << std::setprecision(2) << std::showpos << HSL{-90.F, 1.F, 0.5F};
+    CHECK(fixed.str() == "HSL(+270.00, +1.00, +0.50, +1.00)");
+    std::ostringstream scientific;
+    scientific << std::scientific << std::uppercase << std::setprecision(1) << XYZ{1500.F, 0, 0};
+    CHECK(scientific.str() == "XYZ(1.5E+03, 0.0E+00, 0.0E+00, 1.0E+00)");
+
+    // The width, fill and alignment pad the whole color, once
+    std::ostringstream padded;
+    padded << std::setw(24) << std::left << std::setfill('.') << SRGB{} << '|' << SRGB{};
+    CHECK(padded.str() == "SRGB(0, 0, 0, 1)........|SRGB(0, 0, 0, 1)");
+
+    // The settings stay on the stream for what comes next
+    CHECK(fixed.precision() == 2);
+    fixed << ' ' << 0.5F;
+    CHECK(fixed.str() == "HSL(+270.00, +1.00, +0.50, +1.00) +0.50");
 }
 
 TEST_CASE("std::format rejects specs that are invalid for a float", "[colors]")
@@ -469,7 +497,7 @@ TEST_CASE("colors build from an array of their channels", "[colors]")
 
 TEST_CASE("std::format prints as many channels as the space has", "[colors]")
 {
-    CHECK(std::format("{}", Gray{0.5F, 0.25F}) == "Gray(0.500, 0.250)");
+    CHECK(std::format("{}", Gray{0.5F, 0.25F}) == "Gray(0.5, 0.25)");
     CHECK(std::format("{:.1f}", Gray{1.F}) == "Gray(1.0, 1.0)");
 }
 

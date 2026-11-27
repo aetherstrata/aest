@@ -80,8 +80,10 @@ by REFERENCE_WHITE_NITS first, as in `tf::PQ::encode(1000.F / REFERENCE_WHITE_NI
   own encoding instead, as for a GPU texture, use the `pack_*` functions.
 - aest::colors::ColorBase::opacity() - copies a color with a new alpha.
 - `std::format("{}", color)` prints the color space and its channels, as in
-  `SRGB(1.000, 0.000, 0.500, 1.000)`; a float spec such as `{:.1f}` applies to
-  each channel.
+  `SRGB(1, 0, 0.5, 1)`, each channel as `{}` prints a float; a float spec such
+  as `{:.1f}` applies to each channel. `stream << color` writes each channel
+  as the stream writes a float, so `std::fixed`, `std::setprecision` and the
+  other number flags apply, and `std::setw` pads the whole color.
 - Named CSS colors in aest::colors::css, such as aest::colors::css::teal.
 
 ## Conversions
