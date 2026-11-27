@@ -31,17 +31,19 @@ using Catch::Matchers::WithinRel;
  */
 template <std::size_t Rows, std::size_t Columns>
 void fill(std::mt19937& generator,
-          math::Matrix<float, Rows, Columns>& matrix,
+          Matrix<float, Rows, Columns>& matrix,
           glm::mat<glm::length_t{Columns}, glm::length_t{Rows}, float>& reference)
 {
-    std::uniform_real_distribution<float> distribution(-2.F, 2.F);
+    std::uniform_real_distribution distribution(-2.F, 2.F);
     for (std::size_t column = 0; column < Columns; ++column)
+    {
         for (std::size_t row = 0; row < Rows; ++row)
         {
             const float value   = distribution(generator);
             matrix(row, column) = value;
             reference[static_cast<glm::length_t>(column)][static_cast<glm::length_t>(row)] = value;
         }
+    }
 }
 
 /**
@@ -66,9 +68,7 @@ bool same_bytes(const Aest& value, const Glm& reference)
  * @param[in] tolerance The largest relative difference allowed, absolute
  *            near 0
  */
-inline void check_near(const math::Vec4<float>& value,
-                       const glm::vec4& reference,
-                       const float tolerance)
+inline void check_near(const Vec4<float>& value, const glm::vec4& reference, const float tolerance)
 {
     for (std::size_t index = 0; index < 4; ++index)
     {
@@ -85,13 +85,13 @@ inline void check_near(const math::Vec4<float>& value,
  * @param[out] reference The same vector for GLM
  * @return The vector for aest.
  */
-inline math::Vec4<float> draw(std::mt19937& generator,
-                              const float low,
-                              const float high,
-                              glm::vec4& reference)
+inline Vec4<float> draw(std::mt19937& generator,
+                        const float low,
+                        const float high,
+                        glm::vec4& reference)
 {
-    std::uniform_real_distribution<float> distribution(low, high);
-    math::Vec4<float> value;
+    std::uniform_real_distribution distribution(low, high);
+    Vec4<float> value;
     for (std::size_t index = 0; index < 4; ++index)
     {
         value[index]                                 = distribution(generator);
@@ -110,11 +110,12 @@ inline math::Vec4<float> draw(std::mt19937& generator,
  *            near 0
  */
 template <std::size_t Rows, std::size_t Columns>
-void check_near(const math::Matrix<float, Rows, Columns>& matrix,
+void check_near(const Matrix<float, Rows, Columns>& matrix,
                 const glm::mat<glm::length_t{Columns}, glm::length_t{Rows}, float>& reference,
                 const float tolerance)
 {
     for (std::size_t column = 0; column < Columns; ++column)
+    {
         for (std::size_t row = 0; row < Rows; ++row)
         {
             const float expected =
@@ -122,6 +123,7 @@ void check_near(const math::Matrix<float, Rows, Columns>& matrix,
             CHECK_THAT(matrix(row, column),
                        WithinRel(expected, tolerance) || WithinAbs(expected, tolerance));
         }
+    }
 }
 
 /**
@@ -130,11 +132,9 @@ void check_near(const math::Matrix<float, Rows, Columns>& matrix,
  * @param[in] reference The GLM quaternion
  * @param[in] tolerance The largest relative difference allowed, absolute near 0
  */
-inline void check_near(const math::Quat<float>& value,
-                       const glm::quat& reference,
-                       const float tolerance)
+inline void check_near(const Quat<float>& value, const glm::quat& reference, const float tolerance)
 {
-    check_near(math::Vec4<float>{value.x(), value.y(), value.z(), value.w()},
+    check_near(Vec4{value.x(), value.y(), value.z(), value.w()},
                glm::vec4{reference.x, reference.y, reference.z, reference.w}, tolerance);
 }
 } // namespace aest::math::tests
