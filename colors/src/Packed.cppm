@@ -125,7 +125,7 @@ template <PackableRGB Color>
 constexpr Color unpack_rgba8(const std::array<std::uint8_t, 4>& bytes)
 {
     const math::Vec4 values =
-        math::unpack_unorm(math::Vec4<std::uint8_t>{bytes[0], bytes[1], bytes[2], bytes[3]});
+        math::unpack_unorm(math::Vec4{bytes[0], bytes[1], bytes[2], bytes[3]});
     return Color{values.x(), values.y(), values.z(), values.w()};
 }
 
@@ -190,7 +190,7 @@ template <PackableLinearRGB Color>
 constexpr Color unpack_rgba16f(const std::array<std::uint16_t, 4>& halves)
 {
     const math::Vec4 values =
-        math::unpack_half(math::Vec4<std::uint16_t>{halves[0], halves[1], halves[2], halves[3]});
+        math::unpack_half(math::Vec4{halves[0], halves[1], halves[2], halves[3]});
     return Color{values.x(), values.y(), values.z(), values.w()};
 }
 
@@ -214,7 +214,7 @@ constexpr std::uint32_t pack_r11g11b10f(const Color& color)
 {
     return math::pack_f2x11_1x10(
         math::clamp(math::Vec3<float>{color.ch1(), color.ch2(), color.ch3()}, 0.F,
-                    math::Vec3<float>{FLOAT11_MAX, FLOAT11_MAX, FLOAT10_MAX}));
+                    math::Vec3{FLOAT11_MAX, FLOAT11_MAX, FLOAT10_MAX}));
 }
 
 /**
@@ -317,7 +317,7 @@ template <PackableLinearRGB Color>
 constexpr Color unpack_rgbm(const std::array<std::uint8_t, 4>& bytes, const float range = 6.F)
 {
     const math::Vec4 values =
-        math::unpack_unorm(math::Vec4<std::uint8_t>{bytes[0], bytes[1], bytes[2], bytes[3]});
+        math::unpack_unorm(math::Vec4{bytes[0], bytes[1], bytes[2], bytes[3]});
     const float scale = values.w() * range;
     return Color{values.x() * scale, values.y() * scale, values.z() * scale, 1.0F};
 }
