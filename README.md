@@ -75,16 +75,21 @@ cmake --build --preset linux-gcc-debug
 ctest --preset linux-gcc-debug
 ```
 
-| Option                    | Default    | Effect                                 |
-|---------------------------|------------|----------------------------------------|
-| `AEST_LIBS`               | all        | Libraries to build                     |
-| `AEST_BUILD_META`         | `ON`       | Build the umbrella `aest` module       |
-| `AEST_BUILD_TESTS`        | top-level  | Build the Catch2 unit tests            |
-| `AEST_BUILD_EXAMPLES`     | `OFF`      | Build the examples                     |
-| `AEST_BUILD_BENCHMARKS`   | `OFF`      | Build the Google Benchmark benchmarks  |
-| `AEST_BUILD_DOCS`         | `OFF`      | Add the `aest_docs` Doxygen target     |
-| `AEST_WARNINGS_AS_ERRORS` | `OFF`      | Treat warnings as errors (on in CI)    |
-| `AEST_USE_VCPKG`          | `ON`       | Use vcpkg for dependencies             |
+| Option                       | Default    | Effect                                              |
+|------------------------------|------------|-----------------------------------------------------|
+| `AEST_LIBS`                  | all        | Libraries to build                                  |
+| `AEST_BUILD_META`            | `ON`       | Build the umbrella `aest` module                    |
+| `AEST_BUILD_TESTS`           | top-level  | Build the Catch2 unit tests                         |
+| `AEST_BUILD_EXAMPLES`        | `OFF`      | Build the examples                                  |
+| `AEST_BUILD_VISUAL_EXAMPLES` | `OFF`      | Build the interactive examples (Dear ImGui, GLFW)   |
+| `AEST_BUILD_BENCHMARKS`      | `OFF`      | Build the Google Benchmark benchmarks               |
+| `AEST_BUILD_DOCS`            | `OFF`      | Add the `aest_docs` Doxygen target                  |
+| `AEST_WARNINGS_AS_ERRORS`    | `OFF`      | Treat warnings as errors (on in CI)                 |
+| `AEST_USE_VCPKG`             | `ON`       | Use vcpkg for dependencies                          |
+
+On Linux, vcpkg builds GLFW's X11 libraries from source for the visual
+examples, which needs `autoconf`, `autoconf-archive`, `automake` and
+`libtool` from the system package manager.
 
 ---
 

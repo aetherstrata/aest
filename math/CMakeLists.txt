@@ -61,3 +61,7 @@ aest_add_examples(math
         examples/terrain.cpp
         examples/vertex_packing.cpp
 )
+
+aest_add_visual_examples(math
+    SOURCES examples/visual/gizmo.cpp
+)

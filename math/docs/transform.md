@@ -158,3 +158,7 @@ parts also make a pipeline: `scale(s) | rotation | translate(t)`.
 
 `examples/gizmo.cpp` edits an object as an editor's gizmo does: the matrix
 taken apart, its yaw changed through euler_angles(), and put back together.
+`examples/visual/gizmo.cpp`, built with `-DAEST_BUILD_VISUAL_EXAMPLES=ON`,
+is the interactive version: drag a ring to turn the object about a world
+axis, through unproject(), intersect() and signed_angle(), and watch
+decompose() read the matrix back.

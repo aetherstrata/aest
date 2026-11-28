@@ -195,6 +195,36 @@ function(aest_add_examples name)
 endfunction()
 
 #[=======================================================================[.rst:
+.. command:: aest_add_visual_examples
+
+  ::
+
+    aest_add_visual_examples(<name> SOURCES <file>...)
+
+  Builds one interactive executable per source, named
+  ``aest_<name>_visual_<stem>`` and linked against ``aest::<name>``, Dear
+  ImGui, GLFW and OpenGL. The folder of each source is on its include path,
+  for the window helper the examples share. Does nothing unless
+  ``AEST_BUILD_VISUAL_EXAMPLES`` is enabled.
+#]=======================================================================]
+function(aest_add_visual_examples name)
+    if(NOT AEST_BUILD_VISUAL_EXAMPLES)
+        return()
+    endif()
+    cmake_parse_arguments(PARSE_ARGV 1 arg "" "" "SOURCES")
+
+    foreach(source IN LISTS arg_SOURCES)
+        get_filename_component(stem ${source} NAME_WE)
+        get_filename_component(folder ${source} DIRECTORY)
+        set(target "aest_${name}_visual_${stem}")
+        add_executable(${target} ${source})
+        target_include_directories(${target} PRIVATE ${folder})
+        target_link_libraries(${target} PRIVATE aest::${name} imgui::imgui glfw OpenGL::GL)
+        _aest_set_warnings(${target})
+    endforeach()
+endfunction()
+
+#[=======================================================================[.rst:
 .. command:: aest_add_benchmarks
 
   ::

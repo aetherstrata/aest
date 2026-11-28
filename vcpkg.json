@@ -19,6 +19,19 @@
         "benchmark",
         "glm"
       ]
+    },
+    "visual-examples": {
+      "description": "Build the interactive examples, drawn with Dear ImGui in a GLFW window",
+      "dependencies": [
+        "glfw3",
+        {
+          "name": "imgui",
+          "features": [
+            "glfw-binding",
+            "opengl3-binding"
+          ]
+        }
+      ]
     }
   }
 }
