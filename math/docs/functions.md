@@ -68,6 +68,9 @@ const std::uint64_t code = bitfield_interleave(Vec2<std::uint32_t>{x, y});  // M
 
 `examples/morton.cpp` sorts points along the Z-order curve by their Morton
 codes, so that neighbors in space sit next to each other in memory.
+Its interactive version, `examples/visual/morton.cpp`
+(`-DAEST_BUILD_VISUAL_EXAMPLES=ON`), draws the curve and shows how few
+contiguous runs of the sorted array hold the points in a box you drag.
 
 round_power_of_two() and the multiples round signed values by magnitude
 and keep the sign; the multiple must be positive. round_multiple() goes halfway away
