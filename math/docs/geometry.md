@@ -34,6 +34,9 @@ if (const auto t = intersect(ray, Sphere<float>{center, radius}))
 `examples/mesh_normals.cpp` builds smooth vertex normals from
 triangle_normal(), weighted by area and by angle, and carries them through
 a non-uniform scale with `normal(n)`.
+Its interactive version, `examples/visual/mesh_normals.cpp`
+(`-DAEST_BUILD_VISUAL_EXAMPLES=ON`), draws the normals and lets you split
+the base the other way and stretch the mesh.
 
 ## Splines
 

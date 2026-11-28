@@ -19,11 +19,15 @@
 import std;
 import aest.math;
 
+#include "OrbitCamera.hpp"
 #include "Window.hpp"
 
 namespace
 {
 namespace math = aest::math;
+using aest::examples::AXIS_COLORS;
+using aest::examples::line;
+using Camera = aest::examples::OrbitCamera;
 using math::Mat4;
 using math::Quat;
 using math::Vec2;
@@ -36,65 +40,8 @@ using math::letters::Z;
 /** @brief The world axes, about which the rings turn. */
 constexpr std::array AXES{Vec3{1.F, 0.F, 0.F}, Vec3{0.F, 1.F, 0.F}, Vec3{0.F, 0.F, 1.F}};
 
-/** @brief The colors of the x, y and z axes: red, green and blue. */
-constexpr std::array<ImU32, 3> AXIS_COLORS{IM_COL32(225, 80, 80, 255), IM_COL32(110, 200, 90, 255),
-                                           IM_COL32(80, 140, 240, 255)};
-
 /** @brief The radius of the rings, in world units. */
 constexpr float RING_RADIUS = 1.6F;
-
-/** @brief An orbiting camera, and the window it draws into. */
-struct Camera
-{
-    float yaw      = 0.7F;  ///< Its turn about the world y axis, in radians.
-    float pitch    = 0.45F; ///< Its height above the ground, as an angle in radians.
-    float distance = 9;     ///< Its distance from the origin, which it looks at.
-
-    Mat4<float> view;       ///< The view matrix of the frame.
-    Mat4<float> projection; ///< The projection matrix of the frame.
-    Vec4<float> viewport;   ///< The window: x, y, width and height, in points.
-
-    /**
-     * @brief Sets up the matrices of a frame.
-     * @param[in] size The size of the window, in points
-     */
-    inline void update(const Vec2<float>& size)
-    {
-        // Out along +z, raised by the pitch, then swung round by the yaw
-        const Vec3 eye = math::point(Vec3{0.F, 0.F, distance}) | math::rotate<X, Y>(-pitch, yaw);
-        view           = math::look_at(eye, Vec3{0.F}, Vec3{0.F, 1.F, 0.F});
-        projection     = math::perspective(math::radians(50.F), size.x() / size.y(), 0.1F, 100);
-        viewport       = Vec4<float>{0, 0, size.x(), size.y()};
-    }
-
-    /**
-     * @brief Where a point of the world lands in the window.
-     * @param[in] world The point
-     * @return The position in ImGui's coordinates, or nothing behind the eye.
-     */
-    [[nodiscard]] inline std::optional<ImVec2> to_screen(const Vec3<float>& world) const
-    {
-        if ((projection * (view * Vec4{world, 1.F})).w() <= 0.1F)
-            return std::nullopt;
-
-        // project() measures y up from the bottom, as OpenGL does; ImGui down from the top
-        const Vec3 window = math::project(world, view, projection, viewport);
-        return ImVec2{window.x(), viewport.w() - window.y()};
-    }
-
-    /**
-     * @brief The ray from the eye through a position in the window.
-     * @param[in] mouse The position, in ImGui's coordinates
-     * @return The ray, of unit direction.
-     */
-    [[nodiscard]] inline math::Ray<float> ray_at(const ImVec2& mouse) const
-    {
-        const Vec2 pixel{mouse.x, viewport.w() - mouse.y};
-        const Vec3 near = math::unproject(Vec3{pixel, 0.F}, view, projection, viewport);
-        const Vec3 far  = math::unproject(Vec3{pixel, 1.F}, view, projection, viewport);
-        return {near, math::normalize(far - near)};
-    }
-};
 
 /** @brief The box being edited, and the drag in progress. */
 struct Scene
@@ -118,28 +65,6 @@ struct Scene
                                                 math::radians(10.F));
     }
 };
-
-/**
- * @brief Draws a segment of the world.
- * @param[in,out] draw The list to draw into
- * @param[in] camera The camera
- * @param[in] from One end
- * @param[in] to The other end
- * @param[in] color The color
- * @param[in] thickness The width, in points
- */
-inline void line(ImDrawList& draw,
-                 const Camera& camera,
-                 const Vec3<float>& from,
-                 const Vec3<float>& to,
-                 const ImU32 color,
-                 const float thickness = 1.5F)
-{
-    const auto start = camera.to_screen(from);
-    const auto end   = camera.to_screen(to);
-    if (start && end)
-        draw.AddLine(*start, *end, color, thickness);
-}
 
 /**
  * @brief A point of a ring.
@@ -309,11 +234,8 @@ inline std::optional<std::size_t> handle_mouse(Scene& scene, Camera& camera)
         }
     }
     else if (scene.orbiting)
-    {
-        camera.yaw -= io.MouseDelta.x * 0.01F;
-        camera.pitch = std::clamp(camera.pitch + io.MouseDelta.y * 0.01F, -1.4F, 1.4F);
-    }
-    camera.distance = std::clamp(camera.distance * (1 - io.MouseWheel * 0.1F), 3.F, 30.F);
+        camera.orbit(io.MouseDelta);
+    camera.zoom(io.MouseWheel);
     return scene.ring ? scene.ring : hovered;
 }
 
@@ -332,13 +254,7 @@ inline void draw_world(const Scene& scene,
         math::scale(scene.scale) | scene.rotation | math::translate(scene.translation);
     const Vec3 center = scene.translation;
 
-    // The ground grid
-    for (float at = -5; at <= 5; ++at)
-    {
-        const ImU32 color = at == 0 ? IM_COL32(120, 120, 130, 255) : IM_COL32(60, 62, 70, 255);
-        line(draw, camera, Vec3{at, 0.F, -5.F}, Vec3{at, 0.F, 5.F}, color, 1);
-        line(draw, camera, Vec3{-5.F, 0.F, at}, Vec3{5.F, 0.F, at}, color, 1);
-    }
+    aest::examples::ground(draw, camera);
 
     // The box: the corners of the unit cube, placed; an edge joins two
     // corners that differ in one coordinate

@@ -64,4 +64,5 @@ aest_add_examples(math
 
 aest_add_visual_examples(math
     SOURCES examples/visual/gizmo.cpp
+        examples/visual/mesh_normals.cpp
 )
