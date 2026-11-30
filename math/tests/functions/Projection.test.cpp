@@ -67,12 +67,11 @@ TEST_CASE("slerp turns between vectors at a steady rate", "[math][projection]")
 {
     const Vec3<float> x{1, 0, 0};
     const Vec3<float> y{0, 1, 0};
-    check_near(slerp(x, y, 0.5F),
-               Vec3<float>{ONE_OVER_ROOT_TWO<float>, ONE_OVER_ROOT_TWO<float>, 0});
+    check_near(slerp(x, y, 0.5F), Vec3<float>{INV_ROOT_TWO<float>, INV_ROOT_TWO<float>, 0});
     check_near(slerp(x, y, 1.F / 3), Vec3<float>{std::cos(QUARTER / 3), std::sin(QUARTER / 3), 0});
     check_near(slerp(x, x, 0.3F), x);
     check_near(slerp(Vec2<float>{1, 0}, Vec2<float>{0, -1}, 0.5F),
-               Vec2<float>{ONE_OVER_ROOT_TWO<float>, -ONE_OVER_ROOT_TWO<float>});
+               Vec2<float>{INV_ROOT_TWO<float>, -INV_ROOT_TWO<float>});
 }
 
 TEST_CASE("proj, perp and orthonormalize split vectors", "[math][projection]")

@@ -28,7 +28,7 @@ TEST_CASE("derived constants agree with their definitions", "[math][constants]")
     STATIC_REQUIRE(HALF_PI<double> == std::numbers::pi / 2);
     STATIC_REQUIRE(QUARTER_PI<double> == std::numbers::pi / 4);
     STATIC_REQUIRE(TWO_PI<float> == 2 * std::numbers::pi_v<float>);
-    STATIC_REQUIRE(ONE_OVER_ROOT_TWO<double> == std::numbers::sqrt2 / 2);
+    STATIC_REQUIRE(INV_ROOT_TWO<double> == std::numbers::sqrt2 / 2);
     STATIC_REQUIRE(GOLDEN_RATIO<double> == std::numbers::phi);
 }
 } // namespace aest::math::tests

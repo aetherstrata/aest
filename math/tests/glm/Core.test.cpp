@@ -99,8 +99,8 @@ TEST_CASE("constants match GLM", "[math][glm]")
     CHECK(same(math::TWO_PI<double>, glm::two_pi<double>()));
     CHECK(same(math::HALF_PI<double>, glm::half_pi<double>()));
     CHECK(same(math::QUARTER_PI<double>, glm::quarter_pi<double>()));
-    CHECK(same(math::ONE_OVER_PI<double>, glm::one_over_pi<double>()));
-    CHECK(same(math::ONE_OVER_ROOT_TWO<double>, glm::one_over_root_two<double>()));
+    CHECK(same(math::INV_PI<double>, glm::one_over_pi<double>()));
+    CHECK(same(math::INV_ROOT_TWO<double>, glm::one_over_root_two<double>()));
     CHECK(same(math::E<double>, glm::e<double>()));
     CHECK(same(math::EULER<double>, glm::euler<double>()));
     CHECK(same(math::ROOT_TWO<double>, glm::root_two<double>()));

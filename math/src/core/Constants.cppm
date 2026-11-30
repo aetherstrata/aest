@@ -51,17 +51,17 @@ inline constexpr T QUARTER_PI = std::numbers::pi_v<T> / T{4};
 
 /**
  * @brief 1/π, GLM `one_over_pi`.
- * @tparam T The floating-point type, `float` by default: `ONE_OVER_PI<>`
+ * @tparam T The floating-point type, `float` by default: `INV_PI<>`
  */
 template <std::floating_point T = float>
-inline constexpr T ONE_OVER_PI = std::numbers::inv_pi_v<T>;
+inline constexpr T INV_PI = std::numbers::inv_pi_v<T>;
 
 /**
  * @brief 1/√2, GLM `one_over_root_two`.
- * @tparam T The floating-point type, `float` by default: `ONE_OVER_ROOT_TWO<>`
+ * @tparam T The floating-point type, `float` by default: `INV_ROOT_TWO<>`
  */
 template <std::floating_point T = float>
-inline constexpr T ONE_OVER_ROOT_TWO = std::numbers::sqrt2_v<T> / T{2};
+inline constexpr T INV_ROOT_TWO = std::numbers::sqrt2_v<T> / T{2};
 
 /**
  * @brief e, the base of the natural logarithm, GLM `e`.
