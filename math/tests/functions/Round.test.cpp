@@ -75,6 +75,9 @@ TEST_CASE("round_power_of_two rounds the magnitude and keeps the sign", "[math][
     STATIC_REQUIRE(round_power_of_two(6U) == 4U);
     STATIC_REQUIRE(round_power_of_two(7U) == 8U);
     STATIC_REQUIRE(round_power_of_two(std::uint8_t{200}) == 128);
+    // Small signed types negate in promoted arithmetic
+    STATIC_REQUIRE(round_power_of_two(std::int8_t{-5}) == std::int8_t{-4});
+    STATIC_REQUIRE(round_power_of_two(std::int8_t{-7}) == std::int8_t{-8});
     STATIC_REQUIRE(round_power_of_two(Vec3<std::int32_t>{-7, 3, 1})
                    == Vec3<std::int32_t>{-8, 2, 1});
 }

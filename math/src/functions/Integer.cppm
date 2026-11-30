@@ -17,19 +17,11 @@ import :shape;
 namespace aest::math::detail
 {
 /**
- * @brief The unsigned integer type of the width of @p T, which the bit
- *        operations work in so that shifts never touch a sign bit.
- * @tparam T The integer type
- */
-template <typename T>
-using UnsignedOf = std::make_unsigned_t<T>;
-
-/**
  * @brief The number of bits of an integer type.
  * @tparam T The integer type
  */
 template <typename T>
-inline constexpr std::int32_t BITS_OF = std::numeric_limits<UnsignedOf<T>>::digits;
+inline constexpr std::int32_t BITS_OF = std::numeric_limits<std::make_unsigned_t<T>>::digits;
 
 /**
  * @brief A mask of the lowest @p bits bits.
@@ -163,7 +155,7 @@ constexpr GenTypeOf<G> bitfield_extract(const G& value,
                                         const std::int32_t bits)
 {
     using T = ElementTypeOf<G>;
-    using U = detail::UnsignedOf<T>;
+    using U = std::make_unsigned_t<T>;
     return detail::componentwise<T>([offset, bits](const T component)
     {
         if (bits == 0)
@@ -197,7 +189,7 @@ constexpr GenTypeOf<G> bitfield_insert(const G& base,
                                        const std::int32_t bits)
 {
     using T = ElementTypeOf<G>;
-    using U = detail::UnsignedOf<T>;
+    using U = std::make_unsigned_t<T>;
     return detail::componentwise<T>([offset, bits](const T into, const T from)
     {
         if (bits == 0)
@@ -218,7 +210,7 @@ template <GenInteger G>
 constexpr GenTypeOf<G> bitfield_reverse(const G& value)
 {
     using T = ElementTypeOf<G>;
-    using U = detail::UnsignedOf<T>;
+    using U = std::make_unsigned_t<T>;
     return detail::componentwise<T>([](const T component)
     {
         // Swaps ever larger groups: neighbours, pairs, nibbles, bytes...
@@ -267,8 +259,9 @@ constexpr GenTypeOf<G, std::int32_t> find_lsb(const G& value)
     using T = ElementTypeOf<G>;
     return detail::componentwise<std::int32_t>([](const T component)
     {
-        return component == T{0} ? -1
-                                 : std::countr_zero(static_cast<detail::UnsignedOf<T>>(component));
+        return component == T{0}
+                 ? -1
+                 : std::countr_zero(static_cast<std::make_unsigned_t<T>>(component));
     }, value);
 }
 
@@ -283,7 +276,7 @@ template <GenInteger G>
 constexpr GenTypeOf<G, std::int32_t> find_msb(const G& value)
 {
     using T = ElementTypeOf<G>;
-    using U = detail::UnsignedOf<T>;
+    using U = std::make_unsigned_t<T>;
     return detail::componentwise<std::int32_t>([](const T component)
     {
         U bits = static_cast<U>(component);

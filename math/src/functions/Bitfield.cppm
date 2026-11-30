@@ -117,13 +117,12 @@ constexpr GenTypeOf<G> mask(const G& bits)
     return detail::componentwise<T>([](const T count)
     {
         return static_cast<T>(
-            detail::low_mask<detail::UnsignedOf<T>>(static_cast<std::int32_t>(count)));
+            detail::low_mask<std::make_unsigned_t<T>>(static_cast<std::int32_t>(count)));
     }, bits);
 }
 
 /**
- * @brief Rotates the bits towards the most significant one, `std::rotl`
- *        per component, GLM `bitfieldRotateLeft`.
+ * @brief Rotates the bits towards the most significant one
  *
  * Like `std::rotl`, it takes unsigned elements.
  *
@@ -178,7 +177,7 @@ constexpr GenTypeOf<G> bitfield_fill_one(const G& value,
                                          const std::int32_t bitCount)
 {
     using T = ElementTypeOf<G>;
-    using U = detail::UnsignedOf<T>;
+    using U = std::make_unsigned_t<T>;
     return detail::componentwise<T>([firstBit, bitCount](const T component)
     {
         const U range = static_cast<U>(detail::low_mask<U>(bitCount) << firstBit);
@@ -201,7 +200,7 @@ constexpr GenTypeOf<G> bitfield_fill_zero(const G& value,
                                           const std::int32_t bitCount)
 {
     using T = ElementTypeOf<G>;
-    using U = detail::UnsignedOf<T>;
+    using U = std::make_unsigned_t<T>;
     return detail::componentwise<T>([firstBit, bitCount](const T component)
     {
         const U range = static_cast<U>(detail::low_mask<U>(bitCount) << firstBit);

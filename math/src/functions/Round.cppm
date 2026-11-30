@@ -30,11 +30,11 @@ namespace aest::math::detail
  * @return `|value|`.
  */
 template <Integer T>
-constexpr UnsignedOf<T> magnitude(const T value)
+constexpr std::make_unsigned_t<T> magnitude(const T value)
 {
-    const auto bits = static_cast<UnsignedOf<T>>(value);
+    const auto bits = static_cast<std::make_unsigned_t<T>>(value);
     if constexpr (std::is_signed_v<T>)
-        return value < T{0} ? static_cast<UnsignedOf<T>>(UnsignedOf<T>{0} - bits) : bits;
+        return value < T{0} ? static_cast<std::make_unsigned_t<T>>(0U - bits) : bits;
     else
         return bits;
 }
@@ -47,11 +47,13 @@ constexpr UnsignedOf<T> magnitude(const T value)
  * @return @p result, negated when @p value is negative.
  */
 template <Integer T>
-constexpr T with_sign_of(const T value, const UnsignedOf<T> result)
+constexpr T with_sign_of(const T value, const std::make_unsigned_t<T> result)
 {
+    // Since C++20 the conversion to T is modular, so negating the magnitude
+    // in unsigned arithmetic gives the negative value
     if constexpr (std::is_signed_v<T>)
         if (value < T{0})
-            return static_cast<T>(static_cast<UnsignedOf<T>>(UnsignedOf<T>{0} - result));
+            return static_cast<T>(0U - result);
     return static_cast<T>(result);
 }
 
@@ -182,7 +184,7 @@ template <GenInteger G>
 constexpr GenTypeOf<G> round_power_of_two(const G& value)
 {
     using T = ElementTypeOf<G>;
-    using U = detail::UnsignedOf<T>;
+    using U = std::make_unsigned_t<T>;
     return detail::componentwise<T>([](const T component)
     {
         const U size  = detail::magnitude(component);
