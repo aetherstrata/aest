@@ -32,7 +32,6 @@ export import :matrix_functions;
 export import :norms;
 export import :packing;
 export import :projection;
-export import :reciprocal;
 export import :relational;
 export import :round;
 export import :trigonometric;

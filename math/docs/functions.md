@@ -12,8 +12,8 @@ and takes vectors only: for scalars, call the `std` one. That covers abs(),
 min(), max(), clamp(), lerp() (GLSL `mix`), floor(), round(), fma(),
 isnan() and the rest of `<cmath>`, and popcount(), rotl(), rotr(),
 has_single_bit(), bit_ceil() and bit_floor() of `<bit>`, which take
-unsigned elements only, as `<bit>` does. The exponential, trigonometric,
-reciprocal and geometric functions take vectors only too.
+unsigned elements only, as `<bit>` does. The exponential, trigonometric
+and geometric functions take vectors only too.
 
 The functions `std` lacks take scalars as well: sign(), fract(), mod(),
 step(), smoothstep(), round_even(), the `bool` mix(), the bit casts,
@@ -40,12 +40,11 @@ never stands in for a scalar.
 | `:common` | floor, trunc, round, round_even, ceil, fract, mod, modf, fma, frexp, ldexp | No |
 | `:exponential` | pow, exp, log, exp2, log2, sqrt, inverse_sqrt | No |
 | `:trigonometric` | radians, degrees | Yes |
-| `:trigonometric` | sin, cos, tan, asin, acos, atan (also atan(y, x)), sinh, cosh, tanh, asinh, acosh, atanh | No |
+| `:trigonometric` | sin, cos, tan, asin, acos, atan (also atan(y, x)), sec, csc, cot, asec, acsc, acot, sinh, cosh, tanh, asinh, acosh, atanh, sech, csch, coth, asech, acsch, acoth | No |
 | `:geometric` | dot, cross (also 2D, a scalar), length2, distance2, face_forward, reflect | Yes |
 | `:geometric` | length, distance, normalize, refract | No |
 | `:relational` | less_than(_equal), greater_than(_equal), equal, not_equal, any, all, logical_not | Yes |
 | `:epsilon` | epsilon_equal, epsilon_not_equal, next_float, prev_float, float_distance | Yes |
-| `:reciprocal` | sec, csc, cot, asec, acsc, acot, sech, csch, coth, asech, acsch, acoth | No |
 | `:integer` | uadd_carry, usub_borrow, umul_extended, imul_extended, bitfield_extract, bitfield_insert, bitfield_reverse, popcount, find_lsb, find_msb | Yes |
 | `:bitfield` | mask, rotl, rotr, bitfield_fill_one/zero, bitfield_interleave, bitfield_deinterleave | Yes |
 | `:round` | has_single_bit, bit_ceil, bit_floor, round_power_of_two, is_multiple, and ceil/floor/round_multiple of integers | Yes |

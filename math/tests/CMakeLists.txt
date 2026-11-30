@@ -17,7 +17,6 @@ aest_add_tests(math
         functions/Norms.test.cpp
         functions/Packing.test.cpp
         functions/Projection.test.cpp
-        functions/Reciprocal.test.cpp
         functions/Relational.test.cpp
         functions/Round.test.cpp
         functions/Trigonometric.test.cpp

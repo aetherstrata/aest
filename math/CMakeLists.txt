@@ -21,7 +21,6 @@ aest_add_library(math
         src/functions/Norms.cppm
         src/functions/Packing.cppm
         src/functions/Projection.cppm
-        src/functions/Reciprocal.cppm
         src/functions/Relational.cppm
         src/functions/Round.cppm
         src/functions/Trigonometric.cppm
