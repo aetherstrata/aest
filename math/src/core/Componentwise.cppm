@@ -106,8 +106,7 @@ constexpr auto componentwise(const Operation operation, const A&... arguments)
 
 /**
  * @brief The dot product of two vector-like values, summed in pairs,
- *        `(x0 y0 + x1 y1) + (x2 y2 + x3 y3)`, as GLM does: the two halves add
- *        independently, and the results match GLM's.
+ *        `(x0 y0 + x1 y1) + (x2 y2 + x3 y3)`: the two halves add independently
  * @tparam V The type of @p x
  * @tparam Y The type of @p y, of the same shape
  * @param[in] x The first value
