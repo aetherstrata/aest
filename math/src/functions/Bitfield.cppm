@@ -2,7 +2,7 @@
  * @copyright Copyright (c) 2026 Davide Pierotti, MIT License (see LICENSE.md)
  * @author Davide Pierotti
  * @file Bitfield.cppm
- * @brief Partition `aest.math:bitfield`: GLM's bitfield functions, mask(),
+ * @brief Partition `aest.math:bitfield`: bitfield functions, mask(),
  *        bitfield_fill_one(), the rotations and the Morton-code
  *        interleaving.
  *
@@ -104,7 +104,7 @@ constexpr std::uint64_t compact_bits(std::uint64_t value)
 export namespace aest::math
 {
 /**
- * @brief A mask of the lowest bits, GLM `mask`.
+ * @brief A mask of the lowest bits
  * @tparam G A scalar or vector of integers
  * @param[in] bits The number of bits to set, from 0, per component; all of
  *                 them from the width of the element type up
@@ -142,8 +142,7 @@ constexpr VectorOf<V> rotl(const V& value, const std::int32_t shift)
 }
 
 /**
- * @brief Rotates the bits towards the least significant one, `std::rotr`
- *        per component, GLM `bitfieldRotateRight`.
+ * @brief Rotates the bits towards the least significant one
  *
  * Like `std::rotr`, it takes unsigned elements.
  *
@@ -163,7 +162,7 @@ constexpr VectorOf<V> rotr(const V& value, const std::int32_t shift)
 }
 
 /**
- * @brief Sets a range of bits, GLM `bitfieldFillOne`.
+ * @brief Sets a range of bits
  * @tparam G A scalar or vector of integers
  * @param[in] value The value
  * @param[in] firstBit The first bit of the range, from 0
@@ -186,7 +185,7 @@ constexpr GenTypeOf<G> bitfield_fill_one(const G& value,
 }
 
 /**
- * @brief Clears a range of bits, GLM `bitfieldFillZero`.
+ * @brief Clears a range of bits
  * @tparam G A scalar or vector of integers
  * @param[in] value The value
  * @param[in] firstBit The first bit of the range, from 0
@@ -209,13 +208,12 @@ constexpr GenTypeOf<G> bitfield_fill_zero(const G& value,
 }
 
 /**
- * @brief Interleaves the bits of the components into a Morton code, GLM
- *        `bitfieldInterleave`: bit `i` of component `c` goes to bit
- *        `i * size + c`.
+ * @brief Interleaves the bits of the components into a Morton code:
+ *        bit `i` of component `c` goes to bit `i * size + c`.
  *
  * The code is the narrowest of 16, 32 and 64 bits that holds all the bits,
  * except for three 32-bit components, which keep their lowest 21 bits each
- * in 64; GLM also keeps bit 21 of the first component, in bit 63.
+ * in 64.
  *
  * @tparam V A vector-like type of 2 to 4 unsigned integers, of at most 64
  *           bits together, or of three `std::uint32_t`
@@ -235,10 +233,8 @@ constexpr detail::InterleavedOf<ValueTypeOf<V>, SIZE_OF<V>> bitfield_interleave(
 }
 
 /**
- * @brief Splits a Morton code of two components, GLM `bitfieldDeinterleave`:
- *        the inverse of bitfield_interleave().
- * @tparam C The code type: `std::uint16_t`, `std::uint32_t` or
- *           `std::uint64_t`
+ * @brief Splits a Morton code of two components
+ * @tparam C The code type: `std::uint16_t`, `std::uint32_t` or `std::uint64_t`
  * @param[in] code The Morton code
  * @return The two components, each half as wide as @p code: the even bits,
  *         then the odd bits.
