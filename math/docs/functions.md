@@ -167,8 +167,8 @@ positions, 10-bit normals and 8-bit colors, and measures the round trip.
 |----------|------|-------|
 | aest::math::transpose() | Swap rows and columns | Any |
 | aest::math::diagonal() | Square matrix with a vector-like value on its diagonal | Any |
-| aest::math::determinant() | Determinant: by cofactors up to 3×3, by Laplace expansion on 2×2 minors for 4×4 | 2×2 to 4×4 |
-| aest::math::inverse() | Inverse, through the adjugate; floating-point only | 2×2 to 4×4 |
+| aest::math::determinant() | Determinant | 2×2 to 4×4 |
+| aest::math::inverse() | Inverse matrix; floating-point only | 2×2 to 4×4 |
 | aest::math::affine_inverse() | Inverse of an affine transform: the linear part inverted, the translation moved through it | 3×3 (2D), 4×4 (3D) |
 | aest::math::inverse_transpose() | `transpose(inverse(m))`, the matrix for normals | 2×2 to 4×4 |
 | aest::math::adjugate() | The transpose of the cofactors, defined for singular and integer matrices too | 2×2 to 4×4 |

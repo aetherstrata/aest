@@ -11,30 +11,7 @@ import std;
 import :matrix;
 import :vector;
 import :shape;
-
-namespace aest::math
-{
-/**
- * @brief Cofactor of one element of a 3x3 matrix, sign included.
- * @tparam T The element type
- * @param[in] matrix The matrix
- * @param[in] row Row of the element
- * @param[in] column Column of the element
- * @return The determinant of the minor without @p row and @p column, with
- *         the sign of the element's position.
- */
-template <typename T>
-constexpr T cofactor3(const Mat3<T>& matrix, const std::size_t row, const std::size_t column)
-{
-    // Taking the other rows and columns in cyclic order folds the sign in
-    const std::size_t row1    = (row + 1) % 3;
-    const std::size_t row2    = (row + 2) % 3;
-    const std::size_t column1 = (column + 1) % 3;
-    const std::size_t column2 = (column + 2) % 3;
-    return matrix(row1, column1) * matrix(row2, column2)
-         - matrix(row1, column2) * matrix(row2, column1);
-}
-} // namespace aest::math
+import :geometric;
 
 namespace aest::math::detail
 {
@@ -169,22 +146,19 @@ constexpr T determinant(const Mat2<T>& matrix)
 }
 
 /**
- * @brief Determinant of a 3x3 matrix, by cofactor expansion along the first row.
+ * @brief Determinant of a 3x3 matrix.
  * @tparam T The element type
  * @param[in] matrix The matrix
  * @return The determinant of @p matrix.
  */
-template <typename T>
+template <Arithmetic T>
 constexpr T determinant(const Mat3<T>& matrix)
 {
-    T result{};
-    for (std::size_t column = 0; column < 3; ++column)
-        result += matrix(0, column) * cofactor3(matrix, 0, column);
-    return result;
+    return dot(matrix[0], cross(matrix[1], matrix[2]));
 }
 
 /**
- * @brief Inverts a 3x3 matrix through its adjugate.
+ * @brief Inverts a 3x3 matrix.
  * @tparam T The element type, a floating-point type
  * @param[in] matrix The matrix to invert
  * @return The inverse of @p matrix.
@@ -194,16 +168,16 @@ constexpr T determinant(const Mat3<T>& matrix)
 template <std::floating_point T>
 constexpr Mat3<T> inverse(const Mat3<T>& matrix)
 {
-    const T matrixDeterminant = determinant(matrix);
-
-    Mat3<T> result;
-    for (std::size_t row = 0; row < 3; ++row)
-        for (std::size_t column = 0; column < 3; ++column)
-            result(row, column) = cofactor3(matrix, column, row) / matrixDeterminant;
-    return result;
+    const Vec3<T> row0         = cross(matrix[1], matrix[2]);
+    const Vec3<T> row1         = cross(matrix[2], matrix[0]);
+    const Vec3<T> row2         = cross(matrix[0], matrix[1]);
+    const T inverseDeterminant = T{1} / dot(matrix[0], row0);
+    return Mat3<T>::from_rows(row0 * inverseDeterminant, row1 * inverseDeterminant,
+                              row2 * inverseDeterminant);
 }
+
 /**
- * @brief Determinant of a 4x4 matrix, by Laplace expansion along the first two rows.
+ * @brief Determinant of a 4x4 matrix.
  * @tparam T The element type
  * @param[in] matrix The matrix
  * @return The determinant of @p matrix.
@@ -232,11 +206,7 @@ constexpr Mat2<T> inverse(const Mat2<T>& matrix)
 }
 
 /**
- * @brief Inverts a 4x4 matrix through its adjugate, from the minors its
- *        determinant uses.
- *
- * It multiplies by the reciprocal of the determinant rather than dividing 16 times.
- *
+ * @brief Inverts a 4x4 matrix.
  * @tparam T The element type, a floating-point type
  * @param[in] matrix The matrix to invert
  * @return The inverse of @p matrix.
@@ -274,15 +244,12 @@ constexpr Mat2<T> adjugate(const Mat2<T>& matrix)
 template <Arithmetic T>
 constexpr Mat3<T> adjugate(const Mat3<T>& matrix)
 {
-    Mat3<T> result;
-    for (std::size_t row = 0; row < 3; ++row)
-        for (std::size_t column = 0; column < 3; ++column)
-            result(row, column) = static_cast<T>(cofactor3(matrix, column, row));
-    return result;
+    return Mat3<T>::from_rows(cross(matrix[1], matrix[2]), cross(matrix[2], matrix[0]),
+                              cross(matrix[0], matrix[1]));
 }
 
 /**
- * @brief The adjugate of a 4x4 matrix: the transpose of its cofactors
+ * @brief The adjugate of a 4x4 matrix: the transpose of its cofactors.
  * @tparam T The element type
  * @param[in] matrix The matrix
  * @return The matrix that times @p matrix gives `determinant(matrix)` times
