@@ -15,8 +15,16 @@ import std;
 import :vector;
 import :shape;
 
-namespace aest::math
+export namespace aest::math
 {
+/**
+ * @brief The unsigned integer type as wide as a floating-point type.
+ * @tparam T `float` or `double`
+ */
+template <std::floating_point T>
+using FloatBits =
+    std::conditional_t<sizeof(T) == sizeof(std::uint32_t), std::uint32_t, std::uint64_t>;
+
 /**
  * @brief A tolerance for the values of type @p G: a floating-point scalar,
  *        or for a vector @p G also a vector of the same shape.
@@ -39,14 +47,6 @@ concept UlpsOf = std::same_as<std::remove_cvref_t<U>, std::int32_t>
 
 namespace aest::math::detail
 {
-/**
- * @brief The unsigned integer type as wide as a floating-point type.
- * @tparam T `float` or `double`
- */
-template <std::floating_point T>
-using FloatBits =
-    std::conditional_t<sizeof(T) == sizeof(std::uint32_t), std::uint32_t, std::uint64_t>;
-
 /**
  * @brief Maps a floating-point number to an integer that orders like it:
  *        consecutive numbers map to consecutive integers, and both zeros to 0.
@@ -208,10 +208,10 @@ constexpr GenTypeOf<G> prev_float(const G& x, const U& ulps)
  *         component; 0 between `-0` and `+0`.
  */
 template <GenFloat G, SameGenType<G> Y>
-constexpr GenTypeOf<G, detail::FloatBits<ElementTypeOf<G>>> float_distance(const G& x, const Y& y)
+constexpr GenTypeOf<G, FloatBits<ElementTypeOf<G>>> float_distance(const G& x, const Y& y)
 {
     using T = ElementTypeOf<G>;
-    return detail::componentwise<detail::FloatBits<T>>([](const T first, const T second)
+    return detail::componentwise<FloatBits<T>>([](const T first, const T second)
     {
         return detail::ulp_distance(first, second);
     }, x, y);

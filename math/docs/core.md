@@ -156,6 +156,13 @@ aest::math::VectorLike concept checks. Results are always an
 aest::math::Vector. Other vector types are not accepted: convert them
 into an aest::math::Vector first.
 
+The functions that take scalars and vectors alike accept an
+aest::math::GenType, after GLSL's genType, or one of its refinements by
+element type, such as aest::math::GenFloat; aest::math::GenTypeOf names
+what they return. The vector-only ones accept an
+aest::math::FloatVectorLike or another refinement of
+aest::math::VectorLike. Generic code can take the same concepts.
+
 ## Matrices
 
 aest::math::Matrix `<T, Rows, Columns>` has 2 to 4 rows and columns,

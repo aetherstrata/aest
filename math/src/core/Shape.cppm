@@ -228,13 +228,11 @@ concept Arithmetic = (std::integral<T> || std::floating_point<T>) && !std::same_
  */
 template <typename T>
 concept Integer = std::integral<T> && !std::same_as<T, bool>;
-} // namespace aest::math
 
-// Internal to the module: the element and result types of the functions
-// that take scalars and vectors alike, after GLSL's genType, and the
-// vector-only arguments of the others.
-namespace aest::math
-{
+// The element and result types of the functions that take scalars and
+// vectors alike, after GLSL's genType, and the vector-only arguments of the
+// others.
+
 /**
  * @brief The element type of a scalar, vector-like or matrix type: `float`
  *        for `float`, `Vec3<float>` and `Mat3<float>` alike.
