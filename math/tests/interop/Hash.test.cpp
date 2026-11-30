@@ -53,13 +53,11 @@ TEST_CASE("vectors key unordered containers", "[math][hash]")
     // Every cell of a 64x64x64 grid, with few collisions
     std::unordered_set<Vec3<std::int32_t>> cells;
     std::unordered_set<std::size_t> hashes;
-    for (std::int32_t x = -32; x < 32; ++x)
-        for (std::int32_t y = -32; y < 32; ++y)
-            for (std::int32_t z = -32; z < 32; ++z)
-            {
-                cells.insert(Vec3{x, y, z});
-                hashes.insert(hash_of(Vec3{x, y, z}));
-            }
+    for (const Vec3 cell : lattice({-32, -32, -32}, {31, 31, 31}))
+    {
+        cells.insert(cell);
+        hashes.insert(hash_of(cell));
+    }
     CHECK(cells.size() == 64 * 64 * 64);
     CHECK(hashes.size() > 64 * 64 * 64 - 8);
     CHECK(cells.contains(Vec3<std::int32_t>{3, -7, 31}));

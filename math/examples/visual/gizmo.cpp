@@ -256,15 +256,15 @@ inline void draw_world(const Scene& scene,
 
     aest::examples::ground(draw, camera);
 
-    // The box: the corners of the unit cube, placed; an edge joins two
-    // corners that differ in one coordinate
+    // The box: the corners of the unit cube, placed. lattice() visits them x
+    // fastest, so bit i of a corner's index is its coordinate i, and an edge
+    // joins two corners whose indices differ in one bit
     std::array<Vec3<float>, 8> corners;
-    for (std::uint32_t index = 0; index < 8; ++index)
+    std::ranges::transform(math::lattice(2U, 2U, 2U), corners.begin(),
+                           [&](const Vec3<std::uint32_t>& cell)
     {
-        const Vec3 corner{(index & 1U) != 0 ? 0.5F : -0.5F, (index & 2U) != 0 ? 0.5F : -0.5F,
-                          (index & 4U) != 0 ? 0.5F : -0.5F};
-        corners[index] = math::point(corner) | placing;
-    }
+        return math::point(Vec3<float>{cell} - 0.5F) | placing;
+    });
     for (std::uint32_t from = 0; from < 8; ++from)
         for (std::uint32_t to = from + 1; to < 8; ++to)
             if (std::has_single_bit(from ^ to))

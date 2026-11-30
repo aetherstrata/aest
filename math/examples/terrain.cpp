@@ -57,9 +57,8 @@ char symbol(const float h)
 int main()
 {
     std::vector<std::string> map(SIZE.y());
-    for (std::uint32_t y = 0; y < SIZE.y(); ++y)
-        for (std::uint32_t x = 0; x < SIZE.x(); ++x)
-            map[y] += symbol(height(Vec2{static_cast<float>(x), static_cast<float>(y)}));
+    for (const Vec2 cell : math::lattice(SIZE))
+        map[cell.y()] += symbol(height(Vec2<float>{cell}));
 
     // Trees go on grass only. One seed gives the same forest with every
     // compiler: the random functions use their own arithmetic

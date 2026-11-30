@@ -10,6 +10,7 @@
 
 import std;
 import aest.colors;
+import aest.math;
 
 namespace aest::colors::tests
 {
@@ -166,7 +167,6 @@ constexpr float SECTORS[6][4] = {
 
 TEST_CASE("HSL converts to SRGB", "[colors][conversions]")
 {
-
     for (const auto& [hue, r, g, b] : SECTORS)
     {
         CAPTURE(hue);
@@ -182,7 +182,6 @@ TEST_CASE("HSL converts to SRGB", "[colors][conversions]")
 
 TEST_CASE("HSV converts to SRGB", "[colors][conversions]")
 {
-
     for (const auto& [hue, r, g, b] : SECTORS)
     {
         CAPTURE(hue);
@@ -197,7 +196,6 @@ TEST_CASE("HSV converts to SRGB", "[colors][conversions]")
 
 TEST_CASE("SRGB converts to HSL", "[colors][conversions]")
 {
-
     for (const auto& [hue, r, g, b] : SECTORS)
     {
         CAPTURE(hue);
@@ -226,7 +224,6 @@ TEST_CASE("SRGB converts to HSL", "[colors][conversions]")
 
 TEST_CASE("SRGB converts to HSV", "[colors][conversions]")
 {
-
     for (const auto& [hue, r, g, b] : SECTORS)
     {
         CAPTURE(hue);
@@ -255,29 +252,25 @@ TEST_CASE("SRGB converts to HSV", "[colors][conversions]")
 
 TEST_CASE("SRGB round-trips through HSL and HSV", "[colors][conversions]")
 {
+    for (const auto [r, g, b] : math::lattice(9, 9, 9))
+    {
+        const SRGB color{r / 8.F, g / 8.F, b / 8.F};
+        CAPTURE(color.red(), color.green(), color.blue());
 
-    for (std::int32_t r = 0; r <= 8; ++r)
-        for (std::int32_t g = 0; g <= 8; ++g)
-            for (std::int32_t b = 0; b <= 8; ++b)
-            {
-                const SRGB color{r / 8.F, g / 8.F, b / 8.F};
-                CAPTURE(color.red(), color.green(), color.blue());
+        const SRGB viaHsl = convert<SRGB>(convert<HSL>(color));
+        CHECK_THAT(viaHsl.red(), WithinAbs(color.red(), 1e-06));
+        CHECK_THAT(viaHsl.green(), WithinAbs(color.green(), 1e-06));
+        CHECK_THAT(viaHsl.blue(), WithinAbs(color.blue(), 2e-06));
 
-                const SRGB viaHsl = convert<SRGB>(convert<HSL>(color));
-                CHECK_THAT(viaHsl.red(), WithinAbs(color.red(), 1e-06));
-                CHECK_THAT(viaHsl.green(), WithinAbs(color.green(), 1e-06));
-                CHECK_THAT(viaHsl.blue(), WithinAbs(color.blue(), 2e-06));
-
-                const SRGB viaHsv = convert<SRGB>(convert<HSV>(color));
-                CHECK_THAT(viaHsv.red(), WithinAbs(color.red(), 1e-06));
-                CHECK_THAT(viaHsv.green(), WithinAbs(color.green(), 1e-06));
-                CHECK_THAT(viaHsv.blue(), WithinAbs(color.blue(), 2e-06));
-            }
+        const SRGB viaHsv = convert<SRGB>(convert<HSV>(color));
+        CHECK_THAT(viaHsv.red(), WithinAbs(color.red(), 1e-06));
+        CHECK_THAT(viaHsv.green(), WithinAbs(color.green(), 1e-06));
+        CHECK_THAT(viaHsv.blue(), WithinAbs(color.blue(), 2e-06));
+    }
 }
 
 TEST_CASE("Converting to the same type returns the color unchanged", "[colors][conversions]")
 {
-
     STATIC_REQUIRE(std::is_same_v<decltype(convert<SRGB>(SRGB{})), SRGB>);
     STATIC_REQUIRE(convert<SRGB>(SRGB{0.1F, 0.2F, 0.3F, 0.4F}) == SRGB{0.1F, 0.2F, 0.3F, 0.4F});
     STATIC_REQUIRE(convert<LinSRGB>(LinSRGB{0.1F, 0.2F, 0.3F, 0.4F})
@@ -288,7 +281,6 @@ TEST_CASE("Converting to the same type returns the color unchanged", "[colors][c
 
 TEST_CASE("HSL converts to HSV", "[colors][conversions]")
 {
-
     const HSV blueish = convert<HSV>(HSL{210.F, 0.5F, 0.5F, 0.25F});
     CHECK(blueish.hue() == 210.F);
     CHECK_THAT(blueish.saturation(), WithinAbs(2. / 3., 1e-6));
@@ -310,7 +302,6 @@ TEST_CASE("HSL converts to HSV", "[colors][conversions]")
 
 TEST_CASE("HSV converts to HSL", "[colors][conversions]")
 {
-
     const HSL blueish = convert<HSL>(HSV{210.F, 2.F / 3.F, 0.75F, 0.25F});
     CHECK(blueish.hue() == 210.F);
     CHECK_THAT(blueish.saturation(), WithinAbs(0.5, 1e-6));
@@ -332,32 +323,28 @@ TEST_CASE("HSV converts to HSL", "[colors][conversions]")
 
 TEST_CASE("HSL and HSV convert like going through SRGB", "[colors][conversions]")
 {
+    for (const auto [r, g, b] : math::lattice(9, 9, 9))
+    {
+        const SRGB color{r / 8.F, g / 8.F, b / 8.F};
+        CAPTURE(color.red(), color.green(), color.blue());
 
-    for (std::int32_t r = 0; r <= 8; ++r)
-        for (std::int32_t g = 0; g <= 8; ++g)
-            for (std::int32_t b = 0; b <= 8; ++b)
-            {
-                const SRGB color{r / 8.F, g / 8.F, b / 8.F};
-                CAPTURE(color.red(), color.green(), color.blue());
+        const HSL hsl = convert<HSL>(color);
+        const HSV hsv = convert<HSV>(color);
 
-                const HSL hsl = convert<HSL>(color);
-                const HSV hsv = convert<HSV>(color);
+        const HSV toHsv = convert<HSV>(hsl);
+        CHECK_THAT(toHsv.hue(), WithinAbs(hsv.hue(), 1e-4));
+        CHECK_THAT(toHsv.saturation(), WithinAbs(hsv.saturation(), 1e-06));
+        CHECK_THAT(toHsv.brightness(), WithinAbs(hsv.brightness(), 1e-06));
 
-                const HSV toHsv = convert<HSV>(hsl);
-                CHECK_THAT(toHsv.hue(), WithinAbs(hsv.hue(), 1e-4));
-                CHECK_THAT(toHsv.saturation(), WithinAbs(hsv.saturation(), 1e-06));
-                CHECK_THAT(toHsv.brightness(), WithinAbs(hsv.brightness(), 1e-06));
-
-                const HSL toHsl = convert<HSL>(hsv);
-                CHECK_THAT(toHsl.hue(), WithinAbs(hsl.hue(), 1e-4));
-                CHECK_THAT(toHsl.saturation(), WithinAbs(hsl.saturation(), 1e-06));
-                CHECK_THAT(toHsl.lightness(), WithinAbs(hsl.lightness(), 1e-06));
-            }
+        const HSL toHsl = convert<HSL>(hsv);
+        CHECK_THAT(toHsl.hue(), WithinAbs(hsl.hue(), 1e-4));
+        CHECK_THAT(toHsl.saturation(), WithinAbs(hsl.saturation(), 1e-06));
+        CHECK_THAT(toHsl.lightness(), WithinAbs(hsl.lightness(), 1e-06));
+    }
 }
 
 TEST_CASE("Hue-based conversions are constant expressions", "[colors][conversions]")
 {
-
     STATIC_REQUIRE(convert<SRGB>(HSL{210.F, 0.5F, 0.5F}) == SRGB{0.25F, 0.5F, 0.75F});
     STATIC_REQUIRE(convert<SRGB>(HSV{210.F, 0.5F, 0.75F}) == SRGB{0.375F, 0.5625F, 0.75F});
     STATIC_REQUIRE(convert<HSL>(SRGB{0.25F, 0.5F, 0.75F}) == HSL{210.F, 0.5F, 0.5F});
@@ -368,7 +355,6 @@ TEST_CASE("Hue-based conversions are constant expressions", "[colors][conversion
 
 TEST_CASE("Conversions chain through the conversion tree", "[colors][conversions]")
 {
-
     const HSL hsl{210.F, 0.5F, 0.5F, 0.25F};
     const LinSRGB linear = convert<LinSRGB>(hsl);
     CHECK(linear == convert<LinSRGB>(convert<SRGB>(hsl)));
@@ -442,7 +428,6 @@ struct Gray
 
 TEST_CASE("ConvertibleTo follows converters and the conversion tree", "[colors][conversions]")
 {
-
     STATIC_REQUIRE(ColorType<Gray>);
     STATIC_REQUIRE(ConvertibleTo<HSV, HSL>);
     STATIC_REQUIRE(ConvertibleTo<LinSRGB, HSL>);
@@ -617,7 +602,6 @@ TEST_CASE("LinSRGB scales by a scalar, keeping alpha", "[colors]")
 
 TEST_CASE("lighten moves HSL lightness toward white", "[colors][operations]")
 {
-
     const SRGB gray = lighten<HSL>(SRGB{}, 0.5F);
     CHECK_THAT(gray.red(), WithinAbs(0.5, 1e-6));
     CHECK_THAT(gray.green(), WithinAbs(0.5, 1e-6));
@@ -633,7 +617,6 @@ TEST_CASE("lighten moves HSL lightness toward white", "[colors][operations]")
 
 TEST_CASE("lighten clamps the amount to [0, 1]", "[colors][operations]")
 {
-
     constexpr SRGB coral = from_hex(0xFF'7F'50);
     CHECK(to_rgba(lighten<HSL>(coral, 0.F)) == to_rgba(coral));
     CHECK(to_rgba(lighten<HSL>(coral, -1.F)) == to_rgba(coral));
@@ -643,7 +626,6 @@ TEST_CASE("lighten clamps the amount to [0, 1]", "[colors][operations]")
 
 TEST_CASE("darken moves HSL lightness toward black", "[colors][operations]")
 {
-
     // Orange is HSL(30, 1, 0.5); lightness 0.5 -> 0.25 keeps hue, saturation and alpha
     const SRGB dark = darken<HSL>(SRGB{1.F, 0.5F, 0.F, 0.5F}, 0.5F);
     CHECK_THAT(dark.red(), WithinAbs(0.5, 1e-6));
@@ -666,7 +648,6 @@ concept CanLightenIn = requires(SRGB color) { lighten<Space>(color, 0.5F); };
 
 TEST_CASE("The working space is chosen with in<Space>", "[colors][operations]")
 {
-
     constexpr SRGB coral = from_hex(0xFF'7F'50);
     CHECK(lighten<HSL>(coral, 0.3F) == lighten(coral, 0.3F, in<HSL>));
     CHECK(darken<HSL>(coral, 0.3F) == darken(coral, 0.3F, in<HSL>));
@@ -688,7 +669,6 @@ TEST_CASE("The working space is chosen with in<Space>", "[colors][operations]")
 
 TEST_CASE("Operations convert through the conversion tree", "[colors][operations]")
 {
-
     const LinSRGB linear{0.2F, 0.4F, 0.6F, 0.5F};
     const LinSRGB light    = lighten<HSL>(linear, 0.5F);
     const LinSRGB expected = convert<LinSRGB>(lighten<HSL>(convert<SRGB>(linear), 0.5F));
@@ -712,7 +692,6 @@ TEST_CASE("Operations convert through the conversion tree", "[colors][operations
 
 TEST_CASE("mix blends in LinSRGB by default", "[colors][operations]")
 {
-
     const SRGB black{0.F, 0.F, 0.F};
     const SRGB white{1.F, 1.F, 1.F};
 
@@ -729,7 +708,6 @@ TEST_CASE("mix blends in LinSRGB by default", "[colors][operations]")
 
 TEST_CASE("mix goes from the first color to the second", "[colors][operations]")
 {
-
     constexpr LinSRGB from{0.25F, 0.5F, 1.F, 0.F};
     constexpr LinSRGB to{0.75F, 0.F, 0.F, 1.F};
 
@@ -750,7 +728,6 @@ concept CanMixIn = requires(SRGB color) { mix<Space>(color, color, 0.5F); };
 
 TEST_CASE("mix returns the input type and needs an interpolation space", "[colors][operations]")
 {
-
     const HSL red{0.F, 1.F, 0.5F};
     const HSL blue{240.F, 1.F, 0.5F};
     STATIC_REQUIRE(std::is_same_v<decltype(mix(red, blue, 0.5F)), HSL>);
@@ -764,7 +741,6 @@ TEST_CASE("mix returns the input type and needs an interpolation space", "[color
 
 TEST_CASE("euclidean measures in SRGB by default", "[colors][distance]")
 {
-
     const SRGB black{0.F, 0.F, 0.F};
     const SRGB white{1.F, 1.F, 1.F};
     const SRGB gray{0.5F, 0.5F, 0.5F};
@@ -780,7 +756,6 @@ TEST_CASE("euclidean measures in SRGB by default", "[colors][distance]")
 
 TEST_CASE("euclidean is symmetric and ignores alpha", "[colors][distance]")
 {
-
     const SRGB coral = from_hex(0xFF'7F'50);
     const SRGB teal  = from_hex(0x00'80'80);
 
@@ -797,7 +772,6 @@ concept CanMeasureIn = requires(SRGB color) { euclidean(color, color, in<Space>)
 
 TEST_CASE("euclidean accepts mixed color types and needs a Euclidean space", "[colors][distance]")
 {
-
     CHECK_THAT(euclidean(HSL{0.F, 1.F, 0.5F}, SRGB{1.F, 0.F, 0.F}), WithinAbs(0., 1e-6));
     CHECK_THAT(euclidean<SRGB>(HSV{120.F, 1.F, 1.F}, SRGB{1.F, 0.F, 0.F}),
                WithinAbs(1.414214, 1e-6));
@@ -839,7 +813,6 @@ TEST_CASE("Premultiplied names its space and clamps like it", "[colors][composit
 
 TEST_CASE("Premultiplied converts to and from straight alpha", "[colors][compositing]")
 {
-
     constexpr LinSRGB straight{0.5F, 1.F, 0.25F, 0.5F};
     constexpr PremulLin premultiplied{0.25F, 0.5F, 0.125F, 0.5F};
     STATIC_REQUIRE(convert<PremulLin>(straight) == premultiplied);
@@ -875,7 +848,6 @@ TEST_CASE("Premultiplied arithmetic includes alpha", "[colors][compositing]")
 
 TEST_CASE("over composites source-over in premultiplied linear light", "[colors][compositing]")
 {
-
     constexpr LinSRGB blue{0.F, 0.F, 1.F};
     constexpr LinSRGB halfRed{1.F, 0.F, 0.F, 0.5F};
 
@@ -902,7 +874,6 @@ TEST_CASE("over composites source-over in premultiplied linear light", "[colors]
 
 TEST_CASE("luminance is the Y of XYZ", "[colors][operations]")
 {
-
     STATIC_REQUIRE(luminance(LinSRGB{1.F, 1.F, 1.F}) == 1.F);
     STATIC_REQUIRE(luminance(LinSRGB{0.F, 0.F, 0.F}) == 0.F);
     STATIC_REQUIRE(luminance(LinSRGB{2.F, 2.F, 2.F}) == 2.F);
@@ -923,7 +894,6 @@ TEST_CASE("luminance is the Y of XYZ", "[colors][operations]")
 
 TEST_CASE("contrast_ratio follows WCAG 2.x", "[colors][operations]")
 {
-
     const SRGB white = from_hex(0xFF'FF'FF);
     const SRGB black = from_hex(0x00'00'00);
     CHECK_THAT(contrast_ratio(black, white), WithinAbs(21., 1e-05));
@@ -973,7 +943,6 @@ TEST_CASE("XYZ is unclamped and linear", "[colors][xyz]")
 
 TEST_CASE("LinSRGB converts to XYZ with the IEC 61966-2-1 matrix", "[colors][xyz]")
 {
-
     // The columns of the matrix derived from the sRGB chromaticities match the
     // four-decimal table of IEC 61966-2-1
     check_xyz(convert<XYZ>(LinSRGB{1.F, 0.F, 0.F}), 0.4124, 0.2126, 0.0193, 1e-4);
@@ -989,7 +958,6 @@ TEST_CASE("LinSRGB converts to XYZ with the IEC 61966-2-1 matrix", "[colors][xyz
 
 TEST_CASE("XYZ round-trips through LinSRGB, HDR values included", "[colors][xyz]")
 {
-
     for (const LinSRGB color : {LinSRGB{0.25F, 0.5F, 0.75F, 0.5F}, LinSRGB{4.F, 0.F, 1.5F}})
     {
         const LinSRGB back = convert<LinSRGB>(convert<XYZ>(color));
@@ -1011,7 +979,6 @@ TEST_CASE("XYZ outside the sRGB gamut clips at 0 in LinSRGB", "[colors][xyz]")
 
 TEST_CASE("XYZ is the root of the conversion tree", "[colors][xyz]")
 {
-
     STATIC_REQUIRE(ConvertibleTo<XYZ, HSL>);
     STATIC_REQUIRE(ConvertibleTo<HSV, XYZ>);
     STATIC_REQUIRE(ConvertibleTo<XYZ, Premultiplied<LinSRGB>>);
@@ -1038,7 +1005,6 @@ TEST_CASE("BasicRGB names each space after its gamut and transfer", "[colors][ga
 
 TEST_CASE("BasicRGB clamps and adds arithmetic by transfer function", "[colors][gamut]")
 {
-
     STATIC_REQUIRE(DisplayP3{2.F, -1.F, 0.5F} == DisplayP3{1.F, 0.F, 0.5F});
     STATIC_REQUIRE(LinDisplayP3{2.F, -1.F, 0.5F} == LinDisplayP3{2.F, 0.F, 0.5F});
 
@@ -1058,7 +1024,6 @@ TEST_CASE("BasicRGB clamps and adds arithmetic by transfer function", "[colors][
 
 TEST_CASE("Hex codes and bytes are SRGB, converted to and from any space", "[colors][gamut]")
 {
-
     const SRGB coral = from_hex(0xFF'7F'50);
     CHECK(from_hex<HSL>(0xFF'7F'50) == convert<HSL>(coral));
     CHECK(from_rgba<HSL>(0, 120, 80) == convert<HSL>(from_rgba(0, 120, 80)));
@@ -1072,7 +1037,6 @@ TEST_CASE("Hex codes and bytes are SRGB, converted to and from any space", "[col
 
 TEST_CASE("Gamut matrices are derived from the chromaticities", "[colors][gamut]")
 {
-
     check_xyz(convert<XYZ>(LinDisplayP3{1.F, 0.F, 0.F}), 0.486571, 0.228975, 0., 1e-6);
     check_xyz(convert<XYZ>(LinRec2020{1.F, 0.F, 0.F}), 0.636958, 0.262700, 0., 1e-6);
 
@@ -1088,7 +1052,6 @@ TEST_CASE("Gamut matrices are derived from the chromaticities", "[colors][gamut]
 
 TEST_CASE("Wide gamuts round-trip, encoded and linear", "[colors][gamut]")
 {
-
     const DisplayP3 p3{0.25F, 0.5F, 0.75F, 0.5F};
     const DisplayP3 p3Back = convert<DisplayP3>(convert<XYZ>(p3));
     CHECK_THAT(p3Back.red(), WithinAbs(p3.red(), 1e-06));
@@ -1114,7 +1077,6 @@ TEST_CASE("Wide gamuts round-trip, encoded and linear", "[colors][gamut]")
 
 TEST_CASE("Colors outside the sRGB gamut clip at 0", "[colors][gamut]")
 {
-
     // P3 red needs negative green and blue in sRGB, and more than 1 red
     const LinSRGB linear = convert<LinSRGB>(LinDisplayP3{1.F, 0.F, 0.F});
     CHECK_THAT(linear.red(), WithinAbs(1.224940, 1e-06));
@@ -1127,7 +1089,6 @@ TEST_CASE("Colors outside the sRGB gamut clip at 0", "[colors][gamut]")
 
 TEST_CASE("Operations work on every RGB gamut", "[colors][gamut]")
 {
-
     // mix in LinDisplayP3 keeps the P3 red that LinSRGB would clip
     const DisplayP3 red{1.F, 0.F, 0.F};
     CHECK(mix<LinDisplayP3>(red, red, 0.5F) == red);
@@ -1176,7 +1137,6 @@ using AdobeRGB    = BasicRGB<AdobeRGBGamut, Gamma22>;
 TEST_CASE("Gamuts and transfer functions defined outside the library join the tree",
           "[colors][gamut]")
 {
-
     STATIC_REQUIRE(LinAdobeRGB::TYPE == "LinAdobeRGB");
     STATIC_REQUIRE(AdobeRGB::TYPE == "Gamma22AdobeRGB");
     STATIC_REQUIRE(ConvertibleTo<HSL, AdobeRGB>);
@@ -1223,7 +1183,6 @@ TEST_CASE("HSL and HSV are views of any encoded RGB space", "[colors][cylindrica
 
 TEST_CASE("HSL over DisplayP3 converts through DisplayP3", "[colors][cylindrical]")
 {
-
     // Same formulas as over SRGB, applied to the P3 channels
     STATIC_REQUIRE(convert<DisplayP3>(HSLP3{0.F, 1.F, 0.5F}) == DisplayP3{1.F, 0.F, 0.F});
     STATIC_REQUIRE(convert<HSVP3>(DisplayP3{1.F, 0.F, 0.5F}) == HSVP3{330.F, 1.F, 1.F});
@@ -1250,7 +1209,6 @@ TEST_CASE("HSL over DisplayP3 converts through DisplayP3", "[colors][cylindrical
 
 TEST_CASE("lighten works in the HSL of any RGB space", "[colors][cylindrical]")
 {
-
     const DisplayP3 red{1.F, 0.F, 0.F};
     const DisplayP3 light = lighten<HSLP3>(red, 0.5F);
     CHECK(light == DisplayP3{1.F, 0.5F, 0.5F});
@@ -1264,7 +1222,6 @@ concept MixableTogether = requires(From from, To to) { mix(from, to, 0.5F); };
 
 TEST_CASE("mix follows the gamut of its input by default", "[colors][operations]")
 {
-
     // P3 red and green blend in LinDisplayP3: in LinSRGB, P3 red would clip
     const DisplayP3 red{1.F, 0.F, 0.F};
     const DisplayP3 green{0.F, 1.F, 0.F};
@@ -1291,7 +1248,6 @@ TEST_CASE("mix follows the gamut of its input by default", "[colors][operations]
 
 TEST_CASE("mix rejects colors of two types", "[colors][operations]")
 {
-
     STATIC_REQUIRE(MixableTogether<SRGB, SRGB>);
     STATIC_REQUIRE_FALSE(MixableTogether<SRGB, DisplayP3>);
     STATIC_REQUIRE_FALSE(MixableTogether<SRGB, HSL>);
@@ -1305,7 +1261,6 @@ TEST_CASE("mix rejects colors of two types", "[colors][operations]")
 
 TEST_CASE("over follows the gamut of its background by default", "[colors][compositing]")
 {
-
     constexpr LinDisplayP3 halfRed{1.F, 0.F, 0.F, 0.5F};
     constexpr LinDisplayP3 blue{0.F, 0.F, 1.F};
     STATIC_REQUIRE(over(halfRed, blue) == LinDisplayP3{0.5F, 0.F, 0.5F});
@@ -1332,7 +1287,6 @@ TEST_CASE("tf::PQ follows SMPTE ST 2084 with linear 1.0 at 203 cd/m2", "[colors]
 
 TEST_CASE("Rec2100PQ puts linear 1.0 at 203 cd/m2", "[colors][transfer]")
 {
-
     STATIC_REQUIRE(Rec2100PQ::TYPE == "Rec2100PQ");
     STATIC_REQUIRE(Rec2100HLG::TYPE == "Rec2100HLG");
     STATIC_REQUIRE(HDRTransfer<tf::PQ>);
@@ -1360,7 +1314,6 @@ TEST_CASE("Rec2100PQ puts linear 1.0 at 203 cd/m2", "[colors][transfer]")
 
 TEST_CASE("Rec2100HLG puts linear 1.0 at 75%", "[colors][transfer]")
 {
-
     const Rec2100HLG white = convert<Rec2100HLG>(LinRec2020{1.F, 1.F, 1.F});
     CHECK_THAT(white.red(), WithinAbs(0.75, 1e-06));
 
@@ -1375,7 +1328,6 @@ TEST_CASE("Rec2100HLG puts linear 1.0 at 75%", "[colors][transfer]")
 
 TEST_CASE("HDR signals join the tree but not HSL", "[colors][transfer]")
 {
-
     STATIC_REQUIRE_FALSE(BoundedRGBSpace<Rec2100PQ>);
     STATIC_REQUIRE_FALSE(HasHSL<Rec2100PQ>);
     STATIC_REQUIRE_FALSE(HasHSV<Rec2100HLG>);
@@ -1407,7 +1359,6 @@ TEST_CASE("tf::Rec709 follows the BT.709 OETF", "[colors][transfer]")
 
 TEST_CASE("Rec709 shares the sRGB gamut and differs in its curve", "[colors][transfer]")
 {
-
     STATIC_REQUIRE(Rec709::TYPE == "Rec709");
     STATIC_REQUIRE(Rec2020::TYPE == "Rec2020");
     STATIC_REQUIRE_FALSE(HDRTransfer<tf::Rec709>);
@@ -1585,7 +1536,6 @@ TEST_CASE("RGBA16F stores halves and never overflows to infinity", "[colors][pac
 
 TEST_CASE("R11G11B10F stores unsigned small floats", "[colors][packed]")
 {
-
     // 1.0 is exponent 15 with an empty mantissa, in each field
     STATIC_REQUIRE(pack_r11g11b10f(LinSRGB{1.F, 1.F, 1.F})
                    == (0x3C0U | 0x3C0U << 11 | 0x1E0U << 22));
@@ -1609,7 +1559,6 @@ TEST_CASE("R11G11B10F stores unsigned small floats", "[colors][packed]")
 
 TEST_CASE("RGB9E5 shares one exponent", "[colors][packed]")
 {
-
     // White: mantissas of 256 under the exponent of 1.0
     STATIC_REQUIRE(pack_rgb9e5(LinSRGB{1.F, 1.F, 1.F})
                    == (256U | 256U << 9 | 256U << 18 | 16U << 27));
@@ -1676,7 +1625,6 @@ void check_oklab(const OKLab& color, const double l, const double a, const doubl
 
 TEST_CASE("OKLab matches the CSS Color 4 reference", "[colors][oklab]")
 {
-
     STATIC_REQUIRE(OKLab::TYPE == "OKLab");
     check_oklab(convert<OKLab>(LinSRGB{1.F, 1.F, 1.F}), 1., 0., 0.);
     check_oklab(convert<OKLab>(LinSRGB{1.F, 0.F, 0.F}), 0.62795536, 0.22486307, 0.12584628);
@@ -1696,7 +1644,6 @@ TEST_CASE("OKLab matches the CSS Color 4 reference", "[colors][oklab]")
 
 TEST_CASE("OKLCH is the polar form of OKLab", "[colors][oklab]")
 {
-
     STATIC_REQUIRE(OKLCH::TYPE == "OKLCH");
     STATIC_REQUIRE(OKLCH{0.5F, -1.F, 370.F} == OKLCH{0.5F, 0.F, 10.F});
 
@@ -1711,7 +1658,6 @@ TEST_CASE("OKLCH is the polar form of OKLab", "[colors][oklab]")
 
 TEST_CASE("OKLab and OKLCH round-trip through the tree", "[colors][oklab]")
 {
-
     for (const SRGB color : {from_hex(0x33'99'CC), from_hex(0xE0'40'10), SRGB{0.F, 0.F, 0.F}})
     {
         const SRGB viaLab = convert<SRGB>(convert<OKLab>(color));
@@ -1732,7 +1678,6 @@ TEST_CASE("OKLab and OKLCH round-trip through the tree", "[colors][oklab]")
 
 TEST_CASE("Operations work in OKLab and OKLCH", "[colors][oklab]")
 {
-
     // ΔE_OK: black to white is 1
     CHECK_THAT(euclidean<OKLab>(SRGB{0.F, 0.F, 0.F}, SRGB{1.F, 1.F, 1.F}), WithinAbs(1., 1e-6));
 
@@ -1751,7 +1696,6 @@ TEST_CASE("Operations work in OKLab and OKLCH", "[colors][oklab]")
 
 TEST_CASE("lighten and darken default to OKLCH", "[colors][operations]")
 {
-
     // Equal amounts give equal perceived steps, whatever the hue: in HSL,
     // yellow and blue start at the same lightness but look very different
     const SRGB yellow   = from_hex(0xFF'FF'00);
@@ -1775,7 +1719,6 @@ TEST_CASE("lighten and darken default to OKLCH", "[colors][operations]")
 
 TEST_CASE("euclidean defaults to OKLab", "[colors][distance]")
 {
-
     const SRGB red  = from_hex(0xFF'00'00);
     const SRGB blue = from_hex(0x00'00'FF);
     CHECK(euclidean(red, blue) == euclidean<OKLab>(red, blue));
@@ -1846,7 +1789,6 @@ TEST_CASE("HueMode picks the arc of the hue circle", "[colors][hue]")
 
 TEST_CASE("Gray colors take the hue of the other color", "[colors][hue]")
 {
-
     // HSL: saturation 0 is gray, whatever its stored hue
     constexpr HSL gray{120.F, 0.F, 0.5F};
     constexpr HSL blue{240.F, 1.F, 0.5F};
@@ -1867,7 +1809,6 @@ TEST_CASE("Gray colors take the hue of the other color", "[colors][hue]")
 
 TEST_CASE("mix with a HueMode needs a space with a hue", "[colors][hue]")
 {
-
     STATIC_REQUIRE(CanMixHueIn<HSL>);
     STATIC_REQUIRE(CanMixHueIn<HSV>);
     STATIC_REQUIRE(CanMixHueIn<OKLCH>);
@@ -1905,7 +1846,6 @@ concept Invertible = requires(Color color) { invert(color); };
 
 TEST_CASE("saturate and desaturate in HSL move toward full or gray", "[colors][operations]")
 {
-
     STATIC_REQUIRE(saturate<HSL>(HSL{30.F, 0.5F, 0.4F, 0.5F}, 0.5F)
                    == HSL{30.F, 0.75F, 0.4F, 0.5F});
     STATIC_REQUIRE(desaturate<HSL>(HSL{30.F, 0.5F, 0.4F}, 0.5F) == HSL{30.F, 0.25F, 0.4F});
@@ -1921,7 +1861,6 @@ TEST_CASE("saturate and desaturate in HSL move toward full or gray", "[colors][o
 
 TEST_CASE("saturate and desaturate default to scaling OKLCH chroma", "[colors][operations]")
 {
-
     // Chroma has no maximum, so saturate scales it by 1 + amount, with no cap
     STATIC_REQUIRE(saturate(OKLCH{0.6F, 0.1F, 40.F, 0.5F}, 0.5F) == OKLCH{0.6F, 0.15F, 40.F, 0.5F});
     STATIC_REQUIRE(saturate(OKLCH{0.6F, 0.1F, 40.F}, 2.F) == OKLCH{0.6F, 0.3F, 40.F});
@@ -1944,7 +1883,6 @@ TEST_CASE("saturate and desaturate default to scaling OKLCH chroma", "[colors][o
 
 TEST_CASE("grayscale keeps the perceived lightness", "[colors][operations]")
 {
-
     STATIC_REQUIRE(grayscale(OKLCH{0.7F, 0.15F, 100.F, 0.5F}) == OKLCH{0.7F, 0.F, 100.F, 0.5F});
 
     // Yellow and blue have the same HSL lightness, but not the same gray
@@ -1961,7 +1899,6 @@ TEST_CASE("grayscale keeps the perceived lightness", "[colors][operations]")
 
 TEST_CASE("rotate_hue and complement turn the hue", "[colors][operations]")
 {
-
     STATIC_REQUIRE(rotate_hue(OKLCH{0.5F, 0.1F, 350.F}, 20.F) == OKLCH{0.5F, 0.1F, 10.F});
     STATIC_REQUIRE(rotate_hue(OKLCH{0.5F, 0.1F, 10.F}, -20.F) == OKLCH{0.5F, 0.1F, 350.F});
     STATIC_REQUIRE(complement(OKLCH{0.5F, 0.1F, 30.F, 0.25F}) == OKLCH{0.5F, 0.1F, 210.F, 0.25F});
@@ -1978,7 +1915,6 @@ TEST_CASE("rotate_hue and complement turn the hue", "[colors][operations]")
 
 TEST_CASE("invert flips encoded RGB channels and keeps alpha", "[colors][operations]")
 {
-
     STATIC_REQUIRE(invert(SRGB{1.F, 0.25F, 0.F, 0.5F}) == SRGB{0.F, 0.75F, 1.F, 0.5F});
     STATIC_REQUIRE(invert(SRGB{0.5F, 0.5F, 0.5F}) == SRGB{0.5F, 0.5F, 0.5F});
     STATIC_REQUIRE(invert(invert(DisplayP3{0.25F, 0.5F, 0.875F}))
@@ -2009,7 +1945,6 @@ void check_cielab(const CIELab& color, const double l, const double a, const dou
 
 TEST_CASE("CIELab matches CSS lab(), relative to D50", "[colors][cielab]")
 {
-
     STATIC_REQUIRE(CIELab::TYPE == "CIELab");
     check_cielab(convert<CIELab>(SRGB{1.F, 1.F, 1.F}), 100., 0., 0.);
     check_cielab(convert<CIELab>(SRGB{1.F, 0.F, 0.F}), 54.290541, 80.804928, 69.890965);
@@ -2024,7 +1959,6 @@ TEST_CASE("CIELab matches CSS lab(), relative to D50", "[colors][cielab]")
 
 TEST_CASE("CIELCH is the polar form of CIELab", "[colors][cielab]")
 {
-
     STATIC_REQUIRE(CIELCH::TYPE == "CIELCH");
     STATIC_REQUIRE(CIELCH{50.F, -1.F, -10.F} == CIELCH{50.F, 0.F, 350.F});
 
@@ -2038,7 +1972,6 @@ TEST_CASE("CIELCH is the polar form of CIELab", "[colors][cielab]")
 
 TEST_CASE("CIELab and CIELCH round-trip through the tree", "[colors][cielab]")
 {
-
     for (const SRGB color : {from_hex(0x33'99'CC), from_hex(0xE0'40'10), from_hex(0x01'02'03)})
     {
         const SRGB viaLab = convert<SRGB>(convert<CIELab>(color));
@@ -2060,7 +1993,6 @@ TEST_CASE("CIELab and CIELCH round-trip through the tree", "[colors][cielab]")
 
 TEST_CASE("de_76 is the Euclidean distance in CIELab", "[colors][distance]")
 {
-
     const SRGB red  = from_hex(0xFF'00'00);
     const SRGB blue = from_hex(0x00'00'FF);
     CHECK_THAT(de_76(red, blue), WithinAbs(184.019049, 1e-5));
@@ -2072,7 +2004,6 @@ TEST_CASE("de_76 is the Euclidean distance in CIELab", "[colors][distance]")
 
 TEST_CASE("de_94 weights chroma and hue by the reference", "[colors][distance]")
 {
-
     // Lightness counts half in textiles
     const CIELab gray{50.F, 0.F, 0.F};
     CHECK_THAT(de_94(gray, CIELab{60.F, 0.F, 0.F}), WithinAbs(10., 1e-5));
@@ -2095,7 +2026,6 @@ TEST_CASE("de_94 weights chroma and hue by the reference", "[colors][distance]")
 
 TEST_CASE("de_2000 matches the Sharma reference data", "[colors][distance]")
 {
-
     struct Pair
     {
         CIELab _color1;   ///< First color of the pair.
@@ -2182,7 +2112,6 @@ constexpr HSL random_hue_from(const HSL& color, const std::uint32_t value)
 
 TEST_CASE("RandomBitGenerator takes generators with a power-of-two range", "[colors][random]")
 {
-
     STATIC_REQUIRE(RandomBitGenerator<std::mt19937>);
     STATIC_REQUIRE(RandomBitGenerator<std::mt19937_64>);
     STATIC_REQUIRE(RandomBitGenerator<std::ranlux24>);
@@ -2203,7 +2132,6 @@ TEST_CASE("random_color scales the low 24 bits of each output", "[colors][random
 
 TEST_CASE("random_color gives the same colors on every standard library", "[colors][random]")
 {
-
     // The default-seeded std::mt19937 sequence is fixed by the standard
     std::mt19937 generator;
     CHECK(random_color(generator)
@@ -2215,7 +2143,6 @@ TEST_CASE("random_color gives the same colors on every standard library", "[colo
 
 TEST_CASE("random_color draws opaque colors in the given space", "[colors][random]")
 {
-
     std::mt19937 generator{42U};
     std::mt19937 replay{42U};
     for (std::int32_t i = 0; i < 1000; ++i)
@@ -2235,7 +2162,6 @@ TEST_CASE("random_color draws opaque colors in the given space", "[colors][rando
 
 TEST_CASE("random_hue replaces the hue and keeps the rest", "[colors][random]")
 {
-
     STATIC_REQUIRE(random_hue_from(HSL{300.F, 0.8F, 0.4F, 0.5F}, 0x40'00'00U)
                    == HSL{90.F, 0.8F, 0.4F, 0.5F});
     STATIC_REQUIRE(random_hue_from(HSL{300.F, 0.8F, 0.4F}, 0U) == HSL{0.F, 0.8F, 0.4F});
