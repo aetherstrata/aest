@@ -97,31 +97,17 @@ TEST_CASE("constants match GLM", "[math][glm]")
     };
     CHECK(same(math::PI<double>, glm::pi<double>()));
     CHECK(same(math::TWO_PI<double>, glm::two_pi<double>()));
-    CHECK(same(math::ROOT_PI<double>, glm::root_pi<double>()));
     CHECK(same(math::HALF_PI<double>, glm::half_pi<double>()));
-    CHECK(same(math::THREE_OVER_TWO_PI<double>, glm::three_over_two_pi<double>()));
     CHECK(same(math::QUARTER_PI<double>, glm::quarter_pi<double>()));
     CHECK(same(math::ONE_OVER_PI<double>, glm::one_over_pi<double>()));
-    CHECK(same(math::ONE_OVER_TWO_PI<double>, glm::one_over_two_pi<double>()));
-    CHECK(same(math::TWO_OVER_PI<double>, glm::two_over_pi<double>()));
-    CHECK(same(math::FOUR_OVER_PI<double>, glm::four_over_pi<double>()));
-    CHECK(same(math::TWO_OVER_ROOT_PI<double>, glm::two_over_root_pi<double>()));
     CHECK(same(math::ONE_OVER_ROOT_TWO<double>, glm::one_over_root_two<double>()));
-    CHECK(same(math::ROOT_HALF_PI<double>, glm::root_half_pi<double>()));
-    CHECK(same(math::ROOT_TWO_PI<double>, glm::root_two_pi<double>()));
-    CHECK(same(math::ROOT_LN_FOUR<double>, glm::root_ln_four<double>()));
     CHECK(same(math::E<double>, glm::e<double>()));
     CHECK(same(math::EULER<double>, glm::euler<double>()));
     CHECK(same(math::ROOT_TWO<double>, glm::root_two<double>()));
     CHECK(same(math::ROOT_THREE<double>, glm::root_three<double>()));
-    CHECK(same(math::ROOT_FIVE<double>, glm::root_five<double>()));
     CHECK(same(math::LN_TWO<double>, glm::ln_two<double>()));
     CHECK(same(math::LN_TEN<double>, glm::ln_ten<double>()));
-    CHECK(same(math::LN_LN_TWO<double>, glm::ln_ln_two<double>()));
-    CHECK(same(math::THIRD<double>, glm::third<double>()));
-    CHECK(same(math::TWO_THIRDS<double>, glm::two_thirds<double>()));
     CHECK(same(math::GOLDEN_RATIO<double>, glm::golden_ratio<double>()));
-    CHECK(same(math::COS_ONE_OVER_TWO<double>, glm::cos_one_over_two<double>()));
     CHECK(math::EPSILON<float> == glm::epsilon<float>());
 }
 } // namespace aest::math::tests

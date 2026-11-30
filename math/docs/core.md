@@ -223,8 +223,8 @@ constructor from components, which takes `w` first.
 
 ## Constants
 
-The constants of GLM's `gtc/constants` are variable templates, `float` by
-default: `PI<>`, `PI<double>`, `TWO_PI<>`, `HALF_PI<>`, `E<>`,
-`GOLDEN_RATIO<>`, `EPSILON<>` (the machine epsilon) and the others listed
-in `:constants`. They are correctly rounded wherever `<numbers>` provides
-the value or a power-of-2 multiple of it.
+The common constants are variable templates, `float` by default: `PI<>`,
+`PI<double>`, `TWO_PI<>`, `HALF_PI<>`, `E<>`, `GOLDEN_RATIO<>`,
+`EPSILON<>` (the machine epsilon) and the others listed in `:constants`.
+Each is a `<numbers>` value or a power-of-2 multiple of one, so all are
+correctly rounded.

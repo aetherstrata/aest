@@ -11,7 +11,6 @@
 export module aest.math:rotation_functions;
 
 import std;
-import :constants;
 import :geometric;
 import :matrix;
 import :quaternion;
@@ -62,8 +61,10 @@ inline AxisAngle<T> axis_angle(const Quaternion<T>& q)
         return {Vec3<T>{T{0}, T{0}, T{1}}, T{0}};
 
     // asin is the accurate one near the identity, acos near a half turn
-    const T sine = std::sqrt(sinSquared);
-    const T half = w > COS_ONE_OVER_TWO<T> ? std::asin(sine) : std::acos(w);
+    // they switch at a half angle of 1/2 radian, where w is cos(1/2)
+    constexpr T cosOneHalf = T{0.87758256189037271611628158260382965199L};
+    const T sine           = std::sqrt(sinSquared);
+    const T half           = w > cosOneHalf ? std::asin(sine) : std::acos(w);
     return {Vec3<T>{x, y, z} / sine, half * T{2}};
 }
 

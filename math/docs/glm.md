@@ -95,7 +95,7 @@ Unlike GLM, every operation also accepts swizzle views.
 | `glm::nextFloat`, `glm::prevFloat` | aest::math::next_float(), aest::math::prev_float(): they step toward ±infinity, as `std::nextafter`, and on to it; GLM stops at the largest finite number, and its prevFloat moves negative numbers toward 0 |
 | `glm::floatDistance` | aest::math::float_distance(): unsigned and as wide as the numbers, so every distance fits, counted across zero |
 | - | aest::math::map(), `v.map(f)`: apply a function to each component |
-| `glm::pi<float>()`, `glm::two_pi<double>()` ... | `PI<>`, `TWO_PI<double>` ...: variable templates, not functions |
+| `glm::pi<float>()`, `glm::two_pi<double>()` ... | `PI<>`, `TWO_PI<double>` ...: variable templates, not functions. The rarer ones, such as `glm::root_ln_four` or `glm::third`, are left out: write `std::sqrt(std::numbers::ln2 * 2)` or `1.0 / 3` |
 | `glm::epsilon<float>()` | `EPSILON<>` |
 | `glm::transpose` | aest::math::transpose() |
 | `glm::determinant` | aest::math::determinant() |
