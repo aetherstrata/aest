@@ -167,7 +167,7 @@ Unlike GLM, every operation also accepts swizzle views.
 | `glm::min(a, b, c)`, `glm::max(a, b, c, d)` (GTX `extended_min_max`) | min(), max() of three or more vectors; `std::min({a, b, c})` for scalars |
 | `glm::l1Norm(v)`, `glm::l2Norm(v)`, `glm::lMaxNorm(v)` (GTX `norm`) | aest::math::l1_norm(), l2_norm(), linf_norm(), on any size; the distance forms are `l1_norm(b - a)` and the like |
 | `glm::lxNorm(v, depth)` (GTX) | `lx_norm<depth>(v)`: the power is a template argument |
-| `glm::polar(v)`, `glm::euclidean(angles)` (GTX) | aest::math::polar(), aest::math::euclidean(): polar() gives the distance third, where GLM gives the xz distance of the unit vector; euclidean() also takes the three back |
+| `glm::polar(v)`, `glm::euclidean(angles)` (GTX) | aest::math::polar(), aest::math::unit_sphere(): polar() gives the distance third, where GLM gives the xz distance of the unit vector; aest::math::euclidean() takes the three back. Both also take 2D points, angle then distance |
 | `glm::cross(vec2, vec2)` (GTX `exterior_product`) | aest::math::cross() of two `Vec2`, a scalar |
 | `glm::matrixCross3(v)`, `glm::matrixCross4(v)` (GTX) | `matrix_cross(v)`, `matrix_cross<4>(v)` |
 | `glm::adjugate(m)` (GTX `matrix_operation`) | aest::math::adjugate() |

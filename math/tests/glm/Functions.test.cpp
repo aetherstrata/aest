@@ -750,7 +750,7 @@ TEST_CASE("component-wise functions, norms and extras match GLM", "[math][glm]")
         const glm::vec3 glmPolar      = glm::polar(g3);
         CHECK_THAT(polar.x(), WithinAbs(glmPolar.x, 1e-5F));
         CHECK_THAT(polar.y(), WithinAbs(glmPolar.y, 1e-5F));
-        check_near(math::Vec4<float>{math::euclidean(math::Vec2<float>{polar}), 0},
+        check_near(math::Vec4<float>{math::unit_sphere(math::Vec2<float>{polar}), 0},
                    glm::vec4{glm::euclidean(glm::vec2{glmPolar}), 0}, 1e-5F);
 
         math::Mat4<float> m4;

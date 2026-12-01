@@ -209,7 +209,8 @@ coordinates:
 | sum(), product() | The sum and the product of the components | Yes |
 | l1_norm(), linf_norm() | The taxicab length, and the largest magnitude | Yes |
 | l2_norm(), `lx_norm<P>()` | The Euclidean length, as length(); the Lp norm for an integer `P` | No |
-| polar(), euclidean() | Latitude, longitude and distance of a 3D point; back from them, or from the angles alone to the unit sphere | No |
+| polar(), euclidean() | Angle and distance of a 2D point; latitude, longitude and distance of a 3D point; and back from them | No |
+| unit_sphere() | The point on the unit sphere of a latitude and a longitude | No |
 
 The smallest and largest components are `std::ranges::min(v)` and
 `std::ranges::max(v)`: vectors and swizzles are ranges.
