@@ -20,9 +20,7 @@ import :shape;
  *        `swizzle<Z, Y, X>(v)`, and the axes of Euler angles,
  *        `rotate<Y, X, Z>(a, b, c)`.
  *
- * In a namespace of their own, so that `using namespace aest::math;` does
- * not bring single-letter names along: opt in with
- * `using namespace aest::math::letters;`.
+ * Opt in with `using namespace aest::math::letters;`.
  */
 export namespace aest::math::letters
 {
