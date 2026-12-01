@@ -51,8 +51,7 @@ TEST_CASE("intersections and closest points match GLM", "[math][glm]")
         {
             ++triangleHits;
             CHECK_THAT(hit->distance, WithinRel(distance, 1e-4F) || WithinAbs(distance, 1e-5F));
-            check_near(math::Vec4<float>{hit->barycentric, 0, 0}, glm::vec4{barycentric, 0, 0},
-                       1e-4F);
+            check_near(math::Vec4{hit->barycentric, 0.F, 0.F}, glm::vec4{barycentric, 0, 0}, 1e-4F);
         }
 
         // Line and triangle: GLM packs (t, u, v)
@@ -61,7 +60,7 @@ TEST_CASE("intersections and closest points match GLM", "[math][glm]")
         const auto lineHit = math::intersect(line, math::Triangle<float>{va, vb, vc});
         CHECK(lineHit.has_value() == glmLine);
         if (lineHit && glmLine)
-            check_near(math::Vec4<float>{lineHit->distance, lineHit->barycentric, 0},
+            check_near(math::Vec4{lineHit->distance, lineHit->barycentric, 0.F},
                        glm::vec4{position, 0}, 1e-3F);
 
         // Ray and plane: GLM excludes a hit at the origin, which random
@@ -99,25 +98,22 @@ TEST_CASE("intersections and closest points match GLM", "[math][glm]")
             // GLM orders them by the origin's side, aest by t
             const math::Vec3<float> first  = line.at(crossing->entry);
             const math::Vec3<float> second = line.at(crossing->exit);
-            const bool sameOrder =
-                math::distance(first, math::Vec3<float>{enter.x, enter.y, enter.z})
-                < math::distance(second, math::Vec3<float>{enter.x, enter.y, enter.z});
-            check_near(math::Vec4<float>{sameOrder ? first : second, 0}, glm::vec4{enter, 0},
-                       1e-3F);
-            check_near(math::Vec4<float>{sameOrder ? second : first, 0}, glm::vec4{leave, 0},
-                       1e-3F);
+            const bool sameOrder = math::distance(first, math::Vec3{enter.x, enter.y, enter.z})
+                                 < math::distance(second, math::Vec3{enter.x, enter.y, enter.z});
+            check_near(math::Vec4{sameOrder ? first : second, 0.F}, glm::vec4{enter, 0}, 1e-3F);
+            check_near(math::Vec4{sameOrder ? second : first, 0.F}, glm::vec4{leave, 0}, 1e-3F);
         }
 
-        check_near(math::Vec4<float>{math::closest_point(math::Segment<float>{va, vb}, origin), 0},
+        check_near(math::Vec4{math::closest_point(math::Segment<float>{va, vb}, origin), 0.F},
                    glm::vec4{glm::closestPointOnLine(go, ga, gb), 0}, 1e-4F);
         check_near(
-            math::Vec4<float>{math::closest_point(math::Segment<float, 2>{math::Vec2<float>{va},
-                                                                          math::Vec2<float>{vb}},
-                                                  math::Vec2<float>{origin}),
-                              0, 0},
+            math::Vec4{math::closest_point(
+                           math::Segment<float, 2>{math::Vec2<float>{va}, math::Vec2<float>{vb}},
+                           math::Vec2<float>{origin}),
+                       0.F, 0.F},
             glm::vec4{glm::closestPointOnLine(glm::vec2{go}, glm::vec2{ga}, glm::vec2{gb}), 0, 0},
             1e-4F);
-        check_near(math::Vec4<float>{math::triangle_normal(math::Triangle<float>{va, vb, vc}), 0},
+        check_near(math::Vec4{math::triangle_normal(math::Triangle<float>{va, vb, vc}), 0.F},
                    glm::vec4{glm::triangleNormal(ga, gb, gc), 0}, 1e-4F);
     }
     CHECK(triangleHits > 5);

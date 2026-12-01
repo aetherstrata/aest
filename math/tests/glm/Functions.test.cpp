@@ -263,8 +263,7 @@ TEST_CASE("geometric functions match GLM", "[math][glm]")
         const math::Vec3<float> vy3{vy};
         const glm::vec3 x3{x};
         const glm::vec3 y3{y};
-        check_near(math::Vec4<float>{math::cross(vx3, vy3), 0}, glm::vec4{glm::cross(x3, y3), 0},
-                   0);
+        check_near(math::Vec4{math::cross(vx3, vy3), 0.F}, glm::vec4{glm::cross(x3, y3), 0}, 0);
 
         const math::Vec4 normal   = math::normalize(vy);
         const glm::vec4 glmNormal = glm::normalize(y);
@@ -366,7 +365,7 @@ TEST_CASE("affine inverse, outer product and matrix access match GLM", "[math][g
         glm::vec4 translation;
         const math::Vec4 vtranslation = draw(generator, -5, 5, translation);
         math::Mat4<float> transform{linear};
-        transform[3] = math::Vec4<float>{math::Vec3<float>{vtranslation}, 1};
+        transform[3] = math::Vec4{math::Vec3<float>{vtranslation}, 1.F};
         glm::mat4 transformReference{linearReference};
         transformReference[3] = glm::vec4{glm::vec3{translation}, 1};
         check_near(math::affine_inverse(transform), glm::affineInverse(transformReference), 1e-3F);
@@ -627,8 +626,8 @@ TEST_CASE("packing matches GLM", "[math][glm]")
         CHECK(math::pack_snorm4x8(vn) == glm::packSnorm4x8(n));
         CHECK(math::pack_unorm2x16(vu2) == glm::packUnorm2x16(u2));
         CHECK(math::pack_snorm2x16(vn2) == glm::packSnorm2x16(n2));
-        CHECK(math::unpack_half2x16(math::pack_half2x16(math::Vec2<float>{vh.x(), vh.y()}))
-              == math::unpack_half(math::pack_half(math::Vec2<float>{vh.x(), vh.y()})));
+        CHECK(math::unpack_half2x16(math::pack_half2x16(math::Vec2{vh.x(), vh.y()}))
+              == math::unpack_half(math::pack_half(math::Vec2{vh.x(), vh.y()})));
         const std::uint32_t word = glm::packUnorm4x8(u);
         check_near(math::unpack_unorm4x8(word), glm::unpackUnorm4x8(word), 1e-6F);
         check_near(math::unpack_snorm4x8(word), glm::unpackSnorm4x8(word), 1e-6F);
@@ -698,13 +697,11 @@ TEST_CASE("angles, slerp, projections and orthonormal bases match GLM", "[math][
                                                 glm::normalize(glm::vec2{gy})),
                              1e-3F));
 
-        check_near(math::Vec4<float>{math::slerp(vx, vy, t), 0},
-                   glm::vec4{glm::slerp(gx, gy, t), 0}, 1e-4F);
-        check_near(math::Vec4<float>{math::proj(vr, vx), 0}, glm::vec4{glm::proj(gr, gx), 0},
+        check_near(math::Vec4{math::slerp(vx, vy, t), 0.F}, glm::vec4{glm::slerp(gx, gy, t), 0},
                    1e-4F);
-        check_near(math::Vec4<float>{math::perp(vr, vx), 0}, glm::vec4{glm::perp(gr, gx), 0},
-                   1e-4F);
-        check_near(math::Vec4<float>{math::orthonormalize(vr, vx), 0},
+        check_near(math::Vec4{math::proj(vr, vx), 0.F}, glm::vec4{glm::proj(gr, gx), 0}, 1e-4F);
+        check_near(math::Vec4{math::perp(vr, vx), 0.F}, glm::vec4{glm::perp(gr, gx), 0}, 1e-4F);
+        check_near(math::Vec4{math::orthonormalize(vr, vx), 0.F},
                    glm::vec4{glm::orthonormalize(gr, gx), 0}, 1e-3F);
 
         glm::mat3 glmSkewed;
@@ -750,7 +747,7 @@ TEST_CASE("component-wise functions, norms and extras match GLM", "[math][glm]")
         const glm::vec3 glmPolar      = glm::polar(g3);
         CHECK_THAT(polar.x(), WithinAbs(glmPolar.x, 1e-5F));
         CHECK_THAT(polar.y(), WithinAbs(glmPolar.y, 1e-5F));
-        check_near(math::Vec4<float>{math::unit_sphere(math::Vec2<float>{polar}), 0},
+        check_near(math::Vec4{math::unit_sphere(math::Vec2<float>{polar}), 0.F},
                    glm::vec4{glm::euclidean(glm::vec2{glmPolar}), 0}, 1e-5F);
 
         math::Mat4<float> m4;

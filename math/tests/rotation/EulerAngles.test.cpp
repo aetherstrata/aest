@@ -107,17 +107,15 @@ TEST_CASE("orders of Euler angles are lists of axes", "[math][euler_angles]")
 
 TEST_CASE("rotate turns about the world axes in the listed order", "[math][euler_angles]")
 {
-    check_near(rotate<X>(0.5).basis, rotate(0.5, Vec3<double>{1, 0, 0}).basis);
-    check_near(rotate<Z>(0.5).basis, rotate(0.5, Vec3<double>{0, 0, 1}).basis);
-    check_near(
-        rotate<Y, X>(0.5, -1.0).basis,
-        Mat3<double>{
-            (rotate(0.5, Vec3<double>{0, 1, 0}) | rotate(-1.0, Vec3<double>{1, 0, 0})).matrix()});
+    check_near(rotate<X>(0.5).basis, rotate(0.5, 1.0, 0.0, 0.0).basis);
+    check_near(rotate<Z>(0.5).basis, rotate(0.5, 0.0, 0.0, 1.0).basis);
+    check_near(rotate<Y, X>(0.5, -1.0).basis,
+               Mat3<double>{(rotate(0.5, 0.0, 1.0, 0.0) | rotate(-1.0, 1.0, 0.0, 0.0)).matrix()});
 
     // A quarter turn about x, then about z: y goes to z, which stays
     const auto stage = rotate<X, Z>(HALF_PI<double>, HALF_PI<double>);
-    check_near(point(Vec3<double>{0, 1, 0}) | stage, Vec3<double>{0, 0, 1});
-    check_near(point(Vec3<double>{1, 0, 0}) | stage, Vec3<double>{0, 1, 0});
+    check_near(point(Vec3{0.0, 1.0, 0.0}) | stage, Vec3{0.0, 0.0, 1.0});
+    check_near(point(Vec3{1.0, 0.0, 0.0}) | stage, Vec3{0.0, 1.0, 0.0});
 }
 
 TEST_CASE("euler_angles turns every order back", "[math][euler_angles]")

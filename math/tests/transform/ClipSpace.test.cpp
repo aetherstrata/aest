@@ -25,7 +25,7 @@ namespace
  */
 double depth_at(const Mat4<double>& projection, const double z)
 {
-    const Vec4 clip = projection * Vec4<double>{0, 0, z, 1};
+    const Vec4 clip = projection * Vec4{0.0, 0.0, z, 1.0};
     return clip.z() / clip.w();
 }
 
@@ -61,7 +61,7 @@ TEST_CASE("perspective maps the planes to the chosen depth range", "[math][clip_
 
     // The top edge of the field of view lands on y = 1
     const Mat4 projection = perspective(fov, 1.5, NEAR_PLANE, FAR_PLANE);
-    const Vec4 top        = projection * Vec4<double>{0, std::tan(fov / 2) * 10, -10, 1};
+    const Vec4 top        = projection * Vec4{0.0, std::tan(fov / 2) * 10, -10.0, 1.0};
     CHECK_THAT(top.y() / top.w(), WithinAbs(1, 1e-12));
     CHECK_THAT(perspective_fov(fov, 300.0, 200.0, NEAR_PLANE, FAR_PLANE)(0, 0),
                WithinAbs(projection(0, 0), 1e-12));
@@ -70,16 +70,16 @@ TEST_CASE("perspective maps the planes to the chosen depth range", "[math][clip_
 TEST_CASE("ortho and frustum map their boxes onto clip space", "[math][clip_space]")
 {
     constexpr Mat4 box = ortho(-2.0, 2.0, -1.0, 1.0, NEAR_PLANE, FAR_PLANE);
-    STATIC_REQUIRE(box * Vec4<double>{2, 1, -NEAR_PLANE, 1} == Vec4<double>{1, 1, 0, 1});
-    STATIC_REQUIRE(box * Vec4<double>{-2, -1, -FAR_PLANE, 1} == Vec4<double>{-1, -1, 1, 1});
+    STATIC_REQUIRE(box * Vec4{2.0, 1.0, -NEAR_PLANE, 1.0} == Vec4{1.0, 1.0, 0.0, 1.0});
+    STATIC_REQUIRE(box * Vec4{-2.0, -1.0, -FAR_PLANE, 1.0} == Vec4{-1.0, -1.0, 1.0, 1.0});
 
     constexpr Mat4<double> reversed = ortho<LeftHanded, ReversedZ>(-2.0, 2.0, -1.0, 1.0, 1.0, 3.0);
-    STATIC_REQUIRE(reversed * Vec4<double>{0, 0, 1, 1} == Vec4<double>{0, 0, 1, 1});
-    STATIC_REQUIRE(reversed * Vec4<double>{0, 0, 3, 1} == Vec4<double>{0, 0, 0, 1});
+    STATIC_REQUIRE(reversed * Vec4{0.0, 0.0, 1.0, 1.0} == Vec4{0.0, 0.0, 1.0, 1.0});
+    STATIC_REQUIRE(reversed * Vec4{0.0, 0.0, 3.0, 1.0} == Vec4{0.0, 0.0, 0.0, 1.0});
 
     // The 2D form keeps z, flipped
-    STATIC_REQUIRE(ortho(0.0, 800.0, 600.0, 0.0) * Vec4<double>{800, 0, 0.5, 1}
-                   == Vec4<double>{1, 1, -0.5, 1});
+    STATIC_REQUIRE(ortho(0.0, 800.0, 600.0, 0.0) * Vec4{800.0, 0.0, 0.5, 1.0}
+                   == Vec4{1.0, 1.0, -0.5, 1.0});
 
     // A symmetric frustum is a perspective
     const double fov      = radians(90.0);
@@ -120,21 +120,21 @@ TEST_CASE("project and un_project map to the window and back", "[math][clip_spac
     constexpr Mat4 projection = ortho(-1.0, 1.0, -1.0, 1.0, 0.0, 2.0);
     constexpr Vec4 viewport{0, 0, 800, 600};
 
-    STATIC_REQUIRE(project(Vec3<double>{1, 1, -1}, model, projection, viewport)
-                   == Vec3<double>{800, 600, 0.5});
-    STATIC_REQUIRE(unproject(Vec3<double>{800, 600, 0.5}, model, projection, viewport)
-                   == Vec3<double>{1, 1, -1});
+    STATIC_REQUIRE(project(Vec3{1.0, 1.0, -1.0}, model, projection, viewport)
+                   == Vec3{800.0, 600.0, 0.5});
+    STATIC_REQUIRE(unproject(Vec3{800.0, 600.0, 0.5}, model, projection, viewport)
+                   == Vec3{1.0, 1.0, -1.0});
 
     // With depth -1 to 1, window depth still runs 0 to 1
     constexpr Mat4<double> opengl =
         ortho<RightHanded, NegativeOneToOne>(-1.0, 1.0, -1.0, 1.0, 0.0, 2.0);
-    STATIC_REQUIRE(project<NegativeOneToOne>(Vec3<double>{0, 0, -2}, model, opengl, viewport)
-                   == Vec3<double>{400, 300, 1});
-    STATIC_REQUIRE(unproject<NegativeOneToOne>(Vec3<double>{400, 300, 1}, model, opengl, viewport)
-                   == Vec3<double>{0, 0, -2});
+    STATIC_REQUIRE(project<NegativeOneToOne>(Vec3{0.0, 0.0, -2.0}, model, opengl, viewport)
+                   == Vec3{400.0, 300.0, 1.0});
+    STATIC_REQUIRE(unproject<NegativeOneToOne>(Vec3{400.0, 300.0, 1.0}, model, opengl, viewport)
+                   == Vec3{0.0, 0.0, -2.0});
 
     const Mat4 lens = perspective(radians(60.0), 4.0 / 3, NEAR_PLANE, FAR_PLANE);
-    const Vec3<double> point{1, -2, -9};
+    const Vec3 point{1.0, -2.0, -9.0};
     const Vec3<double> back =
         unproject(project(point, model, lens, viewport), model, lens, viewport);
     for (const auto [component, expected] : std::views::zip(back, point))
@@ -143,12 +143,12 @@ TEST_CASE("project and un_project map to the window and back", "[math][clip_spac
 
 TEST_CASE("pick_matrix maps a region to the whole viewport", "[math][clip_space]")
 {
-    constexpr Vec4<double> viewport{0, 0, 800, 600};
-    constexpr Mat4 pick = pick_matrix(Vec2<double>{600, 450}, Vec2<double>{400, 300}, viewport);
+    constexpr Vec4 viewport{0.0, 0.0, 800.0, 600.0};
+    constexpr Mat4 pick = pick_matrix(Vec2{600.0, 450.0}, Vec2{400.0, 300.0}, viewport);
     // The region's corners, in normalized device coordinates, go to the corners
-    STATIC_REQUIRE(pick * Vec4<double>{0, 0, 0, 1} == Vec4<double>{-1, -1, 0, 1});
-    STATIC_REQUIRE(pick * Vec4<double>{1, 1, 0, 1} == Vec4<double>{1, 1, 0, 1});
-    STATIC_REQUIRE(pick_matrix(Vec2<double>{1, 1}, Vec2<double>{0, 1}, viewport)
+    STATIC_REQUIRE(pick * Vec4{0.0, 0.0, 0.0, 1.0} == Vec4{-1.0, -1.0, 0.0, 1.0});
+    STATIC_REQUIRE(pick * Vec4{1.0, 1.0, 0.0, 1.0} == Vec4{1.0, 1.0, 0.0, 1.0});
+    STATIC_REQUIRE(pick_matrix(Vec2{1.0, 1.0}, Vec2{0.0, 1.0}, viewport)
                    == Mat4<double>::identity());
 }
 
@@ -161,10 +161,10 @@ TEST_CASE("the conventions default to right-handed, depth 0 to 1", "[math][clip_
     CHECK(perspective(1.0, 1.5, 1, 9) == perspective<RightHanded, ZeroToOne>(1.0, 1.5, 1, 9));
     CHECK(infinite_perspective(1.0, 1.5, 1)
           == infinite_perspective<RightHanded, ZeroToOne>(1.0, 1.5, 1));
-    STATIC_REQUIRE(project(Vec3<double>{1, 1, -1}, Mat4<double>::identity(),
-                           Mat4<double>::identity(), Vec4<double>{0, 0, 2, 2})
-                   == project<ZeroToOne>(Vec3<double>{1, 1, -1}, Mat4<double>::identity(),
-                                         Mat4<double>::identity(), Vec4<double>{0, 0, 2, 2}));
+    STATIC_REQUIRE(project(Vec3{1.0, 1.0, -1.0}, Mat4<double>::identity(), Mat4<double>::identity(),
+                           Vec4{0.0, 0.0, 2.0, 2.0})
+                   == project<ZeroToOne>(Vec3{1.0, 1.0, -1.0}, Mat4<double>::identity(),
+                                         Mat4<double>::identity(), Vec4{0.0, 0.0, 2.0, 2.0}));
 
     // Scalars after the first convert to its type
     STATIC_REQUIRE(std::is_same_v<decltype(ortho(0.F, 800, 600, 0)), Mat4<float>>);

@@ -15,7 +15,7 @@ int main()
     using aest::math::Vec2;
 
     constexpr Mat2 swap = Mat2<float>::from_rows({0, 1}, {1, 0});
-    const bool mathOk   = swap * Vec2<float>{1, 2} == Vec2<float>{2, 1};
+    const bool mathOk   = swap * Vec2{1.F, 2.F} == Vec2{2.F, 1.F};
     const bool colorsOk = hex_string(aest::colors::from_hex(0x12'34'56)) == "#123456";
     return mathOk && colorsOk ? 0 : 1;
 }

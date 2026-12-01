@@ -48,43 +48,43 @@ constexpr float QUARTER = HALF_PI<float>; ///< A quarter turn.
 
 TEST_CASE("angle and signed_angle measure between vectors", "[math][projection]")
 {
-    CHECK_THAT(angle(Vec3<float>{1, 0, 0}, Vec3<float>{0, 3, 0}), WithinAbs(QUARTER, 1e-6));
-    CHECK_THAT(angle(Vec3<float>{2, 0, 0}, Vec3<float>{-1, 0, 0}), WithinAbs(PI<float>, 1e-6));
-    CHECK_THAT(angle(Vec2<float>{1, 1}, Vec2<float>{2, 2}), WithinAbs(0, 1e-6));
+    CHECK_THAT(angle(Vec3{1.F, 0.F, 0.F}, Vec3{0.F, 3.F, 0.F}), WithinAbs(QUARTER, 1e-6));
+    CHECK_THAT(angle(Vec3{2.F, 0.F, 0.F}, Vec3{-1.F, 0.F, 0.F}), WithinAbs(PI<float>, 1e-6));
+    CHECK_THAT(angle(Vec2{1.F, 1.F}, Vec2{2.F, 2.F}), WithinAbs(0, 1e-6));
 
     // Accurate for tiny angles, where acos of the dot product gives 0
-    CHECK_THAT(angle(Vec3<float>{1, 0, 0}, Vec3<float>{1, 1e-4F, 0}), WithinAbs(1e-4, 1e-9));
+    CHECK_THAT(angle(Vec3{1.F, 0.F, 0.F}, Vec3{1.F, 1e-4F, 0.F}), WithinAbs(1e-4, 1e-9));
 
-    CHECK_THAT(signed_angle(Vec2<float>{1, 0}, Vec2<float>{0, 2}), WithinAbs(QUARTER, 1e-6));
-    CHECK_THAT(signed_angle(Vec2<float>{1, 0}, Vec2<float>{0, -2}), WithinAbs(-QUARTER, 1e-6));
-    CHECK_THAT(signed_angle(Vec3<float>{1, 0, 0}, Vec3<float>{0, 1, 0}, Vec3<float>{0, 0, 1}),
+    CHECK_THAT(signed_angle(Vec2{1.F, 0.F}, Vec2{0.F, 2.F}), WithinAbs(QUARTER, 1e-6));
+    CHECK_THAT(signed_angle(Vec2{1.F, 0.F}, Vec2{0.F, -2.F}), WithinAbs(-QUARTER, 1e-6));
+    CHECK_THAT(signed_angle(Vec3{1.F, 0.F, 0.F}, Vec3{0.F, 1.F, 0.F}, Vec3{0.F, 0.F, 1.F}),
                WithinAbs(QUARTER, 1e-6));
-    CHECK_THAT(signed_angle(Vec3<float>{1, 0, 0}, Vec3<float>{0, 1, 0}, Vec3<float>{0, 0, -1}),
+    CHECK_THAT(signed_angle(Vec3{1.F, 0.F, 0.F}, Vec3{0.F, 1.F, 0.F}, Vec3{0.F, 0.F, -1.F}),
                WithinAbs(-QUARTER, 1e-6));
 }
 
 TEST_CASE("slerp turns between vectors at a steady rate", "[math][projection]")
 {
-    const Vec3<float> x{1, 0, 0};
-    const Vec3<float> y{0, 1, 0};
-    check_near(slerp(x, y, 0.5F), Vec3<float>{INV_ROOT_TWO<float>, INV_ROOT_TWO<float>, 0});
-    check_near(slerp(x, y, 1.F / 3), Vec3<float>{std::cos(QUARTER / 3), std::sin(QUARTER / 3), 0});
+    const Vec3 x{1.F, 0.F, 0.F};
+    const Vec3 y{0.F, 1.F, 0.F};
+    check_near(slerp(x, y, 0.5F), Vec3{INV_ROOT_TWO<float>, INV_ROOT_TWO<float>, 0.F});
+    check_near(slerp(x, y, 1.F / 3), Vec3{std::cos(QUARTER / 3), std::sin(QUARTER / 3), 0.F});
     check_near(slerp(x, x, 0.3F), x);
-    check_near(slerp(Vec2<float>{1, 0}, Vec2<float>{0, -1}, 0.5F),
-               Vec2<float>{INV_ROOT_TWO<float>, -INV_ROOT_TWO<float>});
+    check_near(slerp(Vec2{1.F, 0.F}, Vec2{0.F, -1.F}, 0.5F),
+               Vec2{INV_ROOT_TWO<float>, -INV_ROOT_TWO<float>});
 }
 
 TEST_CASE("proj, perp and orthonormalize split vectors", "[math][projection]")
 {
-    STATIC_REQUIRE(proj(Vec3<float>{3, 4, 5}, Vec3<float>{0, 2, 0}) == Vec3<float>{0, 4, 0});
-    STATIC_REQUIRE(perp(Vec3<float>{3, 4, 5}, Vec3<float>{0, 2, 0}) == Vec3<float>{3, 0, 5});
-    check_near(orthonormalize(Vec3<float>{1, 1, 0}, Vec3<float>{2, 0, 0}), Vec3<float>{0, 1, 0});
+    STATIC_REQUIRE(proj(Vec3{3.F, 4.F, 5.F}, Vec3{0.F, 2.F, 0.F}) == Vec3{0.F, 4.F, 0.F});
+    STATIC_REQUIRE(perp(Vec3{3.F, 4.F, 5.F}, Vec3{0.F, 2.F, 0.F}) == Vec3{3.F, 0.F, 5.F});
+    check_near(orthonormalize(Vec3{1.F, 1.F, 0.F}, Vec3{2.F, 0.F, 0.F}), Vec3{0.F, 1.F, 0.F});
 
-    const Mat3 skewed{Vec3<float>{2, 0, 0}, Vec3<float>{1, 3, 0}, Vec3<float>{1, 1, 5}};
+    const Mat3 skewed{Vec3{2.F, 0.F, 0.F}, Vec3{1.F, 3.F, 0.F}, Vec3{1.F, 1.F, 5.F}};
     const Mat3 basis = orthonormalize(skewed);
     check_near(basis, Mat3<float>::identity());
 
-    const Mat3 rotated = rotate(0.7F, Vec3<float>{1, 2, 3}).basis;
+    const Mat3 rotated = rotate(0.7F, 1.F, 2.F, 3.F).basis;
     check_near(orthonormalize(rotated * 1.5F), rotated);
 }
 } // namespace aest::math::tests

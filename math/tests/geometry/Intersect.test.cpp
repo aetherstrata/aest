@@ -40,7 +40,7 @@ TEST_CASE("shapes are aggregates in 3D by default", "[math][intersect]")
     STATIC_REQUIRE(std::is_same_v<Plane<double>, Plane<double, 3>>);
     STATIC_REQUIRE(std::is_aggregate_v<Ray<float>>);
     STATIC_REQUIRE(std::is_aggregate_v<Triangle<float>>);
-    STATIC_REQUIRE(Ray<float>{{1, 2, 3}, {0, 0, 2}}.at(1.5F) == Vec3<float>{1, 2, 6});
+    STATIC_REQUIRE(Ray<float>{{1, 2, 3}, {0, 0, 2}}.at(1.5F) == Vec3{1.F, 2.F, 6.F});
     STATIC_REQUIRE(Plane<float>::through({0, 0, 3}, {0, 0, 2}).distance == 6);
 }
 
@@ -87,7 +87,7 @@ TEST_CASE("rays and lines meet triangles from either side", "[math][intersect]")
     constexpr auto hit = intersect(Ray<float>{{0.5F, 1, 3}, {0, 0, -1}}, TRIANGLE);
     STATIC_REQUIRE(hit);
     STATIC_REQUIRE(hit->distance == 3);
-    STATIC_REQUIRE(hit->barycentric == Vec2<float>{0.25F, 0.5F});
+    STATIC_REQUIRE(hit->barycentric == Vec2{0.25F, 0.5F});
 
     const auto below = intersect(Ray<float>{{0.5F, 1, -3}, {0, 0, 2}}, TRIANGLE);
     REQUIRE(below);
@@ -114,25 +114,25 @@ TEST_CASE("rays and lines meet triangles from either side", "[math][intersect]")
 
 TEST_CASE("closest points on lines, rays, segments and planes", "[math][intersect]")
 {
-    constexpr Vec3<float> point{1, 5, 3};
-    STATIC_REQUIRE(closest_point(Line<float>{{0, 0, 0}, {0, 2, 0}}, point) == Vec3<float>{0, 5, 0});
-    STATIC_REQUIRE(closest_point(Ray<float>{{0, 7, 0}, {0, 2, 0}}, point) == Vec3<float>{0, 7, 0});
+    constexpr Vec3 point{1.F, 5.F, 3.F};
+    STATIC_REQUIRE(closest_point(Line<float>{{0, 0, 0}, {0, 2, 0}}, point) == Vec3{0.F, 5.F, 0.F});
+    STATIC_REQUIRE(closest_point(Ray<float>{{0, 7, 0}, {0, 2, 0}}, point) == Vec3{0.F, 7.F, 0.F});
     STATIC_REQUIRE(closest_point(Segment<float>{{0, 0, 0}, {0, 4, 0}}, point)
-                   == Vec3<float>{0, 4, 0});
+                   == Vec3{0.F, 4.F, 0.F});
     STATIC_REQUIRE(closest_point(Segment<float>{{0, 0, 0}, {0, 8, 0}}, point)
-                   == Vec3<float>{0, 5, 0});
+                   == Vec3{0.F, 5.F, 0.F});
     STATIC_REQUIRE(closest_point(Segment<float>{{0, 6, 0}, {0, 8, 0}}, point)
-                   == Vec3<float>{0, 6, 0});
-    STATIC_REQUIRE(closest_point(Plane<float>{{0, 0, 2}, 2}, point) == Vec3<float>{1, 5, 1});
+                   == Vec3{0.F, 6.F, 0.F});
+    STATIC_REQUIRE(closest_point(Plane<float>{{0, 0, 2}, 2}, point) == Vec3{1.F, 5.F, 1.F});
 
-    STATIC_REQUIRE(closest_point(Segment<float, 2>{{0, 0}, {4, 0}}, Vec2<float>{1, 3})
-                   == Vec2<float>{1, 0});
+    STATIC_REQUIRE(closest_point(Segment<float, 2>{{0, 0}, {4, 0}}, Vec2{1.F, 3.F})
+                   == Vec2{1.F, 0.F});
 }
 
 TEST_CASE("triangle_normal faces the counterclockwise side", "[math][intersect]")
 {
-    check_near(triangle_normal(TRIANGLE), Vec3<float>{0, 0, 1});
+    check_near(triangle_normal(TRIANGLE), Vec3{0.F, 0.F, 1.F});
     check_near(triangle_normal(Triangle<float>{TRIANGLE.a, TRIANGLE.c, TRIANGLE.b}),
-               Vec3<float>{0, 0, -1});
+               Vec3{0.F, 0.F, -1.F});
 }
 } // namespace aest::math::tests

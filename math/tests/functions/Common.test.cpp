@@ -75,70 +75,69 @@ TEST_CASE("the functions std has take vectors only", "[math][common]")
 
 TEST_CASE("abs and sign work on every arithmetic type", "[math][common]")
 {
-    STATIC_REQUIRE(abs(Vec3<float>{-1, 0, 2}) == Vec3<float>{1, 0, 2});
+    STATIC_REQUIRE(abs(Vec3{-1.F, 0.F, 2.F}) == Vec3{1.F, 0.F, 2.F});
     STATIC_REQUIRE(abs(Vec3<std::int32_t>{-3, 4, -5}) == Vec3<std::int32_t>{3, 4, 5});
     STATIC_REQUIRE(abs(Vec2<std::uint32_t>{3, 4}) == Vec2<std::uint32_t>{3, 4});
     STATIC_REQUIRE(abs(Vec2<std::int8_t>{-7, 7}) == Vec2<std::int8_t>{7, 7});
     STATIC_REQUIRE(std::is_same_v<decltype(abs(Vec2<std::int8_t>{})), Vec2<std::int8_t>>);
 
-    STATIC_REQUIRE(sign(Vec3<float>{-4, 0, 9}) == Vec3<float>{-1, 0, 1});
+    STATIC_REQUIRE(sign(Vec3{-4.F, 0.F, 9.F}) == Vec3{-1.F, 0.F, 1.F});
     STATIC_REQUIRE(sign(-3.0) == -1.0);
     STATIC_REQUIRE(sign(Vec3<std::int32_t>{-8, 0, 2}) == Vec3<std::int32_t>{-1, 0, 1});
     STATIC_REQUIRE(sign(Vec2<std::uint32_t>{0, 5}) == Vec2<std::uint32_t>{0, 1});
     STATIC_REQUIRE(sign(NAN_F) == 0);
 
     // Found by argument-dependent lookup on vectors
-    STATIC_REQUIRE(abs(Vec2<float>{-1, 1}) == Vec2<float>{1, 1});
+    STATIC_REQUIRE(abs(Vec2{-1.F, 1.F}) == Vec2{1.F, 1.F});
 }
 
 TEST_CASE("rounding functions round as GLSL does", "[math][common]")
 {
     const Vec4 values{-1.5F, -0.25F, 0.5F, 2.5F};
-    CHECK(floor(values) == Vec4<float>{-2, -1, 0, 2});
-    CHECK(ceil(values) == Vec4<float>{-1, -0.F, 1, 3});
-    CHECK(trunc(values) == Vec4<float>{-1, -0.F, 0, 2});
-    CHECK(round(values) == Vec4<float>{-2, -0.F, 1, 3});
-    CHECK(round_even(values) == Vec4<float>{-2, -0.F, 0, 2});
+    CHECK(floor(values) == Vec4{-2.F, -1.F, 0.F, 2.F});
+    CHECK(ceil(values) == Vec4{-1.F, -0.F, 1.F, 3.F});
+    CHECK(trunc(values) == Vec4{-1.F, -0.F, 0.F, 2.F});
+    CHECK(round(values) == Vec4{-2.F, -0.F, 1.F, 3.F});
+    CHECK(round_even(values) == Vec4{-2.F, -0.F, 0.F, 2.F});
     CHECK(round_even(3.5) == 4.0);
     CHECK(round_even(-4.5F) == -4.F);
     CHECK(round_even(1.75F) == 2.F);
-    CHECK(fract(values) == Vec4<float>{0.5F, 0.75F, 0.5F, 0.5F});
+    CHECK(fract(values) == Vec4{0.5F, 0.75F, 0.5F, 0.5F});
 
     // mod takes the sign of the divisor, unlike std::fmod
     CHECK(mod(-1.F, 3.F) == 2.F);
-    CHECK(mod(Vec2<float>{5, -5}, 3.F) == Vec2<float>{2, 1});
-    CHECK(mod(Vec2<float>{5, 5}, Vec2<float>{3, -3}) == Vec2<float>{2, -1});
+    CHECK(mod(Vec2{5.F, -5.F}, 3.F) == Vec2{2.F, 1.F});
+    CHECK(mod(Vec2{5.F, 5.F}, Vec2{3.F, -3.F}) == Vec2{2.F, -1.F});
 
     Vec2<float> whole;
-    CHECK(modf(Vec2<float>{2.5F, -1.25F}, whole) == Vec2<float>{0.5F, -0.25F});
-    CHECK(whole == Vec2<float>{2, -1});
+    CHECK(modf(Vec2{2.5F, -1.25F}, whole) == Vec2{0.5F, -0.25F});
+    CHECK(whole == Vec2{2.F, -1.F});
 }
 
 TEST_CASE("min, max and clamp take a vector or a scalar bound", "[math][common]")
 {
-    STATIC_REQUIRE(max(Vec3<float>{1, 5, 3}, Vec3<float>{4, 2, 6}) == Vec3<float>{4, 5, 6});
-    STATIC_REQUIRE(min(Vec3<float>{1, 5, 3}, 2) == Vec3<float>{1, 2, 2});
+    STATIC_REQUIRE(max(Vec3{1.F, 5.F, 3.F}, Vec3{4.F, 2.F, 6.F}) == Vec3{4.F, 5.F, 6.F});
+    STATIC_REQUIRE(min(Vec3{1.F, 5.F, 3.F}, 2) == Vec3{1.F, 2.F, 2.F});
     STATIC_REQUIRE(max(Vec3<std::int32_t>{-1, 5, 0}, 0) == Vec3<std::int32_t>{0, 5, 0});
-    STATIC_REQUIRE(clamp(Vec3<float>{-1, 0.5F, 2}, 0, 1) == Vec3<float>{0, 0.5F, 1});
-    STATIC_REQUIRE(clamp(Vec3<float>{-1, 0.5F, 2}, Vec3<float>{0, 0.75F, 0}, 1.F)
-                   == Vec3<float>{0, 0.75F, 1});
+    STATIC_REQUIRE(clamp(Vec3{-1.F, 0.5F, 2.F}, 0, 1) == Vec3{0.F, 0.5F, 1.F});
+    STATIC_REQUIRE(clamp(Vec3{-1.F, 0.5F, 2.F}, Vec3{0.F, 0.75F, 0.F}, 1.F)
+                   == Vec3{0.F, 0.75F, 1.F});
     STATIC_REQUIRE(clamp(Vec2<std::uint32_t>{1, 9}, 2U, 8U) == Vec2<std::uint32_t>{2, 8});
 
     // Views mix with vectors
-    Vec4<float> vector{-2, 3, 0.5F, 9};
-    CHECK(clamp(vector.yx(), 0, 1) == Vec2<float>{1, 0});
-    CHECK(max(vector.xw(), Vec2<float>{3, 2}) == Vec2<float>{3, 9});
+    Vec4 vector{-2.F, 3.F, 0.5F, 9.F};
+    CHECK(clamp(vector.yx(), 0, 1) == Vec2{1.F, 0.F});
+    CHECK(max(vector.xw(), Vec2{3.F, 2.F}) == Vec2{3.F, 9.F});
 }
 
 TEST_CASE("lerp, mix, step and smoothstep interpolate", "[math][common]")
 {
-    STATIC_REQUIRE(lerp(Vec2<float>{0, 10}, Vec2<float>{10, 20}, 0.5F) == Vec2<float>{5, 15});
-    STATIC_REQUIRE(lerp(Vec2<float>{0, 10}, Vec2<float>{10, 20}, Vec2<float>{0, 1})
-                   == Vec2<float>{0, 20});
+    STATIC_REQUIRE(lerp(Vec2{0.F, 10.F}, Vec2{10.F, 20.F}, 0.5F) == Vec2{5.F, 15.F});
+    STATIC_REQUIRE(lerp(Vec2{0.F, 10.F}, Vec2{10.F, 20.F}, Vec2{0.F, 1.F}) == Vec2{0.F, 20.F});
     // As std::lerp: exact at 0 and 1, and past the ends it extrapolates
-    STATIC_REQUIRE(lerp(Vec2<float>{0.1F, -3}, Vec2<float>{0.7F, 5}, 1.F) == Vec2<float>{0.7F, 5});
-    STATIC_REQUIRE(lerp(Vec2<float>{0.1F, -3}, Vec2<float>{0.7F, 5}, 0.F) == Vec2<float>{0.1F, -3});
-    STATIC_REQUIRE(lerp(Vec2<float>{0, 10}, Vec2<float>{10, 20}, 2.F) == Vec2<float>{20, 30});
+    STATIC_REQUIRE(lerp(Vec2{0.1F, -3.F}, Vec2{0.7F, 5.F}, 1.F) == Vec2{0.7F, 5.F});
+    STATIC_REQUIRE(lerp(Vec2{0.1F, -3.F}, Vec2{0.7F, 5.F}, 0.F) == Vec2{0.1F, -3.F});
+    STATIC_REQUIRE(lerp(Vec2{0.F, 10.F}, Vec2{10.F, 20.F}, 2.F) == Vec2{20.F, 30.F});
 
     // A bool selector picks components, for any element type
     STATIC_REQUIRE(
@@ -147,23 +146,23 @@ TEST_CASE("lerp, mix, step and smoothstep interpolate", "[math][common]")
     STATIC_REQUIRE(mix(1.F, 2.F, true) == 2.F);
 
     STATIC_REQUIRE(step(0.5F, 0.25F) == 0.F);
-    STATIC_REQUIRE(step(0.5F, Vec3<float>{0.25F, 0.5F, 1}) == Vec3<float>{0, 1, 1});
-    STATIC_REQUIRE(step(Vec2<float>{1, 2}, Vec2<float>{1.5F, 1.5F}) == Vec2<float>{1, 0});
+    STATIC_REQUIRE(step(0.5F, Vec3{0.25F, 0.5F, 1.F}) == Vec3{0.F, 1.F, 1.F});
+    STATIC_REQUIRE(step(Vec2{1.F, 2.F}, Vec2{1.5F, 1.5F}) == Vec2{1.F, 0.F});
 
     STATIC_REQUIRE(smoothstep(0.F, 1.F, 0.5F) == 0.5F);
-    STATIC_REQUIRE(smoothstep(0.F, 1.F, Vec3<float>{-1, 0.25F, 2})
-                   == Vec3<float>{0, 0.25F * 0.25F * 2.5F, 1});
-    STATIC_REQUIRE(smoothstep(Vec2<float>{0, 10}, Vec2<float>{2, 20}, Vec2<float>{1, 15})
-                   == Vec2<float>{0.5F, 0.5F});
+    STATIC_REQUIRE(smoothstep(0.F, 1.F, Vec3{-1.F, 0.25F, 2.F})
+                   == Vec3{0.F, 0.25F * 0.25F * 2.5F, 1.F});
+    STATIC_REQUIRE(smoothstep(Vec2{0.F, 10.F}, Vec2{2.F, 20.F}, Vec2{1.F, 15.F})
+                   == Vec2{0.5F, 0.5F});
     STATIC_REQUIRE(smoothstep(1.0, 0.0, 0.0) == 1.0);
 }
 
 TEST_CASE("isnan and isinf classify per component", "[math][common]")
 {
-    STATIC_REQUIRE(isinf(Vec2<float>{-INFINITY_F, std::numeric_limits<float>::max()})
+    STATIC_REQUIRE(isinf(Vec2{-INFINITY_F, std::numeric_limits<float>::max()})
                    == Vec2<bool>{true, false});
-    STATIC_REQUIRE(isnan(Vec3<float>{NAN_F, 0, INFINITY_F}) == Vec3<bool>{true, false, false});
-    STATIC_REQUIRE(isinf(Vec3<float>{NAN_F, 0, INFINITY_F}) == Vec3<bool>{false, false, true});
+    STATIC_REQUIRE(isnan(Vec3{NAN_F, 0.F, INFINITY_F}) == Vec3<bool>{true, false, false});
+    STATIC_REQUIRE(isinf(Vec3{NAN_F, 0.F, INFINITY_F}) == Vec3<bool>{false, false, true});
     STATIC_REQUIRE(std::is_same_v<decltype(isnan(Vec3<double>{})), Vec3<bool>>);
 }
 
@@ -173,28 +172,28 @@ TEST_CASE("bit casts round-trip the IEEE 754 encoding", "[math][common]")
     STATIC_REQUIRE(float_bits_to_int(-2.F) == static_cast<std::int32_t>(0xC0000000U));
     STATIC_REQUIRE(uint_bits_to_float(0x3F800000U) == 1.F);
     STATIC_REQUIRE(int_bits_to_float(std::int32_t{0x40000000}) == 2.F);
-    STATIC_REQUIRE(int_bits_to_float(float_bits_to_int(Vec3<float>{0.5F, -3, 7}))
-                   == Vec3<float>{0.5F, -3, 7});
+    STATIC_REQUIRE(int_bits_to_float(float_bits_to_int(Vec3{0.5F, -3.F, 7.F}))
+                   == Vec3{0.5F, -3.F, 7.F});
     STATIC_REQUIRE(
         std::is_same_v<decltype(float_bits_to_uint(Vec2<float>{})), Vec2<std::uint32_t>>);
 }
 
 TEST_CASE("fma, frexp and ldexp decompose floating-point values", "[math][common]")
 {
-    CHECK(fma(Vec2<float>{1, 2}, Vec2<float>{3, 4}, Vec2<float>{5, 6}) == Vec2<float>{8, 14});
+    CHECK(fma(Vec2{1.F, 2.F}, Vec2{3.F, 4.F}, Vec2{5.F, 6.F}) == Vec2{8.F, 14.F});
 
     Vec3<std::int32_t> exponent;
-    const Vec3 significand = frexp(Vec3<float>{8, 0.75F, -3}, exponent);
-    CHECK(significand == Vec3<float>{0.5F, 0.75F, -0.75F});
+    const Vec3 significand = frexp(Vec3{8.F, 0.75F, -3.F}, exponent);
+    CHECK(significand == Vec3{0.5F, 0.75F, -0.75F});
     CHECK(exponent == Vec3<std::int32_t>{4, 0, 2});
-    CHECK(ldexp(significand, exponent) == Vec3<float>{8, 0.75F, -3});
+    CHECK(ldexp(significand, exponent) == Vec3{8.F, 0.75F, -3.F});
 }
 
 TEST_CASE("min and max take many values", "[math][common]")
 {
-    STATIC_REQUIRE(min(Vec3<float>{1, 5, 3}, Vec3<float>{4, 2, 6}, Vec3<float>{7, 8, 0})
-                   == Vec3<float>{1, 2, 0});
-    STATIC_REQUIRE(max(Vec3<float>{1, 5, 3}, Vec3<float>{4, 2, 6}, 4.F, Vec3<float>{7, 0, 0})
-                   == Vec3<float>{7, 5, 6});
+    STATIC_REQUIRE(min(Vec3{1.F, 5.F, 3.F}, Vec3{4.F, 2.F, 6.F}, Vec3{7.F, 8.F, 0.F})
+                   == Vec3{1.F, 2.F, 0.F});
+    STATIC_REQUIRE(max(Vec3{1.F, 5.F, 3.F}, Vec3{4.F, 2.F, 6.F}, 4.F, Vec3{7.F, 0.F, 0.F})
+                   == Vec3{7.F, 5.F, 6.F});
 }
 } // namespace aest::math::tests

@@ -84,8 +84,8 @@ TEST_CASE("linear_rand draws uniformly between the bounds", "[math][random]")
     for (const std::int32_t count : counts)
         CHECK(std::abs(count - 10000) < 400);
 
-    const Vec4 vector = linear_rand(Vec4<float>{0}, Vec4<float>{1, 2, 3, 4}, generator);
-    for (const auto [component, high] : std::views::zip(vector, Vec4<float>{1, 2, 3, 4}))
+    const Vec4 vector = linear_rand(Vec4{0.F}, Vec4{1.F, 2.F, 3.F, 4.F}, generator);
+    for (const auto [component, high] : std::views::zip(vector, Vec4{1.F, 2.F, 3.F, 4.F}))
     {
         CHECK(component >= 0);
         CHECK(component < high);
@@ -136,7 +136,7 @@ TEST_CASE("gauss_rand has the mean and deviation it is given", "[math][random]")
     CHECK_THAT(mean, WithinAbs(10, 0.05));
     CHECK_THAT(std::sqrt(squares / COUNT - mean * mean), WithinAbs(3, 0.05));
 
-    const Vec2 pair = gauss_rand(Vec2<float>{0, 100}, Vec2<float>{1, 0}, generator);
+    const Vec2 pair = gauss_rand(Vec2{0.F, 100.F}, Vec2{1.F, 0.F}, generator);
     CHECK(pair.y() == 100);
 }
 

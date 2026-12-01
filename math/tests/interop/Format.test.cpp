@@ -14,8 +14,8 @@ namespace aest::math::tests
 {
 TEST_CASE("vectors format their components", "[math][format]")
 {
-    CHECK(std::format("{}", Vec3<float>{1, 2.5F, -3}) == "(1, 2.5, -3)");
-    CHECK(std::format("{:.2f}", Vec2<float>{1, 2}) == "(1.00, 2.00)");
+    CHECK(std::format("{}", Vec3{1.F, 2.5F, -3.F}) == "(1, 2.5, -3)");
+    CHECK(std::format("{:.2f}", Vec2{1.F, 2.F}) == "(1.00, 2.00)");
     CHECK(std::format("{:>4}", Vec3<std::int32_t>{1, 22, 333}) == "(   1,   22,  333)");
     CHECK(std::format("{:x}", Vec2<std::uint8_t>{255, 16}) == "(ff, 10)");
     CHECK(std::format("{}", Vec2<bool>{true, false}) == "(true, false)");
@@ -25,10 +25,10 @@ TEST_CASE("vectors format their components", "[math][format]")
 
 TEST_CASE("kinds and swizzles format as vectors", "[math][format]")
 {
-    const Vec3<float> v{1, 2, 3};
+    const Vec3 v{1.F, 2.F, 3.F};
     CHECK(std::format("{}", point(v)) == "(1, 2, 3)");
     CHECK(std::format("{}", direction(v) | scale(2, 2, 2)) == "(2, 4, 6)");
-    CHECK(std::format("{:.1f}", normal(Vec2<float>{0, 1})) == "(0.0, 1.0)");
+    CHECK(std::format("{:.1f}", normal(Vec2{0.F, 1.F})) == "(0.0, 1.0)");
     CHECK(std::format("{}", v.zx()) == "(3, 1)");
     CHECK(std::format("{}", v.zyx()) == "(3, 2, 1)");
 }
@@ -37,7 +37,7 @@ TEST_CASE("matrices format column by column", "[math][format]")
 {
     CHECK(std::format("{}", Mat2<float>::identity()) == "((1, 0), (0, 1))");
     // GLM's mat2x3: 2 columns of 3
-    CHECK(std::format("{}", Mat2x3<float>{Vec3<float>{1, 2, 3}, Vec3<float>{4, 5, 6}})
+    CHECK(std::format("{}", Mat2x3<float>{Vec3{1.F, 2.F, 3.F}, Vec3{4.F, 5.F, 6.F}})
           == "((1, 2, 3), (4, 5, 6))");
     CHECK(std::format("{:.1f}", Mat2<float>::from_rows({1, 2}, {3, 4}))
           == "((1.0, 3.0), (2.0, 4.0))");
@@ -48,14 +48,14 @@ TEST_CASE("quaternions format w first", "[math][format]")
 {
     CHECK(std::format("{}", Quat<float>::identity()) == "(1, 0, 0, 0)");
     CHECK(std::format("{:.1f}", Quat<float>{4, 1, 2, 3}) == "(4.0, 1.0, 2.0, 3.0)");
-    CHECK(std::format("{}", DualQuat<float>{Quat<float>::identity(), Vec3<float>{2, 0, 0}})
+    CHECK(std::format("{}", DualQuat<float>{Quat<float>::identity(), Vec3{2.F, 0.F, 0.F}})
           == "((1, 0, 0, 0), (0, 1, 0, 0))");
 }
 
 TEST_CASE("formatting writes to any output and checks formattable", "[math][format]")
 {
     std::string text;
-    std::format_to(std::back_inserter(text), "v = {:+}", Vec2<float>{1, -1});
+    std::format_to(std::back_inserter(text), "v = {:+}", Vec2{1.F, -1.F});
     CHECK(text == "v = (+1, -1)");
     STATIC_REQUIRE(std::formattable<Vec3<float>, char>);
     STATIC_REQUIRE(std::formattable<Quat<float>, char>);

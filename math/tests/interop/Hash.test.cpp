@@ -37,9 +37,9 @@ TEST_CASE("vectors, matrices and quaternions have a std::hash", "[math][hash]")
 
 TEST_CASE("the hash agrees with ==", "[math][hash]")
 {
-    CHECK(hash_of(Vec3<float>{1, 2, 3}) == hash_of(Vec3<float>{1, 2, 3}));
-    CHECK(hash_of(Vec3<float>{0.F, 1, 2}) == hash_of(Vec3<float>{-0.F, 1, 2}));
-    CHECK(hash_of(Mat3<float>{2}) == hash_of(Mat3<float>{2}));
+    CHECK(hash_of(Vec3{1.F, 2.F, 3.F}) == hash_of(Vec3{1.F, 2.F, 3.F}));
+    CHECK(hash_of(Vec3{0.F, 1.F, 2.F}) == hash_of(Vec3{-0.F, 1.F, 2.F}));
+    CHECK(hash_of(Mat3{2.F}) == hash_of(Mat3{2.F}));
     CHECK(hash_of(Quat<float>{1, 0, 0, 0}) == hash_of(Quat<float>::identity()));
 
     // Order matters: permuted components and transposed matrices hash apart

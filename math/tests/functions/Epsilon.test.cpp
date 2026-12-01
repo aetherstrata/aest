@@ -44,9 +44,9 @@ TEST_CASE("next_float and prev_float step one ULP", "[math][epsilon]")
     STATIC_REQUIRE(next_float(INFINITY_F) == INFINITY_F);
     STATIC_REQUIRE(prev_float(INFINITY_F) == MAX_F);
     STATIC_REQUIRE(next_float(-INFINITY_F) == -MAX_F);
-    STATIC_REQUIRE(isnan(next_float(Vec2<float>{NAN_F, 0})) == Vec2<bool>{true, false});
+    STATIC_REQUIRE(isnan(next_float(Vec2{NAN_F, 0.F})) == Vec2<bool>{true, false});
 
-    STATIC_REQUIRE(next_float(Vec2<float>{1, 0}) == Vec2<float>{1.F + EPSILON<>, DENORM_F});
+    STATIC_REQUIRE(next_float(Vec2{1.F, 0.F}) == Vec2{1.F + EPSILON<>, DENORM_F});
     CHECK(next_float(1.5F) == std::nextafter(1.5F, INFINITY_F));
     CHECK(prev_float(-3.25) == std::nextafter(-3.25, -1e300));
 }
@@ -62,8 +62,8 @@ TEST_CASE("next_float and prev_float step several ULPs", "[math][epsilon]")
     STATIC_REQUIRE(prev_float(0.F, std::numeric_limits<std::int32_t>::min()) > 0);
 
     // A vector of steps, one per component
-    STATIC_REQUIRE(next_float(Vec2<float>{1, 1}, Vec2<std::int32_t>{0, 2})
-                   == Vec2<float>{1, 1.F + 2 * EPSILON<>});
+    STATIC_REQUIRE(next_float(Vec2{1.F, 1.F}, Vec2<std::int32_t>{0, 2})
+                   == Vec2{1.F, 1.F + 2 * EPSILON<>});
 
     STATIC_REQUIRE(HasNextFloat<float, std::int32_t>);
     STATIC_REQUIRE(HasNextFloat<Vec3<float>, std::int32_t>);
@@ -89,7 +89,7 @@ TEST_CASE("float_distance counts the ULPs between two numbers", "[math][epsilon]
                                   std::numeric_limits<double>::infinity())
                    == 0xFFE0'0000'0000'0000U);
 
-    STATIC_REQUIRE(float_distance(Vec2<double>{1, 0}, Vec2<double>{next_float(1.0), 0})
+    STATIC_REQUIRE(float_distance(Vec2{1.0, 0.0}, Vec2{next_float(1.0), 0.0})
                    == Vec2<std::uint64_t>{1, 0});
 }
 
@@ -104,9 +104,9 @@ TEST_CASE("epsilon_equal compares within a strict tolerance", "[math][epsilon]")
     CHECK(!epsilon_equal(NAN_F, NAN_F, 1.F));
     CHECK(!epsilon_not_equal(NAN_F, 0.F, 1.F));
 
-    STATIC_REQUIRE(epsilon_equal(Vec2<float>{1, 2}, Vec2<float>{1.05F, 3}, 0.1F)
+    STATIC_REQUIRE(epsilon_equal(Vec2{1.F, 2.F}, Vec2{1.05F, 3.F}, 0.1F)
                    == Vec2<bool>{true, false});
-    STATIC_REQUIRE(epsilon_equal(Vec2<float>{1, 2}, Vec2<float>{1.05F, 3}, Vec2<float>{0.01F, 2})
+    STATIC_REQUIRE(epsilon_equal(Vec2{1.F, 2.F}, Vec2{1.05F, 3.F}, Vec2{0.01F, 2.F})
                    == Vec2<bool>{false, true});
     STATIC_REQUIRE(std::is_same_v<decltype(epsilon_equal(1.0, 1.0, 0.0)), bool>);
 }

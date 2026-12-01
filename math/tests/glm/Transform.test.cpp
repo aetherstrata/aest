@@ -55,9 +55,8 @@ TEST_CASE("transform chains match GLM", "[math][glm]")
         check_near(chain2d.matrix(), reference2d, 1e-5F);
 
         // GLM's shear keeps its point only when the coordinates are equal
-        const auto sheared =
-            math::shear(math::Vec3<float>{vb.w()}, math::Vec2<float>{va.x(), va.y()},
-                        math::Vec2<float>{va.z(), vb.x()}, math::Vec2<float>{vb.y(), vb.z()});
+        const auto sheared = math::shear(math::Vec3{vb.w()}, math::Vec2{va.x(), va.y()},
+                                         math::Vec2{va.z(), vb.x()}, math::Vec2{vb.y(), vb.z()});
         const glm::mat4 shearReference =
             glm::shear(glm::mat4{1}, glm::vec3{b.w}, glm::vec2{a.x, a.y}, glm::vec2{a.z, b.x},
                        glm::vec2{b.y, b.z});
@@ -69,9 +68,9 @@ TEST_CASE("transform chains match GLM", "[math][glm]")
 
         const math::Vec3<float> center = va3 + math::Vec3<float>{vb} * 2;
         const glm::vec3 glmCenter      = a3 + glm::vec3{b} * 2.F;
-        check_near(math::look_at(va3, center, math::Vec3<float>{0, 1, 0}),
+        check_near(math::look_at(va3, center, math::Vec3{0.F, 1.F, 0.F}),
                    glm::lookAtRH(a3, glmCenter, glm::vec3{0, 1, 0}), 1e-5F);
-        check_near(math::look_at<math::LeftHanded>(va3, center, math::Vec3<float>{0, 1, 0}),
+        check_near(math::look_at<math::LeftHanded>(va3, center, math::Vec3{0.F, 1.F, 0.F}),
                    glm::lookAtLH(a3, glmCenter, glm::vec3{0, 1, 0}), 1e-5F);
     }
 }
@@ -149,7 +148,7 @@ TEST_CASE("projections match GLM in every convention", "[math][glm]")
 TEST_CASE("project, unProject and pickMatrix match GLM", "[math][glm]")
 {
     const math::Mat4 model =
-        math::look_at(math::Vec3<float>{1, 2, 5}, math::Vec3<float>{}, math::Vec3<float>{0, 1, 0});
+        math::look_at(math::Vec3{1.F, 2.F, 5.F}, math::Vec3<float>{}, math::Vec3{0.F, 1.F, 0.F});
     const glm::mat4 glmModel = glm::lookAt(glm::vec3{1, 2, 5}, glm::vec3{}, glm::vec3{0, 1, 0});
     const math::Mat4<float> zo =
         math::perspective<math::RightHanded, math::ZeroToOne>(1.F, 1.5F, 0.5F, 50);
@@ -162,23 +161,23 @@ TEST_CASE("project, unProject and pickMatrix match GLM", "[math][glm]")
 
     const auto check3 = [](const math::Vec3<float>& value, const glm::vec3& reference)
     {
-        check_near(math::Vec4<float>{value, 0}, glm::vec4{reference, 0}, 1e-4F);
+        check_near(math::Vec4{value, 0.F}, glm::vec4{reference, 0}, 1e-4F);
     };
-    const math::Vec3<float> point{0.5F, -0.25F, 1};
+    const math::Vec3 point{0.5F, -0.25F, 1.F};
     const glm::vec3 glmPoint{0.5F, -0.25F, 1};
     check3(math::project<math::ZeroToOne>(point, model, zo, viewport),
            glm::projectZO(glmPoint, glmModel, glmZo, glmViewport));
     check3(math::project<math::NegativeOneToOne>(point, model, no, viewport),
            glm::projectNO(glmPoint, glmModel, glmNo, glmViewport));
 
-    const math::Vec3<float> window{300, 200, 0.75F};
+    const math::Vec3 window{300.F, 200.F, 0.75F};
     const glm::vec3 glmWindow{300, 200, 0.75F};
     check3(math::unproject<math::ZeroToOne>(window, model, zo, viewport),
            glm::unProjectZO(glmWindow, glmModel, glmZo, glmViewport));
     check3(math::unproject<math::NegativeOneToOne>(window, model, no, viewport),
            glm::unProjectNO(glmWindow, glmModel, glmNo, glmViewport));
 
-    check_near(math::pick_matrix(math::Vec2<float>{200, 100}, math::Vec2<float>{20, 10}, viewport),
+    check_near(math::pick_matrix(math::Vec2{200.F, 100.F}, math::Vec2{20.F, 10.F}, viewport),
                glm::pickMatrix(glm::vec2{200, 100}, glm::vec2{20, 10}, glmViewport), 1e-5F);
 }
 
@@ -194,7 +193,7 @@ TEST_CASE("decompose and recompose match GLM", "[math][glm]")
         // Half of them affine, the others with a perspective row
         if (trial % 2 == 0)
         {
-            matrix    = math::row(matrix, 3, math::Vec4<float>{0, 0, 0, 1});
+            matrix    = math::row(matrix, 3, math::Vec4{0.F, 0.F, 0.F, 1.F});
             reference = glm::row(reference, 3, glm::vec4{0, 0, 0, 1});
         }
 
@@ -209,9 +208,9 @@ TEST_CASE("decompose and recompose match GLM", "[math][glm]")
         REQUIRE(parts.has_value() == glmParts);
         if (!parts)
             continue;
-        check_near(math::Vec4<float>{parts->translation, 0}, glm::vec4{translation, 0}, 1e-3F);
-        check_near(math::Vec4<float>{parts->scale, 0}, glm::vec4{scale, 0}, 1e-3F);
-        check_near(math::Vec4<float>{parts->skew, 0}, glm::vec4{skew, 0}, 1e-3F);
+        check_near(math::Vec4{parts->translation, 0.F}, glm::vec4{translation, 0}, 1e-3F);
+        check_near(math::Vec4{parts->scale, 0.F}, glm::vec4{scale, 0}, 1e-3F);
+        check_near(math::Vec4{parts->skew, 0.F}, glm::vec4{skew, 0}, 1e-3F);
         check_near(parts->perspective, perspective, 1e-3F);
         CHECK_THAT(
             std::abs(math::dot(parts->rotation, math::Quat<float>{orientation.w, orientation.x,
@@ -235,12 +234,12 @@ TEST_CASE("2D shears, projections and mirrors match GLM", "[math][glm]")
                0);
 
     // GLM's proj2D takes a 3D normal, and its reflections a distance from the origin
-    const math::Vec2 n2 = math::normalize(math::Vec2<float>{1, 2});
+    const math::Vec2 n2 = math::normalize(math::Vec2{1.F, 2.F});
     const glm::vec2 g2  = glm::normalize(glm::vec2{1, 2});
     check_near(math::flatten(n2).matrix(), glm::proj2D(identity3, glm::vec3{g2, 0}), 1e-6F);
     check_near(math::mirror(n2).matrix(), glm::reflect2D(identity3, g2, 0.F), 1e-6F);
 
-    const math::Vec3 n3 = math::normalize(math::Vec3<float>{1, -2, 3});
+    const math::Vec3 n3 = math::normalize(math::Vec3{1.F, -2.F, 3.F});
     const glm::vec3 g3  = glm::normalize(glm::vec3{1, -2, 3});
     check_near(math::flatten(n3).matrix(), glm::proj3D(identity4, g3), 1e-6F);
     check_near(math::mirror(n3).matrix(), glm::reflect3D(identity4, g3, 0.F), 1e-6F);

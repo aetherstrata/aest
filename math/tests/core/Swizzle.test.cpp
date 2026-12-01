@@ -61,28 +61,28 @@ concept HasIncrement = requires(V view) { ++view; };
  */
 constexpr Vec4<float> make_vector()
 {
-    return Vec4<float>{1, 2, 3, 4};
+    return Vec4{1.F, 2.F, 3.F, 4.F};
 }
 } // namespace
 
 TEST_CASE("swizzles of const vectors read copies in any order", "[math][swizzle]")
 {
-    constexpr Vec4<float> vector{1, 2, 3, 4};
+    constexpr Vec4 vector{1.F, 2.F, 3.F, 4.F};
     STATIC_REQUIRE(std::is_same_v<decltype(vector.zyx()), Vec3<float>>);
-    STATIC_REQUIRE(vector.zyx() == Vec3<float>{3, 2, 1});
-    STATIC_REQUIRE(vector.xy() == Vec2<float>{1, 2});
-    STATIC_REQUIRE(vector.wzyx() == Vec4<float>{4, 3, 2, 1});
-    STATIC_REQUIRE(vector.xxyy() == Vec4<float>{1, 1, 2, 2});
-    STATIC_REQUIRE(swizzle<1, 3>(vector) == Vec2<float>{2, 4});
-    STATIC_REQUIRE(reversed(vector) == Vec3<float>{3, 2, 1});
+    STATIC_REQUIRE(vector.zyx() == Vec3{3.F, 2.F, 1.F});
+    STATIC_REQUIRE(vector.xy() == Vec2{1.F, 2.F});
+    STATIC_REQUIRE(vector.wzyx() == Vec4{4.F, 3.F, 2.F, 1.F});
+    STATIC_REQUIRE(vector.xxyy() == Vec4{1.F, 1.F, 2.F, 2.F});
+    STATIC_REQUIRE(swizzle<1, 3>(vector) == Vec2{2.F, 4.F});
+    STATIC_REQUIRE(reversed(vector) == Vec3{3.F, 2.F, 1.F});
 
     // Smaller vectors swizzle into larger ones, as in GLSL
-    constexpr Vec2<float> small{5, 6};
-    STATIC_REQUIRE(small.yxyx() == Vec4<float>{6, 5, 6, 5});
-    STATIC_REQUIRE(Vector<float, 1>{7}.xxx() == Vec3<float>{7});
+    constexpr Vec2 small{5.F, 6.F};
+    STATIC_REQUIRE(small.yxyx() == Vec4{6.F, 5.F, 6.F, 5.F});
+    STATIC_REQUIRE(Vector<float, 1>{7}.xxx() == Vec3{7.F});
 
     // Swizzles of swizzles
-    STATIC_REQUIRE(vector.xy().xyxy() == Vec4<float>{1, 2, 1, 2});
+    STATIC_REQUIRE(vector.xy().xyxy() == Vec4{1.F, 2.F, 1.F, 2.F});
 }
 
 TEST_CASE("swizzle letters name the indices of xyzw", "[math][swizzle]")
@@ -91,13 +91,13 @@ TEST_CASE("swizzle letters name the indices of xyzw", "[math][swizzle]")
     STATIC_REQUIRE(X == 0 && Y == 1 && Z == 2 && W == 3);
     STATIC_REQUIRE(std::is_same_v<decltype(X), const std::size_t>);
 
-    constexpr Vec4<float> vector{1, 2, 3, 4};
+    constexpr Vec4 vector{1.F, 2.F, 3.F, 4.F};
     STATIC_REQUIRE(swizzle<W, Z, Y, X>(vector) == vector.wzyx());
 }
 
 TEST_CASE("swizzles pick a copy or a view", "[math][swizzle]")
 {
-    Vec4<float> vector{1, 2, 3, 4};
+    Vec4 vector{1.F, 2.F, 3.F, 4.F};
     const Vec4<float>& constant = vector;
 
     // A non-const lvalue with distinct indices gets a view
@@ -114,36 +114,36 @@ TEST_CASE("swizzles pick a copy or a view", "[math][swizzle]")
 
     // A copy from a temporary outlives it
     const auto copy = make_vector().wx();
-    CHECK(copy == Vec2<float>{4, 1});
+    CHECK(copy == Vec2{4.F, 1.F});
 }
 
 TEST_CASE("swizzles of non-const vectors write through", "[math][swizzle]")
 {
-    Vec4<float> vector{1, 2, 3, 4};
-    vector.xz() = Vec2<float>{9, 8};
-    CHECK(vector == Vec4<float>{9, 2, 8, 4});
+    Vec4 vector{1.F, 2.F, 3.F, 4.F};
+    vector.xz() = Vec2{9.F, 8.F};
+    CHECK(vector == Vec4{9.F, 2.F, 8.F, 4.F});
     swizzle<3, 0>(vector) = {0, 1};
-    CHECK(vector == Vec4<float>{1, 2, 8, 0});
+    CHECK(vector == Vec4{1.F, 2.F, 8.F, 0.F});
     vector.zyx() = vector.xyz();
-    CHECK(vector == Vec4<float>{8, 2, 1, 0});
+    CHECK(vector == Vec4{8.F, 2.F, 1.F, 0.F});
 
     // Views of the same vector can be swapped
-    Vec2<float> pair{1, 2};
+    Vec2 pair{1.F, 2.F};
     pair.xy() = pair.yx();
-    CHECK(pair == Vec2<float>{2, 1});
+    CHECK(pair == Vec2{2.F, 1.F});
 
     // Compound assignment through a view
-    Vec3<float> point{1, 2, 3};
-    point.xy() += Vec2<float>{10, 20};
-    CHECK(point == Vec3<float>{11, 22, 3});
+    Vec3 point{1.F, 2.F, 3.F};
+    point.xy() += Vec2{10.F, 20.F};
+    CHECK(point == Vec3{11.F, 22.F, 3.F});
     point.zy() *= 2;
-    CHECK(point == Vec3<float>{11, 44, 6});
+    CHECK(point == Vec3{11.F, 44.F, 6.F});
     point.yz() -= 4;
-    CHECK(point == Vec3<float>{11, 40, 2});
-    point.xz() /= Vec2<float>{11, 2};
-    CHECK(point == Vec3<float>{1, 40, 1});
+    CHECK(point == Vec3{11.F, 40.F, 2.F});
+    point.xz() /= Vec2{11.F, 2.F};
+    CHECK(point == Vec3{1.F, 40.F, 1.F});
     point.yx()[0] = 7;
-    CHECK(point == Vec3<float>{1, 7, 1});
+    CHECK(point == Vec3{1.F, 7.F, 1.F});
 }
 
 TEST_CASE("integer compound assignment and increments write through views", "[math][swizzle]")
@@ -181,17 +181,17 @@ TEST_CASE("integer compound assignment and increments write through views", "[ma
 
 TEST_CASE("views work in every operation", "[math][swizzle]")
 {
-    Vec4<float> vector{1, 2, 3, 4};
-    CHECK(vector.xy() * 2 == Vec2<float>{2, 4});
-    CHECK(2 * vector.xy() == Vec2<float>{2, 4});
-    CHECK(vector.xy() + vector.zw() == Vec2<float>{4, 6});
-    CHECK(vector.xy() + Vec2<float>{1, 1} == Vec2<float>{2, 3});
-    CHECK(-vector.yx() == Vec2<float>{-2, -1});
-    CHECK(vector.xy() == Vec2<float>{1, 2});
+    Vec4 vector{1.F, 2.F, 3.F, 4.F};
+    CHECK(vector.xy() * 2 == Vec2{2.F, 4.F});
+    CHECK(2 * vector.xy() == Vec2{2.F, 4.F});
+    CHECK(vector.xy() + vector.zw() == Vec2{4.F, 6.F});
+    CHECK(vector.xy() + Vec2{1.F, 1.F} == Vec2{2.F, 3.F});
+    CHECK(-vector.yx() == Vec2{-2.F, -1.F});
+    CHECK(vector.xy() == Vec2{1.F, 2.F});
     CHECK(vector.xy() != vector.yx());
-    CHECK(Mat2<float>{2} * vector.xy() == Vec2<float>{2, 4});
-    CHECK(vector.xy() * Mat2<float>{3} == Vec2<float>{3, 6});
-    CHECK(diagonal(vector.xyz()) == diagonal(Vec3<float>{1, 2, 3}));
+    CHECK(Mat2{2.F} * vector.xy() == Vec2{2.F, 4.F});
+    CHECK(vector.xy() * Mat2{3.F} == Vec2{3.F, 6.F});
+    CHECK(diagonal(vector.xyz()) == diagonal(Vec3{1.F, 2.F, 3.F}));
 
     Vec3 integers{1, 2, 3};
     CHECK((integers.xy() << integers.yx()) == Vec2<std::int32_t>{4, 4});
@@ -200,13 +200,13 @@ TEST_CASE("views work in every operation", "[math][swizzle]")
 
     // Views convert to vectors, in constructors too
     const Vec2<float> copy = vector.zw();
-    CHECK(copy == Vec2<float>{3, 4});
-    CHECK(Vec4<float>{vector.xyz(), 0} == Vec4<float>{1, 2, 3, 0});
-    CHECK(Vec3<float>{vector.wzy()} == Vec3<float>{4, 3, 2});
+    CHECK(copy == Vec2{3.F, 4.F});
+    CHECK(Vec4<float>{vector.xyz(), 0} == Vec4{1.F, 2.F, 3.F, 0.F});
+    CHECK(Vec3<float>{vector.wzy()} == Vec3{4.F, 3.F, 2.F});
 
-    Vec2<float> updated{1, 1};
+    Vec2 updated{1.F, 1.F};
     updated += vector.xy();
-    CHECK(updated == Vec2<float>{2, 3});
+    CHECK(updated == Vec2{2.F, 3.F});
 }
 
 TEST_CASE("swizzles leave vectors tightly packed", "[math][swizzle]")
@@ -219,7 +219,7 @@ TEST_CASE("swizzles leave vectors tightly packed", "[math][swizzle]")
 
 TEST_CASE("only vectors, their views and the transform marks are vector-like", "[math][shape]")
 {
-    Vec3<float> vector{1, 2, 3};
+    Vec3 vector{1.F, 2.F, 3.F};
     STATIC_REQUIRE(VectorLike<Vec3<float>>);
     STATIC_REQUIRE(VectorLike<const Vec3<float>&>);
     STATIC_REQUIRE(VectorLike<decltype(vector.xy())>);
@@ -231,13 +231,13 @@ TEST_CASE("only vectors, their views and the transform marks are vector-like", "
     // A view of a view views the same vector, folding the indices
     const auto view = vector.zyx();
     STATIC_REQUIRE(std::is_same_v<decltype(swizzle<0, 1>(view)), Swizzle<Vec3<float>, 2, 1>>);
-    CHECK(swizzle<0, 1>(view) == Vec2<float>{3, 2});
+    CHECK(swizzle<0, 1>(view) == Vec2{3.F, 2.F});
     STATIC_REQUIRE(std::is_same_v<decltype(swizzle<0, 0>(view)), Vec2<float>>);
 }
 
 TEST_CASE("swizzle views are ranges that write through", "[math][swizzle]")
 {
-    Vec4<float> v{1, 2, 3, 4};
+    Vec4 v{1.F, 2.F, 3.F, 4.F};
     STATIC_REQUIRE(std::ranges::random_access_range<decltype(v.zx())>);
     STATIC_REQUIRE(std::ranges::sized_range<decltype(v.zx())>);
 
@@ -249,10 +249,10 @@ TEST_CASE("swizzle views are ranges that write through", "[math][swizzle]")
 
     for (float& component : v.zx())
         component *= 10;
-    CHECK(v == Vec4<float>{10, 2, 30, 4});
+    CHECK(v == Vec4{10.F, 2.F, 30.F, 4.F});
 
     std::ranges::fill(v.yw(), 0.F);
-    CHECK(v == Vec4<float>{10, 0, 30, 0});
+    CHECK(v == Vec4{10.F, 0.F, 30.F, 0.F});
 
     // The iterator needs the vector, not the view, alive
     const auto it = v.zy().begin();
@@ -260,20 +260,20 @@ TEST_CASE("swizzle views are ranges that write through", "[math][swizzle]")
     CHECK(it[1] == 0);
 
     // A const vector or a repeated index gives a copy, a vector range too
-    const Vec3<float> c{1, 2, 3};
+    const Vec3 c{1.F, 2.F, 3.F};
     CHECK(std::ranges::max(c.zzx()) == 3);
 }
 
 TEST_CASE("swizzle members name the components as in GLSL", "[math][swizzle]")
 {
-    constexpr Vec4<float> vector{1, 2, 3, 4};
-    STATIC_REQUIRE(vector.zyx() == Vec3<float>{3, 2, 1});
-    STATIC_REQUIRE(vector.zyxw() == Vec4<float>{3, 2, 1, 4});
-    STATIC_REQUIRE(Vec2<float>{5, 6}.yxyx() == Vec4<float>{6, 5, 6, 5});
-    Vec4<float> mutableVector{1, 2, 3, 4};
+    constexpr Vec4 vector{1.F, 2.F, 3.F, 4.F};
+    STATIC_REQUIRE(vector.zyx() == Vec3{3.F, 2.F, 1.F});
+    STATIC_REQUIRE(vector.zyxw() == Vec4{3.F, 2.F, 1.F, 4.F});
+    STATIC_REQUIRE(Vec2{5.F, 6.F}.yxyx() == Vec4{6.F, 5.F, 6.F, 5.F});
+    Vec4 mutableVector{1.F, 2.F, 3.F, 4.F};
     STATIC_REQUIRE(std::is_same_v<decltype(mutableVector.xz()), Swizzle<Vec4<float>, 0, 2>>);
-    mutableVector.wx() = Vec2<float>{0, 9};
-    CHECK(mutableVector == Vec4<float>{9, 2, 3, 0});
+    mutableVector.wx() = Vec2{0.F, 9.F};
+    CHECK(mutableVector == Vec4{9.F, 2.F, 3.F, 0.F});
     STATIC_REQUIRE(sizeof(Vec3<float>) == 3 * sizeof(float));
 
     // A temporary vector gets a copy
@@ -282,20 +282,20 @@ TEST_CASE("swizzle members name the components as in GLSL", "[math][swizzle]")
 
 TEST_CASE("swizzle members of views map to the viewed vector", "[math][swizzle]")
 {
-    Vec4<float> vector{1, 2, 3, 4};
+    Vec4 vector{1.F, 2.F, 3.F, 4.F};
     // Positions in the view map to the viewed vector: xyz then zx picks z, x
     STATIC_REQUIRE(std::is_same_v<decltype(vector.xyz().zx()), Swizzle<Vec4<float>, 2, 0>>);
-    CHECK(vector.wzy().zx() == Vec2<float>{2, 4});
-    vector.xyz().zx() = Vec2<float>{9, 8};
-    CHECK(vector == Vec4<float>{8, 2, 9, 4});
+    CHECK(vector.wzy().zx() == Vec2{2.F, 4.F});
+    vector.xyz().zx() = Vec2{9.F, 8.F};
+    CHECK(vector == Vec4{8.F, 2.F, 9.F, 4.F});
     const auto view = vector.wz();
-    view.yx()       = Vec2<float>{0, 7};
-    CHECK(vector == Vec4<float>{8, 2, 0, 7});
+    view.yx()       = Vec2{0.F, 7.F};
+    CHECK(vector == Vec4{8.F, 2.F, 0.F, 7.F});
 
     // Repeated components read a copy
     STATIC_REQUIRE(std::is_same_v<decltype(vector.xyz().xxy()), Vec3<float>>);
-    CHECK(vector.xyz().xxy() == Vec3<float>{8, 8, 2});
-    CHECK(vector.zw().yxx() == Vec3<float>{7, 0, 0});
+    CHECK(vector.xyz().xxy() == Vec3{8.F, 8.F, 2.F});
+    CHECK(vector.zw().yxx() == Vec3{7.F, 0.F, 0.F});
 
     // A view of 2 components has only the members of 2 components
     STATIC_REQUIRE(HasMemberZyx<decltype(vector.xyz())>);

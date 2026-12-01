@@ -59,34 +59,33 @@ TEST_CASE("matrices are column-major and tightly packed", "[math][matrix]")
 TEST_CASE("matrix constructors follow GLSL", "[math][matrix]")
 {
     STATIC_REQUIRE(Mat2<float>{} == Mat2<float>{0, 0, 0, 0});
-    STATIC_REQUIRE(Mat3<float>{1} == Mat3<float>{1, 0, 0, 0, 1, 0, 0, 0, 1});
-    STATIC_REQUIRE(Mat3x2<float>{2} == Mat3x2<float>{2, 0, 0, 2, 0, 0});
+    STATIC_REQUIRE(Mat3{1.F} == Mat3<float>{1, 0, 0, 0, 1, 0, 0, 0, 1});
+    STATIC_REQUIRE(Mat3x2{2.F} == Mat3x2<float>{2, 0, 0, 2, 0, 0});
 
     // Scalars are listed column after column
     constexpr Mat2x3<float> scalars{1, 2, 3, 4, 5, 6};
-    STATIC_REQUIRE(scalars[0] == Vec3<float>{1, 2, 3});
-    STATIC_REQUIRE(scalars[1] == Vec3<float>{4, 5, 6});
+    STATIC_REQUIRE(scalars[0] == Vec3{1.F, 2.F, 3.F});
+    STATIC_REQUIRE(scalars[1] == Vec3{4.F, 5.F, 6.F});
 
     // Columns, as vectors or braces
     STATIC_REQUIRE(Mat2<float>{{1, 2}, {3, 4}} == Mat2<float>{1, 2, 3, 4});
     STATIC_REQUIRE(Mat3<float>{{1, 2, 3}, {4, 5, 6}, {7, 8, 9}}
                    == Mat3<float>{1, 2, 3, 4, 5, 6, 7, 8, 9});
-    STATIC_REQUIRE(Mat4<float>{Vec4<float>{1}, Vec4<float>{2}, Vec4<float>{3}, Vec4<float>{4}}[3]
-                   == Vec4<float>{4});
+    STATIC_REQUIRE(Mat4<float>{Vec4{1.F}, Vec4{2.F}, Vec4{3.F}, Vec4{4.F}}[3] == Vec4{4.F});
 
     // Rows, in the order matrices are written on paper
     STATIC_REQUIRE(Mat2<float>::from_rows({1, 2}, {3, 4}) == Mat2<float>{1, 3, 2, 4});
     STATIC_REQUIRE(Mat2x3<float>::from_rows({1, 4}, {2, 5}, {3, 6}) == scalars);
     STATIC_REQUIRE(Mat4<float>::from_rows({1, 0, 0, 5}, {0, 1, 0, 6}, {0, 0, 1, 7}, {0, 0, 0, 1})[3]
-                   == Vec4<float>{5, 6, 7, 1});
+                   == Vec4{5.F, 6.F, 7.F, 1.F});
 }
 
 TEST_CASE("identity() is the identity matrix of each type", "[math][matrix]")
 {
 
-    STATIC_REQUIRE(Mat4<double>::identity() == Mat4<double>{1});
+    STATIC_REQUIRE(Mat4<double>::identity() == Mat4{1.0});
     STATIC_REQUIRE(std::is_same_v<decltype(Mat4<double>::identity()), Mat4<double>>);
-    STATIC_REQUIRE(Mat4<double>::identity() * Vec4<double>{1, 2, 3, 4} == Vec4<double>{1, 2, 3, 4});
+    STATIC_REQUIRE(Mat4<double>::identity() * Vec4{1.0, 2.0, 3.0, 4.0} == Vec4{1.0, 2.0, 3.0, 4.0});
     STATIC_REQUIRE(Mat3<std::int32_t>::identity()
                    == Mat3<std::int32_t>::from_rows({1, 0, 0}, {0, 1, 0}, {0, 0, 1}));
 
@@ -101,7 +100,7 @@ TEST_CASE("matrix conversions fill from the identity", "[math][matrix]")
                    == Mat4<float>{1, 2, 3, 0, 4, 5, 6, 0, 7, 8, 9, 0, 0, 0, 0, 1});
     STATIC_REQUIRE(Mat2<float>{matrix} == Mat2<float>{1, 2, 4, 5});
     STATIC_REQUIRE(Mat2x3<float>{matrix} == Mat2x3<float>{1, 2, 3, 4, 5, 6});
-    STATIC_REQUIRE(Mat3<std::int32_t>{Mat3<double>{1.5}} == Mat3<std::int32_t>{1});
+    STATIC_REQUIRE(Mat3<std::int32_t>{Mat3{1.5}} == Mat3<std::int32_t>{1});
     STATIC_REQUIRE(!std::is_convertible_v<Mat3<float>, Mat4<float>>);
 }
 
@@ -142,8 +141,8 @@ TEST_CASE("matrix products use column vectors", "[math][matrix]")
     // Translation by (5, 6, 7) in homogeneous coordinates
     constexpr Mat4 translation =
         Mat4<float>::from_rows({1, 0, 0, 5}, {0, 1, 0, 6}, {0, 0, 1, 7}, {0, 0, 0, 1});
-    STATIC_REQUIRE(translation * Vec4<float>{1, 2, 3, 1} == Vec4<float>{6, 8, 10, 1});
-    STATIC_REQUIRE(translation * Vec4<float>{1, 2, 3, 0} == Vec4<float>{1, 2, 3, 0});
+    STATIC_REQUIRE(translation * Vec4{1.F, 2.F, 3.F, 1.F} == Vec4{6.F, 8.F, 10.F, 1.F});
+    STATIC_REQUIRE(translation * Vec4{1.F, 2.F, 3.F, 0.F} == Vec4{1.F, 2.F, 3.F, 0.F});
 
     constexpr Mat2x3 wide = Mat2x3<std::int32_t>::from_rows({1, 4}, {2, 5}, {3, 6});
     STATIC_REQUIRE(wide * Vec2<std::int32_t>{1, 1} == Vec3<std::int32_t>{5, 7, 9});
@@ -172,7 +171,7 @@ TEST_CASE("matrices copy their elements from spans, column-major", "[math][matri
     constexpr Mat2x3<float> wide{elements};
     STATIC_REQUIRE(wide == Mat2x3<float>{1, 2, 3, 4, 5, 6});
     STATIC_REQUIRE(wide(2, 0) == 3);
-    STATIC_REQUIRE(wide[1] == Vec3<float>{4, 5, 6});
+    STATIC_REQUIRE(wide[1] == Vec3{4.F, 5.F, 6.F});
 
     // The bytes of a matrix read back as the same matrix
     const Mat4<float> matrix{1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16};
@@ -198,13 +197,13 @@ TEST_CASE("matrices are contiguous ranges of their columns", "[math][matrix]")
             sum += c[column++];
         return sum;
     };
-    STATIC_REQUIRE(trace_by_columns(Mat3<float>(2)) == 6);
+    STATIC_REQUIRE(trace_by_columns(Mat3(2.F)) == 6);
 
-    Mat2<float> m(1);
+    Mat2 m(1.F);
     for (Vec2<float>& column : m)
         column *= 3;
-    CHECK(m == Mat2<float>(3));
-    CHECK(std::span<const Vec2<float>, 2>{m.begin(), 2}[1] == Vec2<float>{0, 3});
+    CHECK(m == Mat2(3.F));
+    CHECK(std::span<const Vec2<float>, 2>{m.begin(), 2}[1] == Vec2{0.F, 3.F});
 }
 
 TEST_CASE("map applies a function to each matrix element", "[math][matrix]")

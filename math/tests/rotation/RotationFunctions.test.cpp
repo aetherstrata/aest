@@ -46,8 +46,8 @@ void check_near(const Matrix<float, N, N>& value, const Matrix<float, N, N>& exp
 
 TEST_CASE("Quaternion::between turns one direction into another", "[math][rotation_functions]")
 {
-    const Vec3<float> from{1, 2, 3};
-    const Vec3<float> to{-2, 0.5F, 1};
+    const Vec3 from{1.F, 2.F, 3.F};
+    const Vec3 to{-2.F, 0.5F, 1.F};
     const Quat<float> q = Quat<float>::between(from, to);
     CHECK_THAT(length(q), WithinAbs(1, 1e-6));
     check_near(normalize(q * from), normalize(to));
@@ -57,21 +57,21 @@ TEST_CASE("Quaternion::between turns one direction into another", "[math][rotati
     check_near(parts.axis, normalize(cross(from, to)));
     CHECK_THAT(parts.angle, WithinAbs(angle(from, to), 1e-5));
 
-    check_near(Vec4<float>{Quat<float>::between(from, from * 2.F).w(), 0, 0, 0},
-               Vec4<float>{1, 0, 0, 0});
+    check_near(Vec4{Quat<float>::between(from, from * 2.F).w(), 0.F, 0.F, 0.F},
+               Vec4{1.F, 0.F, 0.F, 0.F});
 
     // Opposite directions: a half turn about some perpendicular axis
-    const Quat<float> half = Quat<float>::between(Vec3<float>{0, 0, 2}, Vec3<float>{0, 0, -1});
-    check_near(half * Vec3<float>{0, 0, 1}, Vec3<float>{0, 0, -1});
-    CHECK_THAT(dot(axis_angle(half).axis, Vec3<float>{0, 0, 1}), WithinAbs(0, 1e-6));
-    const Quat<float> flipX = Quat<float>::between(Vec3<float>{1, 0, 0}, Vec3<float>{-1, 0, 0});
-    check_near(flipX * Vec3<float>{1, 0, 0}, Vec3<float>{-1, 0, 0});
+    const Quat<float> half = Quat<float>::between(Vec3{0.F, 0.F, 2.F}, Vec3{0.F, 0.F, -1.F});
+    check_near(half * Vec3{0.F, 0.F, 1.F}, Vec3{0.F, 0.F, -1.F});
+    CHECK_THAT(dot(axis_angle(half).axis, Vec3{0.F, 0.F, 1.F}), WithinAbs(0, 1e-6));
+    const Quat<float> flipX = Quat<float>::between(Vec3{1.F, 0.F, 0.F}, Vec3{-1.F, 0.F, 0.F});
+    check_near(flipX * Vec3{1.F, 0.F, 0.F}, Vec3{-1.F, 0.F, 0.F});
 }
 
 TEST_CASE("axis_angle and interpolate take rotations apart", "[math][rotation_functions]")
 {
-    const auto parts = axis_angle(rotate(2.5F, Vec3<float>{0, 3, 4}).basis);
-    check_near(parts.axis, Vec3<float>{0, 0.6F, 0.8F});
+    const auto parts = axis_angle(rotate(2.5F, 0.F, 3.F, 4.F).basis);
+    check_near(parts.axis, Vec3{0.F, 0.6F, 0.8F});
     CHECK_THAT(parts.angle, WithinAbs(2.5, 1e-5));
 
     // It unpacks into a structured binding, axis first
@@ -80,22 +80,20 @@ TEST_CASE("axis_angle and interpolate take rotations apart", "[math][rotation_fu
     CHECK(angle == parts.angle);
 
     // The stage itself gives the same
-    const auto fromStage = axis_angle(rotate(2.5F, Vec3<float>{0, 3, 4}));
+    const auto fromStage = axis_angle(rotate(2.5F, 0.F, 3.F, 4.F));
     check_near(fromStage.axis, parts.axis);
     CHECK_THAT(fromStage.angle, WithinAbs(2.5, 1e-5));
 
     // An angle over pi comes back under it, about the opposite axis
-    const auto over = axis_angle(rotate(4.F, Vec3<float>{1, 0, 0}).matrix());
-    check_near(over.axis, Vec3<float>{-1, 0, 0});
+    const auto over = axis_angle(rotate(4.F, 1.F, 0.F, 0.F).matrix());
+    check_near(over.axis, Vec3{-1.F, 0.F, 0.F});
     CHECK_THAT(over.angle, WithinAbs(TWO_PI<float> - 4, 1e-5));
 
-    const Mat4 from =
-        (rotate(0.4F, Vec3<float>{0, 1, 0}) | translate(Vec3<float>{1, 2, 3})).matrix();
-    const Mat4 to =
-        (rotate(1.6F, Vec3<float>{0, 1, 0}) | translate(Vec3<float>{5, 2, -1})).matrix();
+    const Mat4 from = (rotate(0.4F, 0.F, 1.F, 0.F) | translate(1.F, 2.F, 3.F)).matrix();
+    const Mat4 to   = (rotate(1.6F, 0.F, 1.F, 0.F) | translate(5.F, 2.F, -1.F)).matrix();
     check_near(interpolate(from, to, 0.F), from);
     check_near(interpolate(from, to, 1.F), to);
     check_near(interpolate(from, to, 0.25F),
-               (rotate(0.7F, Vec3<float>{0, 1, 0}) | translate(Vec3<float>{2, 2, 2})).matrix());
+               (rotate(0.7F, 0.F, 1.F, 0.F) | translate(2.F, 2.F, 2.F)).matrix());
 }
 } // namespace aest::math::tests

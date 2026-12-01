@@ -17,10 +17,10 @@ using Catch::Matchers::WithinAbs;
 
 TEST_CASE("curves pass through their ends", "[math][spline]")
 {
-    constexpr Vec3<float> p0{0, 0, 0};
-    constexpr Vec3<float> p1{1, 2, 0};
-    constexpr Vec3<float> p2{3, 2, 1};
-    constexpr Vec3<float> p3{4, 0, 1};
+    constexpr Vec3 p0{0.F, 0.F, 0.F};
+    constexpr Vec3 p1{1.F, 2.F, 0.F};
+    constexpr Vec3 p2{3.F, 2.F, 1.F};
+    constexpr Vec3 p3{4.F, 0.F, 1.F};
 
     STATIC_REQUIRE(catmull_rom(p0, p1, p2, p3, 0.F) == p1);
     STATIC_REQUIRE(catmull_rom(p0, p1, p2, p3, 1.F) == p2);
@@ -44,18 +44,17 @@ TEST_CASE("curves take scalars, vectors and swizzles", "[math][spline]")
     // A Bézier with its control points on thirds of a line is that line
     CHECK_THAT(bezier(0.F, 1.F, 2.F, 3.F, 0.4F), WithinAbs(1.2, 1e-6));
 
-    const Vec3<float> v{1, 2, 3};
-    const Vec2<float> mid =
-        bezier(v.xy(), Vec2<float>{1, 2}, Vec2<float>{1, 2}, Vec2<float>{1, 2}, 0.5F);
-    CHECK(mid == Vec2<float>{1, 2});
+    const Vec3 v{1.F, 2.F, 3.F};
+    const Vec2<float> mid = bezier(v.xy(), Vec2{1.F, 2.F}, Vec2{1.F, 2.F}, Vec2{1.F, 2.F}, 0.5F);
+    CHECK(mid == Vec2{1.F, 2.F});
 }
 
 TEST_CASE("curve types keep their control points", "[math][spline]")
 {
-    constexpr Vec3<float> p0{0, 0, 0};
-    constexpr Vec3<float> p1{1, 2, 0};
-    constexpr Vec3<float> p2{3, 2, 1};
-    constexpr Vec3<float> p3{4, 0, 1};
+    constexpr Vec3 p0{0.F, 0.F, 0.F};
+    constexpr Vec3 p1{1.F, 2.F, 0.F};
+    constexpr Vec3 p2{3.F, 2.F, 1.F};
+    constexpr Vec3 p3{4.F, 0.F, 1.F};
 
     constexpr CatmullRom path{p0, p1, p2, p3};
     STATIC_REQUIRE(std::same_as<decltype(path), const CatmullRom<Vec3<float>>>);

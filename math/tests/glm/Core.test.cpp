@@ -23,11 +23,10 @@ TEST_CASE("matrices have the memory layout of GLM", "[math][glm]")
     const glm::mat2x3 wideReference{1, 2, 3, 4, 5, 6};
     CHECK(same_bytes(wide, wideReference));
 
-    CHECK(same_bytes(math::Vec3<float>{1, 2, 3}, glm::vec3{1, 2, 3}));
-    CHECK(same_bytes(math::Vec4<float>{math::Vec2<float>{1, 2}, 3, 4},
-                     glm::vec4{glm::vec2{1, 2}, 3, 4}));
-    CHECK(same_bytes(math::Mat4<float>{2}, glm::mat4{2}));
-    CHECK(same_bytes(math::Mat4<float>{math::Mat3<float>{3}}, glm::mat4{glm::mat3{3}}));
+    CHECK(same_bytes(math::Vec3{1.F, 2.F, 3.F}, glm::vec3{1, 2, 3}));
+    CHECK(same_bytes(math::Vec4{math::Vec2{1.F, 2.F}, 3.F, 4.F}, glm::vec4{glm::vec2{1, 2}, 3, 4}));
+    CHECK(same_bytes(math::Mat4{2.F}, glm::mat4{2}));
+    CHECK(same_bytes(math::Mat4<float>{math::Mat3{3.F}}, glm::mat4{glm::mat3{3}}));
 }
 
 TEST_CASE("matrix products match GLM", "[math][glm]")
@@ -44,7 +43,7 @@ TEST_CASE("matrix products match GLM", "[math][glm]")
 
         const math::Mat4 product         = a * b;
         const glm::mat4 referenceProduct = referenceA * referenceB;
-        const math::Vec4<float> vector{0.5F, -1, 2, 1};
+        const math::Vec4 vector{0.5F, -1.F, 2.F, 1.F};
         const math::Vec4<float> transformed     = a * vector;
         const glm::vec4 referenceTransformed    = referenceA * glm::vec4{0.5F, -1, 2, 1};
         const math::Vec4<float> rowTransformed  = vector * a;

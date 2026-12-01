@@ -68,7 +68,7 @@ void check_euler(glm::mat4 (*build)(const float&, const float&, const float&),
         extract(reference, e1, e2, e3);
         const math::Vec3<float> found =
             math::euler_angles<C, B, A>(math::rotate<C, B, A>(t3, t2, t1).matrix());
-        check_near(math::Vec4<float>{found, 0}, glm::vec4{e3, e2, e1, 0}, 1e-3F);
+        check_near(math::Vec4{found, 0.F}, glm::vec4{e3, e2, e1, 0}, 1e-3F);
     }
 }
 } // namespace
@@ -92,8 +92,8 @@ TEST_CASE("quaternions match GLM", "[math][glm]")
         const glm::vec3 g3{v};
 
         check_near(a * b, ga * gb, 1e-5F);
-        check_near(math::Vec4<float>{a * v3, 0}, glm::vec4{ga * g3, 0}, 1e-5F);
-        check_near(math::Vec4<float>{math::point(v3) | a, 0}, glm::vec4{ga * g3, 0}, 1e-5F);
+        check_near(math::Vec4{a * v3, 0.F}, glm::vec4{ga * g3, 0}, 1e-5F);
+        check_near(math::Vec4{math::point(v3) | a, 0.F}, glm::vec4{ga * g3, 0}, 1e-5F);
         check_near(math::Mat4<float>{a.basis()}, glm::mat4{glm::mat3_cast(ga)}, 1e-5F);
         check_near(a.matrix(), glm::mat4_cast(ga), 1e-5F);
         check_near(math::Quat<float>::from_matrix(a.basis()), glm::quat_cast(glm::mat3_cast(ga)),
@@ -109,7 +109,7 @@ TEST_CASE("quaternions match GLM", "[math][glm]")
         const float glmAngle    = over ? math::TWO_PI<float> - glm::angle(ga) : glm::angle(ga);
         const glm::vec3 glmAxis = over ? -glm::axis(ga) : glm::axis(ga);
         CHECK_THAT(parts.angle, WithinRel(glmAngle, 1e-4F) || WithinAbs(0, 1e-4F));
-        check_near(math::Vec4<float>{parts.axis, 0}, glm::vec4{glmAxis, 0}, 1e-4F);
+        check_near(math::Vec4{parts.axis, 0.F}, glm::vec4{glmAxis, 0}, 1e-4F);
 
         const float t = (vv.w() + 3) / 6;
         check_near(math::slerp(a, b, t), glm::slerp(ga, gb, t), 1e-4F);
@@ -128,15 +128,14 @@ TEST_CASE("quaternions match GLM", "[math][glm]")
         using math::letters::Z;
         check_near(math::Quat<float>::from_euler<X, Y, Z>(euler.x(), euler.y(), euler.z()),
                    glm::quat{glmEuler}, 1e-5F);
-        check_near(math::Vec4<float>{math::euler_angles<X, Y, Z>(a), 0},
+        check_near(math::Vec4{math::euler_angles<X, Y, Z>(a), 0.F},
                    glm::vec4{glm::eulerAngles(ga), 0}, 1e-4F);
 
         const math::Vec3<float> look = math::normalize(v3);
-        check_near(math::Quat<float>::look_toward(look, math::Vec3<float>{0, 1, 0}),
+        check_near(math::Quat<float>::look_toward(look, math::Vec3{0.F, 1.F, 0.F}),
                    glm::quatLookAtRH(unitAxis, glm::vec3{0, 1, 0}), 1e-4F);
-        check_near(
-            math::Quat<float>::look_toward<math::LeftHanded>(look, math::Vec3<float>{0, 1, 0}),
-            glm::quatLookAtLH(unitAxis, glm::vec3{0, 1, 0}), 1e-4F);
+        check_near(math::Quat<float>::look_toward<LeftHanded>(look, math::Vec3{0.F, 1.F, 0.F}),
+                   glm::quatLookAtLH(unitAxis, glm::vec3{0, 1, 0}), 1e-4F);
     }
 }
 
@@ -201,7 +200,7 @@ TEST_CASE("rotations between directions, axis-angle and interpolation match GLM"
         glm::axisAngle(glmRotation, glmAxis, glmAngle);
         const math::AxisAngle<float> found = math::axis_angle(rotation);
         CHECK_THAT(found.angle, WithinAbs(glmAngle, 1e-3F));
-        check_near(math::Vec4<float>{found.axis, 0}, glm::vec4{glmAxis, 0}, 1e-3F);
+        check_near(math::Vec4{found.axis, 0.F}, glm::vec4{glmAxis, 0}, 1e-3F);
 
         const glm::mat4 glmFrom =
             glm::translate(glm::mat4{1}, gr) * glm::mat4_cast(glm::rotation(gx, gy));
@@ -230,8 +229,8 @@ TEST_CASE("dual quaternions match GLM", "[math][glm]")
         const math::Vec3<float> ta{vv};
         const math::Vec3<float> tb{uu};
 
-        const math::DualQuat<float> a{qa, ta};
-        const math::DualQuat<float> b{qb, tb};
+        const math::DualQuat a{qa, ta};
+        const math::DualQuat b{qb, tb};
         const glm::dualquat da{ga, glm::vec3{v}};
         const glm::dualquat db{gb, glm::vec3{u}};
         const auto check_dual = [](const math::DualQuat<float>& value,
@@ -248,14 +247,13 @@ TEST_CASE("dual quaternions match GLM", "[math][glm]")
         check_dual(math::DualQuat<float>{a.columns()}, glm::dualquat_cast(glm::mat2x4_cast(da)),
                    1e-5F);
         check_near(a.columns(), glm::mat2x4_cast(da), 1e-5F);
-        check_near(math::Vec4<float>{a * tb, 0}, glm::vec4{da * glm::vec3{u}, 0}, 1e-4F);
-        check_near(math::Vec4<float>{math::point(tb) | a, 0}, glm::vec4{da * glm::vec3{u}, 0},
-                   1e-4F);
+        check_near(math::Vec4{a * tb, 0.F}, glm::vec4{da * glm::vec3{u}, 0}, 1e-4F);
+        check_near(math::Vec4{math::point(tb) | a, 0.F}, glm::vec4{da * glm::vec3{u}, 0}, 1e-4F);
         check_near(a.matrix(), glm::mat4{glm::transpose(glm::mat3x4_cast(da))}, 1e-4F);
         // Either sign is the same transform: compare what they do
         const glm::dualquat fromMatrix = glm::dualquat_cast(glm::mat3x4_cast(da));
         check_near(
-            math::Vec4<float>{math::point(tb) | math::DualQuat<float>::from_matrix(a.matrix()), 0},
+            math::Vec4{math::point(tb) | math::DualQuat<float>::from_matrix(a.matrix()), 0.F},
             glm::vec4{fromMatrix * glm::vec3{u}, 0}, 1e-4F);
 
         // GLM's lerp is the unnormalized blend of nlerp

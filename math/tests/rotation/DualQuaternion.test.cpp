@@ -34,7 +34,7 @@ void check_near(const A& value, const B& expected)
 /** @brief A quarter turn about +z. @return The rotation. */
 Quat<float> quarter_turn()
 {
-    return Quat<float>::from_axis_angle(HALF_PI<float>, Vec3<float>{0, 0, 1});
+    return Quat<float>::from_axis_angle(HALF_PI<float>, Vec3{0.F, 0.F, 1.F});
 }
 } // namespace
 
@@ -47,52 +47,52 @@ TEST_CASE("dual quaternions build, compare and convert", "[math][dual_quaternion
     STATIC_REQUIRE(zero.real == Quat<float>{} && zero.dual == Quat<float>{});
     constexpr DualQuat<float> identity = DualQuat<float>::identity();
     STATIC_REQUIRE(identity.real == Quat<float>::identity());
-    STATIC_REQUIRE((point(Vec3<float>{1, 2, 3}) | identity) == Vec3<float>{1, 2, 3});
+    STATIC_REQUIRE((point(Vec3{1.F, 2.F, 3.F}) | identity) == Vec3{1.F, 2.F, 3.F});
 
     // A pure translation is exact at compile time
-    constexpr DualQuat<float> moved{Quat<float>::identity(), Vec3<float>{1, 2, 3}};
-    STATIC_REQUIRE(moved.translation() == Vec3<float>{1, 2, 3});
-    STATIC_REQUIRE((point(Vec3<float>{1, 1, 1}) | moved) == Vec3<float>{2, 3, 4});
-    STATIC_REQUIRE((direction(Vec3<float>{1, 1, 1}) | moved) == Vec3<float>{1, 1, 1});
+    constexpr DualQuat<float> moved{Quat<float>::identity(), Vec3{1.F, 2.F, 3.F}};
+    STATIC_REQUIRE(moved.translation() == Vec3{1.F, 2.F, 3.F});
+    STATIC_REQUIRE((point(Vec3{1.F, 1.F, 1.F}) | moved) == Vec3{2.F, 3.F, 4.F});
+    STATIC_REQUIRE((direction(Vec3{1.F, 1.F, 1.F}) | moved) == Vec3{1.F, 1.F, 1.F});
     STATIC_REQUIRE(DualQuat<float>{moved.columns()} == moved);
     STATIC_REQUIRE(-(-moved) == moved && +moved == moved);
 
     const DualQuat<double> wide{moved};
-    CHECK(wide.translation() == Vec3<double>{1, 2, 3});
+    CHECK(wide.translation() == Vec3{1.0, 2.0, 3.0});
 }
 
 TEST_CASE("dual quaternions turn, then move", "[math][dual_quaternion]")
 {
-    const DualQuat<float> transform{quarter_turn(), Vec3<float>{10, 0, 0}};
-    check_near(transform.translation(), Vec3<float>{10, 0, 0});
+    const DualQuat<float> transform{quarter_turn(), Vec3{10.F, 0.F, 0.F}};
+    check_near(transform.translation(), Vec3{10.F, 0.F, 0.F});
 
     // Turned first, so +x goes to +y, then moved
-    const Vec3<float> p{1, 0, 0};
-    check_near(point(p) | transform, Vec3<float>{10, 1, 0});
-    check_near(transform * p, Vec3<float>{10, 1, 0});
-    check_near(point(p) | transform, point(p) | quarter_turn() | translate(Vec3<float>{10, 0, 0}));
-    check_near(direction(p) | transform, Vec3<float>{0, 1, 0});
-    check_near(normal(p) | transform, Vec3<float>{0, 1, 0});
-    check_near(Vec4<float>{1, 0, 0, 0} | transform, Vec4<float>{0, 1, 0, 0});
-    check_near(Vec4<float>{1, 0, 0, 1} | transform, Vec4<float>{10, 1, 0, 1});
+    const Vec3 p{1.F, 0.F, 0.F};
+    check_near(point(p) | transform, Vec3{10.F, 1.F, 0.F});
+    check_near(transform * p, Vec3{10.F, 1.F, 0.F});
+    check_near(point(p) | transform, point(p) | quarter_turn() | translate(10.F, 0.F, 0.F));
+    check_near(direction(p) | transform, Vec3{0.F, 1.F, 0.F});
+    check_near(normal(p) | transform, Vec3{0.F, 1.F, 0.F});
+    check_near(Vec4{1.F, 0.F, 0.F, 0.F} | transform, Vec4{0.F, 1.F, 0.F, 0.F});
+    check_near(Vec4{1.F, 0.F, 0.F, 1.F} | transform, Vec4{10.F, 1.F, 0.F, 1.F});
 
     // Its matrix, its affine form and a chain agree
     const Mat4 matrix = transform.matrix();
-    check_near(matrix * Vec4<float>{1, 0, 0, 1}, Vec4<float>{10, 1, 0, 1});
-    check_near(point(p) | (transform | scale(Vec3<float>{2})), Vec3<float>{20, 2, 0});
-    check_near((translate(Vec3<float>{0, 0, 5}) | transform).matrix() * Vec4<float>{p, 1},
-               Vec4<float>{10, 1, 5, 1});
+    check_near(matrix * Vec4{1.F, 0.F, 0.F, 1.F}, Vec4{10.F, 1.F, 0.F, 1.F});
+    check_near(point(p) | (transform | scale(Vec3{2.F})), Vec3{20.F, 2.F, 0.F});
+    check_near((translate(0.F, 0.F, 5.F) | transform).matrix() * Vec4{p, 1.F},
+               Vec4{10.F, 1.F, 5.F, 1.F});
 
     const DualQuat<float> back = DualQuat<float>::from_matrix(matrix);
-    check_near(point(p) | back, Vec3<float>{10, 1, 0});
+    check_near(point(p) | back, Vec3{10.F, 1.F, 0.F});
 }
 
 TEST_CASE("dual quaternions compose and invert", "[math][dual_quaternion]")
 {
-    const DualQuat<float> a{quarter_turn(), Vec3<float>{1, 2, 3}};
-    const DualQuat<float> b{Quat<float>::from_axis_angle(0.7F, Vec3<float>{1, 1, 0}),
-                            Vec3<float>{-4, 0, 2}};
-    const Vec3<float> p{0.5F, -1, 2};
+    const DualQuat<float> a{quarter_turn(), Vec3{1.F, 2.F, 3.F}};
+    const DualQuat<float> b{Quat<float>::from_axis_angle(0.7F, Vec3{1.F, 1.F, 0.F}),
+                            Vec3{-4.F, 0.F, 2.F}};
+    const Vec3 p{0.5F, -1.F, 2.F};
 
     // a | b applies a first, as a * b applies b first
     check_near(point(p) | (a | b), point(p) | a | b);
@@ -114,26 +114,26 @@ TEST_CASE("dual quaternions compose and invert", "[math][dual_quaternion]")
 
 TEST_CASE("dual quaternions blend rigidly", "[math][dual_quaternion]")
 {
-    const DualQuat<float> from{Quat<float>::identity(), Vec3<float>{0, 0, 0}};
-    const DualQuat<float> to{quarter_turn(), Vec3<float>{2, 0, 0}};
+    const DualQuat<float> from{Quat<float>::identity(), Vec3{0.F, 0.F, 0.F}};
+    const DualQuat<float> to{quarter_turn(), Vec3{2.F, 0.F, 0.F}};
 
-    check_near(point(Vec3<float>{1, 0, 0}) | nlerp(from, to, 0.F), Vec3<float>{1, 0, 0});
-    check_near(point(Vec3<float>{1, 0, 0}) | nlerp(from, to, 1.F), Vec3<float>{2, 1, 0});
+    check_near(point(Vec3{1.F, 0.F, 0.F}) | nlerp(from, to, 0.F), Vec3{1.F, 0.F, 0.F});
+    check_near(point(Vec3{1.F, 0.F, 0.F}) | nlerp(from, to, 1.F), Vec3{2.F, 1.F, 0.F});
 
     // The blend stays rigid: unit real part, no scale
     const DualQuat<float> half = nlerp(from, to, 0.5F);
     CHECK_THAT(half.real.length(), WithinAbs(1, 1e-6));
-    CHECK_THAT(length(direction(Vec3<float>{1, 0, 0}) | half), WithinAbs(1, 1e-6));
+    CHECK_THAT(length(direction(Vec3{1.F, 0.F, 0.F}) | half), WithinAbs(1, 1e-6));
 
     // -to is the same transform, and blends the same way
-    check_near(point(Vec3<float>{1, 0, 0}) | nlerp(from, -to, 0.5F),
-               point(Vec3<float>{1, 0, 0}) | half);
+    check_near(point(Vec3{1.F, 0.F, 0.F}) | nlerp(from, -to, 0.5F),
+               point(Vec3{1.F, 0.F, 0.F}) | half);
 
     // dlb() of two equal weights is the halfway nlerp()
     const std::array transforms{from, -to};
     const std::array weights{0.5F, 0.5F};
-    check_near(point(Vec3<float>{1, 0, 0}) | dlb<float>(transforms, weights),
-               point(Vec3<float>{1, 0, 0}) | half);
-    check_near(point(Vec3<float>{1, 2, 3}) | dlb<float>({}, {}), Vec3<float>{1, 2, 3});
+    check_near(point(Vec3{1.F, 0.F, 0.F}) | dlb<float>(transforms, weights),
+               point(Vec3{1.F, 0.F, 0.F}) | half);
+    check_near(point(Vec3{1.F, 2.F, 3.F}) | dlb<float>({}, {}), Vec3{1.F, 2.F, 3.F});
 }
 } // namespace aest::math::tests

@@ -43,8 +43,8 @@ concept HasAny = requires(const V& vector) { any(vector); };
 
 TEST_CASE("comparisons are component-wise and give bool vectors", "[math][relational]")
 {
-    constexpr Vec4<float> x{1, 2, 3, 4};
-    constexpr Vec4<float> y{4, 2, 2, 5};
+    constexpr Vec4 x{1.F, 2.F, 3.F, 4.F};
+    constexpr Vec4 y{4.F, 2.F, 2.F, 5.F};
     STATIC_REQUIRE(less_than(x, y) == Vec4<bool>{true, false, false, true});
     STATIC_REQUIRE(less_than_equal(x, y) == Vec4<bool>{true, true, false, true});
     STATIC_REQUIRE(greater_than(x, y) == Vec4<bool>{false, false, true, false});
@@ -72,7 +72,7 @@ TEST_CASE("any, all and logical_not reduce and negate bool vectors", "[math][rel
     STATIC_REQUIRE(all(Vec3<bool>{true, true, true}));
     STATIC_REQUIRE(!all(Vec3<bool>{true, false, true}));
     STATIC_REQUIRE(logical_not(Vec2<bool>{true, false}) == Vec2<bool>{false, true});
-    STATIC_REQUIRE(all(less_than(Vec2<float>{1, 2}, Vec2<float>{3, 4})));
+    STATIC_REQUIRE(all(less_than(Vec2{1.F, 2.F}, Vec2{3.F, 4.F})));
 
     STATIC_REQUIRE(HasAny<Vec2<bool>>);
     STATIC_REQUIRE(!HasAny<Vec2<float>>);
@@ -83,12 +83,12 @@ TEST_CASE("equal and not_equal take a tolerance, inclusive", "[math][relational]
     STATIC_REQUIRE(equal(1.F, 1.5F, 0.5F));
     STATIC_REQUIRE(!not_equal(1.F, 1.5F, 0.5F));
     STATIC_REQUIRE(not_equal(1.F, 1.6F, 0.5F));
-    STATIC_REQUIRE(equal(Vec2<float>{1, 2}, Vec2<float>{1.5F, 3}, 0.5F) == Vec2<bool>{true, false});
-    STATIC_REQUIRE(equal(Vec2<float>{1, 2}, Vec2<float>{1.5F, 3}, Vec2<float>{0.25F, 1})
+    STATIC_REQUIRE(equal(Vec2{1.F, 2.F}, Vec2{1.5F, 3.F}, 0.5F) == Vec2<bool>{true, false});
+    STATIC_REQUIRE(equal(Vec2{1.F, 2.F}, Vec2{1.5F, 3.F}, Vec2{0.25F, 1.F})
                    == Vec2<bool>{false, true});
 
     // A double tolerance applies to a float vector, as any scalar would
-    STATIC_REQUIRE(all(equal(Vec2<float>{1, 2}, Vec2<float>{1, 2.25F}, 0.5)));
+    STATIC_REQUIRE(all(equal(Vec2{1.F, 2.F}, Vec2{1.F, 2.25F}, 0.5)));
 
     // Clang refuses to compute a NaN at compile time
     CHECK(!equal(NAN_F, NAN_F, 1.F));
@@ -106,19 +106,18 @@ TEST_CASE("equal and not_equal take a number of ULPs", "[math][relational]")
     STATIC_REQUIRE(not_equal(NAN_F, NAN_F, 100));
     STATIC_REQUIRE(!equal(one, one, -1));
 
-    STATIC_REQUIRE(equal(Vec2<float>{1, 1}, Vec2<float>{1, next_float(one, 2)}, 1)
+    STATIC_REQUIRE(equal(Vec2{1.F, 1.F}, Vec2{1.F, next_float(one, 2)}, 1)
                    == Vec2<bool>{true, false});
-    STATIC_REQUIRE(
-        equal(Vec2<float>{1, 1}, Vec2<float>{1, next_float(one, 2)}, Vec2<std::int32_t>{0, 2})
-        == Vec2<bool>{true, true});
+    STATIC_REQUIRE(equal(Vec2{1.F, 1.F}, Vec2{1.F, next_float(one, 2)}, Vec2<std::int32_t>{0, 2})
+                   == Vec2<bool>{true, true});
 }
 
 TEST_CASE("views work in the relational functions", "[math][relational]")
 {
-    Vec4<float> vector{1, 5, 2, 6};
+    Vec4 vector{1.F, 5.F, 2.F, 6.F};
     CHECK(less_than(vector.xz(), vector.yw()) == Vec2<bool>{true, true});
-    CHECK(any(equal(vector.xy(), Vec2<float>{0, 5})));
-    CHECK(all(equal(vector.xy(), Vec2<float>{1.25F, 5}, 0.5F)));
+    CHECK(any(equal(vector.xy(), Vec2{0.F, 5.F})));
+    CHECK(all(equal(vector.xy(), Vec2{1.25F, 5.F}, 0.5F)));
 }
 
 TEST_CASE("equal and not_equal compare matrices column by column", "[math][relational]")
@@ -132,7 +131,7 @@ TEST_CASE("equal and not_equal compare matrices column by column", "[math][relat
 
     // A tolerance for every column, or one per column
     STATIC_REQUIRE(equal(a, b, 0.5F) == Bools{true, true, false});
-    STATIC_REQUIRE(equal(a, b, Vec3<float>{0, 0, 1}) == Bools{true, false, true});
+    STATIC_REQUIRE(equal(a, b, Vec3{0.F, 0.F, 1.F}) == Bools{true, false, true});
     STATIC_REQUIRE(not_equal(a, b, 0.5F) == Bools{false, false, true});
 
     // A number of ULPs, likewise

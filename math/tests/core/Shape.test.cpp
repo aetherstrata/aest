@@ -23,7 +23,7 @@ TEST_CASE("matrices are matrix-like and vectors are not", "[math][shape]")
 
 TEST_CASE("SameSize compares rank and extents, SameShape the element type too", "[math][shape]")
 {
-    Vec3<float> vector{1, 2, 3};
+    Vec3 vector{1.F, 2.F, 3.F};
     STATIC_REQUIRE(SameSize<float, bool>);
     STATIC_REQUIRE(SameSize<Vec3<float>, Vec3<bool>>);
     STATIC_REQUIRE(SameSize<decltype(vector.zyx()), Vec3<std::int32_t>>);
@@ -42,7 +42,7 @@ TEST_CASE("SameSize compares rank and extents, SameShape the element type too", 
 
 TEST_CASE("VectorOfSize accepts vector-like types of the listed sizes", "[math][shape]")
 {
-    Vec4<float> vector{1, 2, 3, 4};
+    Vec4 vector{1.F, 2.F, 3.F, 4.F};
     STATIC_REQUIRE(VectorOfSize<Vec3<float>, 3>);
     STATIC_REQUIRE(VectorOfSize<Vec2<std::int32_t>, 2, 3>);
     STATIC_REQUIRE(VectorOfSize<decltype(vector.xyz()), 3>);

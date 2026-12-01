@@ -34,19 +34,19 @@ TEST_CASE("exponential functions take vectors of floating-point numbers", "[math
 
 TEST_CASE("exponential functions work component by component", "[math][exponential]")
 {
-    CHECK(pow(Vec3<float>{2, 3, 4}, Vec3<float>{3, 2, 0.5F}) == Vec3<float>{8, 9, 2});
-    CHECK(exp2(Vec3<float>{0, 3, -1}) == Vec3<float>{1, 8, 0.5F});
-    CHECK(log2(Vec3<float>{1, 8, 0.5F}) == Vec3<float>{0, 3, -1});
-    CHECK(sqrt(Vec3<float>{4, 9, 0.25F}) == Vec3<float>{2, 3, 0.5F});
-    CHECK(inverse_sqrt(Vec3<float>{4, 16, 0.25F}) == Vec3<float>{0.5F, 0.25F, 2});
-    CHECK(exp(Vec2<double>{0, 0}) == Vec2<double>{1, 1});
-    CHECK(log(Vec2<double>{1, 1}) == Vec2<double>{0, 0});
-    CHECK_THAT(exp(Vec2<double>{1, 0}).x(), WithinRel(E<double>, 1e-15));
-    CHECK_THAT(log(Vec2<double>{E<double>, 1}).x(), WithinRel(1.0, 1e-15));
+    CHECK(pow(Vec3{2.F, 3.F, 4.F}, Vec3{3.F, 2.F, 0.5F}) == Vec3{8.F, 9.F, 2.F});
+    CHECK(exp2(Vec3{0.F, 3.F, -1.F}) == Vec3{1.F, 8.F, 0.5F});
+    CHECK(log2(Vec3{1.F, 8.F, 0.5F}) == Vec3{0.F, 3.F, -1.F});
+    CHECK(sqrt(Vec3{4.F, 9.F, 0.25F}) == Vec3{2.F, 3.F, 0.5F});
+    CHECK(inverse_sqrt(Vec3{4.F, 16.F, 0.25F}) == Vec3{0.5F, 0.25F, 2.F});
+    CHECK(exp(Vec2{0.0, 0.0}) == Vec2{1.0, 1.0});
+    CHECK(log(Vec2{1.0, 1.0}) == Vec2{0.0, 0.0});
+    CHECK_THAT(exp(Vec2{1.0, 0.0}).x(), WithinRel(E<double>, 1e-15));
+    CHECK_THAT(log(Vec2{E<double>, 1.0}).x(), WithinRel(1.0, 1e-15));
     STATIC_REQUIRE(std::is_same_v<decltype(sqrt(Vec2<double>{})), Vec2<double>>);
 
     // Views read as vectors
-    Vec2<double> vector{16, 25};
-    CHECK(sqrt(vector.yx()) == Vec2<double>{5, 4});
+    Vec2 vector{16.0, 25.0};
+    CHECK(sqrt(vector.yx()) == Vec2{5.0, 4.0});
 }
 } // namespace aest::math::tests

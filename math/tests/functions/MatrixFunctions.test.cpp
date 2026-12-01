@@ -27,9 +27,9 @@ TEST_CASE("transpose swaps rows and columns", "[math][matrix_functions]")
 TEST_CASE("diagonal puts a vector on the diagonal", "[math][matrix_functions]")
 {
 
-    constexpr Vec3<double> scale{2, 3, 4};
+    constexpr Vec3 scale{2.0, 3.0, 4.0};
     STATIC_REQUIRE(diagonal(scale) == Mat3<double>::from_rows({2, 0, 0}, {0, 3, 0}, {0, 0, 4}));
-    STATIC_REQUIRE(diagonal(scale) * Vec3<double>{1} == scale);
+    STATIC_REQUIRE(diagonal(scale) * Vec3{1.0} == scale);
 }
 
 TEST_CASE("determinant of a 3x3 matrix", "[math][matrix_functions]")
@@ -64,7 +64,7 @@ TEST_CASE("determinant of 2x2 and 4x4 matrices", "[math][matrix_functions]")
 {
 
     STATIC_REQUIRE(determinant(Mat2<std::int32_t>::from_rows({3, 8}, {4, 6})) == -14);
-    STATIC_REQUIRE(determinant(Mat2<double>{2}) == 4);
+    STATIC_REQUIRE(determinant(Mat2{2.0}) == 4);
 
     STATIC_REQUIRE(determinant(Mat4<std::int32_t>{1}) == 1);
     STATIC_REQUIRE(determinant(Mat4<std::int32_t>::from_rows({2, 0, 0, 0}, {0, 3, 0, 0},
@@ -170,9 +170,9 @@ TEST_CASE("adjugates and cross product matrices", "[math][matrix_functions]")
     constexpr auto singular = Mat3<std::int32_t>::from_rows({1, 2, 3}, {2, 4, 6}, {0, 1, 1});
     STATIC_REQUIRE(adjugate(singular) * singular == Mat3<std::int32_t>{});
 
-    constexpr Vec3<float> a{1, 2, 3};
-    constexpr Vec3<float> b{-2, 0.5F, 4};
+    constexpr Vec3 a{1.F, 2.F, 3.F};
+    constexpr Vec3 b{-2.F, 0.5F, 4.F};
     STATIC_REQUIRE(matrix_cross(a) * b == cross(a, b));
-    STATIC_REQUIRE(matrix_cross<4>(a) * Vec4<float>{b, 1} == Vec4<float>{cross(a, b), 0});
+    STATIC_REQUIRE(matrix_cross<4>(a) * Vec4{b, 1.F} == Vec4{cross(a, b), 0.F});
 }
 } // namespace aest::math::tests

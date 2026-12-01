@@ -68,27 +68,27 @@ TEST_CASE("geometric functions take the types GLSL allows", "[math][geometric]")
 
 TEST_CASE("dot, cross and the squared lengths are constexpr", "[math][geometric]")
 {
-    STATIC_REQUIRE(dot(Vec3<float>{1, 2, 3}, Vec3<float>{4, -5, 6}) == 12);
+    STATIC_REQUIRE(dot(Vec3{1.F, 2.F, 3.F}, Vec3{4.F, -5.F, 6.F}) == 12);
     STATIC_REQUIRE(dot(Vec3<std::int32_t>{1, 2, 3}, Vec3<std::int32_t>{1, 1, 1}) == 6);
 
-    STATIC_REQUIRE(cross(Vec3<float>{1, 0, 0}, Vec3<float>{0, 1, 0}) == Vec3<float>{0, 0, 1});
-    STATIC_REQUIRE(cross(Vec3<float>{0, 1, 0}, Vec3<float>{1, 0, 0}) == Vec3<float>{0, 0, -1});
+    STATIC_REQUIRE(cross(Vec3{1.F, 0.F, 0.F}, Vec3{0.F, 1.F, 0.F}) == Vec3{0.F, 0.F, 1.F});
+    STATIC_REQUIRE(cross(Vec3{0.F, 1.F, 0.F}, Vec3{1.F, 0.F, 0.F}) == Vec3{0.F, 0.F, -1.F});
     STATIC_REQUIRE(cross(Vec3<std::int32_t>{1, 2, 3}, Vec3<std::int32_t>{4, 5, 6})
                    == Vec3<std::int32_t>{-3, 6, -3});
 
-    STATIC_REQUIRE(length2(Vec2<float>{3, 4}) == 25);
-    STATIC_REQUIRE(distance2(Vec2<float>{1, 1}, Vec2<float>{4, 5}) == 25);
+    STATIC_REQUIRE(length2(Vec2{3.F, 4.F}) == 25);
+    STATIC_REQUIRE(distance2(Vec2{1.F, 1.F}, Vec2{4.F, 5.F}) == 25);
     STATIC_REQUIRE(distance2(Vec2<std::int32_t>{1, 1}, Vec2<std::int32_t>{4, 5}) == 25);
 }
 
 TEST_CASE("length, distance and normalize", "[math][geometric]")
 {
-    CHECK(length(Vec2<float>{3, 4}) == 5);
-    CHECK(length(Vec3<double>{2, 3, 6}) == 7);
-    CHECK(distance(Vec2<float>{1, 1}, Vec2<float>{4, 5}) == 5);
+    CHECK(length(Vec2{3.F, 4.F}) == 5);
+    CHECK(length(Vec3{2.0, 3.0, 6.0}) == 7);
+    CHECK(distance(Vec2{1.F, 1.F}, Vec2{4.F, 5.F}) == 5);
 
-    CHECK(normalize(Vec2<float>{3, 4}) == Vec2<float>{0.6F, 0.8F});
-    CHECK_THAT(length(normalize(Vec3<float>{1, 2, 3})), WithinRel(1.F, 1e-6F));
+    CHECK(normalize(Vec2{3.F, 4.F}) == Vec2{0.6F, 0.8F});
+    CHECK_THAT(length(normalize(Vec3{1.F, 2.F, 3.F})), WithinRel(1.F, 1e-6F));
 
     // Like GLM, the zero vector has no direction
     CHECK(isnan(normalize(Vec3<float>{})) == Vec3<bool>{true, true, true});
@@ -96,51 +96,51 @@ TEST_CASE("length, distance and normalize", "[math][geometric]")
 
 TEST_CASE("face_forward, reflect and refract follow GLSL", "[math][geometric]")
 {
-    constexpr Vec3<float> up{0, 1, 0};
-    constexpr Vec3<float> down{0, -1, 0};
+    constexpr Vec3 up{0.F, 1.F, 0.F};
+    constexpr Vec3 down{0.F, -1.F, 0.F};
     STATIC_REQUIRE(face_forward(up, down, up) == up);
     STATIC_REQUIRE(face_forward(up, up, up) == down);
 
-    STATIC_REQUIRE(reflect(Vec2<float>{1, -1}, Vec2<float>{0, 1}) == Vec2<float>{1, 1});
-    STATIC_REQUIRE(reflect(Vec3<float>{1, -2, 3}, up) == Vec3<float>{1, 2, 3});
+    STATIC_REQUIRE(reflect(Vec2{1.F, -1.F}, Vec2{0.F, 1.F}) == Vec2{1.F, 1.F});
+    STATIC_REQUIRE(reflect(Vec3{1.F, -2.F, 3.F}, up) == Vec3{1.F, 2.F, 3.F});
 
     // Without a change of medium, the ray goes straight on
-    const Vec2 incident = normalize(Vec2<float>{1, -1});
-    const Vec2 straight = refract(incident, Vec2<float>{0, 1}, 1.F);
+    const Vec2 incident = normalize(Vec2{1.F, -1.F});
+    const Vec2 straight = refract(incident, Vec2{0.F, 1.F}, 1.F);
     CHECK_THAT(straight.x(), WithinRel(incident.x(), 1e-6F));
     CHECK_THAT(straight.y(), WithinRel(incident.y(), 1e-6F));
 
     // Into a denser medium, it bends toward the normal: sin θt = η sin θi
-    const Vec2 bent = refract(incident, Vec2<float>{0, 1}, 1.F / 1.5F);
+    const Vec2 bent = refract(incident, Vec2{0.F, 1.F}, 1.F / 1.5F);
     CHECK_THAT(bent.x(), WithinRel(incident.x() / 1.5F, 1e-6F));
     CHECK_THAT(length(bent), WithinRel(1.F, 1e-6F));
 
     // Past the critical angle, total internal reflection gives zero
-    CHECK(refract(incident, Vec2<float>{0, 1}, 1.5F) == Vec2<float>{});
+    CHECK(refract(incident, Vec2{0.F, 1.F}, 1.5F) == Vec2<float>{});
 }
 
 TEST_CASE("views work in the geometric functions", "[math][geometric]")
 {
-    Vec4<float> point{3, 9, 4, 1};
+    Vec4 point{3.F, 9.F, 4.F, 1.F};
     CHECK(length(point.xz()) == 5);
-    CHECK(dot(point.xyz(), Vec3<float>{1, 0, 0}) == 3);
-    CHECK(normalize(point.xz()) == Vec2<float>{0.6F, 0.8F});
+    CHECK(dot(point.xyz(), Vec3{1.F, 0.F, 0.F}) == 3);
+    CHECK(normalize(point.xz()) == Vec2{0.6F, 0.8F});
 
     // Found by argument-dependent lookup
     CHECK(length(point.xz()) == 5);
-    CHECK(cross(Vec3<float>{1, 0, 0}, point.xyz()) == Vec3<float>{0, -4, 9});
+    CHECK(cross(Vec3{1.F, 0.F, 0.F}, point.xyz()) == Vec3{0.F, -4.F, 9.F});
 }
 
 TEST_CASE("vector members chain as the free functions", "[math][vector]")
 {
-    STATIC_REQUIRE(Vec2<float>{3, 4}.length2() == 25);
+    STATIC_REQUIRE(Vec2{3.F, 4.F}.length2() == 25);
     STATIC_REQUIRE(Vec3<std::int32_t>{1, 2, 2}.length2() == 9);
-    CHECK(Vec2<float>{3, 4}.length() == 5);
-    CHECK(Vec2<float>{3, 4}.normalize() == Vec2<float>{0.6F, 0.8F});
-    CHECK(Vec2<float>{0, 7}.normalize().map([](const float component)
+    CHECK(Vec2{3.F, 4.F}.length() == 5);
+    CHECK(Vec2{3.F, 4.F}.normalize() == Vec2{0.6F, 0.8F});
+    CHECK(Vec2{0.F, 7.F}.normalize().map([](const float component)
     {
         return component * 2;
-    }) == Vec2<float>{0, 2});
+    }) == Vec2{0.F, 2.F});
 
     STATIC_REQUIRE(HasNormalizeMember<Vec3<float>>);
     STATIC_REQUIRE(!HasNormalizeMember<Vec3<std::int32_t>>);
@@ -148,17 +148,17 @@ TEST_CASE("vector members chain as the free functions", "[math][vector]")
     STATIC_REQUIRE(!HasLength2Member<Vec3<bool>>);
 
     // Views have no members: the free functions take them
-    Vec3<float> vector{3, 4, 0};
+    Vec3 vector{3.F, 4.F, 0.F};
     STATIC_REQUIRE(!HasNormalizeMember<decltype(vector.xy())>);
-    CHECK(normalize(vector.xy()) == Vec2<float>{0.6F, 0.8F});
+    CHECK(normalize(vector.xy()) == Vec2{0.6F, 0.8F});
 }
 
 TEST_CASE("the 2D cross product is a signed area", "[math][geometric]")
 {
-    STATIC_REQUIRE(cross(Vec2<float>{1, 0}, Vec2<float>{0, 1}) == 1);
-    STATIC_REQUIRE(cross(Vec2<float>{0, 1}, Vec2<float>{1, 0}) == -1);
-    STATIC_REQUIRE(cross(Vec2<float>{2, 4}, Vec2<float>{1, 2}) == 0);
-    STATIC_REQUIRE(cross(Vec2<float>{3, 1}, Vec2<float>{1, 2})
-                   == cross(Vec3<float>{3, 1, 0}, Vec3<float>{1, 2, 0}).z());
+    STATIC_REQUIRE(cross(Vec2{1.F, 0.F}, Vec2{0.F, 1.F}) == 1);
+    STATIC_REQUIRE(cross(Vec2{0.F, 1.F}, Vec2{1.F, 0.F}) == -1);
+    STATIC_REQUIRE(cross(Vec2{2.F, 4.F}, Vec2{1.F, 2.F}) == 0);
+    STATIC_REQUIRE(cross(Vec2{3.F, 1.F}, Vec2{1.F, 2.F})
+                   == cross(Vec3{3.F, 1.F, 0.F}, Vec3{1.F, 2.F, 0.F}).z());
 }
 } // namespace aest::math::tests

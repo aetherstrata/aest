@@ -48,20 +48,20 @@ TEST_CASE("noise takes vectors of 2 to 4 floating-point components", "[math][noi
 TEST_CASE("perlin is zero on the lattice and repeats with its period", "[math][noise]")
 {
     // The gradients meet the lattice points with no offset
-    CHECK(perlin(Vec2<float>{3, -7}) == 0);
-    CHECK(perlin(Vec3<float>{1, 2, 3}) == 0);
-    CHECK(perlin(Vec4<float>{-4, 0, 5, 9}) == 0);
+    CHECK(perlin(Vec2{3.F, -7.F}) == 0);
+    CHECK(perlin(Vec3{1.F, 2.F, 3.F}) == 0);
+    CHECK(perlin(Vec4{-4.F, 0.F, 5.F, 9.F}) == 0);
 
-    const Vec2<float> period2{4, 6};
-    const Vec3<float> period3{3, 5, 2};
-    const Vec4<float> period4{2, 3, 4, 5};
+    const Vec2 period2{4.F, 6.F};
+    const Vec3 period3{3.F, 5.F, 2.F};
+    const Vec4 period4{2.F, 3.F, 4.F, 5.F};
     const Vec4 point{0.3F, 1.7F, 2.2F, 0.6F};
     const Vec2 point2{point.x(), point.y()};
     const Vec3 point3{point.x(), point.y(), point.z()};
     CHECK_THAT(perlin(point2 + period2, period2), WithinAbs(perlin(point2, period2), 1e-5));
-    CHECK_THAT(perlin(point3 + Vec3<float>{0, period3.y(), 0}, period3),
+    CHECK_THAT(perlin(point3 + Vec3{0.F, period3.y(), 0.F}, period3),
                WithinAbs(perlin(point3, period3), 1e-5));
-    CHECK_THAT(perlin(point + Vec4<float>{period4.x(), 0, 0, period4.w()}, period4),
+    CHECK_THAT(perlin(point + Vec4{period4.x(), 0.F, 0.F, period4.w()}, period4),
                WithinAbs(perlin(point, period4), 1e-5));
 }
 
@@ -85,7 +85,7 @@ TEST_CASE("noise stays in range and varies smoothly", "[math][noise]")
         }
 
         // A small step changes the noise little
-        const Vec3<float> step{1e-3F, 0, 0};
+        const Vec3 step{1e-3F, 0.F, 0.F};
         CHECK_THAT(simplex(point3 + step), WithinAbs(simplex(point3), 0.05));
         CHECK_THAT(perlin(point3 + step), WithinAbs(perlin(point3), 0.05));
     }

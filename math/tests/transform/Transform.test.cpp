@@ -88,17 +88,15 @@ TEST_CASE("values say what they stand for", "[math][transform]")
 
     // The precedence slip is a compile error, the parenthesized form works
     STATIC_REQUIRE(!PrecedenceSlipCompiles<Point<float, 3>, Move3, Vec3<float>>);
-    STATIC_REQUIRE((point(Vec3<float>{1, 2, 3}) | translate(Vec3<float>{1}))
-                   == Vec3<float>{2, 3, 4});
+    STATIC_REQUIRE((point(Vec3{1.F, 2.F, 3.F}) | translate(Vec3{1.F})) == Vec3{2.F, 3.F, 4.F});
 
     // The kind is kept through a chain, and reads as a vector
-    constexpr auto moved =
-        point(Vec3<float>{1, 2, 3}) | translate(Vec3<float>{1}) | scale(Vec3<float>{2});
+    constexpr auto moved = point(Vec3{1.F, 2.F, 3.F}) | translate(Vec3{1.F}) | scale(Vec3{2.F});
     STATIC_REQUIRE(std::is_same_v<decltype(moved), const Point<float, 3>>);
-    STATIC_REQUIRE(moved == Vec3<float>{4, 6, 8});
+    STATIC_REQUIRE(moved == Vec3{4.F, 6.F, 8.F});
     STATIC_REQUIRE(length2(moved) == 116);
     constexpr Vec3 plain = moved;
-    STATIC_REQUIRE(plain == Vec3<float>{4, 6, 8});
+    STATIC_REQUIRE(plain == Vec3{4.F, 6.F, 8.F});
 }
 
 TEST_CASE("points, directions and normals are vectors", "[math][transform]")
@@ -110,19 +108,19 @@ TEST_CASE("points, directions and normals are vectors", "[math][transform]")
     STATIC_REQUIRE(std::ranges::random_access_range<Direction<float, 2>>);
 
     // The members, brace initialization and the constructors of a vector
-    constexpr auto moved = point(Vec3<float>{1, 2, 3}) | translate(Vec3<float>{1});
+    constexpr auto moved = point(Vec3{1.F, 2.F, 3.F}) | translate(Vec3{1.F});
     STATIC_REQUIRE(moved.x() == 2 && moved.z() == 4);
-    STATIC_REQUIRE(Vec3<float>{moved} == Vec3<float>{2, 3, 4});
-    STATIC_REQUIRE(moved.xz() == Vec2<float>{2, 4});
-    STATIC_REQUIRE(Point3{1, 2, 3} == Vec3<float>{1, 2, 3});
+    STATIC_REQUIRE(Vec3<float>{moved} == Vec3{2.F, 3.F, 4.F});
+    STATIC_REQUIRE(moved.xz() == Vec2{2.F, 4.F});
+    STATIC_REQUIRE(Point3{1, 2, 3} == Vec3{1.F, 2.F, 3.F});
     STATIC_REQUIRE(Point3{} == Vec3<float>{});
-    STATIC_REQUIRE(Point3{Vec3<float>{5, 6, 7}}.y() == 6);
+    STATIC_REQUIRE(Point3{Vec3{5.F, 6.F, 7.F}}.y() == 6);
     STATIC_REQUIRE([]
     {
-        Point3 p = point(Vec3<float>{1, 2, 3});
+        Point3 p = point(Vec3{1.F, 2.F, 3.F});
         p.y() += 5;
-        return p | translate(Vec3<float>{1, 0, 0});
-    }() == Vec3<float>{2, 7, 3});
+        return p | translate(1.F, 0.F, 0.F);
+    }() == Vec3{2.F, 7.F, 3.F});
 
     // Arithmetic gives a plain vector, which does not pipe
     STATIC_REQUIRE(std::is_same_v<decltype(moved * 2.F), Vec3<float>>);
@@ -140,18 +138,18 @@ TEST_CASE("points, directions and normals are vectors", "[math][transform]")
 
 TEST_CASE("translations move points but not directions or normals", "[math][transform]")
 {
-    constexpr auto move = translate(Vec3<float>{1, 2, 3});
-    STATIC_REQUIRE((point(Vec3<float>{4, 5, 6}) | move) == Vec3<float>{5, 7, 9});
-    STATIC_REQUIRE((direction(Vec3<float>{4, 5, 6}) | move) == Vec3<float>{4, 5, 6});
-    STATIC_REQUIRE((normal(Vec3<float>{0, 1, 0}) | move) == Vec3<float>{0, 1, 0});
+    constexpr auto move = translate(1.F, 2.F, 3.F);
+    STATIC_REQUIRE((point(Vec3{4.F, 5.F, 6.F}) | move) == Vec3{5.F, 7.F, 9.F});
+    STATIC_REQUIRE((direction(Vec3{4.F, 5.F, 6.F}) | move) == Vec3{4.F, 5.F, 6.F});
+    STATIC_REQUIRE((normal(Vec3{0.F, 1.F, 0.F}) | move) == Vec3{0.F, 1.F, 0.F});
 
     // Homogeneous coordinates follow their w
-    STATIC_REQUIRE((Vec4<float>{4, 5, 6, 1} | move) == Vec4<float>{5, 7, 9, 1});
-    STATIC_REQUIRE((Vec4<float>{4, 5, 6, 0} | move) == Vec4<float>{4, 5, 6, 0});
-    STATIC_REQUIRE((Vec4<float>{4, 5, 6, 2} | move) == Vec4<float>{6, 9, 12, 2});
+    STATIC_REQUIRE((Vec4{4.F, 5.F, 6.F, 1.F} | move) == Vec4{5.F, 7.F, 9.F, 1.F});
+    STATIC_REQUIRE((Vec4{4.F, 5.F, 6.F, 0.F} | move) == Vec4{4.F, 5.F, 6.F, 0.F});
+    STATIC_REQUIRE((Vec4{4.F, 5.F, 6.F, 2.F} | move) == Vec4{6.F, 9.F, 12.F, 2.F});
 
     // In 2D, and on integers: `|` is still bitwise OR between integer vectors
-    STATIC_REQUIRE((point(Vec2<float>{1, 1}) | translate(Vec2<float>{2, 3})) == Vec2<float>{3, 4});
+    STATIC_REQUIRE((point(Vec2{1.F, 1.F}) | translate(2.F, 3.F)) == Vec2{3.F, 4.F});
     using Cell = Vec2<std::int32_t>;
     STATIC_REQUIRE((Cell{4, 1} | 2) == Cell{6, 3});
     STATIC_REQUIRE((point(Cell{4, 1}) | translate(Cell{10, 20})) == Cell{14, 21});
@@ -160,76 +158,69 @@ TEST_CASE("translations move points but not directions or normals", "[math][tran
 
 TEST_CASE("scales stretch points and directions, and normals the other way", "[math][transform]")
 {
-    constexpr auto squash = scale(Vec3<float>{2, 0.5F, 1});
-    STATIC_REQUIRE((point(Vec3<float>{1, 2, 3}) | squash) == Vec3<float>{2, 1, 3});
-    STATIC_REQUIRE((direction(Vec3<float>{1, 2, 3}) | squash) == Vec3<float>{2, 1, 3});
+    constexpr auto squash = scale(2.F, 0.5F, 1.F);
+    STATIC_REQUIRE((point(Vec3{1.F, 2.F, 3.F}) | squash) == Vec3{2.F, 1.F, 3.F});
+    STATIC_REQUIRE((direction(Vec3{1.F, 2.F, 3.F}) | squash) == Vec3{2.F, 1.F, 3.F});
 
     // A 45 degree slope squashed in y: its normal tilts up, as the inverse transpose says
-    constexpr Vec3<float> slope{1, 1, 0};
-    STATIC_REQUIRE((normal(slope) | squash) == Vec3<float>{0.5F, 2, 0});
+    constexpr Vec3 slope{1.F, 1.F, 0.F};
+    STATIC_REQUIRE((normal(slope) | squash) == Vec3{0.5F, 2.F, 0.F});
     STATIC_REQUIRE((normal(slope) | squash) != (direction(slope) | squash));
 }
 
 TEST_CASE("rotations turn counterclockwise", "[math][transform]")
 {
     const float quarter = HALF_PI<>;
-    check_near(point(Vec3<float>{1, 0, 0}) | rotate(quarter, Vec3<float>{0, 0, 1}),
-               Vec3<float>{0, 1, 0});
-    check_near(point(Vec3<float>{0, 1, 0}) | rotate(quarter, Vec3<float>{1, 0, 0}),
-               Vec3<float>{0, 0, 1});
-    check_near(point(Vec3<float>{0, 0, 1}) | rotate(quarter, Vec3<float>{0, 1, 0}),
-               Vec3<float>{1, 0, 0});
+    check_near(point(Vec3{1.F, 0.F, 0.F}) | rotate(quarter, 0.F, 0.F, 1.F), Vec3{0.F, 1.F, 0.F});
+    check_near(point(Vec3{0.F, 1.F, 0.F}) | rotate(quarter, 1.F, 0.F, 0.F), Vec3{0.F, 0.F, 1.F});
+    check_near(point(Vec3{0.F, 0.F, 1.F}) | rotate(quarter, 0.F, 1.F, 0.F), Vec3{1.F, 0.F, 0.F});
 
     // The axis needs no normalizing; normals and directions turn alike
-    check_near(normal(Vec3<float>{1, 0, 0}) | rotate(quarter, Vec3<float>{0, 0, 5}),
-               Vec3<float>{0, 1, 0});
-    check_near(direction(Vec3<float>{1, 0, 0}) | rotate(quarter, Vec3<float>{0, 0, 5}),
-               Vec3<float>{0, 1, 0});
+    check_near(normal(Vec3{1.F, 0.F, 0.F}) | rotate(quarter, 0.F, 0.F, 5.F), Vec3{0.F, 1.F, 0.F});
+    check_near(direction(Vec3{1.F, 0.F, 0.F}) | rotate(quarter, 0.F, 0.F, 5.F),
+               Vec3{0.F, 1.F, 0.F});
 
     // In 2D, about the origin
-    check_near(point(Vec2<float>{1, 0}) | rotate(quarter), Vec2<float>{0, 1});
+    check_near(point(Vec2{1.F, 0.F}) | rotate(quarter), Vec2{0.F, 1.F});
 }
 
 TEST_CASE("shear keeps its point in place", "[math][transform]")
 {
-    constexpr Vec3<float> center{1, 2, 3};
-    constexpr auto sheared =
-        shear(center, Vec2<float>{0.5F, 0}, Vec2<float>{0, 0}, Vec2<float>{0, 0.25F});
+    constexpr Vec3 center{1.F, 2.F, 3.F};
+    constexpr auto sheared = shear(center, Vec2{0.5F, 0.F}, Vec2{0.F, 0.F}, Vec2{0.F, 0.25F});
     STATIC_REQUIRE((point(center) | sheared) == center);
 
     // x moves by 0.5 per unit of y above the point, z by 0.25
-    STATIC_REQUIRE((point(Vec3<float>{1, 4, 3}) | sheared) == Vec3<float>{2, 4, 3.5F});
-    STATIC_REQUIRE((direction(Vec3<float>{0, 2, 0}) | sheared) == Vec3<float>{1, 2, 0.5F});
+    STATIC_REQUIRE((point(Vec3{1.F, 4.F, 3.F}) | sheared) == Vec3{2.F, 4.F, 3.5F});
+    STATIC_REQUIRE((direction(Vec3{0.F, 2.F, 0.F}) | sheared) == Vec3{1.F, 2.F, 0.5F});
 }
 
 TEST_CASE("chains apply left to right", "[math][transform]")
 {
-    constexpr Vec3<float> p{1, 2, 3};
-    constexpr auto model = translate(Vec3<float>{1, 0, 0}) | scale(Vec3<float>{2});
-    STATIC_REQUIRE((point(p) | model) == (p + Vec3<float>{1, 0, 0}) * 2);
-    STATIC_REQUIRE((point(p) | model)
-                   == (point(p) | translate(Vec3<float>{1, 0, 0}) | scale(Vec3<float>{2})));
+    constexpr Vec3 p{1.F, 2.F, 3.F};
+    constexpr auto model = translate(1.F, 0.F, 0.F) | scale(Vec3{2.F});
+    STATIC_REQUIRE((point(p) | model) == (p + Vec3{1.F, 0.F, 0.F}) * 2);
+    STATIC_REQUIRE((point(p) | model) == (point(p) | translate(1.F, 0.F, 0.F) | scale(Vec3{2.F})));
 
     // The other order gives another result
-    constexpr auto other = scale(Vec3<float>{2}) | translate(Vec3<float>{1, 0, 0});
-    STATIC_REQUIRE((point(p) | other) == p * 2 + Vec3<float>{1, 0, 0});
+    constexpr auto other = scale(Vec3{2.F}) | translate(1.F, 0.F, 0.F);
+    STATIC_REQUIRE((point(p) | other) == p * 2 + Vec3{1.F, 0.F, 0.F});
 
     // Chains of chains, and a rotation in the middle
     const float quarter = HALF_PI<>;
-    const auto turned =
-        model | rotate(quarter, Vec3<float>{0, 0, 1}) | translate(Vec3<float>{0, 0, 7});
-    check_near(point(Vec3<float>{0, 0, 0}) | turned, Vec3<float>{0, 2, 7});
+    const auto turned   = model | rotate(quarter, 0.F, 0.F, 1.F) | translate(0.F, 0.F, 7.F);
+    check_near(point(Vec3{0.F, 0.F, 0.F}) | turned, Vec3{0.F, 2.F, 7.F});
 }
 
 TEST_CASE("chains invert exactly", "[math][transform]")
 {
-    constexpr auto model = translate(Vec3<float>{1, 2, 3}) | scale(Vec3<float>{2, 4, 0.5F});
-    constexpr Vec3<float> p{5, -1, 2};
+    constexpr auto model = translate(1.F, 2.F, 3.F) | scale(2.F, 4.F, 0.5F);
+    constexpr Vec3 p{5.F, -1.F, 2.F};
     STATIC_REQUIRE((point(p) | model | inverse(model)) == p);
     STATIC_REQUIRE((point(p) | inverse(model) | model) == p);
 
-    const auto turned = model | rotate(1.F, Vec3<float>{1, 2, 3})
-                      | shear(Vec3<float>{1}, Vec2<float>{0.5F, 0}, Vec2<float>{}, Vec2<float>{});
+    const auto turned = model | rotate(1.F, 1.F, 2.F, 3.F)
+                      | shear(Vec3{1.F}, Vec2{0.5F, 0.F}, Vec2<float>{}, Vec2<float>{});
     check_near(point(p) | turned | inverse(turned), p);
     check_near(direction(p) | turned | inverse(turned), p);
     check_near(normal(p) | turned | inverse(turned), p);
@@ -237,20 +228,19 @@ TEST_CASE("chains invert exactly", "[math][transform]")
 
 TEST_CASE("chains fold to one matrix", "[math][transform]")
 {
-    constexpr Vec3<float> p{5, -1, 2};
-    constexpr auto model = translate(Vec3<float>{1, 2, 3}) | scale(Vec3<float>{2, 4, 0.5F});
-    STATIC_REQUIRE(model.matrix() * Vec4<float>{p, 1} == Vec4<float>{point(p) | model, 1});
+    constexpr Vec3 p{5.F, -1.F, 2.F};
+    constexpr auto model = translate(1.F, 2.F, 3.F) | scale(2.F, 4.F, 0.5F);
+    STATIC_REQUIRE(model.matrix() * Vec4{p, 1.F} == Vec4{point(p) | model, 1.F});
     STATIC_REQUIRE(
         model.matrix()
         == Mat4<float>::from_rows({2, 0, 0, 2}, {0, 4, 0, 8}, {0, 0, 0.5F, 1.5F}, {0, 0, 0, 1}));
-    STATIC_REQUIRE(translate(Vec2<float>{1, 2}).matrix()
+    STATIC_REQUIRE(translate(1.F, 2.F).matrix()
                    == Mat3<float>::from_rows({1, 0, 1}, {0, 1, 2}, {0, 0, 1}));
 
     // A rotation and a shear in the chain, folded as a linear part and an offset
-    const auto turned =
-        model | rotate(0.7F, Vec3<float>{0, 1, 0})
-        | shear(Vec3<float>{1}, Vec2<float>{0.5F, 0}, Vec2<float>{0, 0.25F}, Vec2<float>{});
-    check_near(turned.matrix() * Vec4<float>{p, 1}, Vec4<float>{point(p) | turned, 1});
+    const auto turned = model | rotate(0.7F, 0.F, 1.F, 0.F)
+                      | shear(Vec3{1.F}, Vec2{0.5F, 0.F}, Vec2{0.F, 0.25F}, Vec2<float>{});
+    check_near(turned.matrix() * Vec4{p, 1.F}, Vec4{point(p) | turned, 1.F});
     check_near(turned.normal_matrix(), inverse_transpose(Mat3<float>{turned.matrix()}));
 
     // affine() turns a matrix back into a stage
@@ -259,18 +249,18 @@ TEST_CASE("chains fold to one matrix", "[math][transform]")
 
 TEST_CASE("matrices join chains", "[math][transform]")
 {
-    constexpr Vec3<float> p{1, 2, 3};
-    const auto model = translate(Vec3<float>{0, 0, -5}) | rotate(0.5F, Vec3<float>{0, 1, 0});
-    const Mat4 view  = look_at(Vec3<float>{0, 2, 3}, Vec3<float>{0, 0, -5}, Vec3<float>{0, 1, 0});
+    constexpr Vec3 p{1.F, 2.F, 3.F};
+    const auto model      = translate(0.F, 0.F, -5.F) | rotate(0.5F, 0.F, 1.F, 0.F);
+    const Mat4 view       = look_at(Vec3{0.F, 2.F, 3.F}, Vec3{0.F, 0.F, -5.F}, Vec3{0.F, 1.F, 0.F});
     const Mat4 projection = perspective(radians(60.F), 1.5F, 0.1F, 100);
 
     // Homogeneous coordinates through model, view and projection: clip space
-    const Vec4<float> clip = Vec4<float>{p, 1} | model | view | projection;
-    check_near(clip, projection * view * model.matrix() * Vec4<float>{p, 1});
+    const Vec4<float> clip = Vec4{p, 1.F} | model | view | projection;
+    check_near(clip, projection * view * model.matrix() * Vec4{p, 1.F});
 
     // A point divides by w at a matrix: normalized device coordinates
     check_near(point(p) | model | view | projection, Vec3<float>{clip} / clip.w());
-    check_near(point(p) | view, Vec3<float>{view * Vec4<float>{p, 1}});
+    check_near(point(p) | view, Vec3<float>{view * Vec4{p, 1.F}});
 
     // Two matrices chain into their product, in application order
     check_near(view | projection, projection * view);
@@ -279,41 +269,41 @@ TEST_CASE("matrices join chains", "[math][transform]")
 
 TEST_CASE("look_at moves the camera to the origin", "[math][transform]")
 {
-    const Vec3<float> eye{1, 2, 3};
-    const Vec3<float> center{1, 2, -7};
-    const Vec3<float> up{0, 1, 0};
+    const Vec3 eye{1.F, 2.F, 3.F};
+    const Vec3 center{1.F, 2.F, -7.F};
+    const Vec3 up{0.F, 1.F, 0.F};
 
     const Mat4<float> right = look_at(eye, center, up);
-    check_near(point(eye) | right, Vec3<float>{0, 0, 0});
-    check_near(point(center) | right, Vec3<float>{0, 0, -10});
-    check_near(point(Vec3<float>{2, 3, 3}) | right, Vec3<float>{1, 1, 0});
+    check_near(point(eye) | right, Vec3{0.F, 0.F, 0.F});
+    check_near(point(center) | right, Vec3{0.F, 0.F, -10.F});
+    check_near(point(Vec3{2.F, 3.F, 3.F}) | right, Vec3{1.F, 1.F, 0.F});
 
     // Left-handed, the camera looks down +z; +x stays to its right
     const Mat4<float> left = look_at<LeftHanded>(eye, center, up);
-    check_near(point(center) | left, Vec3<float>{0, 0, 10});
-    check_near(point(Vec3<float>{0, 2, 3}) | left, Vec3<float>{1, 0, 0});
+    check_near(point(center) | left, Vec3{0.F, 0.F, 10.F});
+    check_near(point(Vec3{0.F, 2.F, 3.F}) | left, Vec3{1.F, 0.F, 0.F});
 }
 
 TEST_CASE("2D shears, flattening and mirrors", "[math][transform]")
 {
     // A 2D shear keeps its point in place, as the 3D one does
-    constexpr auto slant = shear(Vec2<float>{1, 2}, 0.5F, -1.F);
-    STATIC_REQUIRE((point(Vec2<float>{1, 2}) | slant) == Vec2<float>{1, 2});
-    STATIC_REQUIRE((point(Vec2<float>{1, 4}) | slant) == Vec2<float>{2, 4});
-    STATIC_REQUIRE((point(Vec2<float>{3, 2}) | slant) == Vec2<float>{3, 0});
-    STATIC_REQUIRE((direction(Vec2<float>{0, 2}) | slant) == Vec2<float>{1, 2});
+    constexpr auto slant = shear(1.F, 2.F, 0.5F, -1.F);
+    STATIC_REQUIRE((point(Vec2{1.F, 2.F}) | slant) == Vec2{1.F, 2.F});
+    STATIC_REQUIRE((point(Vec2{1.F, 4.F}) | slant) == Vec2{2.F, 4.F});
+    STATIC_REQUIRE((point(Vec2{3.F, 2.F}) | slant) == Vec2{3.F, 0.F});
+    STATIC_REQUIRE((direction(Vec2{0.F, 2.F}) | slant) == Vec2{1.F, 2.F});
 
     // Flattening drops the part along the normal, of any length
-    const auto onto = flatten(Vec3<float>{0, 0, 5});
-    check_near(point(Vec3<float>{1, 2, 3}) | onto, Vec3<float>{1, 2, 0});
-    check_near(point(Vec2<float>{3, 4}) | flatten(Vec2<float>{1, 1}), Vec2<float>{-0.5F, 0.5F});
+    const auto onto = flatten(Vec3{0.F, 0.F, 5.F});
+    check_near(point(Vec3{1.F, 2.F, 3.F}) | onto, Vec3{1.F, 2.F, 0.F});
+    check_near(point(Vec2{3.F, 4.F}) | flatten(Vec2{1.F, 1.F}), Vec2{-0.5F, 0.5F});
 
     // A mirror flips the part along the normal and undoes itself
-    const auto across = mirror(Vec3<float>{0, 2, 0});
-    check_near(point(Vec3<float>{1, 2, 3}) | across, Vec3<float>{1, -2, 3});
-    check_near(point(Vec3<float>{1, 2, 3}) | across | across, Vec3<float>{1, 2, 3});
-    check_near(point(Vec2<float>{1, 0}) | mirror(Vec2<float>{1, -1}), Vec2<float>{0, 1});
-    check_near(normal(Vec3<float>{0, 1, 0}) | across, Vec3<float>{0, -1, 0});
+    const auto across = mirror(Vec3{0.F, 2.F, 0.F});
+    check_near(point(Vec3{1.F, 2.F, 3.F}) | across, Vec3{1.F, -2.F, 3.F});
+    check_near(point(Vec3{1.F, 2.F, 3.F}) | across | across, Vec3{1.F, 2.F, 3.F});
+    check_near(point(Vec2{1.F, 0.F}) | mirror(Vec2{1.F, -1.F}), Vec2{0.F, 1.F});
+    check_near(normal(Vec3{0.F, 1.F, 0.F}) | across, Vec3{0.F, -1.F, 0.F});
 }
 
 TEST_CASE("stages take their components", "[math][transform]")
@@ -323,24 +313,24 @@ TEST_CASE("stages take their components", "[math][transform]")
     STATIC_REQUIRE(std::same_as<decltype(translate(1, 2)), Move2>);
     STATIC_REQUIRE(std::same_as<decltype(translate(1, 2, 3.0)), Translation<double, 3>>);
     STATIC_REQUIRE(std::same_as<decltype(translate<std::int32_t>(1, 2, 3)), MoveInt>);
-    STATIC_REQUIRE(translate(0, 0, 2.F).offset == Vec3<float>{0, 0, 2});
+    STATIC_REQUIRE(translate(0, 0, 2.F).offset == Vec3{0.F, 0.F, 2.F});
     STATIC_REQUIRE(std::same_as<decltype(translate<float>(0, 0, -5)), Move3>);
     STATIC_REQUIRE(std::same_as<decltype(scale<double>(2, 1.F)), Scaling<double, 2>>);
-    STATIC_REQUIRE(scale(2.F, 1, 3).factors == Vec3<float>{2, 1, 3});
+    STATIC_REQUIRE(scale(2.F, 1, 3).factors == Vec3{2.F, 1.F, 3.F});
     STATIC_REQUIRE(std::same_as<decltype(scale(2.F, 3.F)), Scaling<float, 2>>);
-    STATIC_REQUIRE((point(Vec3<float>{1, 1, 1}) | translate(0, 0, 2.F)) == Vec3<float>{1, 1, 3});
+    STATIC_REQUIRE((point(Vec3{1.F, 1.F, 1.F}) | translate(0, 0, 2.F)) == Vec3{1.F, 1.F, 3.F});
 
     const float quarter = radians(90.F);
-    check_near(point(Vec3<float>{1, 0, 0}) | rotate(quarter, 0, 0, 5),
-               point(Vec3<float>{1, 0, 0}) | rotate(quarter, Vec3<float>{0, 0, 1}));
+    check_near(point(Vec3{1.F, 0.F, 0.F}) | rotate(quarter, 0, 0, 5),
+               point(Vec3{1.F, 0.F, 0.F}) | rotate(quarter, Vec3{0.F, 0.F, 1.F}));
 
     // shear(), flatten() and mirror() too
-    STATIC_REQUIRE(shear(1, 2, 0.5F, -1).matrix() == shear(Vec2<float>{1, 2}, 0.5F, -1.F).matrix());
+    STATIC_REQUIRE(shear(1, 2, 0.5F, -1).matrix() == shear(Vec2{1.F, 2.F}, 0.5F, -1.F).matrix());
     STATIC_REQUIRE(std::same_as<decltype(shear<double>(1, 2, 3, 4)), Affine<double, 2>>);
     STATIC_REQUIRE(std::same_as<decltype(flatten(0, 0, 1)), Affine<float, 3>>);
     STATIC_REQUIRE(std::same_as<decltype(mirror<double>(1, 0)), Affine<double, 2>>);
-    check_near(point(Vec3<float>{1, 2, 3}) | flatten(0, 0, 5), Vec3<float>{1, 2, 0});
-    check_near(point(Vec3<float>{1, 2, 3}) | mirror(0, 2, 0), Vec3<float>{1, -2, 3});
-    check_near(point(Vec2<float>{1, 0}) | mirror(1, -1), Vec2<float>{0, 1});
+    check_near(point(Vec3{1.F, 2.F, 3.F}) | flatten(0, 0, 5), Vec3{1.F, 2.F, 0.F});
+    check_near(point(Vec3{1.F, 2.F, 3.F}) | mirror(0, 2, 0), Vec3{1.F, -2.F, 3.F});
+    check_near(point(Vec2{1.F, 0.F}) | mirror(1, -1), Vec2{0.F, 1.F});
 }
 } // namespace aest::math::tests

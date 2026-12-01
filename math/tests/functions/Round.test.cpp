@@ -106,10 +106,10 @@ TEST_CASE("integer multiples round towards their side", "[math][round]")
 
 TEST_CASE("floating-point multiples round as the integer ones", "[math][round]")
 {
-    CHECK(ceil_multiple(Vec4<float>{3.5F, 4, -3.5F, 0}, 2.F) == Vec4<float>{4, 4, -2, 0});
-    CHECK(floor_multiple(Vec4<float>{3.5F, 4, -3.5F, -4}, 2.F) == Vec4<float>{2, 4, -4, -4});
-    CHECK(round_multiple(Vec4<float>{2.9F, 3, -3, -2.9F}, 2.F) == Vec4<float>{2, 4, -4, -2});
+    CHECK(ceil_multiple(Vec4{3.5F, 4.F, -3.5F, 0.F}, 2.F) == Vec4{4.F, 4.F, -2.F, 0.F});
+    CHECK(floor_multiple(Vec4{3.5F, 4.F, -3.5F, -4.F}, 2.F) == Vec4{2.F, 4.F, -4.F, -4.F});
+    CHECK(round_multiple(Vec4{2.9F, 3.F, -3.F, -2.9F}, 2.F) == Vec4{2.F, 4.F, -4.F, -2.F});
     CHECK(floor_multiple(0.75, 0.25) == 0.75);
-    CHECK(ceil_multiple(Vec2<float>{1, 1}, Vec2<float>{0.5F, 3}) == Vec2<float>{1, 3});
+    CHECK(ceil_multiple(Vec2{1.F, 1.F}, Vec2{0.5F, 3.F}) == Vec2{1.F, 3.F});
 }
 } // namespace aest::math::tests
