@@ -18,26 +18,26 @@ constexpr float NAN_F      = std::numeric_limits<float>::quiet_NaN(); ///< A NaN
 constexpr float INFINITY_F = std::numeric_limits<float>::infinity();  ///< Positive infinity.
 
 /**
- * @brief Whether pack_unorm() packs a value of type @p G into @p U.
+ * @brief Whether pack_unorm() packs arguments of types @p G into @p U.
  * @tparam U The integer type
- * @tparam G The argument type
+ * @tparam G The argument types: a value, or its components
  */
-template <typename U, typename G>
-concept HasPackUnorm = requires(const G& x) { pack_unorm<U>(x); };
+template <typename U, typename... G>
+concept HasPackUnorm = requires(const G&... x) { pack_unorm<U>(x...); };
 
 /**
- * @brief Whether pack_half() accepts a value of type @p G.
- * @tparam G The argument type
+ * @brief Whether pack_half() accepts arguments of types @p G.
+ * @tparam G The argument types: a value, or its components
  */
-template <typename G>
-concept HasPackHalf = requires(const G& x) { pack_half(x); };
+template <typename... G>
+concept HasPackHalf = requires(const G&... x) { pack_half(x...); };
 
 /**
- * @brief Whether pack_unorm4x8() accepts a value of type @p V.
- * @tparam V The argument type
+ * @brief Whether pack_unorm4x8() accepts arguments of types @p V.
+ * @tparam V The argument types: a vector, or its components
  */
-template <typename V>
-concept HasPackUnorm4x8 = requires(const V& x) { pack_unorm4x8(x); };
+template <typename... V>
+concept HasPackUnorm4x8 = requires(const V&... x) { pack_unorm4x8(x...); };
 } // namespace
 
 TEST_CASE("the packing functions take the types they can hold", "[math][packing]")
@@ -199,5 +199,77 @@ TEST_CASE("the floating-point layouts keep the range of half", "[math][packing]"
                    == Vec3{65408.F, 0.F, 0.F});
     STATIC_REQUIRE(unpack_f3x9_e1x5(pack_f3x9_e1x5(Vec3{0.75F, 0.5F, 0.25F}))
                    == Vec3{0.75F, 0.5F, 0.25F});
+}
+
+TEST_CASE("the packing functions take components", "[math][packing]")
+{
+    // Per component: 2 to 4 components give a vector, of their common type and float
+    STATIC_REQUIRE(pack_half(1.F, 2.F, 3.F, 4.F) == pack_half(Vec4{1.F, 2.F, 3.F, 4.F}));
+    STATIC_REQUIRE(pack_half(1, 0.5F) == pack_half(Vec2{1.F, 0.5F}));
+    STATIC_REQUIRE(pack_unorm<std::uint8_t>(1, 0.5F, 0, 1)
+                   == pack_unorm<std::uint8_t>(Vec4{1.F, 0.5F, 0.F, 1.F}));
+    STATIC_REQUIRE(pack_snorm<std::int16_t>(-1.F, 0.25F, 1.F)
+                   == pack_snorm<std::int16_t>(Vec3{-1.F, 0.25F, 1.F}));
+    STATIC_REQUIRE(pack_unorm<std::uint32_t>(0.5, 1) == pack_unorm<std::uint32_t>(Vec2{0.5, 1.0}));
+    STATIC_REQUIRE(std::same_as<decltype(pack_half(1.F, 2.F, 3.F)), Vec3<std::uint16_t>>);
+
+    // The same rules as the vector forms: float only for half, bits below the significand
+    STATIC_REQUIRE(HasPackHalf<float, std::int32_t>);
+    STATIC_REQUIRE(!HasPackHalf<double, float>);
+    STATIC_REQUIRE(!HasPackHalf<float, float, float, float, float>);
+    STATIC_REQUIRE(HasPackUnorm<std::uint32_t, double, float>);
+    STATIC_REQUIRE(!HasPackUnorm<std::uint32_t, float, float>);
+
+    // The GLSL words
+    STATIC_REQUIRE(pack_unorm4x8(1, 0.5F, 0, 1) == pack_unorm4x8(Vec4{1.F, 0.5F, 0.F, 1.F}));
+    STATIC_REQUIRE(pack_snorm4x8(-1.F, 0.F, 0.5F, 1.F)
+                   == pack_snorm4x8(Vec4{-1.F, 0.F, 0.5F, 1.F}));
+    STATIC_REQUIRE(pack_unorm2x16(0.25F, 1.F) == pack_unorm2x16(Vec2{0.25F, 1.F}));
+    STATIC_REQUIRE(pack_snorm2x16(-0.5F, 0.75F) == pack_snorm2x16(Vec2{-0.5F, 0.75F}));
+    STATIC_REQUIRE(pack_half2x16(1.F, -2.F) == pack_half2x16(Vec2{1.F, -2.F}));
+    STATIC_REQUIRE(HasPackUnorm4x8<float, float, float, float>);
+    STATIC_REQUIRE(!HasPackUnorm4x8<float, float, float>);
+    STATIC_REQUIRE(!HasPackUnorm4x8<double, float, float, float>);
+
+    // The other layouts
+    STATIC_REQUIRE(pack_unorm2x4(0.2F, 0.8F) == pack_unorm2x4(Vec2{0.2F, 0.8F}));
+    STATIC_REQUIRE(pack_unorm4x4(0.F, 0.4F, 0.6F, 1.F)
+                   == pack_unorm4x4(Vec4{0.F, 0.4F, 0.6F, 1.F}));
+    STATIC_REQUIRE(pack_unorm1x5_1x6_1x5(1.F, 0.5F, 0.F)
+                   == pack_unorm1x5_1x6_1x5(Vec3{1.F, 0.5F, 0.F}));
+    STATIC_REQUIRE(pack_unorm3x5_1x1(0.25F, 0.5F, 0.75F, 1.F)
+                   == pack_unorm3x5_1x1(Vec4{0.25F, 0.5F, 0.75F, 1.F}));
+    STATIC_REQUIRE(pack_unorm2x3_1x2(1.F, 0.F, 0.5F) == pack_unorm2x3_1x2(Vec3{1.F, 0.F, 0.5F}));
+    STATIC_REQUIRE(pack_unorm3x10_1x2(0.1F, 0.2F, 0.3F, 1.F)
+                   == pack_unorm3x10_1x2(Vec4{0.1F, 0.2F, 0.3F, 1.F}));
+    STATIC_REQUIRE(pack_snorm3x10_1x2(-0.1F, 0.2F, -0.3F, 1.F)
+                   == pack_snorm3x10_1x2(Vec4{-0.1F, 0.2F, -0.3F, 1.F}));
+    STATIC_REQUIRE(pack_u3x10_1x2(1, 2, 1023, 3)
+                   == pack_u3x10_1x2(Vec4<std::uint32_t>{1, 2, 1023, 3}));
+    STATIC_REQUIRE(pack_i3x10_1x2(-1, 2, -512, 1)
+                   == pack_i3x10_1x2(Vec4<std::int32_t>{-1, 2, -512, 1}));
+    STATIC_REQUIRE(pack_f2x11_1x10(1.F, 0.5F, 2.F) == pack_f2x11_1x10(Vec3{1.F, 0.5F, 2.F}));
+    STATIC_REQUIRE(pack_f3x9_e1x5(0.75F, 0.5F, 0.25F) == pack_f3x9_e1x5(Vec3{0.75F, 0.5F, 0.25F}));
+
+    // Integers convert to float in every parameter of every form
+    STATIC_REQUIRE(pack_half(1, 2, 3) == pack_half(Vec3{1.F, 2.F, 3.F}));
+    STATIC_REQUIRE(pack_unorm<std::uint16_t>(0, 1) == pack_unorm<std::uint16_t>(Vec2{0.F, 1.F}));
+    STATIC_REQUIRE(pack_snorm<std::int8_t>(-1, 0, 1, 1)
+                   == pack_snorm<std::int8_t>(Vec4{-1.F, 0.F, 1.F, 1.F}));
+    STATIC_REQUIRE(pack_unorm4x8(1, 0, 0, 1) == pack_unorm4x8(Vec4{1.F, 0.F, 0.F, 1.F}));
+    STATIC_REQUIRE(pack_snorm4x8(-1, 0, 1, 1) == pack_snorm4x8(Vec4{-1.F, 0.F, 1.F, 1.F}));
+    STATIC_REQUIRE(pack_unorm2x16(0, 1) == pack_unorm2x16(Vec2{0.F, 1.F}));
+    STATIC_REQUIRE(pack_snorm2x16(-1, 1) == pack_snorm2x16(Vec2{-1.F, 1.F}));
+    STATIC_REQUIRE(pack_half2x16(1, -2) == pack_half2x16(Vec2{1.F, -2.F}));
+    STATIC_REQUIRE(pack_unorm2x4(1, 0) == pack_unorm2x4(Vec2{1.F, 0.F}));
+    STATIC_REQUIRE(pack_unorm4x4(0, 1, 0, 1) == pack_unorm4x4(Vec4{0.F, 1.F, 0.F, 1.F}));
+    STATIC_REQUIRE(pack_unorm1x5_1x6_1x5(1, 0, 1) == pack_unorm1x5_1x6_1x5(Vec3{1.F, 0.F, 1.F}));
+    STATIC_REQUIRE(pack_unorm3x5_1x1(1, 0, 1, 1) == pack_unorm3x5_1x1(Vec4{1.F, 0.F, 1.F, 1.F}));
+    STATIC_REQUIRE(pack_unorm2x3_1x2(0, 1, 1) == pack_unorm2x3_1x2(Vec3{0.F, 1.F, 1.F}));
+    STATIC_REQUIRE(pack_unorm3x10_1x2(1, 0, 1, 0) == pack_unorm3x10_1x2(Vec4{1.F, 0.F, 1.F, 0.F}));
+    STATIC_REQUIRE(pack_snorm3x10_1x2(-1, 0, 1, -1)
+                   == pack_snorm3x10_1x2(Vec4{-1.F, 0.F, 1.F, -1.F}));
+    STATIC_REQUIRE(pack_f2x11_1x10(1, 2, 0) == pack_f2x11_1x10(Vec3{1.F, 2.F, 0.F}));
+    STATIC_REQUIRE(pack_f3x9_e1x5(1, 0, 2) == pack_f3x9_e1x5(Vec3{1.F, 0.F, 2.F}));
 }
 } // namespace aest::math::tests

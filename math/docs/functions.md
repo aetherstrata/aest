@@ -158,6 +158,13 @@ range and rounds halfway away from zero, as GLSL specifies; NaN packs to
 pack_unorm() must have fewer bits than the significand, so `std::uint32_t`
 takes `double`. All of them are `constexpr`.
 
+Each pack function also takes the components themselves, as the transform
+stages do: `pack_unorm4x8(r, g, b, a)` is `pack_unorm4x8(Vec4{r, g, b, a})`,
+and `pack_half(1.F, 2.F)` is `pack_half(Vec2{1.F, 2.F})`. Integers count
+as `float`; the float-only functions reject `double`, as their vector forms
+do. pack_unorm(), pack_snorm() and pack_half() take 2 to 4 components,
+since one is the scalar form.
+
 `examples/vertex_packing.cpp` packs mesh vertices into 20 bytes, half-float
 positions, 10-bit normals and 8-bit colors, and measures the round trip.
 

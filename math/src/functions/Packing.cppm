@@ -390,6 +390,15 @@ constexpr Vector<float, sizeof...(Widths)> unpack_snorm_fields(const std::uint64
                                       static_cast<std::int64_t>(field_mask(width - 1)));
     return result;
 }
+
+/**
+ * @brief Components that pack as `float`: integers or `float`, not `double`,
+ *        as the vector forms take `float` only.
+ * @tparam A The types of the components
+ */
+template <typename... A>
+concept FloatComponents =
+    (Arithmetic<A> && ...) && std::same_as<std::common_type_t<float, A...>, float>;
 } // namespace aest::math::detail
 
 export namespace aest::math
@@ -417,6 +426,28 @@ constexpr GenTypeOf<G, U> pack_unorm(const G& x)
     {
         return static_cast<U>(detail::to_unorm(value, std::numeric_limits<U>::max()));
     }, x);
+}
+
+/**
+ * @brief pack_unorm() from 2 to 4 components: `pack_unorm<std::uint8_t>(r, g, b, a)`
+ *        is `pack_unorm<std::uint8_t>(Vec4<float>{r, g, b, a})`.
+ *
+ * The components form a vector of their common type and `float`: `float`
+ * for integers and `float`, `double` when one is `double`.
+ *
+ * @tparam U The unsigned integer type of the result, as for the vector form
+ * @tparam A The types of the components, integers or floating-point
+ * @param[in] components The components, `x` first, each clamped to [0, 1]
+ * @return The vector of quantized components.
+ */
+template <std::unsigned_integral U, Arithmetic... A>
+    requires(sizeof...(A) >= 2 && sizeof...(A) <= 4 && !std::same_as<U, bool>
+             && std::numeric_limits<U>::digits
+                    < std::numeric_limits<std::common_type_t<float, A...>>::digits)
+constexpr Vector<U, sizeof...(A)> pack_unorm(const A... components)
+{
+    using T = std::common_type_t<float, A...>;
+    return pack_unorm<U>(Vector<T, sizeof...(A)>{static_cast<T>(components)...});
 }
 
 /**
@@ -461,6 +492,28 @@ constexpr GenTypeOf<G, I> pack_snorm(const G& x)
 }
 
 /**
+ * @brief pack_snorm() from 2 to 4 components: `pack_snorm<std::int8_t>(x, y, z)`
+ *        is `pack_snorm<std::int8_t>(Vec3<float>{x, y, z})`.
+ *
+ * The components form a vector of their common type and `float`, as for
+ * pack_unorm().
+ *
+ * @tparam I The signed integer type of the result, as for the vector form
+ * @tparam A The types of the components, integers or floating-point
+ * @param[in] components The components, `x` first, each clamped to [-1, 1]
+ * @return The vector of quantized components.
+ */
+template <std::signed_integral I, Arithmetic... A>
+    requires(sizeof...(A) >= 2 && sizeof...(A) <= 4
+             && std::numeric_limits<I>::digits
+                    < std::numeric_limits<std::common_type_t<float, A...>>::digits)
+constexpr Vector<I, sizeof...(A)> pack_snorm(const A... components)
+{
+    using T = std::common_type_t<float, A...>;
+    return pack_snorm<I>(Vector<T, sizeof...(A)>{static_cast<T>(components)...});
+}
+
+/**
  * @brief Converts signed normalized integers back to [-1, 1]
  * @tparam F The floating-point type of the result, `float` by default
  * @tparam G A scalar or vector of signed integers, of fewer bits than the
@@ -499,6 +552,20 @@ constexpr GenTypeOf<G, std::uint16_t> pack_half(const G& x)
 }
 
 /**
+ * @brief pack_half() from 2 to 4 components: `pack_half(1.F, 2.F, 3.F, 4.F)`
+ *        is `pack_half(Vec4<float>{1.F, 2.F, 3.F, 4.F})`.
+ * @tparam A The types of the components, integers or `float`
+ * @param[in] components The components, `x` first
+ * @return The vector of the bits of each half, as for the vector form.
+ */
+template <typename... A>
+    requires(sizeof...(A) >= 2 && sizeof...(A) <= 4 && detail::FloatComponents<A...>)
+constexpr Vector<std::uint16_t, sizeof...(A)> pack_half(const A... components)
+{
+    return pack_half(Vector<float, sizeof...(A)>{static_cast<float>(components)...});
+}
+
+/**
  * @brief Converts IEEE 754 half floats to `float`
  * @tparam G A scalar or vector of `std::uint16_t`
  * @param[in] x The bits of the halves
@@ -533,6 +600,27 @@ constexpr std::uint32_t pack_unorm4x8(const V& value)
 }
 
 /**
+ * @brief pack_unorm4x8() from its components: `pack_unorm4x8(x, y, z, w)` is
+ *        `pack_unorm4x8(Vec4<float>{x, y, z, w})`.
+ * @tparam X The type of @p x, an integer or `float`
+ * @tparam Y The type of @p y, likewise
+ * @tparam Z The type of @p z, likewise
+ * @tparam W The type of @p w, likewise
+ * @param[in] x The x component
+ * @param[in] y The y component
+ * @param[in] z The z component
+ * @param[in] w The w component
+ * @return The packed value, as pack_unorm4x8() packs the vector.
+ */
+template <Arithmetic X, Arithmetic Y, Arithmetic Z, Arithmetic W>
+    requires detail::FloatComponents<X, Y, Z, W>
+constexpr std::uint32_t pack_unorm4x8(const X x, const Y y, const Z z, const W w)
+{
+    return pack_unorm4x8(Vec4{static_cast<float>(x), static_cast<float>(y), static_cast<float>(z),
+                              static_cast<float>(w)});
+}
+
+/**
  * @brief Unpacks 4 unsigned normalized bytes, GLSL `unpackUnorm4x8`.
  * @param[in] word The word, `x` in bits 0-7 up to `w` in bits 24-31
  * @return The components, `byte / 255`.
@@ -556,6 +644,27 @@ constexpr std::uint32_t pack_snorm4x8(const V& value)
 }
 
 /**
+ * @brief pack_snorm4x8() from its components: `pack_snorm4x8(x, y, z, w)` is
+ *        `pack_snorm4x8(Vec4<float>{x, y, z, w})`.
+ * @tparam X The type of @p x, an integer or `float`
+ * @tparam Y The type of @p y, likewise
+ * @tparam Z The type of @p z, likewise
+ * @tparam W The type of @p w, likewise
+ * @param[in] x The x component
+ * @param[in] y The y component
+ * @param[in] z The z component
+ * @param[in] w The w component
+ * @return The packed value, as pack_snorm4x8() packs the vector.
+ */
+template <Arithmetic X, Arithmetic Y, Arithmetic Z, Arithmetic W>
+    requires detail::FloatComponents<X, Y, Z, W>
+constexpr std::uint32_t pack_snorm4x8(const X x, const Y y, const Z z, const W w)
+{
+    return pack_snorm4x8(Vec4{static_cast<float>(x), static_cast<float>(y), static_cast<float>(z),
+                              static_cast<float>(w)});
+}
+
+/**
  * @brief Unpacks 4 signed normalized bytes, GLSL `unpackSnorm4x8`.
  * @param[in] word The word, `x` in bits 0-7 up to `w` in bits 24-31
  * @return The components, `max(byte / 127, -1)`.
@@ -576,6 +685,22 @@ template <VectorOfShape<float, 2> V>
 constexpr std::uint32_t pack_unorm2x16(const V& value)
 {
     return detail::pack_unorm_fields<std::uint32_t, 16, 16>(value);
+}
+
+/**
+ * @brief pack_unorm2x16() from its components: `pack_unorm2x16(x, y)` is
+ *        `pack_unorm2x16(Vec2<float>{x, y})`.
+ * @tparam X The type of @p x, an integer or `float`
+ * @tparam Y The type of @p y, likewise
+ * @param[in] x The x component
+ * @param[in] y The y component
+ * @return The packed value, as pack_unorm2x16() packs the vector.
+ */
+template <Arithmetic X, Arithmetic Y>
+    requires detail::FloatComponents<X, Y>
+constexpr std::uint32_t pack_unorm2x16(const X x, const Y y)
+{
+    return pack_unorm2x16(Vec2{static_cast<float>(x), static_cast<float>(y)});
 }
 
 /**
@@ -603,6 +728,22 @@ constexpr std::uint32_t pack_snorm2x16(const V& value)
 }
 
 /**
+ * @brief pack_snorm2x16() from its components: `pack_snorm2x16(x, y)` is
+ *        `pack_snorm2x16(Vec2<float>{x, y})`.
+ * @tparam X The type of @p x, an integer or `float`
+ * @tparam Y The type of @p y, likewise
+ * @param[in] x The x component
+ * @param[in] y The y component
+ * @return The packed value, as pack_snorm2x16() packs the vector.
+ */
+template <Arithmetic X, Arithmetic Y>
+    requires detail::FloatComponents<X, Y>
+constexpr std::uint32_t pack_snorm2x16(const X x, const Y y)
+{
+    return pack_snorm2x16(Vec2{static_cast<float>(x), static_cast<float>(y)});
+}
+
+/**
  * @brief Unpacks 2 signed normalized 16-bit integers, GLSL
  *        `unpackSnorm2x16`.
  * @param[in] word The word, `x` in bits 0-15 and `y` in bits 16-31
@@ -624,6 +765,22 @@ template <VectorOfShape<float, 2> V>
 constexpr std::uint32_t pack_half2x16(const V& value)
 {
     return detail::to_half(value[0]) | std::uint32_t{detail::to_half(value[1])} << 16U;
+}
+
+/**
+ * @brief pack_half2x16() from its components: `pack_half2x16(x, y)` is
+ *        `pack_half2x16(Vec2<float>{x, y})`.
+ * @tparam X The type of @p x, an integer or `float`
+ * @tparam Y The type of @p y, likewise
+ * @param[in] x The x component
+ * @param[in] y The y component
+ * @return The packed value, as pack_half2x16() packs the vector.
+ */
+template <Arithmetic X, Arithmetic Y>
+    requires detail::FloatComponents<X, Y>
+constexpr std::uint32_t pack_half2x16(const X x, const Y y)
+{
+    return pack_half2x16(Vec2{static_cast<float>(x), static_cast<float>(y)});
 }
 
 /**
@@ -654,6 +811,22 @@ constexpr std::uint8_t pack_unorm2x4(const V& value)
 }
 
 /**
+ * @brief pack_unorm2x4() from its components: `pack_unorm2x4(x, y)` is
+ *        `pack_unorm2x4(Vec2<float>{x, y})`.
+ * @tparam X The type of @p x, an integer or `float`
+ * @tparam Y The type of @p y, likewise
+ * @param[in] x The x component
+ * @param[in] y The y component
+ * @return The packed value, as pack_unorm2x4() packs the vector.
+ */
+template <Arithmetic X, Arithmetic Y>
+    requires detail::FloatComponents<X, Y>
+constexpr std::uint8_t pack_unorm2x4(const X x, const Y y)
+{
+    return pack_unorm2x4(Vec2{static_cast<float>(x), static_cast<float>(y)});
+}
+
+/**
  * @brief Unpacks 2 4-bit unsigned normalized fields,
  * @param[in] byte The byte, `x` in bits 0-3 and `y` in bits 4-7
  * @return The components, `field / 15`.
@@ -673,6 +846,27 @@ template <VectorOfShape<float, 4> V>
 constexpr std::uint16_t pack_unorm4x4(const V& value)
 {
     return detail::pack_unorm_fields<std::uint16_t, 4, 4, 4, 4>(value);
+}
+
+/**
+ * @brief pack_unorm4x4() from its components: `pack_unorm4x4(x, y, z, w)` is
+ *        `pack_unorm4x4(Vec4<float>{x, y, z, w})`.
+ * @tparam X The type of @p x, an integer or `float`
+ * @tparam Y The type of @p y, likewise
+ * @tparam Z The type of @p z, likewise
+ * @tparam W The type of @p w, likewise
+ * @param[in] x The x component
+ * @param[in] y The y component
+ * @param[in] z The z component
+ * @param[in] w The w component
+ * @return The packed value, as pack_unorm4x4() packs the vector.
+ */
+template <Arithmetic X, Arithmetic Y, Arithmetic Z, Arithmetic W>
+    requires detail::FloatComponents<X, Y, Z, W>
+constexpr std::uint16_t pack_unorm4x4(const X x, const Y y, const Z z, const W w)
+{
+    return pack_unorm4x4(Vec4{static_cast<float>(x), static_cast<float>(y), static_cast<float>(z),
+                              static_cast<float>(w)});
 }
 
 /**
@@ -699,6 +893,25 @@ constexpr std::uint16_t pack_unorm1x5_1x6_1x5(const V& value)
 }
 
 /**
+ * @brief pack_unorm1x5_1x6_1x5() from its components: `pack_unorm1x5_1x6_1x5(x, y, z)` is
+ *        `pack_unorm1x5_1x6_1x5(Vec3<float>{x, y, z})`.
+ * @tparam X The type of @p x, an integer or `float`
+ * @tparam Y The type of @p y, likewise
+ * @tparam Z The type of @p z, likewise
+ * @param[in] x The x component
+ * @param[in] y The y component
+ * @param[in] z The z component
+ * @return The packed value, as pack_unorm1x5_1x6_1x5() packs the vector.
+ */
+template <Arithmetic X, Arithmetic Y, Arithmetic Z>
+    requires detail::FloatComponents<X, Y, Z>
+constexpr std::uint16_t pack_unorm1x5_1x6_1x5(const X x, const Y y, const Z z)
+{
+    return pack_unorm1x5_1x6_1x5(
+        Vec3{static_cast<float>(x), static_cast<float>(y), static_cast<float>(z)});
+}
+
+/**
  * @brief Unpacks 5-, 6- and 5-bit unsigned normalized fields
  * @param[in] word The word, `x` in bits 0-4, `y` in 5-10 and `z` in 11-15
  * @return The components, `field / 31` and `field / 63`.
@@ -722,6 +935,27 @@ constexpr std::uint16_t pack_unorm3x5_1x1(const V& value)
 }
 
 /**
+ * @brief pack_unorm3x5_1x1() from its components: `pack_unorm3x5_1x1(x, y, z, w)` is
+ *        `pack_unorm3x5_1x1(Vec4<float>{x, y, z, w})`.
+ * @tparam X The type of @p x, an integer or `float`
+ * @tparam Y The type of @p y, likewise
+ * @tparam Z The type of @p z, likewise
+ * @tparam W The type of @p w, likewise
+ * @param[in] x The x component
+ * @param[in] y The y component
+ * @param[in] z The z component
+ * @param[in] w The w component
+ * @return The packed value, as pack_unorm3x5_1x1() packs the vector.
+ */
+template <Arithmetic X, Arithmetic Y, Arithmetic Z, Arithmetic W>
+    requires detail::FloatComponents<X, Y, Z, W>
+constexpr std::uint16_t pack_unorm3x5_1x1(const X x, const Y y, const Z z, const W w)
+{
+    return pack_unorm3x5_1x1(Vec4{static_cast<float>(x), static_cast<float>(y),
+                                  static_cast<float>(z), static_cast<float>(w)});
+}
+
+/**
  * @brief Unpacks three 5-bit and one 1-bit unsigned normalized fields
  * @param[in] word The word, `x`, `y` and `z` in bits 0-4, 5-9 and 10-14,
  *                 `w` in bit 15
@@ -742,6 +976,25 @@ template <VectorOfShape<float, 3> V>
 constexpr std::uint8_t pack_unorm2x3_1x2(const V& value)
 {
     return detail::pack_unorm_fields<std::uint8_t, 3, 3, 2>(value);
+}
+
+/**
+ * @brief pack_unorm2x3_1x2() from its components: `pack_unorm2x3_1x2(x, y, z)` is
+ *        `pack_unorm2x3_1x2(Vec3<float>{x, y, z})`.
+ * @tparam X The type of @p x, an integer or `float`
+ * @tparam Y The type of @p y, likewise
+ * @tparam Z The type of @p z, likewise
+ * @param[in] x The x component
+ * @param[in] y The y component
+ * @param[in] z The z component
+ * @return The packed value, as pack_unorm2x3_1x2() packs the vector.
+ */
+template <Arithmetic X, Arithmetic Y, Arithmetic Z>
+    requires detail::FloatComponents<X, Y, Z>
+constexpr std::uint8_t pack_unorm2x3_1x2(const X x, const Y y, const Z z)
+{
+    return pack_unorm2x3_1x2(
+        Vec3{static_cast<float>(x), static_cast<float>(y), static_cast<float>(z)});
 }
 
 /**
@@ -772,6 +1025,27 @@ constexpr std::uint32_t pack_unorm3x10_1x2(const V& value)
 }
 
 /**
+ * @brief pack_unorm3x10_1x2() from its components: `pack_unorm3x10_1x2(x, y, z, w)` is
+ *        `pack_unorm3x10_1x2(Vec4<float>{x, y, z, w})`.
+ * @tparam X The type of @p x, an integer or `float`
+ * @tparam Y The type of @p y, likewise
+ * @tparam Z The type of @p z, likewise
+ * @tparam W The type of @p w, likewise
+ * @param[in] x The x component
+ * @param[in] y The y component
+ * @param[in] z The z component
+ * @param[in] w The w component
+ * @return The packed value, as pack_unorm3x10_1x2() packs the vector.
+ */
+template <Arithmetic X, Arithmetic Y, Arithmetic Z, Arithmetic W>
+    requires detail::FloatComponents<X, Y, Z, W>
+constexpr std::uint32_t pack_unorm3x10_1x2(const X x, const Y y, const Z z, const W w)
+{
+    return pack_unorm3x10_1x2(Vec4{static_cast<float>(x), static_cast<float>(y),
+                                   static_cast<float>(z), static_cast<float>(w)});
+}
+
+/**
  * @brief Unpacks three 10-bit and one 2-bit unsigned normalized fields
  * @param[in] word The word, `x`, `y` and `z` in bits 0-9, 10-19 and 20-29,
  *                 `w` in bits 30-31
@@ -793,6 +1067,27 @@ template <VectorOfShape<float, 4> V>
 constexpr std::uint32_t pack_snorm3x10_1x2(const V& value)
 {
     return detail::pack_snorm_fields<std::uint32_t, 10, 10, 10, 2>(value);
+}
+
+/**
+ * @brief pack_snorm3x10_1x2() from its components: `pack_snorm3x10_1x2(x, y, z, w)` is
+ *        `pack_snorm3x10_1x2(Vec4<float>{x, y, z, w})`.
+ * @tparam X The type of @p x, an integer or `float`
+ * @tparam Y The type of @p y, likewise
+ * @tparam Z The type of @p z, likewise
+ * @tparam W The type of @p w, likewise
+ * @param[in] x The x component
+ * @param[in] y The y component
+ * @param[in] z The z component
+ * @param[in] w The w component
+ * @return The packed value, as pack_snorm3x10_1x2() packs the vector.
+ */
+template <Arithmetic X, Arithmetic Y, Arithmetic Z, Arithmetic W>
+    requires detail::FloatComponents<X, Y, Z, W>
+constexpr std::uint32_t pack_snorm3x10_1x2(const X x, const Y y, const Z z, const W w)
+{
+    return pack_snorm3x10_1x2(Vec4{static_cast<float>(x), static_cast<float>(y),
+                                   static_cast<float>(z), static_cast<float>(w)});
 }
 
 /**
@@ -819,6 +1114,26 @@ constexpr std::uint32_t pack_u3x10_1x2(const V& value)
     return detail::join_fields<std::uint32_t>(
         std::array<std::uint64_t, 4>{value[0], value[1], value[2], value[3]},
         std::array<std::int32_t, 4>{10, 10, 10, 2});
+}
+
+/**
+ * @brief pack_u3x10_1x2() from its components: `pack_u3x10_1x2(x, y, z, w)` is
+ *        `pack_u3x10_1x2(Vec4<std::uint32_t>{x, y, z, w})`.
+ * @tparam X The type of @p x, an integer, converted to `std::uint32_t`
+ * @tparam Y The type of @p y, likewise
+ * @tparam Z The type of @p z, likewise
+ * @tparam W The type of @p w, likewise
+ * @param[in] x The x component
+ * @param[in] y The y component
+ * @param[in] z The z component
+ * @param[in] w The w component
+ * @return The packed value, as pack_u3x10_1x2() packs the vector.
+ */
+template <Integer X, Integer Y, Integer Z, Integer W>
+constexpr std::uint32_t pack_u3x10_1x2(const X x, const Y y, const Z z, const W w)
+{
+    return pack_u3x10_1x2(Vec4{static_cast<std::uint32_t>(x), static_cast<std::uint32_t>(y),
+                               static_cast<std::uint32_t>(z), static_cast<std::uint32_t>(w)});
 }
 
 /**
@@ -852,7 +1167,27 @@ constexpr std::uint32_t pack_i3x10_1x2(const V& value)
     return detail::join_fields<std::uint32_t>(
         std::array<std::uint64_t, 4>{bits(value[0]), bits(value[1]), bits(value[2]),
                                      bits(value[3])},
-        std::array<std::int32_t, 4>{10, 10, 10, 2});
+        std::array{10, 10, 10, 2});
+}
+
+/**
+ * @brief pack_i3x10_1x2() from its components: `pack_i3x10_1x2(x, y, z, w)` is
+ *        `pack_i3x10_1x2(Vec4<std::int32_t>{x, y, z, w})`.
+ * @tparam X The type of @p x, an integer, converted to `std::int32_t`
+ * @tparam Y The type of @p y, likewise
+ * @tparam Z The type of @p z, likewise
+ * @tparam W The type of @p w, likewise
+ * @param[in] x The x component
+ * @param[in] y The y component
+ * @param[in] z The z component
+ * @param[in] w The w component
+ * @return The packed value, as pack_i3x10_1x2() packs the vector.
+ */
+template <Integer X, Integer Y, Integer Z, Integer W>
+constexpr std::uint32_t pack_i3x10_1x2(const X x, const Y y, const Z z, const W w)
+{
+    return pack_i3x10_1x2(Vec4{static_cast<std::int32_t>(x), static_cast<std::int32_t>(y),
+                               static_cast<std::int32_t>(z), static_cast<std::int32_t>(w)});
 }
 
 /**
@@ -894,6 +1229,25 @@ constexpr std::uint32_t pack_f2x11_1x10(const V& value)
     return detail::to_unsigned_float5<detail::FLOAT11_MANTISSA>(value[0])
          | detail::to_unsigned_float5<detail::FLOAT11_MANTISSA>(value[1]) << 11U
          | detail::to_unsigned_float5<detail::FLOAT10_MANTISSA>(value[2]) << 22U;
+}
+
+/**
+ * @brief pack_f2x11_1x10() from its components: `pack_f2x11_1x10(x, y, z)` is
+ *        `pack_f2x11_1x10(Vec3<float>{x, y, z})`.
+ * @tparam X The type of @p x, an integer or `float`
+ * @tparam Y The type of @p y, likewise
+ * @tparam Z The type of @p z, likewise
+ * @param[in] x The x component
+ * @param[in] y The y component
+ * @param[in] z The z component
+ * @return The packed value, as pack_f2x11_1x10() packs the vector.
+ */
+template <Arithmetic X, Arithmetic Y, Arithmetic Z>
+    requires detail::FloatComponents<X, Y, Z>
+constexpr std::uint32_t pack_f2x11_1x10(const X x, const Y y, const Z z)
+{
+    return pack_f2x11_1x10(
+        Vec3{static_cast<float>(x), static_cast<float>(y), static_cast<float>(z)});
 }
 
 /**
@@ -956,6 +1310,25 @@ constexpr std::uint32_t pack_f3x9_e1x5(const V& value)
 
     return quantize(x) | quantize(y) << 9U | quantize(z) << 18U
          | static_cast<std::uint32_t>(exponent) << 27U;
+}
+
+/**
+ * @brief pack_f3x9_e1x5() from its components: `pack_f3x9_e1x5(x, y, z)` is
+ *        `pack_f3x9_e1x5(Vec3<float>{x, y, z})`.
+ * @tparam X The type of @p x, an integer or `float`
+ * @tparam Y The type of @p y, likewise
+ * @tparam Z The type of @p z, likewise
+ * @param[in] x The x component
+ * @param[in] y The y component
+ * @param[in] z The z component
+ * @return The packed value, as pack_f3x9_e1x5() packs the vector.
+ */
+template <Arithmetic X, Arithmetic Y, Arithmetic Z>
+    requires detail::FloatComponents<X, Y, Z>
+constexpr std::uint32_t pack_f3x9_e1x5(const X x, const Y y, const Z z)
+{
+    return pack_f3x9_e1x5(
+        Vec3{static_cast<float>(x), static_cast<float>(y), static_cast<float>(z)});
 }
 
 /**
