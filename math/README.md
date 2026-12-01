@@ -11,7 +11,7 @@ using aest::math::Vec3;
 using aest::math::Vec4;
 
 constexpr Mat4 translate = Mat4<float>::from_rows({1, 0, 0, 5}, {0, 1, 0, 6}, {0, 0, 1, 7}, {0, 0, 0, 1});
-constexpr Vec4 point     = translate * Vec4<float>{Vec3<float>{1, 2, 3}, 1}; // {6, 8, 10, 1}
+constexpr Vec4 point     = translate * Vec4{Vec3{1.F, 2.F, 3.F}, 1.F}; // {6, 8, 10, 1}
 ```
 
 ## Usage

@@ -11,7 +11,7 @@ applies `a`, then `b`.
 ```cpp
 using namespace aest::math; // radians() takes a scalar, which brings no namespace
 
-const Vec3<float> position{1, 0, 0};
+const Vec3 position{1.F, 0.F, 0.F};
 const auto model  = rotate(radians(90.F), 0, 1, 0) | translate(0, 0, -5);
 const Vec3 moved  = point(position) | model;        // turned, then moved
 const Vec3 back   = point(moved) | inverse(model);  // exact, no 4x4 inverse
@@ -35,7 +35,7 @@ is a vector, with `x()`, `y()`, `z()`, swizzles and iteration, and works whereve
 one does:
 
 ```cpp
-const auto eye = point(Vec3<float>{0, 0, 5}) | model;   // a Point<float, 3>
+const auto eye = point(Vec3{0.F, 0.F, 5.F}) | model;   // a Point<float, 3>
 const float height = eye.y;
 const Vec3<float> copy{eye};
 const Point<float, 3> origin{0, 0, 0};            // the vector constructors

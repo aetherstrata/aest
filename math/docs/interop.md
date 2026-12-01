@@ -24,7 +24,7 @@ swizzles, matrices, quaternions and dual quaternions, with no extra import. The
 components go in parentheses, and the format spec applies to each one:
 
 ```cpp
-std::println("{}", Vec3<float>{1, 2.5F, -3});  // (1, 2.5, -3)
+std::println("{}", Vec3{1.F, 2.5F, -3.F});  // (1, 2.5, -3)
 std::println("{:.2f}", point(p) | model);      // (1.00, 2.00, 3.00)
 std::println("{:x}", Vec2<std::uint8_t>{255, 16}); // (ff, 10)
 std::println("{}", Quat<float>::identity());             // (1, 0, 0, 0): w first, as the constructor

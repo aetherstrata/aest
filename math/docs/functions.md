@@ -21,10 +21,10 @@ radians() and degrees(), and the relational, epsilon, integer, bitfield
 and rounding functions.
 
 ```cpp
-constexpr Vec3 c  = clamp(Vec3<float>{-1, 0.5F, 2}, 0, 1);                 // (0, 0.5, 1)
-constexpr Vec2 m  = lerp(Vec2<float>{0, 10}, Vec2<float>{10, 20}, 0.25F);  // (2.5, 12.5)
+constexpr Vec3 c  = clamp(Vec3{-1.F, 0.5F, 2.F}, 0, 1);                    // (0, 0.5, 1)
+constexpr Vec2 m  = lerp(Vec2{0.F, 10.F}, Vec2{10.F, 20.F}, 0.25F);        // (2.5, 12.5)
 constexpr float e = aest::math::smoothstep(0.F, 1.F, 0.5F);                // 0.5
-const Vec2 s      = sin(radians(Vec2<float>{90, 180}));                    // (1, 0)
+const Vec2 s      = sin(radians(Vec2{90.F, 180.F}));                       // (1, 0)
 ```
 
 Arguments follow GLSL's genType: floor() and the other floating-point
@@ -105,7 +105,7 @@ comparisons work component by component and give a `bool` vector, which
 any(), all() and logical_not() (GLSL `not`, a C++ keyword) take:
 
 ```cpp
-constexpr Vec3 below = less_than(Vec3<float>{1, 5, 2}, Vec3<float>{3}); // (true, false, true)
+constexpr Vec3 below = less_than(Vec3{1.F, 5.F, 2.F}, Vec3{3.F}); // (true, false, true)
 static_assert(any(below) && !all(below));
 ```
 
@@ -116,7 +116,7 @@ older form with a strict `<`. A scalar tolerance or ULP count applies to
 every component; a vector gives one per component:
 
 ```cpp
-static_assert(all(equal(Vec2<float>{1, 2}, Vec2<float>{1.1F, 2}, 0.25F)));  // tolerance
+static_assert(all(equal(Vec2{1.F, 2.F}, Vec2{1.1F, 2.F}, 0.25F)));  // tolerance
 static_assert(aest::math::equal(1.F, aest::math::next_float(1.F, 2), 4)); // ULPs
 ```
 
@@ -133,8 +133,8 @@ integer of the type you name; `std::bit_cast` turns the vector into a
 word, since vectors are tightly packed:
 
 ```cpp
-const auto bytes      = pack_unorm<std::uint8_t>(Vec4<float>{1, 0.5F, 0, 1}); // Vec4<std::uint8_t>{255, 128, 0, 255}
-const auto halves     = pack_half(Vec4<float>{1, 2, 3, 4});    // Vec4<std::uint16_t>
+const auto bytes      = pack_unorm<std::uint8_t>(Vec4{1.F, 0.5F, 0.F, 1.F}); // Vec4<std::uint8_t>{255, 128, 0, 255}
+const auto halves     = pack_half(Vec4{1.F, 2.F, 3.F, 4.F});    // Vec4<std::uint16_t>
 const std::uint64_t w = std::bit_cast<std::uint64_t>(halves);  // RGBA16F
 const Vec4 back       = unpack_half(halves);
 ```
@@ -182,7 +182,7 @@ All are `constexpr`. `==` compares whole matrices; equal() gives a `bool`
 vector with one component per column, as GLM's `ext/matrix_relational`:
 
 ```cpp
-static_assert(all(equal(Mat4<float>{1}, inverse(Mat4<float>{1}), 1e-6F)));
+static_assert(all(equal(Mat4{1.F}, inverse(Mat4{1.F}), 1e-6F)));
 ```
 
 ## Angles, projections and orthonormal bases

@@ -469,7 +469,7 @@ constexpr Vector<ValueTypeOf<V>, sizeof...(Indices)> swizzle(const V& vector)
 
 /**
  * @brief Views components of a vector, in any order,
- *        so that they can be assigned: `swizzle<2, 0>(v) = Vec2<float>{1, 2}`.
+ *        so that they can be assigned: `swizzle<2, 0>(v) = Vec2{1.F, 2.F}`.
  *
  * Chosen over the copying overload for non-const vectors whose indices are
  * all different.
@@ -494,7 +494,7 @@ constexpr Swizzle<Vector<T, Size>, Indices...> swizzle(Vector<T, Size>& vector)
  *        picks `v.x` and `v.z`.
  *
  * A view of the viewed vector when the picked components are all
- * different, so `v.xyz().zx() = Vec2<float>{1, 2}` writes `v.z` and `v.x`;
+ * different, so `v.xyz().zx() = Vec2{1.F, 2.F}` writes `v.z` and `v.x`;
  * a copy when they repeat. A view writes through even when const, as its
  * subscript does.
  *

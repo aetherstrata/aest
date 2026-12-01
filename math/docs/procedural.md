@@ -14,7 +14,7 @@ multiply-adds, as `-march=x86-64-v3` allows, can change the last bits).
 
 ```cpp
 const float height = perlin(Vec2<float>{x, y} * 0.05F);                   // terrain
-const float tile   = perlin(Vec2<float>{u, v} * 8.F, Vec2<float>{8, 8});  // seamless 8x8 tile
+const float tile   = perlin(Vec2<float>{u, v} * 8.F, Vec2{8.F, 8.F});  // seamless 8x8 tile
 const float cloud  = simplex(Vec3<float>{x, y, time} * 0.1F);             // animated
 ```
 
@@ -36,7 +36,7 @@ libraries: one seed gives the same values with every compiler.
 ```cpp
 std::mt19937 generator(seed);
 const Vec3 velocity = ball_rand(2.F, generator);
-const Vec4 color    = linear_rand(Vec4<float>{0}, Vec4<float>{1}, generator);
+const Vec4 color    = linear_rand(Vec4{0.F}, Vec4{1.F}, generator);
 ```
 
 linear_rand(), disk_rand() and ball_rand() are `constexpr` with a

@@ -20,8 +20,8 @@ A vector of 1 component has no alias: write `Vector<T, 1>`. Any element
 type works: `Vec3<double>`, `Vec3<std::int32_t>`, `Vec2<bool>`.
 
 ```cpp
-constexpr Vec3<float> position{1, 2, 3};
-constexpr Vec4<float> point{position, 1};     // (1, 2, 3, 1)
+constexpr Vec3 position{1.F, 2.F, 3.F};
+constexpr Vec4 point{position, 1.F};          // (1, 2, 3, 1)
 constexpr Vec3 gray{0.5F};                    // (0.5, 0.5, 0.5)
 constexpr Vec3<std::int32_t> cell{position};  // explicit conversion
 constexpr Vec2<float> xy{point};              // explicit truncation
@@ -32,7 +32,8 @@ components, or smaller vectors and scalars that add up to the size.
 Conversions to another element type or a smaller size are `explicit`.
 
 @note A bare `Vec3` deduces the element type from the arguments, so
-`Vec3 v{1, 2, 3}` is a `Vec3<int>`: write `Vec3<float>` for `float`.
+`Vec3 v{1, 2, 3}` is a `Vec3<int>`: write `Vec3{1.F, 2.F, 3.F}`, or
+`Vec3<float>{1, 2, 3}`, for `float`.
 
 The operators are component-wise and found by argument-dependent lookup:
 
@@ -51,7 +52,7 @@ ranged-for, the standard algorithms and `std::span` work on it, in
 `constexpr` code too:
 
 ```cpp
-Vec4<float> v{4, 1, 3, 2};
+Vec4 v{4.F, 1.F, 3.F, 2.F};
 for (float& c : v)
     c *= 2;            // writes the components
 std::ranges::sort(v);  // (2, 4, 6, 8)
@@ -87,16 +88,16 @@ aest::math::letters names the indices `X` to `W`, so the same swizzle is
 `using namespace aest::math::letters;`, which brings no other names.
 
 ```cpp
-constexpr Vec4<float> u{1, 2, 3, 4};
+constexpr Vec4 u{1.F, 2.F, 3.F, 4.F};
 constexpr Vec3 back = u.zyx();       // (3, 2, 1), a copy
 constexpr Vec4 wide = u.xyxy();      // (1, 2, 1, 2)
 
-Vec4<float> v{1, 2, 3, 4};
-v.xz() = Vec2<float>{9, 8};          // v = (9, 2, 8, 4)
+Vec4 v{1.F, 2.F, 3.F, 4.F};
+v.xz() = Vec2{9.F, 8.F};             // v = (9, 2, 8, 4)
 v.xy() = v.yx();                     // swap: (2, 9, 8, 4)
 v.zw() *= 2;                         // (2, 9, 16, 8)
 const Vec2 scaled = v.xy() * 2;      // views work in every operation
-v.xyz().zx() = Vec2<float>{0, 1};    // a view of a view: (1, 9, 0, 8)
+v.xyz().zx() = Vec2{0.F, 1.F};       // a view of a view: (1, 9, 0, 8)
 ```
 
 On a non-const vector, a swizzle whose components are all different
@@ -182,8 +183,8 @@ and 3 rows, so it is `Matrix<T, 3, 2>`.
 
 ```cpp
 constexpr Mat3 identity = Mat3<float>::identity();             // 1 on the diagonal
-constexpr Mat3<float> doubled{2};                              // 2 on the diagonal
-constexpr Mat2 columns{Vec2<float>{1, 2}, Vec2<float>{3, 4}};  // columns (1, 2), (3, 4)
+constexpr Mat3 doubled{2.F};                                   // 2 on the diagonal
+constexpr Mat2 columns{Vec2{1.F, 2.F}, Vec2{3.F, 4.F}};        // columns (1, 2), (3, 4)
 constexpr Mat2<float> scalars{1, 2, 3, 4};                     // same, listed column-major
 constexpr Mat2 rows = Mat2<float>::from_rows({1, 3}, {2, 4});  // same, written as on paper
 constexpr Mat4<float> widened{identity};                       // the rest from the identity

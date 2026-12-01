@@ -22,8 +22,8 @@ as in GLM and glTF, so a quaternion copies to a GPU buffer as a `vec4`.
 ```cpp
 using namespace aest::math; // radians() takes a scalar, which brings no namespace
 
-const auto swing        = Quat<float>::from_axis_angle(radians(90.F), Vec3<float>{0, 1, 0});
-const auto tilt         = Quat<float>::from_axis_angle(radians(-30.F), Vec3<float>{1, 0, 0});
+const auto swing        = Quat<float>::from_axis_angle(radians(90.F), Vec3{0.F, 1.F, 0.F});
+const auto tilt         = Quat<float>::from_axis_angle(radians(-30.F), Vec3{1.F, 0.F, 0.F});
 const Quat<float> both   = tilt | swing;                    // tilt, then swing: still a quaternion
 const Vec3 moved         = point(p) | translate(t) | both;  // a rotation stage in any chain
 const Vec3 turned        = both * v;                        // or rotate a vector directly

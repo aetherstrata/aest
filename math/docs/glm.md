@@ -23,7 +23,7 @@ the rest carries over unchanged.
 |-----|------|-------|
 | `glm::vec3 v;` | `Vec3<float> v;` | aest starts at 0; GLM leaves the components uninitialized |
 | `glm::mat4 m;` | `Mat4<float> m;` | aest starts at 0; GLM leaves it uninitialized |
-| `glm::mat4(1.0f)`, `glm::identity<glm::mat4>()` | `Mat4<float>::identity()` or `Mat4<float>{1}` | The identity |
+| `glm::mat4(1.0f)`, `glm::identity<glm::mat4>()` | `Mat4<float>::identity()` or `Mat4{1.F}` | The identity |
 | `m[c][r]` | `m[c][r]` or `m(r, c)` | `m(r, c)` reads in mathematical order |
 | - | `Mat3<float>::from_rows(r0, r1, r2)` | Writes a matrix as on paper |
 | `v.length()` | - | The component count is the template argument `N`; aest's `v.length()` is the Euclidean length |
@@ -108,7 +108,7 @@ Unlike GLM, every operation also accepts swizzle views.
 | `glm::identity<glm::mat4>()` | `Mat4<float>::identity()` |
 | `glm::translate(m, t)`, `glm::rotate(m, a, axis)`, `glm::scale(m, s)` | The pipeline, in the order it applies: `glm::translate(glm::rotate(glm::scale(I, s), a, axis), t)` is `translate(t) \| rotate(a, axis) \| scale(s)`, and `.matrix()` folds it |
 | `glm::translate(t)`, `glm::scale(s)`, `glm::rotate(a, axis)` (GTX `transform`), 2D forms (GTX `matrix_transform_2d`) | translate(), scale(), rotate() build stages, not matrices: `translate(t).matrix()` |
-| `m * glm::vec4(p, 1)`, `m * glm::vec4(d, 0)` | `point(p) \| m`, `direction(d) \| m`, or `glm::vec4` as is: `Vec4<float>{p, 1} \| m` |
+| `m * glm::vec4(p, 1)`, `m * glm::vec4(d, 0)` | `point(p) \| m`, `direction(d) \| m`, or `glm::vec4` as is: `Vec4{p, 1.F} \| m` |
 | `glm::inverseTranspose(glm::mat3(m))` | `normal(n) \| chain`, or `chain.normal_matrix()` |
 | `glm::inverse(model)` of a built transform | `inverse(chain)`: exact, each step undone in reverse order |
 | `glm::shear` | aest::math::shear(): the point stays in place, which in GLM it does only when its coordinates are equal |
@@ -173,7 +173,7 @@ Unlike GLM, every operation also accepts swizzle views.
 | `glm::adjugate(m)` (GTX `matrix_operation`) | aest::math::adjugate() |
 | `glm::diagonal4x4(v)` and the other square sizes (GTX) | aest::math::diagonal() |
 | `glm::shearX2D(m, s)`, `glm::shearY2D(m, s)` (GTX `transform2`) | `shear(Vec2<float>{}, s, 0.0F)`, `shear(Vec2<float>{}, 0.0F, s)`: one stage, about a point |
-| `glm::shearX3D(m, s, t)` ... `glm::shearZ3D` (GTX) | shear() of 3D, whose factors name the axis they move: `shearX3D(m, s, t)` is `shear(p, Vec2<float>{}, Vec2<float>{s, 0}, Vec2<float>{t, 0})` |
+| `glm::shearX3D(m, s, t)` ... `glm::shearZ3D` (GTX) | shear() of 3D, whose factors name the axis they move: `shearX3D(m, s, t)` is `shear(p, Vec2<float>{}, Vec2{s, 0.F}, Vec2{t, 0.F})` |
 | `glm::proj2D(m, n)`, `glm::proj3D(m, n)` (GTX) | `flatten(n)`: a stage, the normal of any length |
 | `glm::reflect2D(m, n, d)`, `glm::reflect3D(m, n, d)` (GTX) | `mirror(n)` across the origin; for a distance, `translate(d * n) \| mirror(n) \| translate(-d * n)` for a unit `n` |
 | `glm::scaleBias(scale, bias)` (GTX) | `scale(Vec3<float>{scale}) \| translate(Vec3<float>{bias})` |
