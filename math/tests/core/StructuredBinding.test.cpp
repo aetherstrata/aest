@@ -77,4 +77,28 @@ TEST_CASE("points, directions, normals and quaternions take apart too",
     rx                     = 1;
     CHECK(q == Quat<float>{0, 1, 0, 0});
 }
+
+TEST_CASE("swizzle views take apart into copies", "[math][structured_binding]")
+{
+    using View = decltype(std::declval<Vec4<float>&>().zx());
+    STATIC_REQUIRE(std::tuple_size_v<View> == 2);
+    STATIC_REQUIRE(std::same_as<std::tuple_element_t<0, View>, float>);
+
+    // The names hold the values in the order of the view, not references
+    Vec4 v{1.F, 2.F, 3.F, 4.F};
+    const auto [z, x] = v.zx();
+    v                 = Vec4{0.F};
+    CHECK((z == 3 && x == 1));
+
+    // Views of views too, and in constant expressions
+    const auto [a, b, c] = v.wzyx().zyx();
+    CHECK((a == 0 && b == 0 && c == 0));
+    constexpr auto last = []
+    {
+        Vec3 u{1.F, 2.F, 3.F};
+        const auto [first, second] = u.zy();
+        return first * 10 + second;
+    }();
+    STATIC_REQUIRE(last == 32);
+}
 } // namespace aest::math::tests

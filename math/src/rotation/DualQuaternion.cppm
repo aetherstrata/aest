@@ -317,7 +317,7 @@ template <std::floating_point T, VectorLike V>
     requires SameShape<V, Vec3<T>>
 constexpr Vec3<T> operator*(const DualQuaternion<T>& dq, const V& p)
 {
-    return dq.point(VectorOf<V>{p});
+    return dq.point(p);
 }
 
 /**

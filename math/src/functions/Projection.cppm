@@ -39,8 +39,8 @@ template <FloatVectorLike V, SameShape<V> Y>
 inline ValueTypeOf<V> angle(const V& x, const Y& y)
 {
     using T                   = ValueTypeOf<V>;
-    const VectorOf<V> xScaled = VectorOf<V>{x} * length(y);
-    const VectorOf<V> yScaled = VectorOf<V>{y} * length(x);
+    const VectorOf<V> xScaled = x * length(y);
+    const VectorOf<V> yScaled = y * length(x);
     return T{2} * std::atan2(length(xScaled - yScaled), length(xScaled + yScaled));
 }
 
@@ -103,7 +103,7 @@ inline VectorOf<V> slerp(const V& from, const Y& to, const std::type_identity_t<
     const bool tiny    = sine <= EPSILON<T>;
     const T fromWeight = tiny ? T{1} - t : std::sin((T{1} - t) * turn) / sine;
     const T toWeight   = tiny ? t : std::sin(t * turn) / sine;
-    return VectorOf<V>{from} * fromWeight + VectorOf<V>{to} * toWeight;
+    return from * fromWeight + to * toWeight;
 }
 
 /// @}
@@ -121,7 +121,7 @@ inline VectorOf<V> slerp(const V& from, const Y& to, const std::type_identity_t<
 template <FloatVectorLike V, SameShape<V> N>
 constexpr VectorOf<V> proj(const V& x, const N& onto)
 {
-    return VectorOf<V>{onto} * (dot(x, onto) / dot(onto, onto));
+    return onto * (dot(x, onto) / dot(onto, onto));
 }
 
 /**
@@ -135,7 +135,7 @@ constexpr VectorOf<V> proj(const V& x, const N& onto)
 template <FloatVectorLike V, SameShape<V> N>
 constexpr VectorOf<V> perp(const V& x, const N& normal)
 {
-    return VectorOf<V>{x} - proj(x, normal);
+    return x - proj(x, normal);
 }
 
 /**

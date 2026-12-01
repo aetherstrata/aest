@@ -37,6 +37,14 @@ TEST_CASE("norms measure lengths", "[math][norms]")
     STATIC_REQUIRE(l1_norm(Vec2<std::int32_t>{-2, 5}) == 7);
     STATIC_REQUIRE(linf_norm(Vec2<std::uint8_t>{2, 5}) == 5);
 
+    // Swizzle views of a non-const vector measure the viewed components
+    Vec4 w{1.F, -4.F, 3.F, 0.F};
+    CHECK(linf_norm(w.xz()) == 3);
+    CHECK(linf_norm(w.wzy()) == 4);
+    CHECK(l1_norm(w.yz()) == 7);
+    CHECK(l2_norm(w.zw()) == 3);
+    CHECK(lx_norm<1>(w.xyz()) == 8);
+
     CHECK(l2_norm(Vec2{3.F, 4.F}) == 5);
     CHECK(lx_norm<1>(Vec3{3.F, -4.F, 1.F}) == 8);
     CHECK_THAT(lx_norm<2>(Vec2{3.F, -4.F}), WithinAbs(5, 1e-6));

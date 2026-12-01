@@ -97,6 +97,18 @@ TEST_CASE("values say what they stand for", "[math][transform]")
     STATIC_REQUIRE(length2(moved) == 116);
     constexpr Vec3 plain = moved;
     STATIC_REQUIRE(plain == Vec3{4.F, 6.F, 8.F});
+
+    // Swizzle views of a non-const vector become kinds and stages too
+    Vec4 w{1.F, 2.F, 3.F, 4.F};
+    STATIC_REQUIRE(std::same_as<decltype(point(w.xyz())), Point<float, 3>>);
+    STATIC_REQUIRE(std::same_as<decltype(translate(w.xyz())), Move3>);
+    CHECK(point(w.xyz()) == Vec3{1.F, 2.F, 3.F});
+    CHECK(direction(w.zy()) == Vec2{3.F, 2.F});
+    CHECK(normal(w.wzy()) == Vec3{4.F, 3.F, 2.F});
+    CHECK((point(w.xy()) | translate(w.zw()) | scale(w.yx())) == Vec2{8.F, 6.F});
+
+    // And one kind relabels another
+    STATIC_REQUIRE(std::same_as<decltype(point(direction(Vec2{1.F, 2.F}))), Point<float, 2>>);
 }
 
 TEST_CASE("points, directions and normals are vectors", "[math][transform]")
@@ -304,6 +316,13 @@ TEST_CASE("2D shears, flattening and mirrors", "[math][transform]")
     check_near(point(Vec3{1.F, 2.F, 3.F}) | across | across, Vec3{1.F, 2.F, 3.F});
     check_near(point(Vec2{1.F, 0.F}) | mirror(Vec2{1.F, -1.F}), Vec2{0.F, 1.F});
     check_near(normal(Vec3{0.F, 1.F, 0.F}) | across, Vec3{0.F, -1.F, 0.F});
+
+    // Swizzle views give the same stages, 2D and 3D
+    Vec4 w{1.F, 2.F, 0.5F, -1.F};
+    CHECK(shear(w.xy(), 0.5F, -1.F).matrix() == shear(Vec2{1.F, 2.F}, 0.5F, -1.F).matrix());
+    CHECK(shear(w.xyz(), w.zw(), w.wz(), w.zz()).matrix()
+          == shear(Vec3{1.F, 2.F, 0.5F}, Vec2{0.5F, -1.F}, Vec2{-1.F, 0.5F}, Vec2{0.5F, 0.5F})
+                 .matrix());
 }
 
 TEST_CASE("stages take their components", "[math][transform]")

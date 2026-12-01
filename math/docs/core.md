@@ -65,13 +65,16 @@ outlive the vector.
 
 Structured bindings take a vector apart, as they do a `std::array`; bound
 by reference, they write through. Points, directions, normals and
-quaternions bind the same way, a quaternion in memory order, `w` last:
+quaternions bind the same way, a quaternion in memory order, `w` last.
+Swizzle views bind too, in the order of the view, always into copies, so
+the names outlive the vector:
 
 ```cpp
 const auto [x, y, z] = position;
 auto& [r, g, b, a] = color;              // a Vec4<float>, written through
 a = 1;
 const auto [qx, qy, qz, qw] = rotation;
+const auto [u, v] = color.ba();          // copies of b and a
 ```
 
 ## Swizzles

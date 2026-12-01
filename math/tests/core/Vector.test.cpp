@@ -97,6 +97,13 @@ TEST_CASE("vector arithmetic is component-wise", "[math][vector]")
     STATIC_REQUIRE(-a == Vec3{-1.F, -2.F, -3.F});
     STATIC_REQUIRE(+a == a);
 
+    // Unary + copies a view into a vector
+    Vec4 viewed{1.F, 2.F, 3.F, 4.F};
+    const auto copied = +viewed.wx();
+    STATIC_REQUIRE(std::same_as<decltype(copied), const Vec2<float>>);
+    viewed = Vec4{0.F};
+    CHECK(copied == Vec2{4.F, 1.F});
+
     // Scalars on either side, converted to the element type
     STATIC_REQUIRE(a + 1 == Vec3{2.F, 3.F, 4.F});
     STATIC_REQUIRE(a - 1 == Vec3{0.F, 1.F, 2.F});

@@ -424,7 +424,7 @@ constexpr Matrix<ValueTypeOf<C>, 4, 4> pick_matrix(const C& center,
                                                    const V& viewport)
 {
     using T                    = ValueTypeOf<C>;
-    const auto [width, height] = VectorOf<D>{delta};
+    const auto [width, height] = delta;
     if (!(width > T{0} && height > T{0}))
         return Mat4<T>::identity();
 

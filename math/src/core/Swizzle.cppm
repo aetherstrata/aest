@@ -189,6 +189,23 @@ public:
     [[nodiscard]] static constexpr std::size_t size() noexcept { return SIZE; }
 
     /**
+     * @brief A viewed component by a constant index, for structured
+     *        bindings: `const auto [x, y] = v.zx();`.
+     *
+     * Unlike the subscript it returns a copy, so the names bound from a
+     * view hold values, as they do from a vector, and outlive the vector.
+     *
+     * @tparam I The index in the view, less than #SIZE
+     * @return The component.
+     */
+    template <std::size_t I>
+        requires(I < SIZE)
+    [[nodiscard]] constexpr ValueType get() const noexcept
+    {
+        return _vector[INDICES[I]];
+    }
+
+    /**
      * @brief Adds @p rhs to the viewed components.
      * @tparam R A vector-like type of the same shape, or the element type
      * @param[in] rhs The value to add
@@ -515,3 +532,26 @@ constexpr auto swizzle(const Swizzle<V, Indices...>& view) noexcept
         return Vector<ValueTypeOf<V>, sizeof...(Picked)>{view[Picked]...};
 }
 } // namespace aest::math
+
+/**
+ * @brief The number of components of aest::math::Swizzle, for structured bindings.
+ * @tparam V The type of the viewed vector
+ * @tparam Indices The viewed components
+ */
+template <typename V, std::size_t... Indices>
+struct std::tuple_size<aest::math::Swizzle<V, Indices...>>
+    : std::integral_constant<std::size_t, sizeof...(Indices)>
+{};
+
+/**
+ * @brief The type of a component of aest::math::Swizzle, for structured
+ *        bindings: the element type, as get() returns a copy.
+ * @tparam I The index in the view
+ * @tparam V The type of the viewed vector
+ * @tparam Indices The viewed components
+ */
+template <std::size_t I, typename V, std::size_t... Indices>
+struct std::tuple_element<I, aest::math::Swizzle<V, Indices...>>
+{
+    using type = aest::math::ValueTypeOf<V>; ///< The element type.
+};

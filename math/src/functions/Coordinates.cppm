@@ -41,7 +41,7 @@ template <FloatVectorLike V>
     requires VectorOfSize<V, 2>
 inline VectorOf<V> euclidean(const V& coordinates)
 {
-    const auto [angle, radius] = VectorOf<V>{coordinates};
+    const auto [angle, radius] = coordinates;
     return {radius * std::cos(angle), radius * std::sin(angle)};
 }
 
@@ -62,7 +62,7 @@ template <FloatVectorLike V>
 inline VectorOf<V> polar(const V& p)
 {
     using T              = ValueTypeOf<V>;
-    const auto [x, y, z] = VectorOf<V>{p};
+    const auto [x, y, z] = p;
     const T radius       = length(p);
     return {std::asin(std::clamp(y / radius, T{-1}, T{1})), std::atan2(x, z), radius};
 }
@@ -82,7 +82,7 @@ template <FloatVectorLike V>
 inline Vec3<ValueTypeOf<V>> unit_sphere(const V& angles)
 {
     using T                          = ValueTypeOf<V>;
-    const auto [latitude, longitude] = VectorOf<V>{angles};
+    const auto [latitude, longitude] = angles;
     const T cosLatitude              = std::cos(latitude);
     return {cosLatitude * std::sin(longitude), std::sin(latitude),
             cosLatitude * std::cos(longitude)};

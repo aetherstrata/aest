@@ -113,7 +113,7 @@ struct Normal : Vector<T, N>
 template <VectorOfSize<2, 3> V>
 constexpr Point<ValueTypeOf<V>, SIZE_OF<V>> point(const V& value)
 {
-    return Point<ValueTypeOf<V>, SIZE_OF<V>>{VectorOf<V>{value}};
+    return Point<ValueTypeOf<V>, SIZE_OF<V>>{value};
 }
 
 /**
@@ -125,7 +125,7 @@ constexpr Point<ValueTypeOf<V>, SIZE_OF<V>> point(const V& value)
 template <VectorOfSize<2, 3> V>
 constexpr Direction<ValueTypeOf<V>, SIZE_OF<V>> direction(const V& value)
 {
-    return Direction<ValueTypeOf<V>, SIZE_OF<V>>{VectorOf<V>{value}};
+    return Direction<ValueTypeOf<V>, SIZE_OF<V>>{value};
 }
 
 /**
@@ -137,7 +137,7 @@ constexpr Direction<ValueTypeOf<V>, SIZE_OF<V>> direction(const V& value)
 template <VectorOfSize<2, 3> V>
 constexpr Normal<ValueTypeOf<V>, SIZE_OF<V>> normal(const V& value)
 {
-    return Normal<ValueTypeOf<V>, SIZE_OF<V>>{VectorOf<V>{value}};
+    return Normal<ValueTypeOf<V>, SIZE_OF<V>>{value};
 }
 /// @}
 } // namespace aest::math

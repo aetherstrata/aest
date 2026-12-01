@@ -144,7 +144,7 @@ constexpr ValueTypeOf<V> linf_norm(const V& v)
 {
     using T = ValueTypeOf<V>;
     T result{};
-    for (const T component : VectorOf<V>{v})
+    for (const T component : v)
         result = std::max(result, detail::magnitude(component));
     return result;
 }

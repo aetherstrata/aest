@@ -70,6 +70,8 @@ TEST_CASE("dual quaternions turn, then move", "[math][dual_quaternion]")
     const Vec3 p{1.F, 0.F, 0.F};
     check_near(point(p) | transform, Vec3{10.F, 1.F, 0.F});
     check_near(transform * p, Vec3{10.F, 1.F, 0.F});
+    Vec4 w{0.F, 0.F, 1.F, 7.F};
+    check_near(transform * w.zyx(), Vec3{10.F, 1.F, 0.F}); // a swizzle view
     check_near(point(p) | transform, point(p) | quarter_turn() | translate(10.F, 0.F, 0.F));
     check_near(direction(p) | transform, Vec3{0.F, 1.F, 0.F});
     check_near(normal(p) | transform, Vec3{0.F, 1.F, 0.F});

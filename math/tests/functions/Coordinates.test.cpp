@@ -58,8 +58,9 @@ TEST_CASE("2D polar coordinates round-trip", "[math][coordinates]")
     check_near(polar(Vec2{0.0, -1.0}), Vec2{-HALF_PI<double>, 1.0});
     check_near(euclidean(Vec2{HALF_PI<float>, 2.F}), Vec2{0.F, 2.F});
 
-    // Swizzle views take it too
-    const Vec3 v{0.F, 1.F, 1.F};
+    // Swizzle views take it too: a non-const vector gives views, a const one copies
+    Vec3 v{0.F, 1.F, 1.F};
+    STATIC_REQUIRE(!std::same_as<decltype(v.zy()), Vec2<float>>);
     check_near(polar(v.zy()), Vec2{QUARTER_PI<float>, std::sqrt(2.F)});
 }
 
@@ -78,7 +79,7 @@ TEST_CASE("polar covers each side of a 3D point", "[math][coordinates]")
     check_near(polar(Vec3{1.0, 0.0, 1.0}), Vec3{0.0, QUARTER_PI<double>, std::sqrt(2.0)});
 
     // Swizzle views give a vector of their size
-    const Vec4 v{3.F, 0.F, 0.F, 7.F};
+    Vec4 v{3.F, 0.F, 0.F, 7.F};
     STATIC_REQUIRE(std::same_as<decltype(polar(v.zyx())), Vec3<float>>);
     check_near(polar(v.zyx()), Vec3{0.F, 0.F, 3.F});
     check_near(polar(v.xyz()), Vec3{0.F, HALF_PI<float>, 3.F});
@@ -104,7 +105,7 @@ TEST_CASE("euclidean turns 3D polar coordinates into the point", "[math][coordin
                 check_near(euclidean(polar(Vec3{x, y, z})), Vec3{x, y, z});
 
     // Swizzle views give a vector of their size
-    const Vec3 c{5.F, HALF_PI<float>, 0.F};
+    Vec3 c{5.F, HALF_PI<float>, 0.F};
     STATIC_REQUIRE(std::same_as<decltype(euclidean(c.yzx())), Vec3<float>>);
     check_near(euclidean(c.yzx()), Vec3{0.F, 5.F, 0.F});
 }
@@ -127,7 +128,7 @@ TEST_CASE("unit_sphere gives the unit vector of the angles", "[math][coordinates
     STATIC_REQUIRE(std::same_as<decltype(unit_sphere(Vec2<double>{})), Vec3<double>>);
 
     // Swizzle views take it too
-    const Vec3 v{0.F, 7.F, HALF_PI<float>};
+    Vec3 v{0.F, 7.F, HALF_PI<float>};
     check_near(unit_sphere(v.xz()), Vec3{1.F, 0.F, 0.F});
     check_near(unit_sphere(v.zx()), Vec3{0.F, 1.F, 0.F});
 }
@@ -149,7 +150,7 @@ TEST_CASE("euclidean turns 2D polar coordinates into the point", "[math][coordin
             check_near(euclidean(polar(Vec2{x, y})), Vec2{x, y});
 
     // Swizzle views give a vector of their size
-    const Vec3 w{2.F, 0.F, PI<float>};
+    Vec3 w{2.F, 0.F, PI<float>};
     STATIC_REQUIRE(std::same_as<decltype(euclidean(w.zx())), Vec2<float>>);
     check_near(euclidean(w.zx()), Vec2{-2.F, 0.F});
     STATIC_REQUIRE(std::same_as<decltype(polar(w.xy())), Vec2<float>>);

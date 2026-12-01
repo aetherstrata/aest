@@ -500,7 +500,7 @@ template <VectorLike V>
     requires Arithmetic<ValueTypeOf<V>>
 constexpr VectorOf<V> operator+(const V& vector)
 {
-    return VectorOf<V>{vector};
+    return vector;
 }
 
 /**

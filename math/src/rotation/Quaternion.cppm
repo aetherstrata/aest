@@ -537,7 +537,7 @@ template <std::floating_point T, VectorLike V>
     requires SameShape<V, Vec3<T>>
 constexpr Vec3<T> operator*(const Quaternion<T>& q, const V& v)
 {
-    return q.direction(VectorOf<V>{v});
+    return q.direction(v);
 }
 
 /**

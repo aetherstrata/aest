@@ -117,6 +117,8 @@ TEST_CASE("quaternions rotate vectors", "[math][quaternion]")
 {
     const Quat<float> quarter = Quat<float>::from_axis_angle(radians(90.F), Vec3{0.F, 0.F, 2.F});
     check_near(quarter * Vec3{1.F, 0.F, 0.F}, Vec3{0.F, 1.F, 0.F});
+    Vec4 w{0.F, 0.F, 1.F, 7.F};
+    check_near(quarter * w.zyx(), Vec3{0.F, 1.F, 0.F}); // a swizzle view
     check_near(point(Vec3{1.F, 0.F, 0.F}) | quarter, Vec3{0.F, 1.F, 0.F});
     check_near(direction(Vec3{0.F, 1.F, 0.F}) | quarter, Vec3{-1.F, 0.F, 0.F});
     check_near(Vec4{1.F, 0.F, 0.F, 0.F} | quarter, Vec4{0.F, 1.F, 0.F, 0.F});

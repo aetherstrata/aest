@@ -26,9 +26,11 @@ import :shape;
 namespace aest::math::detail
 {
 /**
- * @brief The element type of a stage built from components: @p T when the
- *        caller names it, otherwise the common type of the components and
- *        `float`, so integers give `float` and a `double` gives `double`.
+ * @brief The element type of a value built from components
+ *
+ * @p T when the caller names it, otherwise the common type of the components
+ * and `float`, so integers give `float` and a `double` gives `double`.
+ *
  * @tparam T The element type the caller chose, or `void` to deduce it
  * @tparam A The types of the components
  */
@@ -51,7 +53,7 @@ template <VectorOfSize<2, 3> V>
     requires Arithmetic<ValueTypeOf<V>>
 constexpr Translation<ValueTypeOf<V>, SIZE_OF<V>> translate(const V& offset)
 {
-    return {VectorOf<V>{offset}};
+    return {offset};
 }
 
 /**
@@ -92,7 +94,7 @@ template <VectorOfSize<2, 3> V>
     requires Arithmetic<ValueTypeOf<V>>
 constexpr Scaling<ValueTypeOf<V>, SIZE_OF<V>> scale(const V& factors)
 {
-    return {VectorOf<V>{factors}};
+    return {factors};
 }
 
 /**
@@ -209,10 +211,10 @@ constexpr Affine<ValueTypeOf<P>, 3> shear(const P& point,
                                           const Z& lambdaZ)
 {
     using T                 = ValueTypeOf<P>;
-    const auto [xy, xz]     = VectorOf<X>{lambdaX};
-    const auto [yx, yz]     = VectorOf<Y>{lambdaY};
-    const auto [zx, zy]     = VectorOf<Z>{lambdaZ};
-    const auto [px, py, pz] = VectorOf<P>{point};
+    const auto [xy, xz]     = lambdaX;
+    const auto [yx, yz]     = lambdaY;
+    const auto [zx, zy]     = lambdaZ;
+    const auto [px, py, pz] = point;
 
     return {Mat3<T>::from_rows({T{1}, xy, xz}, {yx, T{1}, yz}, {zx, zy, T{1}}),
             Vec3<T>{static_cast<T>(-(xy * py + xz * pz)), static_cast<T>(-(yx * px + yz * pz)),
@@ -238,7 +240,7 @@ constexpr Affine<ValueTypeOf<P>, 2> shear(const P& point,
                                           const ValueTypeOf<P> lambdaY)
 {
     using T             = ValueTypeOf<P>;
-    const auto [px, py] = VectorOf<P>{point};
+    const auto [px, py] = point;
     return {Mat2<T>::from_rows({T{1}, lambdaX}, {lambdaY, T{1}}),
             Vec2<T>{static_cast<T>(-(lambdaX * py)), static_cast<T>(-(lambdaY * px))}};
 }

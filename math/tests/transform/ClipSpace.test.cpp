@@ -150,6 +150,10 @@ TEST_CASE("pick_matrix maps a region to the whole viewport", "[math][clip_space]
     STATIC_REQUIRE(pick * Vec4{1.0, 1.0, 0.0, 1.0} == Vec4{1.0, 1.0, 0.0, 1.0});
     STATIC_REQUIRE(pick_matrix(Vec2{1.0, 1.0}, Vec2{0.0, 1.0}, viewport)
                    == Mat4<double>::identity());
+
+    // Swizzle views give the same matrix
+    Vec4 region{400.0, 300.0, 600.0, 450.0};
+    CHECK(pick_matrix(region.zw(), region.xy(), viewport) == pick);
 }
 
 TEST_CASE("the conventions default to right-handed, depth 0 to 1", "[math][clip_space]")
