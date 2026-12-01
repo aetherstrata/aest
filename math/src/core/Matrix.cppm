@@ -531,11 +531,27 @@ template <Arithmetic T, std::size_t Rows, std::size_t Inner, std::size_t Columns
 constexpr Matrix<T, Rows, Columns> operator*(const Matrix<T, Rows, Inner>& lhs,
                                              const Matrix<T, Inner, Columns>& rhs)
 {
+    // Each element is one sum, in the order of lhs * rhs[column]
+    // Clang does not vectorize the product built from chained vector temporaries
+    const auto element = [&](const std::size_t row, const std::size_t column)
+    {
+        return [&]<std::size_t... Inners>(std::index_sequence<Inners...>)
+        {
+            return static_cast<T>((... + (lhs[Inners][row] * rhs[column][Inners])));
+        }(std::make_index_sequence<Inner>{});
+    };
+    const auto columnAt = [&](const std::size_t column)
+    {
+        return [&]<std::size_t... Row>(std::index_sequence<Row...>)
+        {
+            return Vector<T, Rows>{element(Row, column)...};
+        }(std::make_index_sequence<Rows>{});
+    };
     // Built from its columns at once: a loop into a zeroed result leaves
     // GCC storing the zeros, then each column, through memory
     return [&]<std::size_t... Column>(std::index_sequence<Column...>)
     {
-        return Matrix<T, Rows, Columns>{lhs * rhs[Column]...};
+        return Matrix<T, Rows, Columns>{columnAt(Column)...};
     }(std::make_index_sequence<Columns>{});
 }
 
