@@ -107,12 +107,9 @@ public:
     template <typename... Scalars>
         requires(sizeof...(Scalars) == Rows * Columns && (std::convertible_to<Scalars, T> && ...))
     constexpr Matrix(const Scalars... scalars) noexcept
-    {
-        const std::array<T, sizeof...(Scalars)> values{static_cast<T>(scalars)...};
-        for (std::size_t column = 0; column < Columns; ++column)
-            for (std::size_t row = 0; row < Rows; ++row)
-                _columns[column][row] = values[column * Rows + row];
-    }
+        : Matrix(std::span<const T, Rows * Columns>{
+              std::array<T, Rows * Columns>{static_cast<T>(scalars)...}})
+    {}
 
     /**
      * @brief Copies the elements from memory, such as an array or a GPU
