@@ -206,4 +206,41 @@ TEST_CASE("matrices are contiguous ranges of their columns", "[math][matrix]")
     CHECK(m == Mat2<float>(3));
     CHECK(std::span<const Vec2<float>, 2>{m.begin(), 2}[1] == Vec2<float>{0, 3});
 }
+
+TEST_CASE("map applies a function to each matrix element", "[math][matrix]")
+{
+    constexpr auto twice = [](const float element)
+    {
+        return element * 2;
+    };
+    constexpr Mat2x3<float> m{1, 2, 3, 4, 5, 6};
+    STATIC_REQUIRE(map(m, twice) == Mat2x3<float>{2, 4, 6, 8, 10, 12});
+    STATIC_REQUIRE(m.map(twice) == Mat2x3<float>{2, 4, 6, 8, 10, 12});
+
+    // The element type of the result is what the function returns
+    constexpr auto positive = [](const float element)
+    {
+        return element > 0;
+    };
+    STATIC_REQUIRE(std::is_same_v<decltype(m.map(positive)), Matrix<bool, 3, 2>>);
+    STATIC_REQUIRE(Mat2<float>{-1, 1, 0, 2}.map(positive)
+                   == Matrix<bool, 2, 2>{false, true, false, true});
+
+    // A mutable function object keeps its state across the elements, column-major
+    std::int32_t calls = 0;
+    const auto counted = Mat2<std::int32_t>{}.map([&calls](std::int32_t)
+    {
+        return ++calls;
+    });
+    CHECK(counted == Mat2<std::int32_t>{1, 2, 3, 4});
+
+    STATIC_REQUIRE(noexcept(m.map([](float element) noexcept
+    {
+        return element;
+    })));
+    STATIC_REQUIRE_FALSE(noexcept(m.map([](float element)
+    {
+        return element;
+    })));
+}
 } // namespace aest::math::tests

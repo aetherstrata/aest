@@ -249,6 +249,25 @@ public:
         return _columns[column][row];
     }
 
+    /**
+     * @brief Applies a function to each element, as aest::math::map().
+     * @tparam F The function type
+     * @param[in] function The function, called with each element in
+     *            column-major order
+     * @return The matrix of what @p function returns, of that element type.
+     */
+    template <typename F>
+        requires std::invocable<F&, const T&>
+    [[nodiscard]] constexpr auto map(F function) const
+        noexcept(std::is_nothrow_invocable_v<F&, const T&>)
+    {
+        Matrix<std::remove_cvref_t<std::invoke_result_t<F&, const T&>>, Rows, Columns> result;
+        for (std::size_t column = 0; column < Columns; ++column)
+            for (std::size_t row = 0; row < Rows; ++row)
+                result[column][row] = std::invoke(function, _columns[column][row]);
+        return result;
+    }
+
 private:
     /**
      * @brief Builds a matrix from an array of its rows.
@@ -664,6 +683,29 @@ constexpr Matrix<T, Rows, Columns>& operator/=(Matrix<T, Rows, Columns>& lhs,
                                                const std::type_identity_t<T> rhs)
 {
     return lhs = lhs / rhs;
+}
+
+/**
+ * @brief Applies a function to each element of a matrix.
+ *
+ * The element type of the result is what @p function returns, so a
+ * predicate gives a `bool` matrix: `map(m, [](float e) { return e > 0; })`.
+ *
+ * @tparam T The element type
+ * @tparam Rows The number of rows
+ * @tparam Columns The number of columns
+ * @tparam F The function type
+ * @param[in] matrix The matrix
+ * @param[in] function The function, called with each element in column-major order
+ * @return The matrix of `function(matrix(r, c))`.
+ */
+template <typename T, std::size_t Rows, std::size_t Columns, typename F>
+    requires std::invocable<F&, const T&>
+constexpr Matrix<std::remove_cvref_t<std::invoke_result_t<F&, const T&>>, Rows, Columns> map(
+    const Matrix<T, Rows, Columns>& matrix,
+    F function)
+{
+    return matrix.map(std::move(function));
 }
 
 /// @name Matrix aliases

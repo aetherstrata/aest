@@ -94,7 +94,7 @@ Unlike GLM, every operation also accepts swizzle views.
 | `glm::epsilonEqual`, `glm::epsilonNotEqual` (GTC) | aest::math::epsilon_equal(), aest::math::epsilon_not_equal() |
 | `glm::nextFloat`, `glm::prevFloat` | aest::math::next_float(), aest::math::prev_float(): they step toward ±infinity, as `std::nextafter`, and on to it; GLM stops at the largest finite number, and its prevFloat moves negative numbers toward 0 |
 | `glm::floatDistance` | aest::math::float_distance(): unsigned and as wide as the numbers, so every distance fits, counted across zero |
-| - | aest::math::map(), `v.map(f)`: apply a function to each component |
+| - | aest::math::map(), `v.map(f)`, `m.map(f)`: apply a function to each component or matrix element |
 | `glm::pi<float>()`, `glm::two_pi<double>()` ... | `PI<>`, `TWO_PI<double>` ...: variable templates, not functions; `glm::one_over_pi` and `glm::one_over_root_two` are `INV_PI` and `INV_ROOT_TWO`, after `std::numbers::inv_pi`. The rarer ones, such as `glm::root_ln_four` or `glm::third`, are left out: write `std::sqrt(std::numbers::ln2 * 2)` or `1.0 / 3` |
 | `glm::epsilon<float>()` | `EPSILON<>` |
 | `glm::transpose` | aest::math::transpose() |

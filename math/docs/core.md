@@ -192,6 +192,9 @@ constexpr Mat4<float> widened{identity};                       // the rest from 
 Vectors are columns: `m * v` transforms `v`, and `a * b` applies `b` first.
 `v * m` multiplies a row vector, as in GLSL. Matrices add, subtract and
 negate element-wise, and take a scalar on either side of `+ - * /`.
+`map(m, f)`, or `m.map(f)`, applies `f` to each element in column-major
+order, as aest::math::map() does to a vector's components; the element
+type of the result is what `f` returns.
 
 A matrix is a contiguous range of its columns, as `m[c]` indexes them:
 `for (Vec4<float>& column : m)` visits each column as a vector, and
