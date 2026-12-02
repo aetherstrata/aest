@@ -58,10 +58,10 @@ constexpr Vertex unpack(const PackedVertex& packed)
 
 // The packing is constexpr: the first component lands in the lowest bits,
 // so opaque red is 0xFF0000FF
-static_assert(math::pack_unorm4x8(Vec4<float>{1, 0, 0, 1}) == 0xFF0000FFU);
+static_assert(math::pack_unorm4x8(1.F, 0.F, 0.F, 1.F) == 0xFF0000FFU);
 static_assert(
-    unpack(pack(Vertex{Vec3{0.5F}, Vec3<float>{0, 1, 0}, Vec2<float>{0, 1}, Vec4<float>{1}})).normal
-    == Vec3<float>{0, 1, 0});
+    unpack(pack(Vertex{Vec3{0.5F}, Vec3{0.F, 1.F, 0.F}, Vec2{0.F, 1.F}, Vec4{1.F}})).normal
+    == Vec3{0.F, 1.F, 0.F});
 } // namespace
 
 int main()
@@ -76,7 +76,7 @@ int main()
         mesh.push_back({.position = normal * 2.F,
                         .normal   = normal,
                         .uv       = Vec2{static_cast<float>(index) / 16, 0.5F},
-                        .color    = Vec4<float>{normal * 0.5F + 0.5F, 1}});
+                        .color    = Vec4{normal * 0.5F + 0.5F, 1.F}});
     }
 
     // The worst error of each attribute over the round trip

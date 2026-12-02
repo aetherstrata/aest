@@ -18,7 +18,7 @@ int main()
     // The waypoints the camera passes through
     const std::array<Vec3<float>, 5> waypoints{
         {{0, 1, 0}, {4, 2, -2}, {8, 1.5F, 0}, {8, 3, 5}, {3, 1, 6}}};
-    const Vec3<float> up{0, 1, 0};
+    const Vec3 up{0.F, 1.F, 0.F};
 
     // A Catmull-Rom segment runs between its middle two points: repeat the
     // ends so the path starts at the first waypoint and stops at the last
@@ -41,7 +41,7 @@ int main()
             const Quat to       = Quat<float>::look_toward(heading, up); // needs a unit direction
 
             // The orientation turns the camera's forward, -z, along the path
-            const Vec3 forward = math::direction(Vec3<float>{0, 0, -1}) | to;
+            const Vec3 forward = math::direction(Vec3{0.F, 0.F, -1.F}) | to;
             std::println("segment {} t {:.2f}  at {:5.2f}  facing {:5.2f}", segment, t, position,
                          forward);
         }

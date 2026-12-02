@@ -17,14 +17,13 @@ int main()
     using math::Vec4;
 
     // The camera of the frame, and a 1280x720 window
-    const Mat4 view =
-        math::look_at(Vec3<float>{0, 3, 6}, Vec3<float>{0, 0, 0}, Vec3<float>{0, 1, 0});
+    const Mat4 view = math::look_at(Vec3{0.F, 3.F, 6.F}, Vec3{0.F, 0.F, 0.F}, Vec3{0.F, 1.F, 0.F});
     const Mat4 projection = math::perspective(math::radians(60.F), 16.F / 9, 0.1F, 100);
-    const Vec4<float> viewport{0, 0, 1280, 720};
+    const Vec4 viewport{0.F, 0.F, 1280.F, 720.F};
 
     // The scene
-    const math::Sphere ball{Vec3<float>{1, 1, 0}, 1.0F};
-    const math::Plane ground = math::Plane<float>::through(Vec3<float>{0}, Vec3<float>{0, 1, 0});
+    const math::Sphere ball{Vec3{1.F, 1.F, 0.F}, 1.0F};
+    const math::Plane ground = math::Plane<float>::through(Vec3{0.F}, Vec3{0.F, 1.F, 0.F});
     const math::Triangle<float> sign{{-3, 0, -1}, {-1, 0, -1}, {-2, 2, -1}};
 
     // Clicks on the ball, the sign, the ground and the sky: the pixels where
@@ -35,12 +34,12 @@ int main()
         return {math::project(world, view, projection, viewport).xy(), 0};
     };
 
-    for (const Vec3<float> click : {pixel(ball.center), pixel(Vec3<float>{-2, 0.7F, -1}),
-                                    pixel(Vec3<float>{0.5F, 0, 2}), Vec3<float>{640, 700, 0}})
+    for (const Vec3<float> click : {pixel(ball.center), pixel(Vec3{-2.F, 0.7F, -1.F}),
+                                    pixel(Vec3{0.5F, 0.F, 2.F}), Vec3{640.F, 700.F, 0.F}})
     {
         // The click on the near plane, depth 0, and on the far plane, depth 1
         const Vec3 near = math::unproject(click, view, projection, viewport);
-        const Vec3 far  = math::unproject(Vec3<float>{click.xy(), 1}, view, projection, viewport);
+        const Vec3 far  = math::unproject(Vec3{click.xy(), 1.F}, view, projection, viewport);
         const math::Ray ray{near, math::normalize(far - near)};
 
         // The nearest hit wins; with a unit direction, each t is a distance

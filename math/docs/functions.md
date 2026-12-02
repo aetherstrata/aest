@@ -133,8 +133,8 @@ integer of the type you name; `std::bit_cast` turns the vector into a
 word, since vectors are tightly packed:
 
 ```cpp
-const auto bytes      = pack_unorm<std::uint8_t>(Vec4{1.F, 0.5F, 0.F, 1.F}); // Vec4<std::uint8_t>{255, 128, 0, 255}
-const auto halves     = pack_half(Vec4{1.F, 2.F, 3.F, 4.F});    // Vec4<std::uint16_t>
+const auto bytes      = pack_unorm<std::uint8_t>(1.F, 0.5F, 0.F, 1.F); // Vec4<std::uint8_t>{255, 128, 0, 255}
+const auto halves     = pack_half(1.F, 2.F, 3.F, 4.F);         // Vec4<std::uint16_t>
 const std::uint64_t w = std::bit_cast<std::uint64_t>(halves);  // RGBA16F
 const Vec4 back       = unpack_half(halves);
 ```

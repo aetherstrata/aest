@@ -34,7 +34,7 @@ int main()
         const Mat4 elbow    = Mat4<float>::identity();
         const Mat4 wrist    = math::rotate(angle, axis).matrix();
         const Mat4 blended  = elbow * weights[0] + wrist * weights[1];
-        const Vec4 byMatrix = blended * Vec4<float>{vertex, 1};
+        const Vec4 byMatrix = blended * Vec4{vertex, 1.F};
 
         // Dual quaternion skinning: blend the rigid transforms themselves
         const std::array bones{

@@ -22,8 +22,7 @@ int main()
     const auto model = math::rotate(math::radians(90.F), 0, 1, 0) | math::translate(0, 0, -5);
 
     // The camera, above and behind the origin, looking at the object
-    const Mat4 view =
-        math::look_at(Vec3<float>{0, 2, 3}, Vec3<float>{0, 0, -5}, Vec3<float>{0, 1, 0});
+    const Mat4 view = math::look_at(Vec3{0.F, 2.F, 3.F}, Vec3{0.F, 0.F, -5.F}, Vec3{0.F, 1.F, 0.F});
 
     // Vulkan and Direct3D depth runs 0 to 1, the default; reversed Z keeps
     // precision far away with a floating-point depth buffer
@@ -34,20 +33,20 @@ int main()
     const Mat4 mvp = (model | view | projection).matrix();
 
     // A point through it: the perspective division gives normalized device coordinates
-    const Vec3 ndc = point(Vec3<float>{1, 0, 0}) | model | view | projection;
+    const Vec3 ndc = point(Vec3{1.F, 0.F, 0.F}) | model | view | projection;
     std::println("ndc   {:.3f}", ndc);
-    const Vec4 clip = mvp * Vec4<float>{1, 0, 0, 1};
+    const Vec4 clip = mvp * Vec4{1.F, 0.F, 0.F, 1.F};
     std::println("clip  {:.3f}", clip);
 
     // The same point in pixels of a 1920x1080 window, and back
     const Mat4 modelView = (model | view).matrix();
     const Vec4 viewport{0, 0, 1920, 1080};
-    const Vec3 window = math::project(Vec3<float>{1, 0, 0}, modelView, projection, viewport);
+    const Vec3 window = math::project(Vec3{1.F, 0.F, 0.F}, modelView, projection, viewport);
     const Vec3 back   = math::unproject(window, modelView, projection, viewport);
     std::println("pixel {:.1f}, depth {:.4f}", window.xy(), window.z());
     std::println("back  {:.3f}", back);
 
     // From world space back to object space, exactly and without a 4x4 inverse
-    const Vec3 object = point(Vec3<float>{0, 0, -5}) | math::inverse(model);
+    const Vec3 object = point(Vec3{0.F, 0.F, -5.F}) | math::inverse(model);
     std::println("object of the world point (0, 0, -5): {:.3f}", object);
 }

@@ -15,15 +15,15 @@ int main()
     using math::Quat;
     using math::Vec3;
 
-    const Vec3<float> target{0, 1, 0};
+    const Vec3 target{0.F, 1.F, 0.F};
     const float radius = 5;
 
     // Two key orientations of the orbit: in front of the target, then above
     // and to its right. Tilt down first, in the camera's frame, then swing
     // round the vertical: the pipe applies left to right.
     const Quat start = Quat<float>::identity();
-    const Quat end   = Quat<float>::from_axis_angle(math::radians(-40.F), Vec3<float>{1, 0, 0})
-                     | Quat<float>::from_axis_angle(math::radians(90.F), Vec3<float>{0, 1, 0});
+    const Quat end   = Quat<float>::from_axis_angle(math::radians(-40.F), Vec3{1.F, 0.F, 0.F})
+                     | Quat<float>::from_axis_angle(math::radians(90.F), Vec3{0.F, 1.F, 0.F});
 
     for (std::int32_t frame = 0; frame <= 4; ++frame)
     {
@@ -32,8 +32,8 @@ int main()
 
         // The camera sits on a sphere around the target, looking at it
         const auto camera = math::translate(0, 0, radius) | orientation | math::translate(target);
-        const Vec3 eye    = math::point(Vec3<float>{0, 0, 0}) | camera;
-        const Vec3 ahead  = math::direction(Vec3<float>{0, 0, -1}) | orientation;
+        const Vec3 eye    = math::point(Vec3{0.F, 0.F, 0.F}) | camera;
+        const Vec3 ahead  = math::direction(Vec3{0.F, 0.F, -1.F}) | orientation;
 
         // The view is the inverse of the camera's placement, exactly
         const Vec3 seen = math::point(target) | math::inverse(camera);

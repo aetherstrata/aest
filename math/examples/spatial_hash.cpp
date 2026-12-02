@@ -47,7 +47,7 @@ int main()
 
     // The neighbors of a probe within one cell size: they can only be in
     // its cell or the 26 around it, which lattice() visits
-    const Vec3<float> probe{1, -2, 0.5F};
+    const Vec3 probe{1.F, -2.F, 0.5F};
     const Cell center  = cell_of(probe);
     std::size_t found  = 0;
     std::size_t tested = 0;

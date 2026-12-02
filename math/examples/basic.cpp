@@ -21,11 +21,11 @@ int main()
         Mat4<float>::from_rows({1, 0, 0, 5}, {0, 1, 0, 6}, {0, 0, 1, 7}, {0, 0, 0, 1});
 
     // Column vectors: scale first, then translate
-    constexpr Vec4 point = translate * scale * Vec4<float>{1};
+    constexpr Vec4 point = translate * scale * Vec4{1.F};
     std::println("{}", point.xyz()); // (7, 10, 15)
 
     // Undo the scaling: inverse(scale) * (scale * point) == point
     constexpr Mat3<float> scale3{scale};
-    constexpr Vec3<float> back = aest::math::inverse(scale3) * (scale3 * Vec3<float>{1, 2, 3});
+    constexpr Vec3<float> back = aest::math::inverse(scale3) * (scale3 * Vec3{1.F, 2.F, 3.F});
     std::println("{}", back); // (1, 2, 3)
 }
