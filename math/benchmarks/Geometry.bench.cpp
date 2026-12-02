@@ -27,7 +27,7 @@ void ray_triangle_aest(benchmark::State& state)
     {
         const auto hit =
             math::intersect(math::Ray<float>{math::Vec3<float>{}, direction},
-                            math::Triangle<float>{a, b, math::Vec3<float>{a.z(), b.x(), a.y()}});
+                            math::Triangle<float>{a, b, math::Vec3{a.z(), b.x(), a.y()}});
         return hit ? hit->distance : -1.F;
     },
             aest_directions(), s.vec3s, s.otherVec3s);

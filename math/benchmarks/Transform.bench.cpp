@@ -126,8 +126,7 @@ void decompose_glm(benchmark::State& state)
  */
 auto aest_model(const Vec3<float>& offset, const Vec3<float>& axis)
 {
-    return math::translate(offset) | math::rotate(axis.x(), axis)
-         | math::scale(Vec3<float>{2, 1.5F, 0.5F});
+    return math::translate(offset) | math::rotate(axis.x(), axis) | math::scale(2.F, 1.5F, 0.5F);
 }
 
 /**
@@ -148,7 +147,7 @@ glm::mat4 glm_model(const glm::vec3& offset, const glm::vec3& axis)
  */
 void point_through_chain(benchmark::State& state)
 {
-    const auto model = aest_model(Vec3<float>{0.5F, -1, 2}, Vec3<float>{ANGLE, 1, 0.2F});
+    const auto model = aest_model(Vec3{0.5F, -1.F, 2.F}, Vec3{ANGLE, 1.F, 0.2F});
     benchmark::DoNotOptimize(&model);
     measure(state, [&model](const Vec3<float>& p)
     {
@@ -162,12 +161,11 @@ void point_through_chain(benchmark::State& state)
  */
 void point_through_folded(benchmark::State& state)
 {
-    const math::Mat4 model =
-        aest_model(Vec3<float>{0.5F, -1, 2}, Vec3<float>{ANGLE, 1, 0.2F}).matrix();
+    const math::Mat4 model = aest_model(Vec3{0.5F, -1.F, 2.F}, Vec3{ANGLE, 1.F, 0.2F}).matrix();
     benchmark::DoNotOptimize(&model);
     measure(state, [&model](const Vec3<float>& p)
     {
-        return Vec3<float>{model * math::Vec4<float>{p, 1}};
+        return Vec3<float>{model * math::Vec4{p, 1.F}};
     }, samples<Aest>().vec3s);
 }
 
