@@ -5,12 +5,9 @@
  * @brief Partition `aest.math:random`: uniform, Gaussian and geometric
  *        random values, drawn from a caller-supplied generator.
  *
- * GLM draws from `std::rand`; these take a generator such as std::mt19937
- * by reference, and turn its bits into values with their own arithmetic
- * rather than the `std` distributions, whose algorithms each standard
- * library chooses: one seed gives the same values on every compiler.
- * linear_rand(), disk_rand() and ball_rand() are constexpr; the others call
- * `<cmath>` and run at run time.
+ * These functions take a generator such as std::mt19937 by reference, and turn its bits
+ * into values with their own arithmetic rather than the `std` distributions because their
+ * algorithms do not have a standard implementation.
  */
 export module aest.math:random;
 
@@ -32,9 +29,11 @@ export namespace aest::math
  * @tparam T The type to check
  */
 template <typename T>
-concept RandomBitGenerator =
-    std::uniform_random_bit_generator<T> && (T::max() - T::min() >= 0xFF'FF'FFU)
-    && ((T::max() - T::min()) & (T::max() - T::min() + 1U)) == 0U;
+concept RandomBitGenerator = std::uniform_random_bit_generator<T>
+                          // Produces at least 24 bits of entropy per invocation
+                          && (T::max() - T::min() >= 0xFF'FF'FFU)
+                          // Output cardinality is an exact power of 2
+                          && ((T::max() - T::min()) & (T::max() - T::min() + 1U)) == 0U;
 } // namespace aest::math
 
 namespace aest::math::detail
