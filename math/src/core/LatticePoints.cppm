@@ -84,16 +84,16 @@ public:
          */
         constexpr Iterator& operator++() noexcept
         {
-            for (std::size_t axis = 0; axis < Size; ++axis)
-            {
-                if (_current[axis] < _last[axis])
-                {
-                    ++_current[axis];
-                    break;
-                }
-                _current[axis] = _first[axis];
-            }
+            // Every axis is indexed by a constant, never by a loop variable
+            // An index known only at run time keeps GCC from holding the vector in registers
             ++_index;
+            if (_current[0] < _last[0]) [[likely]]
+            {
+                ++_current[0];
+                return *this;
+            }
+            _current[0] = _first[0];
+            carry<1>();
             return *this;
         }
 
@@ -131,6 +131,27 @@ public:
         }
 
     private:
+        /**
+         * @brief Steps one axis after the one before passed its bound: steps
+         *        it, or when it passes its own bound, resets it and steps the
+         *        next one. Past the last axis it does nothing.
+         * @tparam Axis The axis to step, from 1 to the number of components
+         */
+        template <std::size_t Axis>
+        constexpr void carry() noexcept
+        {
+            if constexpr (Axis < Size)
+            {
+                if (_current[Axis] < _last[Axis])
+                {
+                    ++_current[Axis];
+                    return;
+                }
+                _current[Axis] = _first[Axis];
+                carry<Axis + 1>();
+            }
+        }
+
         Vector<T, Size> _current{}; ///< The vector it points at.
         Vector<T, Size> _first{};   ///< The smallest corner of the box.
         Vector<T, Size> _last{};    ///< The largest corner of the box.
