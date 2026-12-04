@@ -220,7 +220,7 @@ private:
  *         component of @p last is below the one of @p first.
  */
 template <VectorLike F, SameShape<F> L>
-    requires Integer<ValueTypeOf<F>>
+requires Integer<ValueTypeOf<F>>
 [[nodiscard]] constexpr LatticePoints<ValueTypeOf<F>, SIZE_OF<F>> lattice(const F& first,
                                                                           const L& last) noexcept
 {
@@ -245,7 +245,7 @@ template <VectorLike F, SameShape<F> L>
  *         the one of @p first.
  */
 template <Integer T, std::size_t Size>
-    requires(Size >= 1 && Size <= 4)
+requires(Size >= 1 && Size <= 4)
 [[nodiscard]] constexpr LatticePoints<T, Size> lattice(const T (&first)[Size],
                                                        const T (&last)[Size]) noexcept
 {
@@ -264,7 +264,7 @@ template <Integer T, std::size_t Size>
  * @return The view over the box.
  */
 template <VectorLike V>
-    requires Integer<ValueTypeOf<V>>
+requires Integer<ValueTypeOf<V>>
 [[nodiscard]] constexpr LatticePoints<ValueTypeOf<V>, SIZE_OF<V>> lattice(const V& size) noexcept
 {
     const VectorOf<V> extents = size;
@@ -294,7 +294,7 @@ template <VectorLike V>
  * @return The view over the box; empty when a size is 0 or less.
  */
 template <Integer T, std::same_as<T>... Rest>
-    requires(sizeof...(Rest) <= 3)
+requires(sizeof...(Rest) <= 3)
 [[nodiscard]] constexpr LatticePoints<T, 1 + sizeof...(Rest)> lattice(const T size,
                                                                       const Rest... rest) noexcept
 {

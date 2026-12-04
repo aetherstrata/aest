@@ -221,9 +221,9 @@ constexpr GenTypeOf<G> bitfield_fill_zero(const G& value,
  * @return The Morton code.
  */
 template <VectorOfSize<2, 3, 4> V>
-    requires(std::unsigned_integral<ValueTypeOf<V>> && !std::same_as<ValueTypeOf<V>, bool>
-             && (SIZE_OF<V> * std::numeric_limits<ValueTypeOf<V>>::digits <= 64
-                 || (SIZE_OF<V> == 3 && std::same_as<ValueTypeOf<V>, std::uint32_t>)))
+requires(std::unsigned_integral<ValueTypeOf<V>> && !std::same_as<ValueTypeOf<V>, bool>
+         && (SIZE_OF<V> * std::numeric_limits<ValueTypeOf<V>>::digits <= 64
+             || (SIZE_OF<V> == 3 && std::same_as<ValueTypeOf<V>, std::uint32_t>)))
 constexpr detail::InterleavedOf<ValueTypeOf<V>, SIZE_OF<V>> bitfield_interleave(const V& value)
 {
     std::uint64_t code = 0;
@@ -240,8 +240,8 @@ constexpr detail::InterleavedOf<ValueTypeOf<V>, SIZE_OF<V>> bitfield_interleave(
  *         then the odd bits.
  */
 template <std::unsigned_integral C>
-    requires(std::same_as<C, std::uint16_t> || std::same_as<C, std::uint32_t>
-             || std::same_as<C, std::uint64_t>)
+requires(std::same_as<C, std::uint16_t> || std::same_as<C, std::uint32_t>
+         || std::same_as<C, std::uint64_t>)
 constexpr Vec2<detail::HalfOf<C>> bitfield_deinterleave(const C code)
 {
     using T = detail::HalfOf<C>;

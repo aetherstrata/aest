@@ -32,7 +32,7 @@ export namespace aest::math
  * @tparam N The dimension, 2 or 3
  */
 template <typename T, std::size_t N>
-    requires(N == 2 || N == 3)
+requires(N == 2 || N == 3)
 struct Point : Vector<T, N>
 {
     /** @brief The constructors of aest::math::Vector: `Point<float, 3>{1, 2, 3}`. */
@@ -57,7 +57,7 @@ struct Point : Vector<T, N>
  * @tparam N The dimension, 2 or 3
  */
 template <typename T, std::size_t N>
-    requires(N == 2 || N == 3)
+requires(N == 2 || N == 3)
 struct Direction : Vector<T, N>
 {
     /** @brief The constructors of aest::math::Vector: `Direction<float, 3>{1, 2, 3}`. */
@@ -86,7 +86,7 @@ struct Direction : Vector<T, N>
  * @tparam N The dimension, 2 or 3
  */
 template <typename T, std::size_t N>
-    requires(N == 2 || N == 3)
+requires(N == 2 || N == 3)
 struct Normal : Vector<T, N>
 {
     /** @brief The constructors of aest::math::Vector: `Normal<float, 3>{1, 2, 3}`. */
@@ -183,7 +183,7 @@ inline constexpr bool IS_KIND<Normal<T, N>> = true;
  * @tparam K The kind
  */
 template <typename K>
-    requires IS_KIND<K>
+requires IS_KIND<K>
 struct Shape<K>
 {
     /** @brief The element type. */

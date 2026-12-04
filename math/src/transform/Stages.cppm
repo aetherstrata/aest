@@ -28,7 +28,7 @@ export namespace aest::math
  * @tparam N The dimension, 2 or 3
  */
 template <typename T, std::size_t N>
-    requires(N == 2 || N == 3)
+requires(N == 2 || N == 3)
 struct Affine
 {
     using ValueType                        = T; ///< The element type.
@@ -99,14 +99,14 @@ struct Affine
 
     /** @brief The matrix for normals. @return `inverse_transpose(linear)`. */
     [[nodiscard]] constexpr Matrix<T, N, N> normal_matrix() const noexcept
-        requires std::floating_point<T>
+    requires std::floating_point<T>
     {
         return inverse_transpose(linear);
     }
 
     /** @brief The inverse transform. @return The transform that undoes this one. */
     [[nodiscard]] constexpr Affine inverse() const noexcept
-        requires std::floating_point<T>
+    requires std::floating_point<T>
     {
         const Matrix<T, N, N> inverted = math::inverse(linear);
         return {inverted, -(inverted * offset)};
@@ -119,7 +119,7 @@ struct Affine
  * @tparam N The dimension, 2 or 3
  */
 template <typename T, std::size_t N>
-    requires(N == 2 || N == 3)
+requires(N == 2 || N == 3)
 struct Translation
 {
     using ValueType                        = T; ///< The element type.
@@ -189,7 +189,7 @@ struct Translation
  * @tparam N The dimension, 2 or 3
  */
 template <typename T, std::size_t N>
-    requires(N == 2 || N == 3)
+requires(N == 2 || N == 3)
 struct Scaling
 {
     using ValueType                        = T; ///< The element type.
@@ -252,14 +252,14 @@ struct Scaling
 
     /** @brief The matrix for normals. @return The diagonal of `1 / factors`. */
     [[nodiscard]] constexpr Matrix<T, N, N> normal_matrix() const noexcept
-        requires std::floating_point<T>
+    requires std::floating_point<T>
     {
         return diagonal(T{1} / factors);
     }
 
     /** @brief The inverse transform. @return The scale by `1 / factors`. */
     [[nodiscard]] constexpr Scaling inverse() const noexcept
-        requires std::floating_point<T>
+    requires std::floating_point<T>
     {
         return {T{1} / factors};
     }
@@ -272,7 +272,7 @@ struct Scaling
  * @tparam N The dimension, 2 or 3
  */
 template <typename T, std::size_t N>
-    requires(N == 2 || N == 3)
+requires(N == 2 || N == 3)
 struct Rotation
 {
     using ValueType                        = T; ///< The element type.
@@ -333,7 +333,7 @@ struct Rotation
  * @tparam N The dimension, 2 or 3
  */
 template <typename T, std::size_t N>
-    requires(N == 2 || N == 3)
+requires(N == 2 || N == 3)
 struct Homogeneous
 {
     using ValueType                        = T; ///< The element type.
@@ -429,8 +429,8 @@ concept AffineStage = TransformStage<S> && requires(const S& stage) {
  *                dimension
  */
 template <TransformStage First, TransformStage Second>
-    requires(std::same_as<typename First::ValueType, typename Second::ValueType>
-             && First::DIMENSION == Second::DIMENSION)
+requires(std::same_as<typename First::ValueType, typename Second::ValueType>
+         && First::DIMENSION == Second::DIMENSION)
 struct Chain
 {
     using ValueType                        = First::ValueType; ///< The element type.
@@ -485,7 +485,7 @@ struct Chain
      * @return Both stages folded into an aest::math::Affine.
      */
     [[nodiscard]] constexpr Affine<ValueType, DIMENSION> affine() const noexcept
-        requires(AffineStage<First> && AffineStage<Second>)
+    requires(AffineStage<First> && AffineStage<Second>)
     {
         // After a translation or a scale, skip the product with their matrix:
         // its identity or diagonal would cost a full matrix product
@@ -516,7 +516,7 @@ struct Chain
      */
     [[nodiscard]] constexpr Affine<ValueType, DIMENSION> after(
         const Affine<ValueType, DIMENSION>& before) const noexcept
-        requires(AffineStage<First> && AffineStage<Second>)
+    requires(AffineStage<First> && AffineStage<Second>)
     {
         return second.after(first.after(before));
     }

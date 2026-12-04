@@ -50,7 +50,7 @@ export namespace aest::math
  * @return The stage.
  */
 template <VectorOfSize<2, 3> V>
-    requires Arithmetic<ValueTypeOf<V>>
+requires Arithmetic<ValueTypeOf<V>>
 constexpr Translation<ValueTypeOf<V>, SIZE_OF<V>> translate(const V& offset)
 {
     return {offset};
@@ -74,7 +74,7 @@ constexpr Translation<ValueTypeOf<V>, SIZE_OF<V>> translate(const V& offset)
  * @return The stage, 2D or 3D.
  */
 template <typename T = void, Arithmetic X, Arithmetic Y, Arithmetic... Z>
-    requires((std::is_void_v<T> || Arithmetic<T>) && sizeof...(Z) <= 1)
+requires((std::is_void_v<T> || Arithmetic<T>) && sizeof...(Z) <= 1)
 constexpr Translation<detail::DeducedType<T, X, Y, Z...>, 2 + sizeof...(Z)> translate(const X x,
                                                                                       const Y y,
                                                                                       const Z... z)
@@ -91,7 +91,7 @@ constexpr Translation<detail::DeducedType<T, X, Y, Z...>, 2 + sizeof...(Z)> tran
  * @return The stage.
  */
 template <VectorOfSize<2, 3> V>
-    requires Arithmetic<ValueTypeOf<V>>
+requires Arithmetic<ValueTypeOf<V>>
 constexpr Scaling<ValueTypeOf<V>, SIZE_OF<V>> scale(const V& factors)
 {
     return {factors};
@@ -111,7 +111,7 @@ constexpr Scaling<ValueTypeOf<V>, SIZE_OF<V>> scale(const V& factors)
  * @return The stage, 2D or 3D.
  */
 template <typename T = void, Arithmetic X, Arithmetic Y, Arithmetic... Z>
-    requires((std::is_void_v<T> || Arithmetic<T>) && sizeof...(Z) <= 1)
+requires((std::is_void_v<T> || Arithmetic<T>) && sizeof...(Z) <= 1)
 constexpr Scaling<detail::DeducedType<T, X, Y, Z...>, 2 + sizeof...(Z)> scale(const X x,
                                                                               const Y y,
                                                                               const Z... z)
@@ -144,7 +144,7 @@ inline Rotation<T, 2> rotate(const T angle)
  * @return The stage.
  */
 template <VectorOfSize<3> V>
-    requires std::floating_point<ValueTypeOf<V>>
+requires std::floating_point<ValueTypeOf<V>>
 inline Rotation<ValueTypeOf<V>, 3> rotate(const ValueTypeOf<V> angle, const V& axis)
 {
     using T            = ValueTypeOf<V>;
@@ -204,7 +204,7 @@ inline Rotation<T, 3> rotate(const T angle, const X x, const Y y, const Z z)
  * @return The stage, an aest::math::Affine.
  */
 template <VectorOfSize<3> P, VectorOfSize<2> X, SameShape<X> Y, SameShape<X> Z>
-    requires(Arithmetic<ValueTypeOf<P>> && std::same_as<ValueTypeOf<X>, ValueTypeOf<P>>)
+requires(Arithmetic<ValueTypeOf<P>> && std::same_as<ValueTypeOf<X>, ValueTypeOf<P>>)
 constexpr Affine<ValueTypeOf<P>, 3> shear(const P& point,
                                           const X& lambdaX,
                                           const Y& lambdaY,
@@ -234,7 +234,7 @@ constexpr Affine<ValueTypeOf<P>, 3> shear(const P& point,
  * @return The stage, an aest::math::Affine.
  */
 template <VectorOfSize<2> P>
-    requires Arithmetic<ValueTypeOf<P>>
+requires Arithmetic<ValueTypeOf<P>>
 constexpr Affine<ValueTypeOf<P>, 2> shear(const P& point,
                                           const ValueTypeOf<P> lambdaX,
                                           const ValueTypeOf<P> lambdaY)
@@ -264,7 +264,7 @@ constexpr Affine<ValueTypeOf<P>, 2> shear(const P& point,
  * @return The stage, an aest::math::Affine.
  */
 template <typename T = void, Arithmetic X, Arithmetic Y, Arithmetic LX, Arithmetic LY>
-    requires(std::is_void_v<T> || Arithmetic<T>)
+requires(std::is_void_v<T> || Arithmetic<T>)
 constexpr Affine<detail::DeducedType<T, X, Y, LX, LY>, 2> shear(const X pointX,
                                                                 const Y pointY,
                                                                 const LX lambdaX,
@@ -288,7 +288,7 @@ constexpr Affine<detail::DeducedType<T, X, Y, LX, LY>, 2> shear(const X pointX,
  * @return The stage, an aest::math::Affine of linear part `I - n n^T`.
  */
 template <VectorOfSize<2, 3> V>
-    requires std::floating_point<ValueTypeOf<V>>
+requires std::floating_point<ValueTypeOf<V>>
 inline Affine<ValueTypeOf<V>, SIZE_OF<V>> flatten(const V& normal)
 {
     using T                 = ValueTypeOf<V>;
@@ -315,7 +315,7 @@ inline Affine<ValueTypeOf<V>, SIZE_OF<V>> flatten(const V& normal)
  * @return The stage, 2D or 3D, that projects onto the line or plane across it.
  */
 template <typename T = void, Arithmetic X, Arithmetic Y, Arithmetic... Z>
-    requires((std::is_void_v<T> || std::floating_point<T>) && sizeof...(Z) <= 1)
+requires((std::is_void_v<T> || std::floating_point<T>) && sizeof...(Z) <= 1)
 inline Affine<detail::DeducedType<T, X, Y, Z...>, 2 + sizeof...(Z)> flatten(const X x,
                                                                             const Y y,
                                                                             const Z... z)
@@ -337,7 +337,7 @@ inline Affine<detail::DeducedType<T, X, Y, Z...>, 2 + sizeof...(Z)> flatten(cons
  * @return The stage, an aest::math::Affine of linear part `I - 2 n n^T`.
  */
 template <VectorOfSize<2, 3> V>
-    requires std::floating_point<ValueTypeOf<V>>
+requires std::floating_point<ValueTypeOf<V>>
 inline Affine<ValueTypeOf<V>, SIZE_OF<V>> mirror(const V& normal)
 {
     using T                 = ValueTypeOf<V>;
@@ -365,7 +365,7 @@ inline Affine<ValueTypeOf<V>, SIZE_OF<V>> mirror(const V& normal)
  * @return The stage, 2D or 3D, that mirrors across the line or plane across it.
  */
 template <typename T = void, Arithmetic X, Arithmetic Y, Arithmetic... Z>
-    requires((std::is_void_v<T> || std::floating_point<T>) && sizeof...(Z) <= 1)
+requires((std::is_void_v<T> || std::floating_point<T>) && sizeof...(Z) <= 1)
 inline Affine<detail::DeducedType<T, X, Y, Z...>, 2 + sizeof...(Z)> mirror(const X x,
                                                                            const Y y,
                                                                            const Z... z)
@@ -384,7 +384,7 @@ inline Affine<detail::DeducedType<T, X, Y, Z...>, 2 + sizeof...(Z)> mirror(const
  * @return The stage, an aest::math::Affine.
  */
 template <typename T, std::size_t Size>
-    requires(Size == 3 || Size == 4)
+requires(Size == 3 || Size == 4)
 constexpr Affine<T, Size - 1> affine(const Matrix<T, Size, Size>& transform)
 {
     return {Matrix<T, Size - 1, Size - 1>{transform}, Vector<T, Size - 1>{transform[Size - 1]}};
@@ -457,8 +457,7 @@ export namespace aest::math
  * @return The moved value, of the same kind.
  */
 template <template <typename, std::size_t> typename K, typename T, std::size_t N, TransformStage S>
-    requires(detail::IS_KIND<K<T, N>> && std::same_as<typename S::ValueType, T>
-             && S::DIMENSION == N)
+requires(detail::IS_KIND<K<T, N>> && std::same_as<typename S::ValueType, T> && S::DIMENSION == N)
 constexpr K<T, N> operator|(const K<T, N>& value, const S& stage)
 {
     return detail::apply(value, stage);
@@ -476,8 +475,8 @@ constexpr K<T, N> operator|(const K<T, N>& value, const S& stage)
  * @return The moved coordinates, not divided by `w`.
  */
 template <typename V, TransformStage S>
-    requires(std::same_as<V, VectorOf<V>> && std::same_as<typename S::ValueType, ValueTypeOf<V>>
-             && S::DIMENSION + 1 == SIZE_OF<V>)
+requires(std::same_as<V, VectorOf<V>> && std::same_as<typename S::ValueType, ValueTypeOf<V>>
+         && S::DIMENSION + 1 == SIZE_OF<V>)
 constexpr V operator|(const V& value, const S& stage)
 {
     return stage.homogeneous(value);
@@ -493,8 +492,7 @@ constexpr V operator|(const V& value, const S& stage)
  * @return The chain of both.
  */
 template <TransformStage A, TransformStage B>
-    requires(std::same_as<typename A::ValueType, typename B::ValueType>
-             && A::DIMENSION == B::DIMENSION)
+requires(std::same_as<typename A::ValueType, typename B::ValueType> && A::DIMENSION == B::DIMENSION)
 constexpr Chain<A, B> operator|(const A& first, const B& second)
 {
     return {first, second};
@@ -510,8 +508,8 @@ constexpr Chain<A, B> operator|(const A& first, const B& second)
  * @return The chain of both.
  */
 template <std::floating_point T, std::size_t Size, TransformStage S>
-    requires((Size == 3 || Size == 4)
-             && std::same_as<typename S::ValueType, T> && S::DIMENSION + 1 == Size)
+requires((Size == 3 || Size == 4)
+         && std::same_as<typename S::ValueType, T> && S::DIMENSION + 1 == Size)
 constexpr Chain<Homogeneous<T, Size - 1>, S> operator|(const Matrix<T, Size, Size>& first,
                                                        const S& second)
 {
@@ -528,8 +526,8 @@ constexpr Chain<Homogeneous<T, Size - 1>, S> operator|(const Matrix<T, Size, Siz
  * @return The chain of both.
  */
 template <TransformStage S, std::floating_point T, std::size_t Size>
-    requires((Size == 3 || Size == 4)
-             && std::same_as<typename S::ValueType, T> && S::DIMENSION + 1 == Size)
+requires((Size == 3 || Size == 4)
+         && std::same_as<typename S::ValueType, T> && S::DIMENSION + 1 == Size)
 constexpr Chain<S, Homogeneous<T, Size - 1>> operator|(const S& first,
                                                        const Matrix<T, Size, Size>& second)
 {
@@ -551,7 +549,7 @@ template <template <typename, std::size_t> typename K,
           std::floating_point T,
           std::size_t N,
           std::size_t Size>
-    requires(detail::IS_KIND<K<T, N>> && Size == N + 1)
+requires(detail::IS_KIND<K<T, N>> && Size == N + 1)
 constexpr K<T, N> operator|(const K<T, N>& value, const Matrix<T, Size, Size>& transform)
 {
     return detail::apply(value, Homogeneous<T, N>{transform});
@@ -568,7 +566,7 @@ constexpr K<T, N> operator|(const K<T, N>& value, const Matrix<T, Size, Size>& t
  * @return `transform * value`.
  */
 template <typename V, Arithmetic T, std::size_t Size>
-    requires(std::same_as<V, Vector<T, Size>> && (Size == 3 || Size == 4))
+requires(std::same_as<V, Vector<T, Size>> && (Size == 3 || Size == 4))
 constexpr Vector<T, Size> operator|(const V& value, const Matrix<T, Size, Size>& transform)
 {
     return transform * value;
@@ -583,7 +581,7 @@ constexpr Vector<T, Size> operator|(const V& value, const Matrix<T, Size, Size>&
  * @return `second * first`.
  */
 template <Arithmetic T, std::size_t Size>
-    requires(Size == 3 || Size == 4)
+requires(Size == 3 || Size == 4)
 constexpr Matrix<T, Size, Size> operator|(const Matrix<T, Size, Size>& first,
                                           const Matrix<T, Size, Size>& second)
 {
@@ -608,7 +606,7 @@ constexpr Matrix<T, Size, Size> operator|(const Matrix<T, Size, Size>& first,
  * @return The matrix from world space to view space.
  */
 template <HandednessTag Handedness = RightHanded, VectorOfSize<3> E, SameShape<E> C, SameShape<E> U>
-    requires std::floating_point<ValueTypeOf<E>>
+requires std::floating_point<ValueTypeOf<E>>
 inline Mat4<ValueTypeOf<E>> look_at(const E& eye, const C& center, const U& up)
 {
     using T               = ValueTypeOf<E>;

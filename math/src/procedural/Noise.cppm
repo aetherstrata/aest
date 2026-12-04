@@ -334,7 +334,7 @@ export namespace aest::math
  *         coordinates.
  */
 template <FloatVectorLike V>
-    requires VectorOfSize<V, 2, 3, 4>
+requires VectorOfSize<V, 2, 3, 4>
 inline ValueTypeOf<V> perlin(const V& position)
 {
     using T = ValueTypeOf<V>;
@@ -371,7 +371,7 @@ inline ValueTypeOf<V> perlin(const V& position)
  * @return The noise at @p position, smooth and about [-1, 1].
  */
 template <FloatVectorLike V, SameShape<V> P>
-    requires VectorOfSize<V, 2, 3, 4>
+requires VectorOfSize<V, 2, 3, 4>
 inline ValueTypeOf<V> perlin(const V& position, const P& period)
 {
     using T = ValueTypeOf<V>;
@@ -408,7 +408,7 @@ inline ValueTypeOf<V> perlin(const V& position, const P& period)
  * @return The noise at @p position, smooth and about [-1, 1].
  */
 template <FloatVectorLike V>
-    requires VectorOfSize<V, 2, 3, 4>
+requires VectorOfSize<V, 2, 3, 4>
 inline ValueTypeOf<V> simplex(const V& position)
 {
     using T = ValueTypeOf<V>;

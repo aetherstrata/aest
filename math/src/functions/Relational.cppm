@@ -32,7 +32,7 @@ export namespace aest::math
  * @return The `bool` vector of `x[i] < y[i]`.
  */
 template <VectorLike L, VectorLike R>
-    requires(SameShape<L, R> && Arithmetic<ValueTypeOf<L>>)
+requires(SameShape<L, R> && Arithmetic<ValueTypeOf<L>>)
 constexpr Vector<bool, SIZE_OF<L>> less_than(const L& x, const R& y)
 {
     return detail::componentwise<bool>(std::less{}, x, y);
@@ -48,7 +48,7 @@ constexpr Vector<bool, SIZE_OF<L>> less_than(const L& x, const R& y)
  * @return The `bool` vector of `x[i] <= y[i]`.
  */
 template <VectorLike L, VectorLike R>
-    requires(SameShape<L, R> && Arithmetic<ValueTypeOf<L>>)
+requires(SameShape<L, R> && Arithmetic<ValueTypeOf<L>>)
 constexpr Vector<bool, SIZE_OF<L>> less_than_equal(const L& x, const R& y)
 {
     return detail::componentwise<bool>(std::less_equal{}, x, y);
@@ -64,7 +64,7 @@ constexpr Vector<bool, SIZE_OF<L>> less_than_equal(const L& x, const R& y)
  * @return The `bool` vector of `x[i] > y[i]`.
  */
 template <VectorLike L, VectorLike R>
-    requires(SameShape<L, R> && Arithmetic<ValueTypeOf<L>>)
+requires(SameShape<L, R> && Arithmetic<ValueTypeOf<L>>)
 constexpr Vector<bool, SIZE_OF<L>> greater_than(const L& x, const R& y)
 {
     return detail::componentwise<bool>(std::greater{}, x, y);
@@ -80,7 +80,7 @@ constexpr Vector<bool, SIZE_OF<L>> greater_than(const L& x, const R& y)
  * @return The `bool` vector of `x[i] >= y[i]`.
  */
 template <VectorLike L, VectorLike R>
-    requires(SameShape<L, R> && Arithmetic<ValueTypeOf<L>>)
+requires(SameShape<L, R> && Arithmetic<ValueTypeOf<L>>)
 constexpr Vector<bool, SIZE_OF<L>> greater_than_equal(const L& x, const R& y)
 {
     return detail::componentwise<bool>(std::greater_equal{}, x, y);
@@ -96,7 +96,7 @@ constexpr Vector<bool, SIZE_OF<L>> greater_than_equal(const L& x, const R& y)
  * @return The `bool` vector of `x[i] == y[i]`.
  */
 template <VectorLike L, VectorLike R>
-    requires SameShape<L, R>
+requires SameShape<L, R>
 constexpr Vector<bool, SIZE_OF<L>> equal(const L& x, const R& y)
 {
     return detail::componentwise<bool>(std::equal_to{}, x, y);
@@ -111,7 +111,7 @@ constexpr Vector<bool, SIZE_OF<L>> equal(const L& x, const R& y)
  * @return The `bool` vector of `x[i] != y[i]`.
  */
 template <VectorLike L, VectorLike R>
-    requires SameShape<L, R>
+requires SameShape<L, R>
 constexpr Vector<bool, SIZE_OF<L>> not_equal(const L& x, const R& y)
 {
     return detail::componentwise<bool>(std::not_equal_to{}, x, y);
@@ -214,7 +214,7 @@ constexpr GenTypeOf<G, bool> not_equal(const G& x, const Y& y, const U& maxUlps)
  * @return True if at least one component is true.
  */
 template <VectorLike V>
-    requires std::same_as<ValueTypeOf<V>, bool>
+requires std::same_as<ValueTypeOf<V>, bool>
 constexpr bool any(const V& vector)
 {
     return std::ranges::any_of(vector, std::identity{});
@@ -227,7 +227,7 @@ constexpr bool any(const V& vector)
  * @return True if no component is false.
  */
 template <VectorLike V>
-    requires std::same_as<ValueTypeOf<V>, bool>
+requires std::same_as<ValueTypeOf<V>, bool>
 constexpr bool all(const V& vector)
 {
     return std::ranges::all_of(vector, std::identity{});
@@ -240,7 +240,7 @@ constexpr bool all(const V& vector)
  * @return The vector of `!vector[i]`.
  */
 template <VectorLike V>
-    requires std::same_as<ValueTypeOf<V>, bool>
+requires std::same_as<ValueTypeOf<V>, bool>
 constexpr Vector<bool, SIZE_OF<V>> logical_not(const V& vector)
 {
     return detail::componentwise<bool>(std::logical_not{}, vector);

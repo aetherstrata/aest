@@ -71,7 +71,7 @@ constexpr Space random_color(Generator& generator)
  * @return The color with a random hue, and the alpha of @p color.
  */
 export template <HueSpace Space = OKLCH, ColorType Color, RandomBitGenerator Generator>
-    requires ConvertibleTo<Space, Color> && ConvertibleTo<Color, Space>
+requires ConvertibleTo<Space, Color> && ConvertibleTo<Color, Space>
 constexpr Color random_hue(const Color& color,
                            Generator& generator,
                            [[maybe_unused]] In<Space> space = {})

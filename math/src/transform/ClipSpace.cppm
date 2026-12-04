@@ -357,7 +357,7 @@ inline Mat4<T> tweaked_infinite_perspective(const T fovY,
  *         depth.
  */
 template <DepthTag Depth = ZeroToOne, VectorOfSize<3> O, std::floating_point T, VectorOfSize<4> V>
-    requires(std::same_as<ValueTypeOf<O>, T> && Arithmetic<ValueTypeOf<V>>)
+requires(std::same_as<ValueTypeOf<O>, T> && Arithmetic<ValueTypeOf<V>>)
 constexpr Vec3<T> project(const O& object,
                           const Mat4<T>& model,
                           const Mat4<T>& projection,
@@ -387,7 +387,7 @@ constexpr Vec3<T> project(const O& object,
  * @pre `projection * model` is invertible.
  */
 template <DepthTag Depth = ZeroToOne, VectorOfSize<3> W, std::floating_point T, VectorOfSize<4> V>
-    requires(std::same_as<ValueTypeOf<W>, T> && Arithmetic<ValueTypeOf<V>>)
+requires(std::same_as<ValueTypeOf<W>, T> && Arithmetic<ValueTypeOf<V>>)
 constexpr Vec3<T> unproject(const W& window,
                             const Mat4<T>& model,
                             const Mat4<T>& projection,
@@ -418,7 +418,7 @@ constexpr Vec3<T> unproject(const W& window,
  *         identity if @p delta is not positive.
  */
 template <VectorOfSize<2> C, SameShape<C> D, VectorOfSize<4> V>
-    requires(std::floating_point<ValueTypeOf<C>> && Arithmetic<ValueTypeOf<V>>)
+requires(std::floating_point<ValueTypeOf<C>> && Arithmetic<ValueTypeOf<V>>)
 constexpr Matrix<ValueTypeOf<C>, 4, 4> pick_matrix(const C& center,
                                                    const D& delta,
                                                    const V& viewport)

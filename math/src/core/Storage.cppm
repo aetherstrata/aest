@@ -34,7 +34,7 @@ struct ElementArray
      * @param[in] values The components, in order
      */
     template <std::same_as<T>... U>
-        requires(sizeof...(U) == N)
+    requires(sizeof...(U) == N)
     explicit constexpr ElementArray(const U... values) noexcept
         : _elements{values...}
     {}
@@ -81,7 +81,7 @@ struct ElementArray
      * @return A reference to it.
      */
     template <std::size_t I>
-        requires(I < N)
+    requires(I < N)
     [[nodiscard]] constexpr T& get() & noexcept
     {
         return _elements[I];
@@ -93,7 +93,7 @@ struct ElementArray
      * @return A reference to it.
      */
     template <std::size_t I>
-        requires(I < N)
+    requires(I < N)
     [[nodiscard]] constexpr const T& get() const& noexcept
     {
         return _elements[I];
@@ -105,7 +105,7 @@ struct ElementArray
      * @return The component, moved out.
      */
     template <std::size_t I>
-        requires(I < N)
+    requires(I < N)
     [[nodiscard]] constexpr T&& get() && noexcept
     {
         return std::move(_elements[I]);
@@ -117,7 +117,7 @@ struct ElementArray
      * @return The component, as a const rvalue.
      */
     template <std::size_t I>
-        requires(I < N)
+    requires(I < N)
     [[nodiscard]] constexpr const T&& get() const&& noexcept
     {
         return std::move(_elements[I]);

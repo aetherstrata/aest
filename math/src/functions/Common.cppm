@@ -333,7 +333,7 @@ constexpr VectorOf<V> lerp(const V& a, const B& b, const T& t)
  * @return `a ? y : x`, per component.
  */
 template <GenType G, SameGenType<G> Y, GenBool B>
-    requires SameSize<B, G>
+requires SameSize<B, G>
 constexpr GenTypeOf<G> mix(const G& x, const Y& y, const B& a)
 {
     using T = ElementTypeOf<G>;
@@ -352,7 +352,7 @@ constexpr GenTypeOf<G> mix(const G& x, const Y& y, const B& a)
  * @return 0 where @p x is below @p edge, otherwise 1, per component.
  */
 template <typename E, GenFloat G>
-    requires OperandOf<E, G>
+requires OperandOf<E, G>
 constexpr GenTypeOf<G> step(const E& edge, const G& x)
 {
     using T = ElementTypeOf<G>;
@@ -374,7 +374,7 @@ constexpr GenTypeOf<G> step(const E& edge, const G& x)
  *         per component.
  */
 template <typename E0, typename E1, GenFloat G>
-    requires(OperandOf<E0, G> && OperandOf<E1, G>)
+requires(OperandOf<E0, G> && OperandOf<E1, G>)
 constexpr GenTypeOf<G> smoothstep(const E0& edge0, const E1& edge1, const G& x)
 {
     using T = ElementTypeOf<G>;
@@ -431,7 +431,7 @@ constexpr Vector<bool, SIZE_OF<V>> isinf(const V& x)
  * @return The IEEE 754 encoding of @p x, per component.
  */
 template <GenType G>
-    requires std::same_as<ElementTypeOf<G>, float>
+requires std::same_as<ElementTypeOf<G>, float>
 constexpr GenTypeOf<G, std::int32_t> float_bits_to_int(const G& x)
 {
     return detail::componentwise<std::int32_t>([](const float value)
@@ -447,7 +447,7 @@ constexpr GenTypeOf<G, std::int32_t> float_bits_to_int(const G& x)
  * @return The IEEE 754 encoding of @p x, per component.
  */
 template <GenType G>
-    requires std::same_as<ElementTypeOf<G>, float>
+requires std::same_as<ElementTypeOf<G>, float>
 constexpr GenTypeOf<G, std::uint32_t> float_bits_to_uint(const G& x)
 {
     return detail::componentwise<std::uint32_t>([](const float value)
@@ -463,7 +463,7 @@ constexpr GenTypeOf<G, std::uint32_t> float_bits_to_uint(const G& x)
  * @return The `float` that @p x encodes, per component.
  */
 template <GenType G>
-    requires std::same_as<ElementTypeOf<G>, std::int32_t>
+requires std::same_as<ElementTypeOf<G>, std::int32_t>
 constexpr GenTypeOf<G, float> int_bits_to_float(const G& x)
 {
     return detail::componentwise<float>([](const std::int32_t value)
@@ -479,7 +479,7 @@ constexpr GenTypeOf<G, float> int_bits_to_float(const G& x)
  * @return The `float` that @p x encodes, per component.
  */
 template <GenType G>
-    requires std::same_as<ElementTypeOf<G>, std::uint32_t>
+requires std::same_as<ElementTypeOf<G>, std::uint32_t>
 constexpr GenTypeOf<G, float> uint_bits_to_float(const G& x)
 {
     return detail::componentwise<float>([](const std::uint32_t value)

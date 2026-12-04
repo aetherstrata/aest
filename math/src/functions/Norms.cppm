@@ -109,7 +109,7 @@ inline ValueTypeOf<V> l2_norm(const V& v)
  * @return `(|v[0]|^P + |v[1]|^P + ...)^(1/P)`.
  */
 template <std::size_t P, FloatVectorLike V>
-    requires(P >= 1)
+requires(P >= 1)
 inline ValueTypeOf<V> lx_norm(const V& v)
 {
     using T           = ValueTypeOf<V>;

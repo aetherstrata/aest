@@ -94,7 +94,7 @@ concept EulerOrder = detail::is_euler_order<Axes...>();
  * @return The stage, an aest::math::Rotation.
  */
 template <std::size_t... Axes, std::floating_point T, std::same_as<T>... U>
-    requires(EulerOrder<Axes...> && sizeof...(Axes) == sizeof...(U) + 1)
+requires(EulerOrder<Axes...> && sizeof...(Axes) == sizeof...(U) + 1)
 inline Rotation<T, 3> rotate(const T angle, const U... angles)
 {
     constexpr std::array<std::size_t, sizeof...(Axes)> AXES{Axes...};
@@ -126,7 +126,7 @@ inline Rotation<T, 3> rotate(const T angle, const U... angles)
  * @return The angles about @p A, @p B and @p C, in radians.
  */
 template <std::size_t A, std::size_t B, std::size_t C, std::floating_point T>
-    requires EulerOrder<A, B, C>
+requires EulerOrder<A, B, C>
 inline Vec3<T> euler_angles(const Mat3<T>& m)
 {
     // A mirror image swaps the turning sense of every rotation. So an odd
@@ -177,7 +177,7 @@ inline Vec3<T> euler_angles(const Mat3<T>& m)
  *         matrix.
  */
 template <std::size_t A, std::size_t B, std::size_t C, std::floating_point T>
-    requires EulerOrder<A, B, C>
+requires EulerOrder<A, B, C>
 inline Vec3<T> euler_angles(const Mat4<T>& m)
 {
     return euler_angles<A, B, C>(Mat3<T>{m});
@@ -195,7 +195,7 @@ inline Vec3<T> euler_angles(const Mat4<T>& m)
  *         matrix.
  */
 template <std::size_t A, std::size_t B, std::size_t C, std::floating_point T>
-    requires EulerOrder<A, B, C>
+requires EulerOrder<A, B, C>
 inline Vec3<T> euler_angles(const Rotation<T, 3>& r)
 {
     return euler_angles<A, B, C>(r.basis);

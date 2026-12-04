@@ -314,7 +314,7 @@ constexpr DualQuaternion<T> operator*(const DualQuaternion<T>& lhs, const DualQu
  * @return @p p transformed by @p dq.
  */
 template <std::floating_point T, VectorLike V>
-    requires SameShape<V, Vec3<T>>
+requires SameShape<V, Vec3<T>>
 constexpr Vec3<T> operator*(const DualQuaternion<T>& dq, const V& p)
 {
     return dq.point(p);

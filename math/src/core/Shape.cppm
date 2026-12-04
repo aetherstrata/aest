@@ -17,7 +17,7 @@ template <typename T, std::size_t Size>
 struct Vector;
 
 template <typename T, std::size_t Rows, std::size_t Columns>
-    requires(Rows >= 2 && Rows <= 4 && Columns >= 2 && Columns <= 4)
+requires(Rows >= 2 && Rows <= 4 && Columns >= 2 && Columns <= 4)
 class Matrix;
 } // namespace aest::math
 
@@ -44,7 +44,7 @@ struct Shape
  * @tparam T The scalar type, `bool` included
  */
 template <typename T>
-    requires std::is_arithmetic_v<T>
+requires std::is_arithmetic_v<T>
 struct Shape<T>
 {
     /** @brief The element type: the scalar itself. */

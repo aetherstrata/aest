@@ -27,7 +27,7 @@ export namespace aest::math
  * @tparam Columns The number of columns, 2 to 4
  */
 template <typename T, std::size_t Rows, std::size_t Columns>
-    requires(Rows >= 2 && Rows <= 4 && Columns >= 2 && Columns <= 4)
+requires(Rows >= 2 && Rows <= 4 && Columns >= 2 && Columns <= 4)
 class Matrix
 {
 public:
@@ -67,7 +67,7 @@ public:
      * @param[in] column1 The second column
      */
     constexpr Matrix(const ColumnType& column0, const ColumnType& column1) noexcept
-        requires(Columns == 2)
+    requires(Columns == 2)
         : _columns{column0, column1}
     {}
 
@@ -80,7 +80,7 @@ public:
     constexpr Matrix(const ColumnType& column0,
                      const ColumnType& column1,
                      const ColumnType& column2) noexcept
-        requires(Columns == 3)
+    requires(Columns == 3)
         : _columns{column0, column1, column2}
     {}
 
@@ -95,7 +95,7 @@ public:
                      const ColumnType& column1,
                      const ColumnType& column2,
                      const ColumnType& column3) noexcept
-        requires(Columns == 4)
+    requires(Columns == 4)
         : _columns{column0, column1, column2, column3}
     {}
 
@@ -105,7 +105,7 @@ public:
      * @param[in] scalars The `Rows * Columns` elements, column-major
      */
     template <typename... Scalars>
-        requires(sizeof...(Scalars) == Rows * Columns && (std::convertible_to<Scalars, T> && ...))
+    requires(sizeof...(Scalars) == Rows * Columns && (std::convertible_to<Scalars, T> && ...))
     constexpr Matrix(const Scalars... scalars) noexcept
         : Matrix(std::span<const T, Rows * Columns>{
               std::array<T, Rows * Columns>{static_cast<T>(scalars)...}})
@@ -149,7 +149,7 @@ public:
      */
     [[nodiscard]] static constexpr Matrix from_rows(const RowType& row0,
                                                     const RowType& row1) noexcept
-        requires(Rows == 2)
+    requires(Rows == 2)
     {
         return from_row_array({row0, row1});
     }
@@ -164,7 +164,7 @@ public:
     [[nodiscard]] static constexpr Matrix from_rows(const RowType& row0,
                                                     const RowType& row1,
                                                     const RowType& row2) noexcept
-        requires(Rows == 3)
+    requires(Rows == 3)
     {
         return from_row_array({row0, row1, row2});
     }
@@ -181,7 +181,7 @@ public:
                                                     const RowType& row1,
                                                     const RowType& row2,
                                                     const RowType& row3) noexcept
-        requires(Rows == 4)
+    requires(Rows == 4)
     {
         return from_row_array({row0, row1, row2, row3});
     }
@@ -257,7 +257,7 @@ public:
      * @return The matrix of what @p function returns, of that element type.
      */
     template <typename F>
-        requires std::invocable<F&, const T&>
+    requires std::invocable<F&, const T&>
     [[nodiscard]] constexpr auto map(F function) const
         noexcept(std::is_nothrow_invocable_v<F&, const T&>)
     {
@@ -504,7 +504,7 @@ constexpr Matrix<T, Rows, Columns> operator-(const Matrix<T, Rows, Columns>& mat
  *         by the components of @p vector.
  */
 template <Arithmetic T, std::size_t Rows, std::size_t Columns, VectorLike V>
-    requires SameShape<V, Vector<T, Columns>>
+requires SameShape<V, Vector<T, Columns>>
 constexpr Vector<T, Rows> operator*(const Matrix<T, Rows, Columns>& matrix, const V& vector)
 {
     // A fold over the columns rather than a loop into a zeroed sum, which
@@ -526,7 +526,7 @@ constexpr Vector<T, Rows> operator*(const Matrix<T, Rows, Columns>& matrix, cons
  * @return The product `vector * matrix`, equal to `transpose(matrix) * vector`.
  */
 template <Arithmetic T, std::size_t Rows, std::size_t Columns, VectorLike V>
-    requires SameShape<V, Vector<T, Rows>>
+requires SameShape<V, Vector<T, Rows>>
 constexpr Vector<T, Columns> operator*(const V& vector, const Matrix<T, Rows, Columns>& matrix)
 {
     Vector<T, Columns> product;
@@ -700,7 +700,7 @@ constexpr Matrix<T, Rows, Columns>& operator/=(Matrix<T, Rows, Columns>& lhs,
  * @return The matrix of `function(matrix(r, c))`.
  */
 template <typename T, std::size_t Rows, std::size_t Columns, typename F>
-    requires std::invocable<F&, const T&>
+requires std::invocable<F&, const T&>
 constexpr Matrix<std::remove_cvref_t<std::invoke_result_t<F&, const T&>>, Rows, Columns> map(
     const Matrix<T, Rows, Columns>& matrix,
     F function)

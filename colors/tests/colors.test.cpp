@@ -404,7 +404,7 @@ struct Gray
      * @return The gray level.
      */
     template <std::size_t I>
-        requires(I == 0)
+    requires(I == 0)
     [[nodiscard]] constexpr float ch() const
     {
         return _value;

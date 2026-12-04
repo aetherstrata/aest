@@ -417,8 +417,8 @@ export namespace aest::math
  *         component; 0 for NaN.
  */
 template <std::unsigned_integral U, GenFloat G>
-    requires(!std::same_as<U, bool>
-             && std::numeric_limits<U>::digits < std::numeric_limits<ElementTypeOf<G>>::digits)
+requires(!std::same_as<U, bool>
+         && std::numeric_limits<U>::digits < std::numeric_limits<ElementTypeOf<G>>::digits)
 constexpr GenTypeOf<G, U> pack_unorm(const G& x)
 {
     using T = ElementTypeOf<G>;
@@ -441,9 +441,9 @@ constexpr GenTypeOf<G, U> pack_unorm(const G& x)
  * @return The vector of quantized components.
  */
 template <std::unsigned_integral U, Arithmetic... A>
-    requires(sizeof...(A) >= 2 && sizeof...(A) <= 4 && !std::same_as<U, bool>
-             && std::numeric_limits<U>::digits
-                    < std::numeric_limits<std::common_type_t<float, A...>>::digits)
+requires(sizeof...(A) >= 2 && sizeof...(A) <= 4 && !std::same_as<U, bool>
+         && std::numeric_limits<U>::digits
+                < std::numeric_limits<std::common_type_t<float, A...>>::digits)
 constexpr Vector<U, sizeof...(A)> pack_unorm(const A... components)
 {
     using T = std::common_type_t<float, A...>;
@@ -460,7 +460,7 @@ constexpr Vector<U, sizeof...(A)> pack_unorm(const A... components)
  *         component.
  */
 template <std::floating_point F = float, GenUnsigned G>
-    requires(std::numeric_limits<ElementTypeOf<G>>::digits < std::numeric_limits<F>::digits)
+requires(std::numeric_limits<ElementTypeOf<G>>::digits < std::numeric_limits<F>::digits)
 constexpr GenTypeOf<G, F> unpack_unorm(const G& x)
 {
     using T = ElementTypeOf<G>;
@@ -481,7 +481,7 @@ constexpr GenTypeOf<G, F> unpack_unorm(const G& x)
  *         halfway away from zero, per component; 0 for NaN.
  */
 template <std::signed_integral I, GenFloat G>
-    requires(std::numeric_limits<I>::digits < std::numeric_limits<ElementTypeOf<G>>::digits)
+requires(std::numeric_limits<I>::digits < std::numeric_limits<ElementTypeOf<G>>::digits)
 constexpr GenTypeOf<G, I> pack_snorm(const G& x)
 {
     using T = ElementTypeOf<G>;
@@ -504,9 +504,9 @@ constexpr GenTypeOf<G, I> pack_snorm(const G& x)
  * @return The vector of quantized components.
  */
 template <std::signed_integral I, Arithmetic... A>
-    requires(sizeof...(A) >= 2 && sizeof...(A) <= 4
-             && std::numeric_limits<I>::digits
-                    < std::numeric_limits<std::common_type_t<float, A...>>::digits)
+requires(sizeof...(A) >= 2 && sizeof...(A) <= 4
+         && std::numeric_limits<I>::digits
+                < std::numeric_limits<std::common_type_t<float, A...>>::digits)
 constexpr Vector<I, sizeof...(A)> pack_snorm(const A... components)
 {
     using T = std::common_type_t<float, A...>;
@@ -523,8 +523,8 @@ constexpr Vector<I, sizeof...(A)> pack_snorm(const A... components)
  *         type, per component: the lowest integer gives -1 too.
  */
 template <std::floating_point F = float, GenInteger G>
-    requires(std::is_signed_v<ElementTypeOf<G>>
-             && std::numeric_limits<ElementTypeOf<G>>::digits < std::numeric_limits<F>::digits)
+requires(std::is_signed_v<ElementTypeOf<G>>
+         && std::numeric_limits<ElementTypeOf<G>>::digits < std::numeric_limits<F>::digits)
 constexpr GenTypeOf<G, F> unpack_snorm(const G& x)
 {
     using T = ElementTypeOf<G>;
@@ -542,7 +542,7 @@ constexpr GenTypeOf<G, F> unpack_snorm(const G& x)
  *         infinity, NaN as the quiet NaN `0x7E00`, both with the sign of @p x.
  */
 template <GenType G>
-    requires std::same_as<ElementTypeOf<G>, float>
+requires std::same_as<ElementTypeOf<G>, float>
 constexpr GenTypeOf<G, std::uint16_t> pack_half(const G& x)
 {
     return detail::componentwise<std::uint16_t>([](const float value)
@@ -559,7 +559,7 @@ constexpr GenTypeOf<G, std::uint16_t> pack_half(const G& x)
  * @return The vector of the bits of each half, as for the vector form.
  */
 template <typename... A>
-    requires(sizeof...(A) >= 2 && sizeof...(A) <= 4 && detail::FloatComponents<A...>)
+requires(sizeof...(A) >= 2 && sizeof...(A) <= 4 && detail::FloatComponents<A...>)
 constexpr Vector<std::uint16_t, sizeof...(A)> pack_half(const A... components)
 {
     return pack_half(Vector<float, sizeof...(A)>{static_cast<float>(components)...});
@@ -573,7 +573,7 @@ constexpr Vector<std::uint16_t, sizeof...(A)> pack_half(const A... components)
  *         included, per component.
  */
 template <GenType G>
-    requires std::same_as<ElementTypeOf<G>, std::uint16_t>
+requires std::same_as<ElementTypeOf<G>, std::uint16_t>
 constexpr GenTypeOf<G, float> unpack_half(const G& x)
 {
     return detail::componentwise<float>([](const std::uint16_t value)
@@ -613,7 +613,7 @@ constexpr std::uint32_t pack_unorm4x8(const V& value)
  * @return The packed value, as pack_unorm4x8() packs the vector.
  */
 template <Arithmetic X, Arithmetic Y, Arithmetic Z, Arithmetic W>
-    requires detail::FloatComponents<X, Y, Z, W>
+requires detail::FloatComponents<X, Y, Z, W>
 constexpr std::uint32_t pack_unorm4x8(const X x, const Y y, const Z z, const W w)
 {
     return pack_unorm4x8(Vec4{static_cast<float>(x), static_cast<float>(y), static_cast<float>(z),
@@ -657,7 +657,7 @@ constexpr std::uint32_t pack_snorm4x8(const V& value)
  * @return The packed value, as pack_snorm4x8() packs the vector.
  */
 template <Arithmetic X, Arithmetic Y, Arithmetic Z, Arithmetic W>
-    requires detail::FloatComponents<X, Y, Z, W>
+requires detail::FloatComponents<X, Y, Z, W>
 constexpr std::uint32_t pack_snorm4x8(const X x, const Y y, const Z z, const W w)
 {
     return pack_snorm4x8(Vec4{static_cast<float>(x), static_cast<float>(y), static_cast<float>(z),
@@ -697,7 +697,7 @@ constexpr std::uint32_t pack_unorm2x16(const V& value)
  * @return The packed value, as pack_unorm2x16() packs the vector.
  */
 template <Arithmetic X, Arithmetic Y>
-    requires detail::FloatComponents<X, Y>
+requires detail::FloatComponents<X, Y>
 constexpr std::uint32_t pack_unorm2x16(const X x, const Y y)
 {
     return pack_unorm2x16(Vec2{static_cast<float>(x), static_cast<float>(y)});
@@ -737,7 +737,7 @@ constexpr std::uint32_t pack_snorm2x16(const V& value)
  * @return The packed value, as pack_snorm2x16() packs the vector.
  */
 template <Arithmetic X, Arithmetic Y>
-    requires detail::FloatComponents<X, Y>
+requires detail::FloatComponents<X, Y>
 constexpr std::uint32_t pack_snorm2x16(const X x, const Y y)
 {
     return pack_snorm2x16(Vec2{static_cast<float>(x), static_cast<float>(y)});
@@ -777,7 +777,7 @@ constexpr std::uint32_t pack_half2x16(const V& value)
  * @return The packed value, as pack_half2x16() packs the vector.
  */
 template <Arithmetic X, Arithmetic Y>
-    requires detail::FloatComponents<X, Y>
+requires detail::FloatComponents<X, Y>
 constexpr std::uint32_t pack_half2x16(const X x, const Y y)
 {
     return pack_half2x16(Vec2{static_cast<float>(x), static_cast<float>(y)});
@@ -820,7 +820,7 @@ constexpr std::uint8_t pack_unorm2x4(const V& value)
  * @return The packed value, as pack_unorm2x4() packs the vector.
  */
 template <Arithmetic X, Arithmetic Y>
-    requires detail::FloatComponents<X, Y>
+requires detail::FloatComponents<X, Y>
 constexpr std::uint8_t pack_unorm2x4(const X x, const Y y)
 {
     return pack_unorm2x4(Vec2{static_cast<float>(x), static_cast<float>(y)});
@@ -862,7 +862,7 @@ constexpr std::uint16_t pack_unorm4x4(const V& value)
  * @return The packed value, as pack_unorm4x4() packs the vector.
  */
 template <Arithmetic X, Arithmetic Y, Arithmetic Z, Arithmetic W>
-    requires detail::FloatComponents<X, Y, Z, W>
+requires detail::FloatComponents<X, Y, Z, W>
 constexpr std::uint16_t pack_unorm4x4(const X x, const Y y, const Z z, const W w)
 {
     return pack_unorm4x4(Vec4{static_cast<float>(x), static_cast<float>(y), static_cast<float>(z),
@@ -904,7 +904,7 @@ constexpr std::uint16_t pack_unorm1x5_1x6_1x5(const V& value)
  * @return The packed value, as pack_unorm1x5_1x6_1x5() packs the vector.
  */
 template <Arithmetic X, Arithmetic Y, Arithmetic Z>
-    requires detail::FloatComponents<X, Y, Z>
+requires detail::FloatComponents<X, Y, Z>
 constexpr std::uint16_t pack_unorm1x5_1x6_1x5(const X x, const Y y, const Z z)
 {
     return pack_unorm1x5_1x6_1x5(
@@ -948,7 +948,7 @@ constexpr std::uint16_t pack_unorm3x5_1x1(const V& value)
  * @return The packed value, as pack_unorm3x5_1x1() packs the vector.
  */
 template <Arithmetic X, Arithmetic Y, Arithmetic Z, Arithmetic W>
-    requires detail::FloatComponents<X, Y, Z, W>
+requires detail::FloatComponents<X, Y, Z, W>
 constexpr std::uint16_t pack_unorm3x5_1x1(const X x, const Y y, const Z z, const W w)
 {
     return pack_unorm3x5_1x1(Vec4{static_cast<float>(x), static_cast<float>(y),
@@ -990,7 +990,7 @@ constexpr std::uint8_t pack_unorm2x3_1x2(const V& value)
  * @return The packed value, as pack_unorm2x3_1x2() packs the vector.
  */
 template <Arithmetic X, Arithmetic Y, Arithmetic Z>
-    requires detail::FloatComponents<X, Y, Z>
+requires detail::FloatComponents<X, Y, Z>
 constexpr std::uint8_t pack_unorm2x3_1x2(const X x, const Y y, const Z z)
 {
     return pack_unorm2x3_1x2(
@@ -1038,7 +1038,7 @@ constexpr std::uint32_t pack_unorm3x10_1x2(const V& value)
  * @return The packed value, as pack_unorm3x10_1x2() packs the vector.
  */
 template <Arithmetic X, Arithmetic Y, Arithmetic Z, Arithmetic W>
-    requires detail::FloatComponents<X, Y, Z, W>
+requires detail::FloatComponents<X, Y, Z, W>
 constexpr std::uint32_t pack_unorm3x10_1x2(const X x, const Y y, const Z z, const W w)
 {
     return pack_unorm3x10_1x2(Vec4{static_cast<float>(x), static_cast<float>(y),
@@ -1083,7 +1083,7 @@ constexpr std::uint32_t pack_snorm3x10_1x2(const V& value)
  * @return The packed value, as pack_snorm3x10_1x2() packs the vector.
  */
 template <Arithmetic X, Arithmetic Y, Arithmetic Z, Arithmetic W>
-    requires detail::FloatComponents<X, Y, Z, W>
+requires detail::FloatComponents<X, Y, Z, W>
 constexpr std::uint32_t pack_snorm3x10_1x2(const X x, const Y y, const Z z, const W w)
 {
     return pack_snorm3x10_1x2(Vec4{static_cast<float>(x), static_cast<float>(y),
@@ -1243,7 +1243,7 @@ constexpr std::uint32_t pack_f2x11_1x10(const V& value)
  * @return The packed value, as pack_f2x11_1x10() packs the vector.
  */
 template <Arithmetic X, Arithmetic Y, Arithmetic Z>
-    requires detail::FloatComponents<X, Y, Z>
+requires detail::FloatComponents<X, Y, Z>
 constexpr std::uint32_t pack_f2x11_1x10(const X x, const Y y, const Z z)
 {
     return pack_f2x11_1x10(
@@ -1324,7 +1324,7 @@ constexpr std::uint32_t pack_f3x9_e1x5(const V& value)
  * @return The packed value, as pack_f3x9_e1x5() packs the vector.
  */
 template <Arithmetic X, Arithmetic Y, Arithmetic Z>
-    requires detail::FloatComponents<X, Y, Z>
+requires detail::FloatComponents<X, Y, Z>
 constexpr std::uint32_t pack_f3x9_e1x5(const X x, const Y y, const Z z)
 {
     return pack_f3x9_e1x5(

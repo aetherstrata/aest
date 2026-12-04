@@ -144,7 +144,7 @@ struct Quaternion : Storage<T, 4>
      * @return The rotation, unit length.
      */
     template <std::size_t... Axes, std::same_as<T>... U>
-        requires(EulerOrder<Axes...> && sizeof...(Axes) == sizeof...(U) + 1)
+    requires(EulerOrder<Axes...> && sizeof...(Axes) == sizeof...(U) + 1)
     [[nodiscard]] static inline Quaternion from_euler(const T angle, const U... angles) noexcept
     {
         constexpr std::array<std::size_t, sizeof...(Axes)> AXES{Axes...};
@@ -221,7 +221,7 @@ struct Quaternion : Storage<T, 4>
      * @return The rotation, unit length.
      */
     template <VectorOfSize<3> V>
-        requires std::same_as<ValueTypeOf<V>, T>
+    requires std::same_as<ValueTypeOf<V>, T>
     [[nodiscard]] static inline Quaternion from_axis_angle(const T angle, const V& axis) noexcept
     {
         const T half = angle * T{0.5};
@@ -239,7 +239,7 @@ struct Quaternion : Storage<T, 4>
      *         about an axis perpendicular to them.
      */
     template <VectorOfSize<3> V, SameShape<V> U>
-        requires std::same_as<ValueTypeOf<V>, T>
+    requires std::same_as<ValueTypeOf<V>, T>
     [[nodiscard]] static inline Quaternion between(const V& from, const U& to) noexcept
     {
         const Vec3<T> f{from};
@@ -281,7 +281,7 @@ struct Quaternion : Storage<T, 4>
      * @return The rotation.
      */
     template <HandednessTag Handedness = RightHanded, VectorOfSize<3> D, SameShape<D> U>
-        requires std::same_as<ValueTypeOf<D>, T>
+    requires std::same_as<ValueTypeOf<D>, T>
     [[nodiscard]] static inline Quaternion look_toward(const D& direction, const U& up) noexcept
     {
         const Vec3<T> forward{direction};
@@ -534,7 +534,7 @@ constexpr Quaternion<T> operator*(const Quaternion<T>& lhs, const Quaternion<T>&
  * @return @p v turned by @p q.
  */
 template <std::floating_point T, VectorLike V>
-    requires SameShape<V, Vec3<T>>
+requires SameShape<V, Vec3<T>>
 constexpr Vec3<T> operator*(const Quaternion<T>& q, const V& v)
 {
     return q.direction(v);
@@ -816,7 +816,7 @@ inline Quaternion<T> nlerp(const Quaternion<T>& from,
  *         of euler_angles() for a matrix.
  */
 template <std::size_t A, std::size_t B, std::size_t C, std::floating_point T>
-    requires EulerOrder<A, B, C>
+requires EulerOrder<A, B, C>
 inline Vec3<T> euler_angles(const Quaternion<T>& q)
 {
     return euler_angles<A, B, C>(q.basis());

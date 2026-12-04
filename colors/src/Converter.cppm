@@ -180,7 +180,7 @@ struct CommonAncestor
  * @tparam To The other space
  */
 template <typename From, typename To>
-    requires IsAncestorOrSelf<From, To>
+requires IsAncestorOrSelf<From, To>
 struct CommonAncestor<From, To>
 {
     /** @brief The common ancestor. */
@@ -193,7 +193,7 @@ struct CommonAncestor<From, To>
  * @tparam To The other space
  */
 template <typename From, typename To>
-    requires(!IsAncestorOrSelf<From, To> && HasParentSpace<From>)
+requires(!IsAncestorOrSelf<From, To> && HasParentSpace<From>)
 struct CommonAncestor<From, To> : CommonAncestor<typename ParentSpace<From>::type, To>
 {};
 
@@ -265,7 +265,7 @@ concept ConvertibleTo =
  * @return A new color representing the input value in another color space
  */
 export template <ColorType ColorOut, ColorType ColorIn>
-    requires ConvertibleTo<ColorOut, ColorIn>
+requires ConvertibleTo<ColorOut, ColorIn>
 constexpr ColorOut convert(const ColorIn& color)
 {
     if constexpr (DirectConverter<ColorOut, ColorIn>)
@@ -285,7 +285,7 @@ constexpr ColorOut convert(const ColorIn& color)
  * @tparam ColorIn The color space, same as @p ColorOut
  */
 template <ColorType ColorOut, ColorType ColorIn>
-    requires(std::is_same_v<ColorOut, ColorIn>)
+requires(std::is_same_v<ColorOut, ColorIn>)
 struct Converter<ColorOut, ColorIn>
 {
     /**
@@ -314,7 +314,7 @@ struct ParentSpace<BasicRGB<Gamut, tf::Linear>>
  * @tparam Transfer The transfer function tag, other than tf::Linear
  */
 template <RGBGamut Gamut, TransferFunction Transfer>
-    requires(!std::same_as<Transfer, tf::Linear>)
+requires(!std::same_as<Transfer, tf::Linear>)
 struct ParentSpace<BasicRGB<Gamut, Transfer>>
 {
     /** @brief The parent space. */
@@ -492,7 +492,7 @@ struct Converter<BasicHSL<RGB>, BasicHSV<RGB>>
  * @tparam Transfer The transfer function tag, other than tf::Linear
  */
 template <RGBGamut Gamut, TransferFunction Transfer>
-    requires(!std::same_as<Transfer, tf::Linear>)
+requires(!std::same_as<Transfer, tf::Linear>)
 struct Converter<BasicRGB<Gamut, tf::Linear>, BasicRGB<Gamut, Transfer>>
 {
     /**
@@ -513,7 +513,7 @@ struct Converter<BasicRGB<Gamut, tf::Linear>, BasicRGB<Gamut, Transfer>>
  * @tparam Transfer The transfer function tag, other than tf::Linear
  */
 template <RGBGamut Gamut, TransferFunction Transfer>
-    requires(!std::same_as<Transfer, tf::Linear>)
+requires(!std::same_as<Transfer, tf::Linear>)
 struct Converter<BasicRGB<Gamut, Transfer>, BasicRGB<Gamut, tf::Linear>>
 {
     /**

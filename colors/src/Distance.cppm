@@ -142,7 +142,7 @@ concept EuclideanSpace = ColorType<T> && requires(const T& color) {
  *         0-sqrt(3) range for SRGB and for LinSRGB colors without HDR values.
  */
 export template <EuclideanSpace Space = OKLab, ColorType Color1, ColorType Color2>
-    requires ConvertibleTo<Space, Color1> && ConvertibleTo<Space, Color2>
+requires ConvertibleTo<Space, Color1> && ConvertibleTo<Space, Color2>
 float euclidean(const Color1& color1, const Color2& color2, [[maybe_unused]] In<Space> space = {})
 {
     return Euclidean<Space>::distance(convert<Space>(color1), convert<Space>(color2));
@@ -164,7 +164,7 @@ float euclidean(const Color1& color1, const Color2& color2, [[maybe_unused]] In<
  *         white, about 2.3 just noticeable.
  */
 export template <ColorType Color1, ColorType Color2>
-    requires ConvertibleTo<CIELab, Color1> && ConvertibleTo<CIELab, Color2>
+requires ConvertibleTo<CIELab, Color1> && ConvertibleTo<CIELab, Color2>
 float de_76(const Color1& color1, const Color2& color2)
 {
     return euclidean<CIELab>(color1, color2);
@@ -197,7 +197,7 @@ export enum class CIE94Application : std::uint8_t
  * @return The difference, ignoring alpha: 0 or greater, about 1 just noticeable.
  */
 export template <ColorType Color1, ColorType Color2>
-    requires ConvertibleTo<CIELab, Color1> && ConvertibleTo<CIELab, Color2>
+requires ConvertibleTo<CIELab, Color1> && ConvertibleTo<CIELab, Color2>
 float de_94(const Color1& reference,
             const Color2& sample,
             const CIE94Application application = CIE94Application::graphic_arts)
@@ -274,7 +274,7 @@ double ciede2000_chroma_weight(const double chroma)
  *         white, about 1 just noticeable.
  */
 export template <ColorType Color1, ColorType Color2>
-    requires ConvertibleTo<CIELab, Color1> && ConvertibleTo<CIELab, Color2>
+requires ConvertibleTo<CIELab, Color1> && ConvertibleTo<CIELab, Color2>
 float de_2000(const Color1& color1, const Color2& color2)
 {
     const CIELab lab1 = convert<CIELab>(color1);

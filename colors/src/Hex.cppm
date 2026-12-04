@@ -29,7 +29,7 @@ export namespace aest::colors
  * @return The color in @p Color.
  */
 template <ColorType Color = SRGB>
-    requires ConvertibleTo<Color, SRGB>
+requires ConvertibleTo<Color, SRGB>
 constexpr Color from_rgba(const std::uint8_t r,
                           const std::uint8_t g,
                           const std::uint8_t b,
@@ -45,7 +45,7 @@ constexpr Color from_rgba(const std::uint8_t r,
  * @return The unpacked color, converted to @p Color.
  */
 template <ColorType Color = SRGB>
-    requires ConvertibleTo<Color, SRGB>
+requires ConvertibleTo<Color, SRGB>
 constexpr Color from_rgba(const std::uint32_t rgba)
 {
     return from_rgba<Color>(byte_at(rgba, 3), byte_at(rgba, 2), byte_at(rgba, 1), byte_at(rgba, 0));
@@ -58,7 +58,7 @@ constexpr Color from_rgba(const std::uint32_t rgba)
  * @return The unpacked color, converted to @p Color.
  */
 template <ColorType Color = SRGB>
-    requires ConvertibleTo<Color, SRGB>
+requires ConvertibleTo<Color, SRGB>
 constexpr Color from_argb(const std::uint32_t argb)
 {
     // AARRGGBB -> RRGGBBAA
@@ -73,7 +73,7 @@ constexpr Color from_argb(const std::uint32_t argb)
  * @return The color, fully opaque, converted to @p Color.
  */
 template <ColorType Color = SRGB>
-    requires ConvertibleTo<Color, SRGB>
+requires ConvertibleTo<Color, SRGB>
 constexpr Color from_hex(const std::uint32_t hex)
 {
     // Shift the hex color code up one byte and fill with 0xFF
@@ -94,7 +94,7 @@ constexpr Color from_hex(const std::uint32_t hex)
  * precision.
  */
 template <ColorType Color>
-    requires ConvertibleTo<SRGB, Color>
+requires ConvertibleTo<SRGB, Color>
 [[nodiscard]] constexpr std::uint32_t to_rgba(const Color& color)
 {
     const SRGB srgb = convert<SRGB>(color);
@@ -115,7 +115,7 @@ template <ColorType Color>
  * precision.
  */
 template <ColorType Color>
-    requires ConvertibleTo<SRGB, Color>
+requires ConvertibleTo<SRGB, Color>
 [[nodiscard]] constexpr std::uint32_t to_argb(const Color& color)
 {
     // RRGGBBAA -> AARRGGBB
@@ -133,7 +133,7 @@ template <ColorType Color>
  * @return A new string containing the hex code.
  */
 template <ColorType Color>
-    requires ConvertibleTo<SRGB, Color>
+requires ConvertibleTo<SRGB, Color>
 [[nodiscard]] std::string hex_string(const Color& color)
 {
     return std::format("#{:06X}", to_rgba(color) >> 8);

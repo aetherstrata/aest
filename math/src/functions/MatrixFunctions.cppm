@@ -273,7 +273,7 @@ constexpr Mat4<T> adjugate(const Mat4<T>& matrix)
  * @return The skew-symmetric matrix of @p vector.
  */
 template <std::size_t Size = 3, VectorOfSize<3> V>
-    requires((Size == 3 || Size == 4) && Arithmetic<ValueTypeOf<V>>)
+requires((Size == 3 || Size == 4) && Arithmetic<ValueTypeOf<V>>)
 constexpr Matrix<ValueTypeOf<V>, Size, Size> matrix_cross(const V& vector)
 {
     using T   = ValueTypeOf<V>;
@@ -304,7 +304,7 @@ constexpr Matrix<ValueTypeOf<V>, Size, Size> matrix_cross(const V& vector)
  * @pre The linear part of @p matrix is invertible.
  */
 template <std::floating_point T, std::size_t Size>
-    requires(Size == 3 || Size == 4)
+requires(Size == 3 || Size == 4)
 constexpr Matrix<T, Size, Size> affine_inverse(const Matrix<T, Size, Size>& matrix)
 {
     const Matrix<T, Size - 1, Size - 1> linear = inverse(Matrix<T, Size - 1, Size - 1>{matrix});
@@ -339,7 +339,7 @@ constexpr Matrix<T, Size, Size> inverse_transpose(const Matrix<T, Size, Size>& m
  * @return The matrix whose element `(i, j)` is `column[i] * row[j]`.
  */
 template <VectorOfSize<2, 3, 4> C, VectorOfSize<2, 3, 4> R>
-    requires(std::same_as<ValueTypeOf<C>, ValueTypeOf<R>> && Arithmetic<ValueTypeOf<C>>)
+requires(std::same_as<ValueTypeOf<C>, ValueTypeOf<R>> && Arithmetic<ValueTypeOf<C>>)
 constexpr Matrix<ValueTypeOf<C>, SIZE_OF<C>, SIZE_OF<R>> outer_product(const C& column,
                                                                        const R& row)
 {
@@ -402,7 +402,7 @@ constexpr Vector<T, Columns> row(const Matrix<T, Rows, Columns>& matrix, const s
  * @return A copy of @p matrix with row @p index set to @p values.
  */
 template <typename T, std::size_t Rows, std::size_t Columns, VectorLike V>
-    requires(std::same_as<ValueTypeOf<V>, T> && SIZE_OF<V> == Columns)
+requires(std::same_as<ValueTypeOf<V>, T> && SIZE_OF<V> == Columns)
 constexpr Matrix<T, Rows, Columns> row(const Matrix<T, Rows, Columns>& matrix,
                                        const std::size_t index,
                                        const V& values)
@@ -440,7 +440,7 @@ constexpr Vector<T, Rows> column(const Matrix<T, Rows, Columns>& matrix, const s
  * @return A copy of @p matrix with column @p index set to @p values.
  */
 template <typename T, std::size_t Rows, std::size_t Columns, VectorLike V>
-    requires(std::same_as<ValueTypeOf<V>, T> && SIZE_OF<V> == Rows)
+requires(std::same_as<ValueTypeOf<V>, T> && SIZE_OF<V> == Rows)
 constexpr Matrix<T, Rows, Columns> column(const Matrix<T, Rows, Columns>& matrix,
                                           const std::size_t index,
                                           const V& values)

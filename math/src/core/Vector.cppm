@@ -57,7 +57,7 @@ struct Vector : Storage<T, Size>, detail::SwizzleMembers<Size>
      * @param[in] valueY The y component
      */
     constexpr Vector(const T valueX, const T valueY) noexcept
-        requires(Size == 2)
+    requires(Size == 2)
         : Storage<T, Size>(valueX, valueY)
     {}
 
@@ -68,7 +68,7 @@ struct Vector : Storage<T, Size>, detail::SwizzleMembers<Size>
      * @param[in] valueZ The z component
      */
     constexpr Vector(const T valueX, const T valueY, const T valueZ) noexcept
-        requires(Size == 3)
+    requires(Size == 3)
         : Storage<T, Size>(valueX, valueY, valueZ)
     {}
 
@@ -78,7 +78,7 @@ struct Vector : Storage<T, Size>, detail::SwizzleMembers<Size>
      * @param[in] valueZ The z component
      */
     constexpr Vector(const Vector<T, 2>& xy, const T valueZ) noexcept
-        requires(Size == 3)
+    requires(Size == 3)
         : Storage<T, Size>(xy[0], xy[1], valueZ)
     {}
 
@@ -88,7 +88,7 @@ struct Vector : Storage<T, Size>, detail::SwizzleMembers<Size>
      * @param[in] yz The y and z components
      */
     constexpr Vector(const T valueX, const Vector<T, 2>& yz) noexcept
-        requires(Size == 3)
+    requires(Size == 3)
         : Storage<T, Size>(valueX, yz[0], yz[1])
     {}
 
@@ -100,7 +100,7 @@ struct Vector : Storage<T, Size>, detail::SwizzleMembers<Size>
      * @param[in] valueW The w component
      */
     constexpr Vector(const T valueX, const T valueY, const T valueZ, const T valueW) noexcept
-        requires(Size == 4)
+    requires(Size == 4)
         : Storage<T, Size>(valueX, valueY, valueZ, valueW)
     {}
 
@@ -110,7 +110,7 @@ struct Vector : Storage<T, Size>, detail::SwizzleMembers<Size>
      * @param[in] valueW The w component
      */
     constexpr Vector(const Vector<T, 3>& xyz, const T valueW) noexcept
-        requires(Size == 4)
+    requires(Size == 4)
         : Storage<T, Size>(xyz[0], xyz[1], xyz[2], valueW)
     {}
 
@@ -120,7 +120,7 @@ struct Vector : Storage<T, Size>, detail::SwizzleMembers<Size>
      * @param[in] yzw The y, z and w components
      */
     constexpr Vector(const T valueX, const Vector<T, 3>& yzw) noexcept
-        requires(Size == 4)
+    requires(Size == 4)
         : Storage<T, Size>(valueX, yzw[0], yzw[1], yzw[2])
     {}
 
@@ -130,7 +130,7 @@ struct Vector : Storage<T, Size>, detail::SwizzleMembers<Size>
      * @param[in] zw The z and w components
      */
     constexpr Vector(const Vector<T, 2>& xy, const Vector<T, 2>& zw) noexcept
-        requires(Size == 4)
+    requires(Size == 4)
         : Storage<T, Size>(xy[0], xy[1], zw[0], zw[1])
     {}
 
@@ -141,7 +141,7 @@ struct Vector : Storage<T, Size>, detail::SwizzleMembers<Size>
      * @param[in] valueW The w component
      */
     constexpr Vector(const Vector<T, 2>& xy, const T valueZ, const T valueW) noexcept
-        requires(Size == 4)
+    requires(Size == 4)
         : Storage<T, Size>(xy[0], xy[1], valueZ, valueW)
     {}
 
@@ -152,7 +152,7 @@ struct Vector : Storage<T, Size>, detail::SwizzleMembers<Size>
      * @param[in] valueW The w component
      */
     constexpr Vector(const T valueX, const Vector<T, 2>& yz, const T valueW) noexcept
-        requires(Size == 4)
+    requires(Size == 4)
         : Storage<T, Size>(valueX, yz[0], yz[1], valueW)
     {}
 
@@ -163,7 +163,7 @@ struct Vector : Storage<T, Size>, detail::SwizzleMembers<Size>
      * @param[in] zw The z and w components
      */
     constexpr Vector(const T valueX, const T valueY, const Vector<T, 2>& zw) noexcept
-        requires(Size == 4)
+    requires(Size == 4)
         : Storage<T, Size>(valueX, valueY, zw[0], zw[1])
     {}
 
@@ -175,7 +175,7 @@ struct Vector : Storage<T, Size>, detail::SwizzleMembers<Size>
      * @param[in] other The vector to convert
      */
     template <typename U, std::size_t OtherSize>
-        requires(OtherSize >= Size)
+    requires(OtherSize >= Size)
     explicit constexpr Vector(const Vector<U, OtherSize>& other) noexcept
         : Vector(other, std::make_index_sequence<Size>{})
     {}
@@ -188,7 +188,7 @@ struct Vector : Storage<T, Size>, detail::SwizzleMembers<Size>
      * @return The dot product of the vector with itself.
      */
     [[nodiscard]] constexpr T length2() const noexcept
-        requires(!std::same_as<T, bool>)
+    requires(!std::same_as<T, bool>)
     {
         return detail::pairwise_dot(*this, *this);
     }
@@ -198,7 +198,7 @@ struct Vector : Storage<T, Size>, detail::SwizzleMembers<Size>
      * @return The Euclidean length of the vector.
      */
     [[nodiscard]] inline T length() const noexcept
-        requires std::floating_point<T>
+    requires std::floating_point<T>
     {
         return std::sqrt(length2());
     }
@@ -208,7 +208,7 @@ struct Vector : Storage<T, Size>, detail::SwizzleMembers<Size>
      * @return The vector divided by its length.
      */
     [[nodiscard]] inline Vector normalize() const noexcept
-        requires std::floating_point<T>
+    requires std::floating_point<T>
     {
         const T inverse = T{1} / length();
         return detail::componentwise<T>([inverse](const T value)
@@ -224,7 +224,7 @@ struct Vector : Storage<T, Size>, detail::SwizzleMembers<Size>
      * @return The vector of what @p function returns, of that element type.
      */
     template <typename F>
-        requires std::invocable<F&, const T&>
+    requires std::invocable<F&, const T&>
     [[nodiscard]] constexpr auto map(F function) const
         noexcept(std::is_nothrow_invocable_v<F&, const T&>)
     {
@@ -309,7 +309,7 @@ export namespace aest::math
  * @return Whether every component of @p lhs equals the one of @p rhs.
  */
 template <VectorLike L, VectorLike R>
-    requires SameShape<L, R>
+requires SameShape<L, R>
 constexpr bool operator==(const L& lhs, const R& rhs)
 {
     return std::ranges::equal(lhs, rhs);
@@ -327,7 +327,7 @@ constexpr bool operator==(const L& lhs, const R& rhs)
  * @return The vector of `lhs[i] + rhs[i]`.
  */
 template <VectorLike L, VectorLike R>
-    requires(SameShape<L, R> && Arithmetic<ValueTypeOf<L>>)
+requires(SameShape<L, R> && Arithmetic<ValueTypeOf<L>>)
 constexpr VectorOf<L> operator+(const L& lhs, const R& rhs)
 {
     return detail::componentwise<ValueTypeOf<L>>(std::plus{}, lhs, rhs);
@@ -341,7 +341,7 @@ constexpr VectorOf<L> operator+(const L& lhs, const R& rhs)
  * @return The vector of `lhs[i] + rhs`.
  */
 template <VectorLike V>
-    requires Arithmetic<ValueTypeOf<V>>
+requires Arithmetic<ValueTypeOf<V>>
 constexpr VectorOf<V> operator+(const V& lhs, const ValueTypeOf<V> rhs)
 {
     return detail::componentwise<ValueTypeOf<V>>(std::plus{}, lhs, rhs);
@@ -355,7 +355,7 @@ constexpr VectorOf<V> operator+(const V& lhs, const ValueTypeOf<V> rhs)
  * @return The vector of `lhs + rhs[i]`.
  */
 template <VectorLike V>
-    requires Arithmetic<ValueTypeOf<V>>
+requires Arithmetic<ValueTypeOf<V>>
 constexpr VectorOf<V> operator+(const ValueTypeOf<V> lhs, const V& rhs)
 {
     return detail::componentwise<ValueTypeOf<V>>(std::plus{}, lhs, rhs);
@@ -370,7 +370,7 @@ constexpr VectorOf<V> operator+(const ValueTypeOf<V> lhs, const V& rhs)
  * @return The vector of `lhs[i] - rhs[i]`.
  */
 template <VectorLike L, VectorLike R>
-    requires(SameShape<L, R> && Arithmetic<ValueTypeOf<L>>)
+requires(SameShape<L, R> && Arithmetic<ValueTypeOf<L>>)
 constexpr VectorOf<L> operator-(const L& lhs, const R& rhs)
 {
     return detail::componentwise<ValueTypeOf<L>>(std::minus{}, lhs, rhs);
@@ -384,7 +384,7 @@ constexpr VectorOf<L> operator-(const L& lhs, const R& rhs)
  * @return The vector of `lhs[i] - rhs`.
  */
 template <VectorLike V>
-    requires Arithmetic<ValueTypeOf<V>>
+requires Arithmetic<ValueTypeOf<V>>
 constexpr VectorOf<V> operator-(const V& lhs, const ValueTypeOf<V> rhs)
 {
     return detail::componentwise<ValueTypeOf<V>>(std::minus{}, lhs, rhs);
@@ -398,7 +398,7 @@ constexpr VectorOf<V> operator-(const V& lhs, const ValueTypeOf<V> rhs)
  * @return The vector of `lhs - rhs[i]`.
  */
 template <VectorLike V>
-    requires Arithmetic<ValueTypeOf<V>>
+requires Arithmetic<ValueTypeOf<V>>
 constexpr VectorOf<V> operator-(const ValueTypeOf<V> lhs, const V& rhs)
 {
     return detail::componentwise<ValueTypeOf<V>>(std::minus{}, lhs, rhs);
@@ -413,7 +413,7 @@ constexpr VectorOf<V> operator-(const ValueTypeOf<V> lhs, const V& rhs)
  * @return The vector of `lhs[i] * rhs[i]`.
  */
 template <VectorLike L, VectorLike R>
-    requires(SameShape<L, R> && Arithmetic<ValueTypeOf<L>>)
+requires(SameShape<L, R> && Arithmetic<ValueTypeOf<L>>)
 constexpr VectorOf<L> operator*(const L& lhs, const R& rhs)
 {
     return detail::componentwise<ValueTypeOf<L>>(std::multiplies{}, lhs, rhs);
@@ -427,7 +427,7 @@ constexpr VectorOf<L> operator*(const L& lhs, const R& rhs)
  * @return The vector of `lhs[i] * rhs`.
  */
 template <VectorLike V>
-    requires Arithmetic<ValueTypeOf<V>>
+requires Arithmetic<ValueTypeOf<V>>
 constexpr VectorOf<V> operator*(const V& lhs, const ValueTypeOf<V> rhs)
 {
     return detail::componentwise<ValueTypeOf<V>>(std::multiplies{}, lhs, rhs);
@@ -441,7 +441,7 @@ constexpr VectorOf<V> operator*(const V& lhs, const ValueTypeOf<V> rhs)
  * @return The vector of `lhs * rhs[i]`.
  */
 template <VectorLike V>
-    requires Arithmetic<ValueTypeOf<V>>
+requires Arithmetic<ValueTypeOf<V>>
 constexpr VectorOf<V> operator*(const ValueTypeOf<V> lhs, const V& rhs)
 {
     return detail::componentwise<ValueTypeOf<V>>(std::multiplies{}, lhs, rhs);
@@ -456,7 +456,7 @@ constexpr VectorOf<V> operator*(const ValueTypeOf<V> lhs, const V& rhs)
  * @return The vector of `lhs[i] / rhs[i]`.
  */
 template <VectorLike L, VectorLike R>
-    requires(SameShape<L, R> && Arithmetic<ValueTypeOf<L>>)
+requires(SameShape<L, R> && Arithmetic<ValueTypeOf<L>>)
 constexpr VectorOf<L> operator/(const L& lhs, const R& rhs)
 {
     return detail::componentwise<ValueTypeOf<L>>(std::divides{}, lhs, rhs);
@@ -470,7 +470,7 @@ constexpr VectorOf<L> operator/(const L& lhs, const R& rhs)
  * @return The vector of `lhs[i] / rhs`.
  */
 template <VectorLike V>
-    requires Arithmetic<ValueTypeOf<V>>
+requires Arithmetic<ValueTypeOf<V>>
 constexpr VectorOf<V> operator/(const V& lhs, const ValueTypeOf<V> rhs)
 {
     return detail::componentwise<ValueTypeOf<V>>(std::divides{}, lhs, rhs);
@@ -484,7 +484,7 @@ constexpr VectorOf<V> operator/(const V& lhs, const ValueTypeOf<V> rhs)
  * @return The vector of `lhs / rhs[i]`.
  */
 template <VectorLike V>
-    requires Arithmetic<ValueTypeOf<V>>
+requires Arithmetic<ValueTypeOf<V>>
 constexpr VectorOf<V> operator/(const ValueTypeOf<V> lhs, const V& rhs)
 {
     return detail::componentwise<ValueTypeOf<V>>(std::divides{}, lhs, rhs);
@@ -497,7 +497,7 @@ constexpr VectorOf<V> operator/(const ValueTypeOf<V> lhs, const V& rhs)
  * @return The vector of its components.
  */
 template <VectorLike V>
-    requires Arithmetic<ValueTypeOf<V>>
+requires Arithmetic<ValueTypeOf<V>>
 constexpr VectorOf<V> operator+(const V& vector)
 {
     return vector;
@@ -510,7 +510,7 @@ constexpr VectorOf<V> operator+(const V& vector)
  * @return The vector of `-vector[i]`.
  */
 template <VectorLike V>
-    requires Arithmetic<ValueTypeOf<V>>
+requires Arithmetic<ValueTypeOf<V>>
 constexpr VectorOf<V> operator-(const V& vector)
 {
     return detail::componentwise<ValueTypeOf<V>>(std::negate{}, vector);
@@ -527,7 +527,7 @@ constexpr VectorOf<V> operator-(const V& vector)
  * @return The vector of `lhs[i] % rhs[i]`.
  */
 template <VectorLike L, VectorLike R>
-    requires(SameShape<L, R> && Integer<ValueTypeOf<L>>)
+requires(SameShape<L, R> && Integer<ValueTypeOf<L>>)
 constexpr VectorOf<L> operator%(const L& lhs, const R& rhs)
 {
     return detail::componentwise<ValueTypeOf<L>>(std::modulus{}, lhs, rhs);
@@ -541,7 +541,7 @@ constexpr VectorOf<L> operator%(const L& lhs, const R& rhs)
  * @return The vector of `lhs[i] % rhs`.
  */
 template <VectorLike V>
-    requires Integer<ValueTypeOf<V>>
+requires Integer<ValueTypeOf<V>>
 constexpr VectorOf<V> operator%(const V& lhs, const ValueTypeOf<V> rhs)
 {
     return detail::componentwise<ValueTypeOf<V>>(std::modulus{}, lhs, rhs);
@@ -555,7 +555,7 @@ constexpr VectorOf<V> operator%(const V& lhs, const ValueTypeOf<V> rhs)
  * @return The vector of `lhs % rhs[i]`.
  */
 template <VectorLike V>
-    requires Integer<ValueTypeOf<V>>
+requires Integer<ValueTypeOf<V>>
 constexpr VectorOf<V> operator%(const ValueTypeOf<V> lhs, const V& rhs)
 {
     return detail::componentwise<ValueTypeOf<V>>(std::modulus{}, lhs, rhs);
@@ -570,7 +570,7 @@ constexpr VectorOf<V> operator%(const ValueTypeOf<V> lhs, const V& rhs)
  * @return The vector of `lhs[i] & rhs[i]`.
  */
 template <VectorLike L, VectorLike R>
-    requires(SameShape<L, R> && Integer<ValueTypeOf<L>>)
+requires(SameShape<L, R> && Integer<ValueTypeOf<L>>)
 constexpr VectorOf<L> operator&(const L& lhs, const R& rhs)
 {
     return detail::componentwise<ValueTypeOf<L>>(std::bit_and{}, lhs, rhs);
@@ -584,7 +584,7 @@ constexpr VectorOf<L> operator&(const L& lhs, const R& rhs)
  * @return The vector of `lhs[i] & rhs`.
  */
 template <VectorLike V>
-    requires Integer<ValueTypeOf<V>>
+requires Integer<ValueTypeOf<V>>
 constexpr VectorOf<V> operator&(const V& lhs, const ValueTypeOf<V> rhs)
 {
     return detail::componentwise<ValueTypeOf<V>>(std::bit_and{}, lhs, rhs);
@@ -598,7 +598,7 @@ constexpr VectorOf<V> operator&(const V& lhs, const ValueTypeOf<V> rhs)
  * @return The vector of `lhs & rhs[i]`.
  */
 template <VectorLike V>
-    requires Integer<ValueTypeOf<V>>
+requires Integer<ValueTypeOf<V>>
 constexpr VectorOf<V> operator&(const ValueTypeOf<V> lhs, const V& rhs)
 {
     return detail::componentwise<ValueTypeOf<V>>(std::bit_and{}, lhs, rhs);
@@ -613,7 +613,7 @@ constexpr VectorOf<V> operator&(const ValueTypeOf<V> lhs, const V& rhs)
  * @return The vector of `lhs[i] | rhs[i]`.
  */
 template <VectorLike L, VectorLike R>
-    requires(SameShape<L, R> && Integer<ValueTypeOf<L>>)
+requires(SameShape<L, R> && Integer<ValueTypeOf<L>>)
 constexpr VectorOf<L> operator|(const L& lhs, const R& rhs)
 {
     return detail::componentwise<ValueTypeOf<L>>(std::bit_or{}, lhs, rhs);
@@ -627,7 +627,7 @@ constexpr VectorOf<L> operator|(const L& lhs, const R& rhs)
  * @return The vector of `lhs[i] | rhs`.
  */
 template <VectorLike V>
-    requires Integer<ValueTypeOf<V>>
+requires Integer<ValueTypeOf<V>>
 constexpr VectorOf<V> operator|(const V& lhs, const ValueTypeOf<V> rhs)
 {
     return detail::componentwise<ValueTypeOf<V>>(std::bit_or{}, lhs, rhs);
@@ -641,7 +641,7 @@ constexpr VectorOf<V> operator|(const V& lhs, const ValueTypeOf<V> rhs)
  * @return The vector of `lhs | rhs[i]`.
  */
 template <VectorLike V>
-    requires Integer<ValueTypeOf<V>>
+requires Integer<ValueTypeOf<V>>
 constexpr VectorOf<V> operator|(const ValueTypeOf<V> lhs, const V& rhs)
 {
     return detail::componentwise<ValueTypeOf<V>>(std::bit_or{}, lhs, rhs);
@@ -656,7 +656,7 @@ constexpr VectorOf<V> operator|(const ValueTypeOf<V> lhs, const V& rhs)
  * @return The vector of `lhs[i] ^ rhs[i]`.
  */
 template <VectorLike L, VectorLike R>
-    requires(SameShape<L, R> && Integer<ValueTypeOf<L>>)
+requires(SameShape<L, R> && Integer<ValueTypeOf<L>>)
 constexpr VectorOf<L> operator^(const L& lhs, const R& rhs)
 {
     return detail::componentwise<ValueTypeOf<L>>(std::bit_xor{}, lhs, rhs);
@@ -670,7 +670,7 @@ constexpr VectorOf<L> operator^(const L& lhs, const R& rhs)
  * @return The vector of `lhs[i] ^ rhs`.
  */
 template <VectorLike V>
-    requires Integer<ValueTypeOf<V>>
+requires Integer<ValueTypeOf<V>>
 constexpr VectorOf<V> operator^(const V& lhs, const ValueTypeOf<V> rhs)
 {
     return detail::componentwise<ValueTypeOf<V>>(std::bit_xor{}, lhs, rhs);
@@ -684,7 +684,7 @@ constexpr VectorOf<V> operator^(const V& lhs, const ValueTypeOf<V> rhs)
  * @return The vector of `lhs ^ rhs[i]`.
  */
 template <VectorLike V>
-    requires Integer<ValueTypeOf<V>>
+requires Integer<ValueTypeOf<V>>
 constexpr VectorOf<V> operator^(const ValueTypeOf<V> lhs, const V& rhs)
 {
     return detail::componentwise<ValueTypeOf<V>>(std::bit_xor{}, lhs, rhs);
@@ -699,7 +699,7 @@ constexpr VectorOf<V> operator^(const ValueTypeOf<V> lhs, const V& rhs)
  * @return The vector of `lhs[i] << rhs[i]`.
  */
 template <VectorLike L, VectorLike R>
-    requires(SameShape<L, R> && Integer<ValueTypeOf<L>>)
+requires(SameShape<L, R> && Integer<ValueTypeOf<L>>)
 constexpr VectorOf<L> operator<<(const L& lhs, const R& rhs)
 {
     return detail::componentwise<ValueTypeOf<L>>(detail::ShiftLeft{}, lhs, rhs);
@@ -713,7 +713,7 @@ constexpr VectorOf<L> operator<<(const L& lhs, const R& rhs)
  * @return The vector of `lhs[i] << rhs`.
  */
 template <VectorLike V>
-    requires Integer<ValueTypeOf<V>>
+requires Integer<ValueTypeOf<V>>
 constexpr VectorOf<V> operator<<(const V& lhs, const ValueTypeOf<V> rhs)
 {
     return detail::componentwise<ValueTypeOf<V>>(detail::ShiftLeft{}, lhs, rhs);
@@ -727,7 +727,7 @@ constexpr VectorOf<V> operator<<(const V& lhs, const ValueTypeOf<V> rhs)
  * @return The vector of `lhs << rhs[i]`.
  */
 template <VectorLike V>
-    requires Integer<ValueTypeOf<V>>
+requires Integer<ValueTypeOf<V>>
 constexpr VectorOf<V> operator<<(const ValueTypeOf<V> lhs, const V& rhs)
 {
     return detail::componentwise<ValueTypeOf<V>>(detail::ShiftLeft{}, lhs, rhs);
@@ -742,7 +742,7 @@ constexpr VectorOf<V> operator<<(const ValueTypeOf<V> lhs, const V& rhs)
  * @return The vector of `lhs[i] >> rhs[i]`.
  */
 template <VectorLike L, VectorLike R>
-    requires(SameShape<L, R> && Integer<ValueTypeOf<L>>)
+requires(SameShape<L, R> && Integer<ValueTypeOf<L>>)
 constexpr VectorOf<L> operator>>(const L& lhs, const R& rhs)
 {
     return detail::componentwise<ValueTypeOf<L>>(detail::ShiftRight{}, lhs, rhs);
@@ -756,7 +756,7 @@ constexpr VectorOf<L> operator>>(const L& lhs, const R& rhs)
  * @return The vector of `lhs[i] >> rhs`.
  */
 template <VectorLike V>
-    requires Integer<ValueTypeOf<V>>
+requires Integer<ValueTypeOf<V>>
 constexpr VectorOf<V> operator>>(const V& lhs, const ValueTypeOf<V> rhs)
 {
     return detail::componentwise<ValueTypeOf<V>>(detail::ShiftRight{}, lhs, rhs);
@@ -770,7 +770,7 @@ constexpr VectorOf<V> operator>>(const V& lhs, const ValueTypeOf<V> rhs)
  * @return The vector of `lhs >> rhs[i]`.
  */
 template <VectorLike V>
-    requires Integer<ValueTypeOf<V>>
+requires Integer<ValueTypeOf<V>>
 constexpr VectorOf<V> operator>>(const ValueTypeOf<V> lhs, const V& rhs)
 {
     return detail::componentwise<ValueTypeOf<V>>(detail::ShiftRight{}, lhs, rhs);
@@ -783,7 +783,7 @@ constexpr VectorOf<V> operator>>(const ValueTypeOf<V> lhs, const V& rhs)
  * @return The vector of `~vector[i]`.
  */
 template <VectorLike V>
-    requires Integer<ValueTypeOf<V>>
+requires Integer<ValueTypeOf<V>>
 constexpr VectorOf<V> operator~(const V& vector)
 {
     return detail::componentwise<ValueTypeOf<V>>(std::bit_not{}, vector);
@@ -803,7 +803,7 @@ constexpr VectorOf<V> operator~(const V& vector)
  * @return The vector of `lhs[i] && rhs[i]`.
  */
 template <VectorLike L, VectorLike R>
-    requires(SameShape<L, R> && std::same_as<ValueTypeOf<L>, bool>)
+requires(SameShape<L, R> && std::same_as<ValueTypeOf<L>, bool>)
 constexpr VectorOf<L> operator&&(const L& lhs, const R& rhs)
 {
     return detail::componentwise<ValueTypeOf<L>>(std::logical_and{}, lhs, rhs);
@@ -819,7 +819,7 @@ constexpr VectorOf<L> operator&&(const L& lhs, const R& rhs)
  * @return The vector of `lhs[i] || rhs[i]`.
  */
 template <VectorLike L, VectorLike R>
-    requires(SameShape<L, R> && std::same_as<ValueTypeOf<L>, bool>)
+requires(SameShape<L, R> && std::same_as<ValueTypeOf<L>, bool>)
 constexpr VectorOf<L> operator||(const L& lhs, const R& rhs)
 {
     return detail::componentwise<ValueTypeOf<L>>(std::logical_or{}, lhs, rhs);
@@ -839,7 +839,7 @@ constexpr VectorOf<L> operator||(const L& lhs, const R& rhs)
  * @return @p lhs.
  */
 template <typename T, std::size_t Size, VectorLike R>
-    requires(SameShape<Vector<T, Size>, R> && Arithmetic<T>)
+requires(SameShape<Vector<T, Size>, R> && Arithmetic<T>)
 constexpr Vector<T, Size>& operator+=(Vector<T, Size>& lhs, const R& rhs)
 {
     return lhs = lhs + rhs;
@@ -869,7 +869,7 @@ constexpr Vector<T, Size>& operator+=(Vector<T, Size>& lhs, const std::type_iden
  * @return @p lhs.
  */
 template <typename T, std::size_t Size, VectorLike R>
-    requires(SameShape<Vector<T, Size>, R> && Arithmetic<T>)
+requires(SameShape<Vector<T, Size>, R> && Arithmetic<T>)
 constexpr Vector<T, Size>& operator-=(Vector<T, Size>& lhs, const R& rhs)
 {
     return lhs = lhs - rhs;
@@ -899,7 +899,7 @@ constexpr Vector<T, Size>& operator-=(Vector<T, Size>& lhs, const std::type_iden
  * @return @p lhs.
  */
 template <typename T, std::size_t Size, VectorLike R>
-    requires(SameShape<Vector<T, Size>, R> && Arithmetic<T>)
+requires(SameShape<Vector<T, Size>, R> && Arithmetic<T>)
 constexpr Vector<T, Size>& operator*=(Vector<T, Size>& lhs, const R& rhs)
 {
     return lhs = lhs * rhs;
@@ -929,7 +929,7 @@ constexpr Vector<T, Size>& operator*=(Vector<T, Size>& lhs, const std::type_iden
  * @return @p lhs.
  */
 template <typename T, std::size_t Size, VectorLike R>
-    requires(SameShape<Vector<T, Size>, R> && Arithmetic<T>)
+requires(SameShape<Vector<T, Size>, R> && Arithmetic<T>)
 constexpr Vector<T, Size>& operator/=(Vector<T, Size>& lhs, const R& rhs)
 {
     return lhs = lhs / rhs;
@@ -959,7 +959,7 @@ constexpr Vector<T, Size>& operator/=(Vector<T, Size>& lhs, const std::type_iden
  * @return @p lhs.
  */
 template <typename T, std::size_t Size, VectorLike R>
-    requires(SameShape<Vector<T, Size>, R> && Integer<T>)
+requires(SameShape<Vector<T, Size>, R> && Integer<T>)
 constexpr Vector<T, Size>& operator%=(Vector<T, Size>& lhs, const R& rhs)
 {
     return lhs = lhs % rhs;
@@ -989,7 +989,7 @@ constexpr Vector<T, Size>& operator%=(Vector<T, Size>& lhs, const std::type_iden
  * @return @p lhs.
  */
 template <typename T, std::size_t Size, VectorLike R>
-    requires(SameShape<Vector<T, Size>, R> && Integer<T>)
+requires(SameShape<Vector<T, Size>, R> && Integer<T>)
 constexpr Vector<T, Size>& operator&=(Vector<T, Size>& lhs, const R& rhs)
 {
     return lhs = lhs & rhs;
@@ -1019,7 +1019,7 @@ constexpr Vector<T, Size>& operator&=(Vector<T, Size>& lhs, const std::type_iden
  * @return @p lhs.
  */
 template <typename T, std::size_t Size, VectorLike R>
-    requires(SameShape<Vector<T, Size>, R> && Integer<T>)
+requires(SameShape<Vector<T, Size>, R> && Integer<T>)
 constexpr Vector<T, Size>& operator|=(Vector<T, Size>& lhs, const R& rhs)
 {
     return lhs = lhs | rhs;
@@ -1049,7 +1049,7 @@ constexpr Vector<T, Size>& operator|=(Vector<T, Size>& lhs, const std::type_iden
  * @return @p lhs.
  */
 template <typename T, std::size_t Size, VectorLike R>
-    requires(SameShape<Vector<T, Size>, R> && Integer<T>)
+requires(SameShape<Vector<T, Size>, R> && Integer<T>)
 constexpr Vector<T, Size>& operator^=(Vector<T, Size>& lhs, const R& rhs)
 {
     return lhs = lhs ^ rhs;
@@ -1079,7 +1079,7 @@ constexpr Vector<T, Size>& operator^=(Vector<T, Size>& lhs, const std::type_iden
  * @return @p lhs.
  */
 template <typename T, std::size_t Size, VectorLike R>
-    requires(SameShape<Vector<T, Size>, R> && Integer<T>)
+requires(SameShape<Vector<T, Size>, R> && Integer<T>)
 constexpr Vector<T, Size>& operator<<=(Vector<T, Size>& lhs, const R& rhs)
 {
     return lhs = lhs << rhs;
@@ -1109,7 +1109,7 @@ constexpr Vector<T, Size>& operator<<=(Vector<T, Size>& lhs, const std::type_ide
  * @return @p lhs.
  */
 template <typename T, std::size_t Size, VectorLike R>
-    requires(SameShape<Vector<T, Size>, R> && Integer<T>)
+requires(SameShape<Vector<T, Size>, R> && Integer<T>)
 constexpr Vector<T, Size>& operator>>=(Vector<T, Size>& lhs, const R& rhs)
 {
     return lhs = lhs >> rhs;
@@ -1204,7 +1204,7 @@ constexpr Vector<T, Size> operator--(Vector<T, Size>& vector, int)
  * @return The vector of `function(vector[i])`.
  */
 template <VectorLike V, typename F>
-    requires std::invocable<F&, const ValueTypeOf<V>&>
+requires std::invocable<F&, const ValueTypeOf<V>&>
 constexpr Vector<std::remove_cvref_t<std::invoke_result_t<F&, const ValueTypeOf<V>&>>, SIZE_OF<V>>
 map(const V& vector, F function)
 {

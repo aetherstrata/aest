@@ -243,10 +243,10 @@ struct LinearSpaceOf<Premultiplied<Space>>
  * @see @ref colors_ref_operations "Porter-Duff"
  */
 export template <typename Space = void, ColorType Foreground, ColorType Background>
-    requires LinearSpace<WorkingSpace<Space, Background>>
-          && ConvertibleTo<Premultiplied<WorkingSpace<Space, Background>>, Foreground>
-          && ConvertibleTo<Premultiplied<WorkingSpace<Space, Background>>, Background>
-          && ConvertibleTo<Background, Premultiplied<WorkingSpace<Space, Background>>>
+requires LinearSpace<WorkingSpace<Space, Background>>
+      && ConvertibleTo<Premultiplied<WorkingSpace<Space, Background>>, Foreground>
+      && ConvertibleTo<Premultiplied<WorkingSpace<Space, Background>>, Background>
+      && ConvertibleTo<Background, Premultiplied<WorkingSpace<Space, Background>>>
 constexpr Background over(const Foreground& foreground,
                           const Background& background,
                           [[maybe_unused]] In<Space> space = {})

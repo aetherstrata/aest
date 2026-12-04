@@ -93,7 +93,7 @@ constexpr GenTypeOf<G> usub_borrow(const G& x, const Y& y, GenTypeOf<G>& borrow)
  * @param[out] lsb The low 32 bits of the product, per component
  */
 template <GenType G, SameGenType<G> Y>
-    requires std::same_as<ElementTypeOf<G>, std::uint32_t>
+requires std::same_as<ElementTypeOf<G>, std::uint32_t>
 constexpr void umul_extended(const G& x, const Y& y, GenTypeOf<G>& msb, GenTypeOf<G>& lsb)
 {
     using T = std::uint32_t;
@@ -117,7 +117,7 @@ constexpr void umul_extended(const G& x, const Y& y, GenTypeOf<G>& msb, GenTypeO
  * @param[out] lsb The low 32 bits of the product, per component
  */
 template <GenType G, SameGenType<G> Y>
-    requires std::same_as<ElementTypeOf<G>, std::int32_t>
+requires std::same_as<ElementTypeOf<G>, std::int32_t>
 constexpr void imul_extended(const G& x, const Y& y, GenTypeOf<G>& msb, GenTypeOf<G>& lsb)
 {
     using T = std::int32_t;

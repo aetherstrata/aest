@@ -137,7 +137,7 @@ constexpr float wrap_hue(const float hue)
  *           1 for a grayscale one, 4 for CMYK
  */
 export template <typename Derived, std::size_t N = 3>
-    requires(N >= 1)
+requires(N >= 1)
 struct ColorBase
 {
     /// Lets the derived color reach the private constructor and channels.
@@ -157,7 +157,7 @@ private:
      * @param[in] channels The N channel values, in order, stored as is
      */
     template <std::same_as<float>... Channels>
-        requires(sizeof...(Channels) == N)
+    requires(sizeof...(Channels) == N)
     explicit constexpr ColorBase(const float alpha, const Channels... channels)
         : _a(clamp(alpha))
         , _channels{channels...}
@@ -180,7 +180,7 @@ public:
      *       Refer to the derived class for more information.
      */
     template <std::size_t I>
-        requires(I < N)
+    requires(I < N)
     [[nodiscard]] constexpr float ch() const noexcept
     {
         return std::get<I>(_channels);
@@ -211,7 +211,7 @@ public:
      *       Refer to the derived class for more information.
      */
     [[nodiscard]] constexpr float ch2() const noexcept
-        requires(N >= 2)
+    requires(N >= 2)
     {
         return ch<1>();
     }
@@ -223,7 +223,7 @@ public:
      *       Refer to the derived class for more information.
      */
     [[nodiscard]] constexpr float ch3() const noexcept
-        requires(N >= 3)
+    requires(N >= 3)
     {
         return ch<2>();
     }

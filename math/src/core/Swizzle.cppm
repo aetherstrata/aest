@@ -82,9 +82,9 @@ export namespace aest::math
  * @tparam Indices The viewed components: 2 to 4 of them, all different
  */
 template <typename V, std::size_t... Indices>
-    requires(VectorLike<V> && std::same_as<V, VectorOf<V>>
-             && detail::valid_swizzle<SIZE_OF<V>, Indices...>()
-             && detail::distinct_indices<Indices...>())
+requires(VectorLike<V> && std::same_as<V, VectorOf<V>>
+         && detail::valid_swizzle<SIZE_OF<V>, Indices...>()
+         && detail::distinct_indices<Indices...>())
 class Swizzle : public detail::SwizzleMembers<sizeof...(Indices)>
 {
 public:
@@ -138,8 +138,8 @@ public:
      * @return This view.
      */
     template <typename R>
-        requires(SameShape<Swizzle, R> && !std::is_same_v<std::remove_cvref_t<R>, Swizzle>
-                 && !std::is_same_v<std::remove_cvref_t<R>, ViewVector>)
+    requires(SameShape<Swizzle, R> && !std::is_same_v<std::remove_cvref_t<R>, Swizzle>
+             && !std::is_same_v<std::remove_cvref_t<R>, ViewVector>)
     constexpr Swizzle& operator=(const R& values) noexcept
     {
         ViewVector copy;
@@ -199,7 +199,7 @@ public:
      * @return The component.
      */
     template <std::size_t I>
-        requires(I < SIZE)
+    requires(I < SIZE)
     [[nodiscard]] constexpr ValueType get() const noexcept
     {
         return _vector[INDICES[I]];
@@ -212,7 +212,7 @@ public:
      * @return This view.
      */
     template <typename R>
-        requires requires(ViewVector& copy, const R& value) { copy += value; }
+    requires requires(ViewVector& copy, const R& value) { copy += value; }
     constexpr Swizzle& operator+=(const R& rhs) noexcept
     {
         ViewVector copy(*this);
@@ -227,7 +227,7 @@ public:
      * @return This view.
      */
     template <typename R>
-        requires requires(ViewVector& copy, const R& value) { copy -= value; }
+    requires requires(ViewVector& copy, const R& value) { copy -= value; }
     constexpr Swizzle& operator-=(const R& rhs) noexcept
     {
         ViewVector copy(*this);
@@ -242,7 +242,7 @@ public:
      * @return This view.
      */
     template <typename R>
-        requires requires(ViewVector& copy, const R& value) { copy *= value; }
+    requires requires(ViewVector& copy, const R& value) { copy *= value; }
     constexpr Swizzle& operator*=(const R& rhs) noexcept
     {
         ViewVector copy(*this);
@@ -257,7 +257,7 @@ public:
      * @return This view.
      */
     template <typename R>
-        requires requires(ViewVector& copy, const R& value) { copy /= value; }
+    requires requires(ViewVector& copy, const R& value) { copy /= value; }
     constexpr Swizzle& operator/=(const R& rhs) noexcept
     {
         ViewVector copy(*this);
@@ -273,7 +273,7 @@ public:
      * @return This view.
      */
     template <typename R>
-        requires requires(ViewVector& copy, const R& value) { copy %= value; }
+    requires requires(ViewVector& copy, const R& value) { copy %= value; }
     constexpr Swizzle& operator%=(const R& rhs) noexcept
     {
         ViewVector copy(*this);
@@ -289,7 +289,7 @@ public:
      * @return This view.
      */
     template <typename R>
-        requires requires(ViewVector& copy, const R& value) { copy &= value; }
+    requires requires(ViewVector& copy, const R& value) { copy &= value; }
     constexpr Swizzle& operator&=(const R& rhs) noexcept
     {
         ViewVector copy(*this);
@@ -305,7 +305,7 @@ public:
      * @return This view.
      */
     template <typename R>
-        requires requires(ViewVector& copy, const R& value) { copy |= value; }
+    requires requires(ViewVector& copy, const R& value) { copy |= value; }
     constexpr Swizzle& operator|=(const R& rhs) noexcept
     {
         ViewVector copy(*this);
@@ -321,7 +321,7 @@ public:
      * @return This view.
      */
     template <typename R>
-        requires requires(ViewVector& copy, const R& value) { copy ^= value; }
+    requires requires(ViewVector& copy, const R& value) { copy ^= value; }
     constexpr Swizzle& operator^=(const R& rhs) noexcept
     {
         ViewVector copy(*this);
@@ -337,7 +337,7 @@ public:
      * @return This view.
      */
     template <typename R>
-        requires requires(ViewVector& copy, const R& value) { copy <<= value; }
+    requires requires(ViewVector& copy, const R& value) { copy <<= value; }
     constexpr Swizzle& operator<<=(const R& rhs) noexcept
     {
         ViewVector copy(*this);
@@ -353,7 +353,7 @@ public:
      * @return This view.
      */
     template <typename R>
-        requires requires(ViewVector& copy, const R& value) { copy >>= value; }
+    requires requires(ViewVector& copy, const R& value) { copy >>= value; }
     constexpr Swizzle& operator>>=(const R& rhs) noexcept
     {
         ViewVector copy(*this);
@@ -366,7 +366,7 @@ public:
      * @return This view, after the increment.
      */
     constexpr Swizzle& operator++() noexcept
-        requires requires(ViewVector& copy) { ++copy; }
+    requires requires(ViewVector& copy) { ++copy; }
     {
         ViewVector copy(*this);
         ++copy;
@@ -378,7 +378,7 @@ public:
      * @return This view, after the decrement.
      */
     constexpr Swizzle& operator--() noexcept
-        requires requires(ViewVector& copy) { --copy; }
+    requires requires(ViewVector& copy) { --copy; }
     {
         ViewVector copy(*this);
         --copy;
@@ -390,7 +390,7 @@ public:
      * @return A copy of the viewed components from before the increment.
      */
     constexpr ViewVector operator++(int) noexcept
-        requires requires(ViewVector& copy) { ++copy; }
+    requires requires(ViewVector& copy) { ++copy; }
     {
         const ViewVector previous(*this);
         ++*this;
@@ -402,7 +402,7 @@ public:
      * @return A copy of the viewed components from before the decrement.
      */
     constexpr ViewVector operator--(int) noexcept
-        requires requires(ViewVector& copy) { --copy; }
+    requires requires(ViewVector& copy) { --copy; }
     {
         const ViewVector previous(*this);
         --*this;
@@ -478,7 +478,7 @@ export namespace aest::math
  * @return A vector of the components, in the order of @p Indices.
  */
 template <std::size_t... Indices, VectorLike V>
-    requires(detail::valid_swizzle<SIZE_OF<V>, Indices...>())
+requires(detail::valid_swizzle<SIZE_OF<V>, Indices...>())
 constexpr Vector<ValueTypeOf<V>, sizeof...(Indices)> swizzle(const V& vector)
 {
     return {vector[Indices]...};
@@ -499,7 +499,7 @@ constexpr Vector<ValueTypeOf<V>, sizeof...(Indices)> swizzle(const V& vector)
  * @return A view of the components, in the order of @p Indices.
  */
 template <std::size_t... Indices, typename T, std::size_t Size>
-    requires(detail::valid_swizzle<Size, Indices...>() && detail::distinct_indices<Indices...>())
+requires(detail::valid_swizzle<Size, Indices...>() && detail::distinct_indices<Indices...>())
 constexpr Swizzle<Vector<T, Size>, Indices...> swizzle(Vector<T, Size>& vector)
 {
     return Swizzle<Vector<T, Size>, Indices...>{vector};
@@ -522,7 +522,7 @@ constexpr Swizzle<Vector<T, Size>, Indices...> swizzle(Vector<T, Size>& vector)
  * @return A view of the viewed vector, or a vector of the components.
  */
 template <std::size_t... Picked, typename V, std::size_t... Indices>
-    requires(detail::valid_swizzle<sizeof...(Indices), Picked...>())
+requires(detail::valid_swizzle<sizeof...(Indices), Picked...>())
 constexpr auto swizzle(const Swizzle<V, Indices...>& view) noexcept
 {
     constexpr std::array<std::size_t, sizeof...(Indices)> viewed{Indices...};

@@ -64,7 +64,7 @@ public:
      * @param[in] other The mutable iterator
      */
     template <typename U>
-        requires(std::is_const_v<V> && std::same_as<const U, V>)
+    requires(std::is_const_v<V> && std::same_as<const U, V>)
     constexpr ComponentIterator(const ComponentIterator<U, Indices...>& other) noexcept
         : _vector(other._vector)
         , _index(other._index)

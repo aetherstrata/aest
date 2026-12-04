@@ -98,7 +98,7 @@ concept LightnessSpace = ColorType<T> && requires(const T& color, const float va
  * @return The lightened color.
  */
 template <LightnessSpace Space = OKLCH, ColorType Color>
-    requires ConvertibleTo<Space, Color> && ConvertibleTo<Color, Space>
+requires ConvertibleTo<Space, Color> && ConvertibleTo<Color, Space>
 constexpr Color lighten(const Color& color,
                         const float amount,
                         [[maybe_unused]] In<Space> space = {})
@@ -126,7 +126,7 @@ constexpr Color lighten(const Color& color,
  * @return The darkened color.
  */
 template <LightnessSpace Space = OKLCH, ColorType Color>
-    requires ConvertibleTo<Space, Color> && ConvertibleTo<Color, Space>
+requires ConvertibleTo<Space, Color> && ConvertibleTo<Color, Space>
 constexpr Color darken(const Color& color,
                        const float amount,
                        [[maybe_unused]] In<Space> space = {})
@@ -199,9 +199,9 @@ concept InterpolationSpace = ColorType<T> && requires(const T& color, const floa
  * @return The blended color.
  */
 template <typename Space = void, ColorType Color>
-    requires InterpolationSpace<WorkingSpace<Space, Color>>
-          && ConvertibleTo<WorkingSpace<Space, Color>, Color>
-          && ConvertibleTo<Color, WorkingSpace<Space, Color>>
+requires InterpolationSpace<WorkingSpace<Space, Color>>
+      && ConvertibleTo<WorkingSpace<Space, Color>, Color>
+      && ConvertibleTo<Color, WorkingSpace<Space, Color>>
 constexpr Color mix(const Color& from,
                     const Color& to,
                     const float amount,
@@ -231,7 +231,7 @@ constexpr Color mix(const Color& from,
  * @return Nothing: the function is deleted.
  */
 template <typename Space = void, ColorType From, ColorType To>
-    requires(!std::same_as<From, To>)
+requires(!std::same_as<From, To>)
 From mix(const From& from, const To& to, float amount, In<Space> space = {}) = delete;
 
 /**
@@ -268,9 +268,9 @@ concept HueInterpolationSpace =
  * @see @ref colors_ref_operations "CSS Color 4"
  */
 template <typename Space = void, ColorType Color>
-    requires HueInterpolationSpace<WorkingSpace<Space, Color>>
-          && ConvertibleTo<WorkingSpace<Space, Color>, Color>
-          && ConvertibleTo<Color, WorkingSpace<Space, Color>>
+requires HueInterpolationSpace<WorkingSpace<Space, Color>>
+      && ConvertibleTo<WorkingSpace<Space, Color>, Color>
+      && ConvertibleTo<Color, WorkingSpace<Space, Color>>
 constexpr Color mix(const Color& from,
                     const Color& to,
                     const float amount,
@@ -299,7 +299,7 @@ constexpr Color mix(const Color& from,
  * @return Nothing: the function is deleted.
  */
 template <typename Space = void, ColorType From, ColorType To>
-    requires(!std::same_as<From, To>)
+requires(!std::same_as<From, To>)
 From mix(const From& from, const To& to, float amount, HueMode mode, In<Space> space = {}) = delete;
 
 /**
@@ -317,7 +317,7 @@ From mix(const From& from, const To& to, float amount, HueMode mode, In<Space> s
  * @see @ref colors_ref_operations "WCAG 2.2"
  */
 template <ColorType Color>
-    requires ConvertibleTo<XYZ, Color>
+requires ConvertibleTo<XYZ, Color>
 constexpr float luminance(const Color& color)
 {
     return convert<XYZ>(color).y();
@@ -341,7 +341,7 @@ constexpr float luminance(const Color& color)
  * @see @ref colors_ref_operations "WCAG 2.2"
  */
 template <ColorType Color1, ColorType Color2>
-    requires ConvertibleTo<SRGB, Color1> && ConvertibleTo<SRGB, Color2>
+requires ConvertibleTo<SRGB, Color1> && ConvertibleTo<SRGB, Color2>
 float contrast_ratio(const Color1& color1, const Color2& color2)
 {
     const float luminance1 = luminance(convert<SRGB>(color1));
@@ -409,7 +409,7 @@ concept BoundedSaturationSpace = SaturationSpace<T> && requires {
  * @return The saturated color.
  */
 template <SaturationSpace Space = OKLCH, ColorType Color>
-    requires ConvertibleTo<Space, Color> && ConvertibleTo<Color, Space>
+requires ConvertibleTo<Space, Color> && ConvertibleTo<Color, Space>
 constexpr Color saturate(const Color& color,
                          const float amount,
                          [[maybe_unused]] In<Space> space = {})
@@ -441,7 +441,7 @@ constexpr Color saturate(const Color& color,
  * @return The desaturated color.
  */
 template <SaturationSpace Space = OKLCH, ColorType Color>
-    requires ConvertibleTo<Space, Color> && ConvertibleTo<Color, Space>
+requires ConvertibleTo<Space, Color> && ConvertibleTo<Color, Space>
 constexpr Color desaturate(const Color& color,
                            const float amount,
                            [[maybe_unused]] In<Space> space = {})
@@ -465,7 +465,7 @@ constexpr Color desaturate(const Color& color,
  * @return The gray color.
  */
 template <SaturationSpace Space = OKLCH, ColorType Color>
-    requires ConvertibleTo<Space, Color> && ConvertibleTo<Color, Space>
+requires ConvertibleTo<Space, Color> && ConvertibleTo<Color, Space>
 constexpr Color grayscale(const Color& color, [[maybe_unused]] In<Space> space = {})
 {
     return convert<Color>(Saturation<Space>::set(convert<Space>(color), 0.F));
@@ -509,7 +509,7 @@ concept HueSpace = ColorType<T> && requires(const T& color, const float value) {
  * @return The rotated color.
  */
 template <HueSpace Space = OKLCH, ColorType Color>
-    requires ConvertibleTo<Space, Color> && ConvertibleTo<Color, Space>
+requires ConvertibleTo<Space, Color> && ConvertibleTo<Color, Space>
 constexpr Color rotate_hue(const Color& color,
                            const float degrees,
                            [[maybe_unused]] In<Space> space = {})
@@ -527,7 +527,7 @@ constexpr Color rotate_hue(const Color& color,
  * @return The complementary color, with the lightness and alpha of @p color.
  */
 template <HueSpace Space = OKLCH, ColorType Color>
-    requires ConvertibleTo<Space, Color> && ConvertibleTo<Color, Space>
+requires ConvertibleTo<Space, Color> && ConvertibleTo<Color, Space>
 constexpr Color complement(const Color& color, [[maybe_unused]] In<Space> space = {})
 {
     return rotate_hue<Space>(color, 180.F);

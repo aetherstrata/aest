@@ -23,7 +23,7 @@ export namespace aest::math
  * @return The angle from +x toward +y, -pi to pi, and the distance from the origin
  */
 template <FloatVectorLike V>
-    requires VectorOfSize<V, 2>
+requires VectorOfSize<V, 2>
 inline VectorOf<V> polar(const V& p)
 {
     const auto [x, y] = p;
@@ -38,7 +38,7 @@ inline VectorOf<V> polar(const V& p)
  * @return The point.
  */
 template <FloatVectorLike V>
-    requires VectorOfSize<V, 2>
+requires VectorOfSize<V, 2>
 inline VectorOf<V> euclidean(const V& coordinates)
 {
     const auto [angle, radius] = coordinates;
@@ -58,7 +58,7 @@ inline VectorOf<V> euclidean(const V& coordinates)
  *         distance from the origin.
  */
 template <FloatVectorLike V>
-    requires VectorOfSize<V, 3>
+requires VectorOfSize<V, 3>
 inline VectorOf<V> polar(const V& p)
 {
     using T              = ValueTypeOf<V>;
@@ -78,7 +78,7 @@ inline VectorOf<V> polar(const V& p)
  * @return The point on the unit sphere.
  */
 template <FloatVectorLike V>
-    requires VectorOfSize<V, 2>
+requires VectorOfSize<V, 2>
 inline Vec3<ValueTypeOf<V>> unit_sphere(const V& angles)
 {
     using T                          = ValueTypeOf<V>;
@@ -96,7 +96,7 @@ inline Vec3<ValueTypeOf<V>> unit_sphere(const V& angles)
  * @return The point.
  */
 template <FloatVectorLike V>
-    requires VectorOfSize<V, 3>
+requires VectorOfSize<V, 3>
 inline VectorOf<V> euclidean(const V& coordinates)
 {
     using T                                  = ValueTypeOf<V>;

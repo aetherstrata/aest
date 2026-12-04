@@ -41,7 +41,7 @@ constexpr ValueTypeOf<V> dot(const V& x, const Y& y)
  *         parallelogram they span, by the right-hand rule.
  */
 template <VectorOfSize<3> L, SameShape<L> R>
-    requires Arithmetic<ValueTypeOf<L>>
+requires Arithmetic<ValueTypeOf<L>>
 constexpr VectorOf<L> cross(const L& x, const R& y)
 {
     using T = ValueTypeOf<L>;
@@ -59,7 +59,7 @@ constexpr VectorOf<L> cross(const L& x, const R& y)
  *         span, positive when @p y lies counterclockwise of @p x.
  */
 template <VectorOfSize<2> L, SameShape<L> R>
-    requires Arithmetic<ValueTypeOf<L>>
+requires Arithmetic<ValueTypeOf<L>>
 constexpr ValueTypeOf<L> cross(const L& x, const R& y)
 {
     return static_cast<ValueTypeOf<L>>(x[0] * y[1] - y[0] * x[1]);

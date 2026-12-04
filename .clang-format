@@ -25,6 +25,7 @@ AlignConsecutiveAssignments: Consecutive
 BreakConstructorInitializers: BeforeComma
 PackConstructorInitializers: Never
 AlwaysBreakTemplateDeclarations: Yes
+IndentRequiresClause: false
 FixNamespaceComments: true
 NamespaceIndentation: None
 PointerAlignment: Left
