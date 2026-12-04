@@ -2,6 +2,7 @@ aest_add_benchmarks(math
     SOURCES Core.bench.cpp
         Functions.bench.cpp
         Geometry.bench.cpp
+        Lattice.bench.cpp
         Procedural.bench.cpp
         Rotation.bench.cpp
         Transform.bench.cpp
