@@ -18,6 +18,12 @@ const float tile   = perlin(Vec2<float>{u, v} * 8.F, Vec2{8.F, 8.F});  // seamle
 const float cloud  = simplex(Vec3<float>{x, y, time} * 0.1F);             // animated
 ```
 
+`examples/terrain.cpp` adds octaves of perlin() into an ASCII map and
+scatters trees on it. Its interactive version, `examples/visual/terrain.cpp`
+(`-DAEST_BUILD_VISUAL_EXAMPLES=ON`), draws the map shaded by its slopes,
+shows what each octave adds under the mouse, and makes the map seamless
+with the periodic perlin().
+
 ## Random
 
 The random functions take the generator as their last argument, such as a
