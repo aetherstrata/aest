@@ -68,6 +68,11 @@ inline int run_window(const char* title, const std::span<char* const> arguments,
     if (arguments.size() == 3 && arguments[1] == captureFlag)
         capture = arguments[2];
 
+    glfwSetErrorCallback([](const int code, const char* description)
+    {
+        std::println(std::cerr, "GLFW error {:#x}: {}", code, description);
+    });
+
     if (glfwInit() == GLFW_FALSE)
         return 1;
     glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3);
