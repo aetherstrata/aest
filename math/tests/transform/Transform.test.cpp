@@ -134,7 +134,8 @@ TEST_CASE("points, directions and normals are vectors", "[math][transform]")
         return p | translate(1.F, 0.F, 0.F);
     }() == Vec3{2.F, 7.F, 3.F});
 
-    // Arithmetic gives a plain vector, which does not pipe
+    // Arithmetic with no kind of its own gives a plain vector, which does
+    // not pipe
     STATIC_REQUIRE(std::is_same_v<decltype(moved * 2.F), Vec3<float>>);
 
     // A plain vector does not convert to a kind
@@ -146,6 +147,106 @@ TEST_CASE("points, directions and normals are vectors", "[math][transform]")
     STATIC_REQUIRE(Pipes<Vec3<float>, Mat3<float>>);
     STATIC_REQUIRE(!Pipes<Point3, Mat3<float>>);
     STATIC_REQUIRE(Pipes<Point3, Mat4<float>>);
+}
+
+TEST_CASE("arithmetic keeps the kind its result always has", "[math][transform]")
+{
+    using Point3     = Point<float, 3>;
+    using Direction3 = Direction<float, 3>;
+    using Normal3    = Normal<float, 3>;
+    constexpr Point3 a{1, 2, 3};
+    constexpr Point3 b{4, 6, 3};
+    constexpr Direction3 d{1, 0, -1};
+    constexpr Normal3 n{0, 2, 0};
+
+    // Points and displacements
+    STATIC_REQUIRE(std::same_as<decltype(b - a), Direction3>);
+    STATIC_REQUIRE((b - a) == Vec3{3.F, 4.F, 0.F});
+    STATIC_REQUIRE(std::same_as<decltype(a + d), Point3>);
+    STATIC_REQUIRE(std::same_as<decltype(d + a), Point3>);
+    STATIC_REQUIRE(std::same_as<decltype(a - d), Point3>);
+    STATIC_REQUIRE((a + d) == Vec3{2.F, 2.F, 2.F});
+    STATIC_REQUIRE((d + a) == (a + d));
+    STATIC_REQUIRE((a - d) == Vec3{0.F, 2.F, 4.F});
+    STATIC_REQUIRE((a + (b - a)) == b);
+
+    // Displacements and normals among themselves and with scalars
+    STATIC_REQUIRE(std::same_as<decltype(d + d), Direction3>);
+    STATIC_REQUIRE(std::same_as<decltype(d - d), Direction3>);
+    STATIC_REQUIRE(std::same_as<decltype(-d), Direction3>);
+    STATIC_REQUIRE(std::same_as<decltype(d * 2.F), Direction3>);
+    STATIC_REQUIRE(std::same_as<decltype(2.F * d), Direction3>);
+    STATIC_REQUIRE(std::same_as<decltype(d / 2.F), Direction3>);
+    STATIC_REQUIRE(std::same_as<decltype(-n), Normal3>);
+    STATIC_REQUIRE(std::same_as<decltype(n * 2), Normal3>);
+    STATIC_REQUIRE(std::same_as<decltype(2 * n), Normal3>);
+    STATIC_REQUIRE(std::same_as<decltype(n / 2.F), Normal3>);
+    STATIC_REQUIRE((d * 2.F) == Vec3{2.F, 0.F, -2.F});
+    STATIC_REQUIRE((2.F * d) == (d * 2.F));
+    STATIC_REQUIRE((d / 2.F) == Vec3{0.5F, 0.F, -0.5F});
+    STATIC_REQUIRE((n / 2.F) == Vec3{0.F, 1.F, 0.F});
+    STATIC_REQUIRE((-n) == Vec3{0.F, -2.F, 0.F});
+    STATIC_REQUIRE((d + d - d) == d);
+
+    // In place, returning the kind
+    STATIC_REQUIRE([]
+    {
+        Point3 p{1, 2, 3};
+        Direction3 step{1, 1, 1};
+        static_assert(std::same_as<decltype(p += step), Point3&>);
+        static_assert(std::same_as<decltype(step *= 2.F), Direction3&>);
+        p += step;
+        step *= 2.F;
+        p -= step;
+        step /= 2.F;
+        step += Direction3{0, 0, 1};
+        step -= Direction3{1, 0, 0};
+        return p == Vec3{0.F, 1.F, 2.F} && step == Vec3{0.F, 1.F, 2.F};
+    }());
+
+    // Normalizing and the cross product
+    STATIC_REQUIRE(std::same_as<decltype(normalize(d)), Direction3>);
+    STATIC_REQUIRE(std::same_as<decltype(normalize(n)), Normal3>);
+    CHECK(normalize(n) == Vec3{0.F, 1.F, 0.F});
+    STATIC_REQUIRE(std::same_as<decltype(cross(d, d)), Normal3>);
+    STATIC_REQUIRE(cross(Direction3{1, 0, 0}, Direction3{0, 1, 0}) == Vec3{0.F, 0.F, 1.F});
+
+    // Anything else is a plain vector, as on vectors
+    STATIC_REQUIRE(std::same_as<decltype(a + b), Vec3<float>>);
+    STATIC_REQUIRE(std::same_as<decltype(a * 2.F), Vec3<float>>);
+    STATIC_REQUIRE(std::same_as<decltype(d - a), Vec3<float>>);
+    STATIC_REQUIRE(std::same_as<decltype(a - Vec3{1.F}), Vec3<float>>);
+    STATIC_REQUIRE(std::same_as<decltype(d * d), Vec3<float>>);
+    STATIC_REQUIRE(std::same_as<decltype(n + n), Vec3<float>>);
+    STATIC_REQUIRE(std::same_as<decltype(d + n), Vec3<float>>);
+    STATIC_REQUIRE(std::same_as<decltype(cross(d, Vec3{1.F})), Vec3<float>>);
+    STATIC_REQUIRE(std::same_as<decltype(normalize(a)), Vec3<float>>);
+
+    // In 2D and on integers too
+    using Cell = Point<std::int32_t, 2>;
+    STATIC_REQUIRE(std::same_as<decltype(Cell{5, 7} - Cell{1, 2}), Direction<std::int32_t, 2>>);
+    STATIC_REQUIRE((Cell{5, 7} - Cell{1, 2}) == Vec2<std::int32_t>{4, 5});
+}
+
+TEST_CASE("kinds from arithmetic pipe by their kind", "[math][transform]")
+{
+    // The difference of two points moves as a direction
+    constexpr Point<float, 3> a{1, 2, 3};
+    constexpr Point<float, 3> b{4, 6, 3};
+    constexpr auto move = translate(10.F, 0.F, 0.F);
+    STATIC_REQUIRE(((b - a) | move) == (b - a));
+    STATIC_REQUIRE(((b | move) - (a | move)) == (b - a));
+    STATIC_REQUIRE(((a + (b - a)) | move) == Vec3{14.F, 6.F, 3.F});
+
+    // The cross product of two directions stays perpendicular to both
+    // through a non-uniform scale and a shear, as a normal does
+    const auto stretch = scale(3.F, 1.F, 0.5F) | rotate(0.7F, Vec3{1.F, 2.F, 3.F})
+                       | shear(Vec3{0.F}, Vec2{0.F, 0.4F}, Vec2{0.F}, Vec2{0.F});
+    const Direction<float, 3> u{1, 2, 0};
+    const Direction<float, 3> v{0, -1, 2};
+    const Normal<float, 3> across = cross(u, v) | stretch;
+    CHECK_THAT(dot(across, u | stretch), WithinAbs(0, 1e-5));
+    CHECK_THAT(dot(across, v | stretch), WithinAbs(0, 1e-5));
 }
 
 TEST_CASE("translations move points but not directions or normals", "[math][transform]")

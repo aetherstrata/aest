@@ -4,14 +4,32 @@
  * @file Kinds.cppm
  * @brief Partition `aest.math:kinds`: what a vector stands for in a
  *        transform, aest::math::Point, aest::math::Direction or
- *        aest::math::Normal, and point(), direction() and normal(), which
- *        mark one.
+ *        aest::math::Normal; point(), direction() and normal(), which
+ *        mark one; and the arithmetic whose result keeps a kind.
  */
 export module aest.math:kinds;
 
 import std;
+import :geometric;
 import :vector;
 import :shape;
+
+namespace aest::math::detail
+{
+/**
+ * @brief A kind as the vector it is, for the arithmetic of kinds to reach
+ *        that of vectors without picking its own overloads again.
+ * @tparam T The element type
+ * @tparam N The dimension
+ * @param[in] value The point, direction or normal
+ * @return The same value, as an aest::math::Vector.
+ */
+template <typename T, std::size_t N>
+constexpr const Vector<T, N>& as_vector(const Vector<T, N>& value) noexcept
+{
+    return value;
+}
+} // namespace aest::math::detail
 
 export namespace aest::math
 {
@@ -25,8 +43,9 @@ export namespace aest::math
  * pipeline takes points, directions and normals marked as such, and keeps
  * the mark through a chain: `point(p) | model | view` is a point. Each kind
  * is an aest::math::Vector, with its members, `x()`, `y()`, `z()`, swizzles and
- * iteration, and works wherever a vector does; arithmetic on it gives a
- * plain vector.
+ * iteration, and works wherever a vector does. Arithmetic keeps a kind where
+ * the result always has one, `b - a` of two points is a direction, and
+ * gives a plain vector otherwise.
  *
  * @tparam T The element type
  * @tparam N The dimension, 2 or 3
@@ -138,6 +157,372 @@ template <VectorOfSize<2, 3> V>
 constexpr Normal<ValueTypeOf<V>, SIZE_OF<V>> normal(const V& value)
 {
     return Normal<ValueTypeOf<V>, SIZE_OF<V>>{value};
+}
+/// @}
+/// @name Arithmetic that keeps the kind
+/// Where the result of an operation is always of one kind, it is of that
+/// kind, and pipes as such: `(b - a) | model` moves the difference of two
+/// points as a direction. Any other arithmetic on kinds, such as the sum of
+/// two points, gives a plain vector, as it does on vectors.
+/// @{
+
+/**
+ * @brief The displacement from one point to another.
+ * @tparam T The element type
+ * @tparam N The dimension
+ * @param[in] lhs The point to reach
+ * @param[in] rhs The point to start from
+ * @return The direction from @p rhs to @p lhs.
+ */
+template <Arithmetic T, std::size_t N>
+constexpr Direction<T, N> operator-(const Point<T, N>& lhs, const Point<T, N>& rhs) noexcept
+{
+    return Direction<T, N>{detail::as_vector(lhs) - detail::as_vector(rhs)};
+}
+
+/**
+ * @brief A point moved by a displacement.
+ * @tparam T The element type
+ * @tparam N The dimension
+ * @param[in] lhs The point
+ * @param[in] rhs The displacement
+ * @return The moved point.
+ */
+template <Arithmetic T, std::size_t N>
+constexpr Point<T, N> operator+(const Point<T, N>& lhs, const Direction<T, N>& rhs) noexcept
+{
+    return Point<T, N>{detail::as_vector(lhs) + detail::as_vector(rhs)};
+}
+
+/**
+ * @brief A point moved by a displacement, the displacement first.
+ * @tparam T The element type
+ * @tparam N The dimension
+ * @param[in] lhs The displacement
+ * @param[in] rhs The point
+ * @return The moved point.
+ */
+template <Arithmetic T, std::size_t N>
+constexpr Point<T, N> operator+(const Direction<T, N>& lhs, const Point<T, N>& rhs) noexcept
+{
+    return Point<T, N>{detail::as_vector(lhs) + detail::as_vector(rhs)};
+}
+
+/**
+ * @brief A point moved back by a displacement.
+ * @tparam T The element type
+ * @tparam N The dimension
+ * @param[in] lhs The point
+ * @param[in] rhs The displacement
+ * @return The moved point.
+ */
+template <Arithmetic T, std::size_t N>
+constexpr Point<T, N> operator-(const Point<T, N>& lhs, const Direction<T, N>& rhs) noexcept
+{
+    return Point<T, N>{detail::as_vector(lhs) - detail::as_vector(rhs)};
+}
+
+/**
+ * @brief Moves a point by a displacement, in place.
+ * @tparam T The element type
+ * @tparam N The dimension
+ * @param[in,out] lhs The point to move
+ * @param[in] rhs The displacement
+ * @return @p lhs.
+ */
+template <Arithmetic T, std::size_t N>
+constexpr Point<T, N>& operator+=(Point<T, N>& lhs, const Direction<T, N>& rhs) noexcept
+{
+    return lhs = lhs + rhs;
+}
+
+/**
+ * @brief Moves a point back by a displacement, in place.
+ * @tparam T The element type
+ * @tparam N The dimension
+ * @param[in,out] lhs The point to move
+ * @param[in] rhs The displacement
+ * @return @p lhs.
+ */
+template <Arithmetic T, std::size_t N>
+constexpr Point<T, N>& operator-=(Point<T, N>& lhs, const Direction<T, N>& rhs) noexcept
+{
+    return lhs = lhs - rhs;
+}
+
+/**
+ * @brief The sum of two displacements.
+ * @tparam T The element type
+ * @tparam N The dimension
+ * @param[in] lhs The first displacement
+ * @param[in] rhs The second displacement
+ * @return Both displacements, one after the other.
+ */
+template <Arithmetic T, std::size_t N>
+constexpr Direction<T, N> operator+(const Direction<T, N>& lhs, const Direction<T, N>& rhs) noexcept
+{
+    return Direction<T, N>{detail::as_vector(lhs) + detail::as_vector(rhs)};
+}
+
+/**
+ * @brief The difference of two displacements.
+ * @tparam T The element type
+ * @tparam N The dimension
+ * @param[in] lhs The displacement to subtract from
+ * @param[in] rhs The displacement to subtract
+ * @return The displacement from @p rhs to @p lhs.
+ */
+template <Arithmetic T, std::size_t N>
+constexpr Direction<T, N> operator-(const Direction<T, N>& lhs, const Direction<T, N>& rhs) noexcept
+{
+    return Direction<T, N>{detail::as_vector(lhs) - detail::as_vector(rhs)};
+}
+
+/**
+ * @brief Adds a displacement to another, in place.
+ * @tparam T The element type
+ * @tparam N The dimension
+ * @param[in,out] lhs The displacement to update
+ * @param[in] rhs The displacement to add
+ * @return @p lhs.
+ */
+template <Arithmetic T, std::size_t N>
+constexpr Direction<T, N>& operator+=(Direction<T, N>& lhs, const Direction<T, N>& rhs) noexcept
+{
+    return lhs = lhs + rhs;
+}
+
+/**
+ * @brief Subtracts a displacement from another, in place.
+ * @tparam T The element type
+ * @tparam N The dimension
+ * @param[in,out] lhs The displacement to update
+ * @param[in] rhs The displacement to subtract
+ * @return @p lhs.
+ */
+template <Arithmetic T, std::size_t N>
+constexpr Direction<T, N>& operator-=(Direction<T, N>& lhs, const Direction<T, N>& rhs) noexcept
+{
+    return lhs = lhs - rhs;
+}
+
+/**
+ * @brief The opposite direction.
+ * @tparam T The element type
+ * @tparam N The dimension
+ * @param[in] value The direction
+ * @return The direction of every component negated.
+ */
+template <Arithmetic T, std::size_t N>
+constexpr Direction<T, N> operator-(const Direction<T, N>& value) noexcept
+{
+    return Direction<T, N>{-detail::as_vector(value)};
+}
+
+/**
+ * @brief Scales a direction.
+ * @tparam T The element type
+ * @tparam N The dimension
+ * @param[in] lhs The direction
+ * @param[in] rhs The factor
+ * @return The scaled direction.
+ */
+template <Arithmetic T, std::size_t N>
+constexpr Direction<T, N> operator*(const Direction<T, N>& lhs,
+                                    const std::type_identity_t<T> rhs) noexcept
+{
+    return Direction<T, N>{detail::as_vector(lhs) * rhs};
+}
+
+/**
+ * @brief Scales a direction, the factor first.
+ * @tparam T The element type
+ * @tparam N The dimension
+ * @param[in] lhs The factor
+ * @param[in] rhs The direction
+ * @return The scaled direction.
+ */
+template <Arithmetic T, std::size_t N>
+constexpr Direction<T, N> operator*(const std::type_identity_t<T> lhs,
+                                    const Direction<T, N>& rhs) noexcept
+{
+    return Direction<T, N>{lhs * detail::as_vector(rhs)};
+}
+
+/**
+ * @brief Divides a direction by a factor.
+ * @tparam T The element type
+ * @tparam N The dimension
+ * @param[in] lhs The direction
+ * @param[in] rhs The factor, not zero
+ * @return The scaled direction.
+ */
+template <Arithmetic T, std::size_t N>
+constexpr Direction<T, N> operator/(const Direction<T, N>& lhs,
+                                    const std::type_identity_t<T> rhs) noexcept
+{
+    return Direction<T, N>{detail::as_vector(lhs) / rhs};
+}
+
+/**
+ * @brief Scales a direction in place.
+ * @tparam T The element type
+ * @tparam N The dimension
+ * @param[in,out] lhs The direction to scale
+ * @param[in] rhs The factor
+ * @return @p lhs.
+ */
+template <Arithmetic T, std::size_t N>
+constexpr Direction<T, N>& operator*=(Direction<T, N>& lhs,
+                                      const std::type_identity_t<T> rhs) noexcept
+{
+    return lhs = lhs * rhs;
+}
+
+/**
+ * @brief Divides a direction by a factor in place.
+ * @tparam T The element type
+ * @tparam N The dimension
+ * @param[in,out] lhs The direction to scale
+ * @param[in] rhs The factor, not zero
+ * @return @p lhs.
+ */
+template <Arithmetic T, std::size_t N>
+constexpr Direction<T, N>& operator/=(Direction<T, N>& lhs,
+                                      const std::type_identity_t<T> rhs) noexcept
+{
+    return lhs = lhs / rhs;
+}
+
+/**
+ * @brief The unit direction of the same orientation.
+ * @tparam T The element type, a floating-point type
+ * @tparam N The dimension
+ * @param[in] value The direction, not zero
+ * @return @p value divided by its length.
+ */
+template <std::floating_point T, std::size_t N>
+inline Direction<T, N> normalize(const Direction<T, N>& value)
+{
+    return Direction<T, N>{normalize(detail::as_vector(value))};
+}
+
+/**
+ * @brief The opposite normal.
+ * @tparam T The element type
+ * @tparam N The dimension
+ * @param[in] value The normal
+ * @return The normal of every component negated.
+ */
+template <Arithmetic T, std::size_t N>
+constexpr Normal<T, N> operator-(const Normal<T, N>& value) noexcept
+{
+    return Normal<T, N>{-detail::as_vector(value)};
+}
+
+/**
+ * @brief Scales a normal.
+ * @tparam T The element type
+ * @tparam N The dimension
+ * @param[in] lhs The normal
+ * @param[in] rhs The factor
+ * @return The scaled normal.
+ */
+template <Arithmetic T, std::size_t N>
+constexpr Normal<T, N> operator*(const Normal<T, N>& lhs,
+                                 const std::type_identity_t<T> rhs) noexcept
+{
+    return Normal<T, N>{detail::as_vector(lhs) * rhs};
+}
+
+/**
+ * @brief Scales a normal, the factor first.
+ * @tparam T The element type
+ * @tparam N The dimension
+ * @param[in] lhs The factor
+ * @param[in] rhs The normal
+ * @return The scaled normal.
+ */
+template <Arithmetic T, std::size_t N>
+constexpr Normal<T, N> operator*(const std::type_identity_t<T> lhs,
+                                 const Normal<T, N>& rhs) noexcept
+{
+    return Normal<T, N>{lhs * detail::as_vector(rhs)};
+}
+
+/**
+ * @brief Divides a normal by a factor.
+ * @tparam T The element type
+ * @tparam N The dimension
+ * @param[in] lhs The normal
+ * @param[in] rhs The factor, not zero
+ * @return The scaled normal.
+ */
+template <Arithmetic T, std::size_t N>
+constexpr Normal<T, N> operator/(const Normal<T, N>& lhs,
+                                 const std::type_identity_t<T> rhs) noexcept
+{
+    return Normal<T, N>{detail::as_vector(lhs) / rhs};
+}
+
+/**
+ * @brief Scales a normal in place.
+ * @tparam T The element type
+ * @tparam N The dimension
+ * @param[in,out] lhs The normal to scale
+ * @param[in] rhs The factor
+ * @return @p lhs.
+ */
+template <Arithmetic T, std::size_t N>
+constexpr Normal<T, N>& operator*=(Normal<T, N>& lhs, const std::type_identity_t<T> rhs) noexcept
+{
+    return lhs = lhs * rhs;
+}
+
+/**
+ * @brief Divides a normal by a factor in place.
+ * @tparam T The element type
+ * @tparam N The dimension
+ * @param[in,out] lhs The normal to scale
+ * @param[in] rhs The factor, not zero
+ * @return @p lhs.
+ */
+template <Arithmetic T, std::size_t N>
+constexpr Normal<T, N>& operator/=(Normal<T, N>& lhs, const std::type_identity_t<T> rhs) noexcept
+{
+    return lhs = lhs / rhs;
+}
+
+/**
+ * @brief The unit normal of the same orientation.
+ * @tparam T The element type, a floating-point type
+ * @tparam N The dimension
+ * @param[in] value The normal, not zero
+ * @return @p value divided by its length.
+ */
+template <std::floating_point T, std::size_t N>
+inline Normal<T, N> normalize(const Normal<T, N>& value)
+{
+    return Normal<T, N>{normalize(detail::as_vector(value))};
+}
+
+/**
+ * @brief The cross product of two directions, a normal: moved as one, it
+ *        stays perpendicular to both through any transform.
+ *
+ * Only its sign can differ from the cross product of the moved directions:
+ * a mirror image reverses that one, but not the moved normal.
+ *
+ * @tparam T The element type
+ * @param[in] lhs The first direction
+ * @param[in] rhs The second direction
+ * @return The normal to both, of length the area of the parallelogram they
+ *         span, by the right-hand rule.
+ */
+template <Arithmetic T>
+constexpr Normal<T, 3> cross(const Direction<T, 3>& lhs, const Direction<T, 3>& rhs) noexcept
+{
+    return Normal<T, 3>{cross(detail::as_vector(lhs), detail::as_vector(rhs))};
 }
 /// @}
 } // namespace aest::math

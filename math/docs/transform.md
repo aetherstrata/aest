@@ -41,9 +41,26 @@ const Vec3<float> copy{eye};
 const Point<float, 3> origin{0, 0, 0};            // the vector constructors
 ```
 
-Arithmetic on a kind gives a plain vector, which no longer pipes, and a
-plain vector becomes a kind only through point(), direction() or normal(),
-or the explicit constructor. A 3D kind is never read as 2D homogeneous
+Arithmetic keeps a kind where its result always has one, so that result
+pipes by its kind with no marking: `(b - a) | model` moves the difference
+of two points as a direction.
+
+| Operation | Result |
+|-----------|--------|
+| point `-` point | Direction |
+| point `+` direction, direction `+` point, point `-` direction, `+=`, `-=` | Point |
+| direction `+` or `-` direction, `-` direction, `*` or `/` a scalar, and in place | Direction |
+| `-` normal, normal `*` or `/` a scalar, and in place | Normal |
+| normalize() of a direction or a normal | The same kind |
+| cross() of two 3D directions | Normal |
+
+The cross product is a normal because, moved as one, it stays
+perpendicular to its two directions through any transform. Only its sign
+can differ: a mirror image reverses the cross product of the mirrored
+directions, but not the mirrored normal. Any other arithmetic on kinds, such
+as the sum of two points, gives a plain vector, which no longer pipes, and
+a plain vector becomes a kind only through point(), direction() or
+normal(), or the explicit constructor. A 3D kind is never read as 2D homogeneous
 coordinates, though it is a `Vec3`.
 
 | Stage | Built by | `constexpr` |
