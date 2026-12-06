@@ -31,15 +31,16 @@ template <typename T, std::size_t N>
 requires(N == 2 || N == 3)
 struct Affine
 {
-    using ValueType                        = T; ///< The element type.
-    static constexpr std::size_t DIMENSION = N; ///< The dimension it works in.
+    using ValueType                        = T; ///< The element type
+    static constexpr std::size_t DIMENSION = N; ///< The dimension it works in
 
-    Matrix<T, N, N> linear; ///< The linear part: rotation, scale and shear.
-    Vector<T, N> offset;    ///< The translation, applied after the linear part.
+    Matrix<T, N, N> linear; ///< The linear part: rotation, scale and shear
+    Vector<T, N> offset;    ///< The translation, applied after the linear part
 
     /**
-     * @brief Moves a point. @param[in] p The point
-     * @return `linear * p + offset`.
+     * @brief Moves a point
+     * @param[in] p The point
+     * @return `linear * p + offset`
      */
     [[nodiscard]] constexpr Vector<T, N> point(const Vector<T, N>& p) const noexcept
     {
@@ -47,8 +48,9 @@ struct Affine
     }
 
     /**
-     * @brief Moves a direction. @param[in] d The direction
-     * @return `linear * d`.
+     * @brief Moves a direction
+     * @param[in] d The direction
+     * @return `linear * d`
      */
     [[nodiscard]] constexpr Vector<T, N> direction(const Vector<T, N>& d) const noexcept
     {
@@ -59,7 +61,7 @@ struct Affine
      * @brief Moves a normal, inverting the linear part on each call; for many
      *        normals, take normal_matrix() once.
      * @param[in] n The normal
-     * @return `inverse_transpose(linear) * n`, not renormalized.
+     * @return `inverse_transpose(linear) * n`, not renormalized
      */
     [[nodiscard]] constexpr Vector<T, N> normal(const Vector<T, N>& n) const noexcept
     {
@@ -67,8 +69,9 @@ struct Affine
     }
 
     /**
-     * @brief Moves homogeneous coordinates. @param[in] v The coordinates
-     * @return The coordinates with `linear` applied and `offset` scaled by `w`.
+     * @brief Moves homogeneous coordinates
+     * @param[in] v The coordinates
+     * @return The coordinates with `linear` applied and `offset` scaled by `w`
      */
     [[nodiscard]] constexpr Vector<T, N + 1> homogeneous(const Vector<T, N + 1>& v) const noexcept
     {
@@ -76,20 +79,26 @@ struct Affine
         return {linear * Vector<T, N>{v} + offset * w, w};
     }
 
-    /** @brief The stage as an affine transform. @return This stage. */
+    /**
+     * @brief The stage as an affine transform
+     * @return This stage
+     */
     [[nodiscard]] constexpr Affine affine() const noexcept { return *this; }
 
     /**
-     * @brief This stage applied after another affine transform.
+     * @brief This stage applied after another affine transform
      * @param[in] before The transform applied first
-     * @return `x -> linear * (before.linear * x + before.offset) + offset`.
+     * @return `x -> linear * (before.linear * x + before.offset) + offset`
      */
     [[nodiscard]] constexpr Affine after(const Affine& before) const noexcept
     {
         return {linear * before.linear, linear * before.offset + offset};
     }
 
-    /** @brief The homogeneous matrix. @return The 3x3 or 4x4 matrix. */
+    /**
+     * @brief The homogeneous matrix
+     * @return The 3x3 or 4x4 matrix
+     */
     [[nodiscard]] constexpr Matrix<T, N + 1, N + 1> matrix() const noexcept
     {
         Matrix<T, N + 1, N + 1> result{linear};
@@ -97,14 +106,20 @@ struct Affine
         return result;
     }
 
-    /** @brief The matrix for normals. @return `inverse_transpose(linear)`. */
+    /**
+     * @brief The matrix for normals
+     * @return `inverse_transpose(linear)`
+     */
     [[nodiscard]] constexpr Matrix<T, N, N> normal_matrix() const noexcept
     requires std::floating_point<T>
     {
         return inverse_transpose(linear);
     }
 
-    /** @brief The inverse transform. @return The transform that undoes this one. */
+    /**
+     * @brief The inverse transform
+     * @return The transform that undoes this one
+     */
     [[nodiscard]] constexpr Affine inverse() const noexcept
     requires std::floating_point<T>
     {
@@ -122,64 +137,89 @@ template <typename T, std::size_t N>
 requires(N == 2 || N == 3)
 struct Translation
 {
-    using ValueType                        = T; ///< The element type.
-    static constexpr std::size_t DIMENSION = N; ///< The dimension it works in.
+    using ValueType                        = T; ///< The element type
+    static constexpr std::size_t DIMENSION = N; ///< The dimension it works in
 
-    Vector<T, N> offset; ///< How far it moves points.
+    Vector<T, N> offset; ///< How far it moves points
 
-    /** @brief Moves a point. @param[in] p The point @return `p + offset`. */
+    /**
+     * @brief Moves a point
+     * @param[in] p The point
+     * @return `p + offset`
+     */
     [[nodiscard]] constexpr Vector<T, N> point(const Vector<T, N>& p) const noexcept
     {
         return p + offset;
     }
 
-    /** @brief Leaves a direction. @param[in] d The direction @return @p d. */
+    /**
+     * @brief Leaves a direction
+     * @param[in] d The direction
+     * @return @p d
+     */
     [[nodiscard]] constexpr Vector<T, N> direction(const Vector<T, N>& d) const noexcept
     {
         return d;
     }
 
-    /** @brief Leaves a normal. @param[in] n The normal @return @p n. */
+    /**
+     * @brief Leaves a normal
+     * @param[in] n The normal
+     * @return @p n
+     */
     [[nodiscard]] constexpr Vector<T, N> normal(const Vector<T, N>& n) const noexcept { return n; }
 
     /**
-     * @brief Moves homogeneous coordinates. @param[in] v The coordinates
-     * @return @p v with `offset * w` added.
+     * @brief Moves homogeneous coordinates
+     * @param[in] v The coordinates
+     * @return @p v with `offset * w` added
      */
     [[nodiscard]] constexpr Vector<T, N + 1> homogeneous(const Vector<T, N + 1>& v) const noexcept
     {
         return {Vector<T, N>{v} + offset * v[N], v[N]};
     }
 
-    /** @brief The stage as an affine transform. @return The identity and `offset`. */
+    /**
+     * @brief The stage as an affine transform
+     * @return The identity and `offset`
+     */
     [[nodiscard]] constexpr Affine<T, N> affine() const noexcept
     {
         return {Matrix<T, N, N>::identity(), offset};
     }
 
     /**
-     * @brief This stage applied after an affine transform.
+     * @brief This stage applied after an affine transform
      * @param[in] before The transform applied first
-     * @return @p before with `offset` added to its offset.
+     * @return @p before with `offset` added to its offset
      */
     [[nodiscard]] constexpr Affine<T, N> after(const Affine<T, N>& before) const noexcept
     {
         return {before.linear, before.offset + offset};
     }
 
-    /** @brief The homogeneous matrix. @return The 3x3 or 4x4 matrix. */
+    /**
+     * @brief The homogeneous matrix
+     * @return The 3x3 or 4x4 matrix
+     */
     [[nodiscard]] constexpr Matrix<T, N + 1, N + 1> matrix() const noexcept
     {
         return affine().matrix();
     }
 
-    /** @brief The matrix for normals. @return The identity. */
+    /**
+     * @brief The matrix for normals
+     * @return The identity
+     */
     [[nodiscard]] constexpr Matrix<T, N, N> normal_matrix() const noexcept
     {
         return Matrix<T, N, N>::identity();
     }
 
-    /** @brief The inverse transform. @return The translation by `-offset`. */
+    /**
+     * @brief The inverse transform
+     * @return The translation by `-offset`
+     */
     [[nodiscard]] constexpr Translation inverse() const noexcept { return {-offset}; }
 };
 
@@ -192,48 +232,64 @@ template <typename T, std::size_t N>
 requires(N == 2 || N == 3)
 struct Scaling
 {
-    using ValueType                        = T; ///< The element type.
-    static constexpr std::size_t DIMENSION = N; ///< The dimension it works in.
+    using ValueType                        = T; ///< The element type
+    static constexpr std::size_t DIMENSION = N; ///< The dimension it works in
 
-    Vector<T, N> factors; ///< The scale factor of each axis.
+    Vector<T, N> factors; ///< The scale factor of each axis
 
-    /** @brief Scales a point. @param[in] p The point @return `p * factors`. */
+    /**
+     * @brief Scales a point
+     * @param[in] p The point
+     * @return `p * factors`
+     */
     [[nodiscard]] constexpr Vector<T, N> point(const Vector<T, N>& p) const noexcept
     {
         return p * factors;
     }
 
-    /** @brief Scales a direction. @param[in] d The direction @return `d * factors`. */
+    /**
+     * @brief Scales a direction
+     * @param[in] d The direction
+     * @return `d * factors`
+     */
     [[nodiscard]] constexpr Vector<T, N> direction(const Vector<T, N>& d) const noexcept
     {
         return d * factors;
     }
 
-    /** @brief Moves a normal. @param[in] n The normal @return `n / factors`, not renormalized. */
+    /**
+     * @brief Moves a normal
+     * @param[in] n The normal
+     * @return `n / factors`, not renormalized
+     */
     [[nodiscard]] constexpr Vector<T, N> normal(const Vector<T, N>& n) const noexcept
     {
         return n / factors;
     }
 
     /**
-     * @brief Scales homogeneous coordinates. @param[in] v The coordinates
-     * @return @p v with its first @p N components scaled.
+     * @brief Scales homogeneous coordinates
+     * @param[in] v The coordinates
+     * @return @p v with its first @p N components scaled
      */
     [[nodiscard]] constexpr Vector<T, N + 1> homogeneous(const Vector<T, N + 1>& v) const noexcept
     {
         return {Vector<T, N>{v} * factors, v[N]};
     }
 
-    /** @brief The stage as an affine transform. @return The diagonal of `factors`. */
+    /**
+     * @brief The stage as an affine transform
+     * @return The diagonal of `factors`
+     */
     [[nodiscard]] constexpr Affine<T, N> affine() const noexcept
     {
         return {diagonal(factors), Vector<T, N>{}};
     }
 
     /**
-     * @brief This stage applied after an affine transform.
+     * @brief This stage applied after an affine transform
      * @param[in] before The transform applied first
-     * @return @p before with each row scaled.
+     * @return @p before with each row scaled
      */
     [[nodiscard]] constexpr Affine<T, N> after(const Affine<T, N>& before) const noexcept
     {
@@ -244,20 +300,29 @@ struct Scaling
         return result;
     }
 
-    /** @brief The homogeneous matrix. @return The 3x3 or 4x4 matrix. */
+    /**
+     * @brief The homogeneous matrix
+     * @return The 3x3 or 4x4 matrix
+     */
     [[nodiscard]] constexpr Matrix<T, N + 1, N + 1> matrix() const noexcept
     {
         return affine().matrix();
     }
 
-    /** @brief The matrix for normals. @return The diagonal of `1 / factors`. */
+    /**
+     * @brief The matrix for normals
+     * @return The diagonal of `1 / factors`
+     */
     [[nodiscard]] constexpr Matrix<T, N, N> normal_matrix() const noexcept
     requires std::floating_point<T>
     {
         return diagonal(T{1} / factors);
     }
 
-    /** @brief The inverse transform. @return The scale by `1 / factors`. */
+    /**
+     * @brief The inverse transform
+     * @return The scale by `1 / factors`
+     */
     [[nodiscard]] constexpr Scaling inverse() const noexcept
     requires std::floating_point<T>
     {
@@ -275,53 +340,86 @@ template <typename T, std::size_t N>
 requires(N == 2 || N == 3)
 struct Rotation
 {
-    using ValueType                        = T; ///< The element type.
-    static constexpr std::size_t DIMENSION = N; ///< The dimension it works in.
+    using ValueType                        = T; ///< The element type
+    static constexpr std::size_t DIMENSION = N; ///< The dimension it works in
 
-    Matrix<T, N, N> basis; ///< The rotation matrix, orthonormal.
+    Matrix<T, N, N> basis; ///< The rotation matrix, orthonormal
 
-    /** @brief Turns a point. @param[in] p The point @return `basis * p`. */
+    /**
+     * @brief Turns a point
+     * @param[in] p The point
+     * @return `basis * p`
+     */
     [[nodiscard]] constexpr Vector<T, N> point(const Vector<T, N>& p) const noexcept
     {
         return basis * p;
     }
-    /** @brief Turns a direction. @param[in] d The direction @return `basis * d`. */
+
+    /**
+     * @brief Turns a direction
+     * @param[in] d The direction
+     * @return `basis * d`
+     */
     [[nodiscard]] constexpr Vector<T, N> direction(const Vector<T, N>& d) const noexcept
     {
         return basis * d;
     }
-    /** @brief Turns a normal. @param[in] n The normal @return `basis * n`. */
+
+    /**
+     * @brief Turns a normal
+     * @param[in] n The normal
+     * @return `basis * n`
+     */
     [[nodiscard]] constexpr Vector<T, N> normal(const Vector<T, N>& n) const noexcept
     {
         return basis * n;
     }
+
     /**
-     * @brief Turns homogeneous coordinates. @param[in] v The coordinates
-     * @return @p v with its first @p N components turned.
+     * @brief Turns homogeneous coordinates
+     * @param[in] v The coordinates
+     * @return @p v with its first @p N components turned
      */
     [[nodiscard]] constexpr Vector<T, N + 1> homogeneous(const Vector<T, N + 1>& v) const noexcept
     {
         return {basis * Vector<T, N>{v}, v[N]};
     }
-    /** @brief The stage as an affine transform. @return `basis` and no offset. */
-    [[nodiscard]] constexpr Affine<T, N> affine() const noexcept { return {basis, Vector<T, N>{}}; }
+
     /**
-     * @brief This stage applied after an affine transform.
+     * @brief The stage as an affine transform
+     * @return `basis` and no offset
+     */
+    [[nodiscard]] constexpr Affine<T, N> affine() const noexcept { return {basis, Vector<T, N>{}}; }
+
+    /**
+     * @brief This stage applied after an affine transform
      * @param[in] before The transform applied first
-     * @return @p before, turned.
+     * @return @p before, turned
      */
     [[nodiscard]] constexpr Affine<T, N> after(const Affine<T, N>& before) const noexcept
     {
         return {basis * before.linear, basis * before.offset};
     }
-    /** @brief The homogeneous matrix. @return The 3x3 or 4x4 matrix. */
+
+    /**
+     * @brief The homogeneous matrix
+     * @return The 3x3 or 4x4 matrix
+     */
     [[nodiscard]] constexpr Matrix<T, N + 1, N + 1> matrix() const noexcept
     {
         return Matrix<T, N + 1, N + 1>{basis};
     }
-    /** @brief The matrix for normals. @return `basis`, its own inverse transpose. */
+
+    /**
+     * @brief The matrix for normals
+     * @return `basis`, its own inverse transpose
+     */
     [[nodiscard]] constexpr Matrix<T, N, N> normal_matrix() const noexcept { return basis; }
-    /** @brief The inverse transform. @return The rotation by the transpose. */
+
+    /**
+     * @brief The inverse transform
+     * @return The rotation by the transpose
+     */
     [[nodiscard]] constexpr Rotation inverse() const noexcept { return {transpose(basis)}; }
 };
 
@@ -336,52 +434,71 @@ template <typename T, std::size_t N>
 requires(N == 2 || N == 3)
 struct Homogeneous
 {
-    using ValueType                        = T; ///< The element type.
-    static constexpr std::size_t DIMENSION = N; ///< The dimension it works in.
+    using ValueType                        = T; ///< The element type
+    static constexpr std::size_t DIMENSION = N; ///< The dimension it works in
 
-    Matrix<T, N + 1, N + 1> transform; ///< The matrix.
+    Matrix<T, N + 1, N + 1> transform; ///< The matrix
 
     /**
-     * @brief Moves a point, with the perspective division.
+     * @brief Moves a point, with the perspective division
      * @param[in] p The point
-     * @return The first @p N components of `transform * (p, 1)`, divided by its `w`.
+     * @return The first @p N components of `transform * (p, 1)`, divided by its `w`
      */
     [[nodiscard]] constexpr Vector<T, N> point(const Vector<T, N>& p) const noexcept
     {
         const Vector<T, N + 1> moved = transform * Vector<T, N + 1>{p, T{1}};
         return Vector<T, N>{moved} * (T{1} / moved[N]);
     }
+
     /**
-     * @brief Moves a direction. @param[in] d The direction
-     * @return The first @p N components of `transform * (d, 0)`.
+     * @brief Moves a direction
+     * @param[in] d The direction
+     * @return The first @p N components of `transform * (d, 0)`
      */
     [[nodiscard]] constexpr Vector<T, N> direction(const Vector<T, N>& d) const noexcept
     {
         return Vector<T, N>{transform * Vector<T, N + 1>{d, T{0}}};
     }
+
     /**
-     * @brief Moves a normal by the inverse transpose of the upper-left block.
+     * @brief Moves a normal by the inverse transpose of the upper-left block
      * @param[in] n The normal
-     * @return The moved normal, not renormalized.
+     * @return The moved normal, not renormalized
      */
     [[nodiscard]] constexpr Vector<T, N> normal(const Vector<T, N>& n) const noexcept
     {
         return normal_matrix() * n;
     }
-    /** @brief Moves homogeneous coordinates. @param[in] v The coordinates @return `transform * v`.
+
+    /**
+     * @brief Moves homogeneous coordinates
+     * @param[in] v The coordinates
+     * @return `transform * v`
      */
     [[nodiscard]] constexpr Vector<T, N + 1> homogeneous(const Vector<T, N + 1>& v) const noexcept
     {
         return transform * v;
     }
-    /** @brief The matrix. @return `transform`. */
+
+    /**
+     * @brief The matrix
+     * @return `transform`
+     */
     [[nodiscard]] constexpr Matrix<T, N + 1, N + 1> matrix() const noexcept { return transform; }
-    /** @brief The matrix for normals. @return The inverse transpose of the upper-left block. */
+
+    /**
+     * @brief The matrix for normals
+     * @return The inverse transpose of the upper-left block
+     */
     [[nodiscard]] constexpr Matrix<T, N, N> normal_matrix() const noexcept
     {
         return inverse_transpose(Matrix<T, N, N>{transform});
     }
-    /** @brief The inverse transform. @return The stage of the inverse matrix. */
+
+    /**
+     * @brief The inverse transform
+     * @return The stage of the inverse matrix
+     */
     [[nodiscard]] constexpr Homogeneous inverse() const noexcept
     {
         return {math::inverse(transform)};
@@ -411,7 +528,7 @@ concept TransformStage = requires(const S& stage,
 
 /**
  * @brief A stage that is affine: it folds into an aest::math::Affine with
- *        `affine()`, and composes after one with `after()`.
+ *        `affine()`, and composes after one with `after()`
  * @tparam S The type to check
  */
 template <typename S>
@@ -440,8 +557,9 @@ struct Chain
     Second second; ///< The stage applied second.
 
     /**
-     * @brief Moves a point through both stages. @param[in] p The point
-     * @return `second.point(first.point(p))`.
+     * @brief Moves a point through both stages
+     * @param[in] p The point
+     * @return `second.point(first.point(p))`
      */
     [[nodiscard]] constexpr Vector<ValueType, DIMENSION> point(
         const Vector<ValueType, DIMENSION>& p) const noexcept
@@ -450,8 +568,9 @@ struct Chain
     }
 
     /**
-     * @brief Moves a direction through both stages. @param[in] d The direction
-     * @return `second.direction(first.direction(d))`.
+     * @brief Moves a direction through both stages
+     * @param[in] d The direction
+     * @return `second.direction(first.direction(d))`
      */
     [[nodiscard]] constexpr Vector<ValueType, DIMENSION> direction(
         const Vector<ValueType, DIMENSION>& d) const noexcept
@@ -460,8 +579,9 @@ struct Chain
     }
 
     /**
-     * @brief Moves a normal through both stages. @param[in] n The normal
-     * @return `second.normal(first.normal(n))`.
+     * @brief Moves a normal through both stages
+     * @param[in] n The normal
+     * @return `second.normal(first.normal(n))`
      */
     [[nodiscard]] constexpr Vector<ValueType, DIMENSION> normal(
         const Vector<ValueType, DIMENSION>& n) const noexcept
@@ -470,9 +590,9 @@ struct Chain
     }
 
     /**
-     * @brief Moves homogeneous coordinates through both stages.
+     * @brief Moves homogeneous coordinates through both stages
      * @param[in] v The coordinates
-     * @return `second.homogeneous(first.homogeneous(v))`.
+     * @return `second.homogeneous(first.homogeneous(v))`
      */
     [[nodiscard]] constexpr Vector<ValueType, DIMENSION + 1> homogeneous(
         const Vector<ValueType, DIMENSION + 1>& v) const noexcept
@@ -481,13 +601,13 @@ struct Chain
     }
 
     /**
-     * @brief The chain as one affine transform.
-     * @return Both stages folded into an aest::math::Affine.
+     * @brief The chain as one affine transform
+     * @return Both stages folded into an aest::math::Affine
      */
     [[nodiscard]] constexpr Affine<ValueType, DIMENSION> affine() const noexcept
     requires(AffineStage<First> && AffineStage<Second>)
     {
-        // After a translation or a scale, skip the product with their matrix:
+        // After a translation or a scale, skip the product with their matrix
         // its identity or diagonal would cost a full matrix product
         using T                 = ValueType;
         constexpr std::size_t N = DIMENSION;
@@ -510,9 +630,9 @@ struct Chain
     }
 
     /**
-     * @brief The chain applied after an affine transform.
+     * @brief The chain applied after an affine transform
      * @param[in] before The transform applied first
-     * @return The three folded into an aest::math::Affine.
+     * @return The three folded into an aest::math::Affine
      */
     [[nodiscard]] constexpr Affine<ValueType, DIMENSION> after(
         const Affine<ValueType, DIMENSION>& before) const noexcept
@@ -523,8 +643,8 @@ struct Chain
 
     /**
      * @brief The homogeneous matrix: affine chains fold as a linear part
-     *        and an offset, others multiply the stages' matrices.
-     * @return The 3x3 or 4x4 matrix that applies @p First then @p Second.
+     *        and an offset, others multiply the stages' matrices
+     * @return The 3x3 or 4x4 matrix that applies @p First then @p Second
      */
     [[nodiscard]] constexpr Matrix<ValueType, DIMENSION + 1, DIMENSION + 1> matrix() const noexcept
     {
@@ -535,8 +655,8 @@ struct Chain
     }
 
     /**
-     * @brief The matrix for normals.
-     * @return `second.normal_matrix() * first.normal_matrix()`.
+     * @brief The matrix for normals
+     * @return `second.normal_matrix() * first.normal_matrix()`
      */
     [[nodiscard]] constexpr Matrix<ValueType, DIMENSION, DIMENSION> normal_matrix() const noexcept
     {
@@ -562,8 +682,8 @@ struct Chain
     }
 
     /**
-     * @brief The inverse transform: each stage inverted, in reverse order.
-     * @return The chain that undoes this one.
+     * @brief The inverse transform: each stage inverted, in reverse order
+     * @return The chain that undoes this one
      */
     [[nodiscard]] constexpr auto inverse() const noexcept
     {

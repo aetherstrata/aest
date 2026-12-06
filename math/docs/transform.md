@@ -63,6 +63,20 @@ a plain vector becomes a kind only through point(), direction() or
 normal(), or the explicit constructor. A 3D kind is never read as 2D homogeneous
 coordinates, though it is a `Vec3`.
 
+Rays, lines, segments, planes and triangles pipe too, each part by its
+kind: `ray | model` moves the origin as a point and the direction as a
+direction, so the moved ray passes through the moved points of the ray at
+the same parameters. A plane moves its normal as a normal and keeps the
+moved points of the plane on it; a triangle moves its corners. Spheres do
+not pipe, since a scale that differs along the axes makes an ellipsoid, and
+shapes pipe through affine matrices only: a projection divides their
+points by `w` but not their directions.
+
+```cpp
+const Ray<float> world = Ray<float>{eye, ahead} | inverse(view);
+const Plane<float> wall = Plane<float>::through(corner, facing) | model;
+```
+
 | Stage | Built by | `constexpr` |
 |-------|----------|-------------|
 | aest::math::Translation | translate(), 2D or 3D | Yes |

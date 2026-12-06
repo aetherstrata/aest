@@ -11,7 +11,9 @@ fix the element type. A ray and a line are `origin + t * direction`, `t >= 0`
 for a ray; the direction needs no unit length, and the parameters `t` the
 functions return are distances only when it has one. A plane holds the
 points `p` with `dot(normal, p) == distance`; `Plane<float>::through(point, normal)`
-builds one.
+builds one. Rays, lines, segments, planes and triangles move through the
+transform pipeline, each part by its kind: `ray | model`
+(see @ref math_transform).
 
 ```cpp
 const Ray<float> ray{eye, direction};

@@ -17,6 +17,7 @@ export module aest.math:transform;
 import std;
 import :conventions;
 import :geometric;
+import :intersect;
 import :kinds;
 import :matrix;
 import :stages;
@@ -586,6 +587,188 @@ constexpr Matrix<T, Size, Size> operator|(const Matrix<T, Size, Size>& first,
                                           const Matrix<T, Size, Size>& second)
 {
     return second * first;
+}
+
+/// @}
+} // namespace aest::math
+
+namespace aest::math::detail
+{
+/**
+ * @brief The dimension of a shape that moves through the pipe by the kinds
+ *        of its parts, aest::math::Ray, aest::math::Line,
+ *        aest::math::Segment, aest::math::Plane or aest::math::Triangle,
+ *        when its elements are of type @p T; 0 for any other type.
+ * @tparam G The type
+ * @tparam T The element type it must have
+ */
+template <typename G, typename T>
+inline constexpr std::size_t PIPED_DIMENSION = 0;
+
+/**
+ * @brief A ray pipes in its dimension.
+ * @tparam T The element type
+ * @tparam N The dimension
+ */
+template <typename T, std::size_t N>
+inline constexpr std::size_t PIPED_DIMENSION<Ray<T, N>, T> = N;
+
+/**
+ * @brief A line pipes in its dimension.
+ * @tparam T The element type
+ * @tparam N The dimension
+ */
+template <typename T, std::size_t N>
+inline constexpr std::size_t PIPED_DIMENSION<Line<T, N>, T> = N;
+
+/**
+ * @brief A segment pipes in its dimension.
+ * @tparam T The element type
+ * @tparam N The dimension
+ */
+template <typename T, std::size_t N>
+inline constexpr std::size_t PIPED_DIMENSION<Segment<T, N>, T> = N;
+
+/**
+ * @brief A plane pipes in its dimension.
+ * @tparam T The element type
+ * @tparam N The dimension
+ */
+template <typename T, std::size_t N>
+inline constexpr std::size_t PIPED_DIMENSION<Plane<T, N>, T> = N;
+
+/**
+ * @brief A triangle pipes in 3D.
+ * @tparam T The element type
+ */
+template <typename T>
+inline constexpr std::size_t PIPED_DIMENSION<Triangle<T>, T> = 3;
+
+/**
+ * @brief A stage that works on the elements and in the dimension of a shape.
+ * @tparam S The stage type
+ * @tparam T The element type of the shape
+ * @tparam N The dimension of the shape
+ */
+template <typename S, typename T, std::size_t N>
+concept StageFor = TransformStage<S> && std::same_as<typename S::ValueType, T> && S::DIMENSION == N;
+} // namespace aest::math::detail
+
+export namespace aest::math
+{
+/// @name Shapes through the pipe
+/// Each part of a shape moves by its kind: `ray | model` moves the origin
+/// as a point and the direction as a direction. A sphere has no pipe: a
+/// scale that differs along the axes makes it an ellipsoid.
+/// @{
+
+/**
+ * @brief Moves a ray through a stage: its origin as a point, its direction
+ *        as a direction.
+ * @tparam T The element type
+ * @tparam N The dimension
+ * @tparam S The stage type, of the same element type and dimension
+ * @param[in] ray The ray
+ * @param[in] stage The stage
+ * @return The moved ray, whose points are the moved points of @p ray at
+ *         the same parameters.
+ */
+template <std::floating_point T, std::size_t N, detail::StageFor<T, N> S>
+constexpr Ray<T, N> operator|(const Ray<T, N>& ray, const S& stage)
+{
+    return {stage.point(ray.origin), stage.direction(ray.direction)};
+}
+
+/**
+ * @brief Moves a line through a stage: its origin as a point, its direction
+ *        as a direction.
+ * @tparam T The element type
+ * @tparam N The dimension
+ * @tparam S The stage type, of the same element type and dimension
+ * @param[in] line The line
+ * @param[in] stage The stage
+ * @return The moved line, whose points are the moved points of @p line at
+ *         the same parameters.
+ */
+template <std::floating_point T, std::size_t N, detail::StageFor<T, N> S>
+constexpr Line<T, N> operator|(const Line<T, N>& line, const S& stage)
+{
+    return {stage.point(line.origin), stage.direction(line.direction)};
+}
+
+/**
+ * @brief Moves a segment through a stage: both ends as points.
+ * @tparam T The element type
+ * @tparam N The dimension
+ * @tparam S The stage type, of the same element type and dimension
+ * @param[in] segment The segment
+ * @param[in] stage The stage
+ * @return The segment between the moved ends.
+ */
+template <std::floating_point T, std::size_t N, detail::StageFor<T, N> S>
+constexpr Segment<T, N> operator|(const Segment<T, N>& segment, const S& stage)
+{
+    return {stage.point(segment.start), stage.point(segment.end)};
+}
+
+/**
+ * @brief Moves a plane through a stage: its normal as a normal, and its
+ *        distance so that the moved plane holds the moved points of @p plane.
+ *
+ * The normal is not renormalized; the distance stays in units of its length.
+ *
+ * @tparam T The element type
+ * @tparam N The dimension
+ * @tparam S The stage type, of the same element type and dimension
+ * @param[in] plane The plane
+ * @param[in] stage The stage
+ * @return The moved plane.
+ */
+template <std::floating_point T, std::size_t N, detail::StageFor<T, N> S>
+constexpr Plane<T, N> operator|(const Plane<T, N>& plane, const S& stage)
+{
+    // The point of the plane nearest the origin stays on it, moved as a point
+    const Vector<T, N> onPlane = plane.normal * (plane.distance / dot(plane.normal, plane.normal));
+    return Plane<T, N>::through(stage.point(onPlane), stage.normal(plane.normal));
+}
+
+/**
+ * @brief Moves a triangle through a stage: its corners as points.
+ *
+ * A mirror image reverses the winding: triangle_normal() of the moved
+ * triangle then points opposite to its normal moved as a normal.
+ *
+ * @tparam T The element type
+ * @tparam S The stage type, 3D and of the same element type
+ * @param[in] triangle The triangle
+ * @param[in] stage The stage
+ * @return The triangle of the moved corners.
+ */
+template <std::floating_point T, detail::StageFor<T, 3> S>
+constexpr Triangle<T> operator|(const Triangle<T>& triangle, const S& stage)
+{
+    return {stage.point(triangle.a), stage.point(triangle.b), stage.point(triangle.c)};
+}
+
+/**
+ * @brief Moves a ray, line, segment, plane or triangle through a matrix, as
+ *        through a stage.
+ *
+ * The matrix must be affine: a projection divides points by `w`, but not
+ * the directions and normals of a shape, which then no longer fit its points.
+ *
+ * @tparam G The shape type
+ * @tparam T The element type
+ * @tparam Size The size of the matrix, one more than the dimension
+ * @param[in] shape The shape
+ * @param[in] transform The affine matrix
+ * @return The moved shape.
+ */
+template <typename G, std::floating_point T, std::size_t Size>
+requires((Size == 3 || Size == 4) && detail::PIPED_DIMENSION<G, T> + 1 == Size)
+constexpr G operator|(const G& shape, const Matrix<T, Size, Size>& transform)
+{
+    return shape | Homogeneous<T, Size - 1>{transform};
 }
 
 /// @}

@@ -453,4 +453,78 @@ TEST_CASE("stages take their components", "[math][transform]")
     check_near(point(Vec3{1.F, 2.F, 3.F}) | mirror(0, 2, 0), Vec3{1.F, -2.F, 3.F});
     check_near(point(Vec2{1.F, 0.F}) | mirror(1, -1), Vec2{0.F, 1.F});
 }
+
+TEST_CASE("shapes move through the pipe by the kinds of their parts", "[math][transform]")
+{
+    // A translation moves positions but not directions or normals
+    constexpr auto move      = translate(1.F, 2.F, 3.F);
+    constexpr Ray<float> ray = Ray<float>{Vec3{0.F}, Vec3{0.F, 0.F, -1.F}} | move;
+    STATIC_REQUIRE(ray.origin == Vec3{1.F, 2.F, 3.F});
+    STATIC_REQUIRE(ray.direction == Vec3{0.F, 0.F, -1.F});
+    constexpr Segment<float> segment = Segment<float>{Vec3{0.F}, Vec3{1.F}} | move;
+    STATIC_REQUIRE(segment.start == Vec3{1.F, 2.F, 3.F});
+    STATIC_REQUIRE(segment.end == Vec3{2.F, 3.F, 4.F});
+    constexpr Plane<float> floor = Plane<float>{Vec3{0.F, 2.F, 0.F}, 0.F} | move;
+    STATIC_REQUIRE(floor.normal == Vec3{0.F, 2.F, 0.F});
+    STATIC_REQUIRE(floor.distance == 4); // y = 2, in units of the length 2 of the normal
+
+    // Through a stretch, every point of a shape lands on the moved shape
+    const auto stretch = scale(3.F, 1.F, 0.5F) | rotate(0.7F, Vec3{1.F, 2.F, 3.F})
+                       | shear(Vec3{1.F}, Vec2{0.F, 0.4F}, Vec2{0.F}, Vec2{0.F}) | move;
+    const Ray<float> tilted{Vec3{1.F, -2.F, 0.5F}, Vec3{0.3F, 1.F, -2.F}};
+    const Line<float> line{tilted.origin, tilted.direction};
+    const Ray<float> movedRay   = tilted | stretch;
+    const Line<float> movedLine = line | stretch;
+    for (const float t : {0.F, 0.5F, 2.F})
+    {
+        check_near(movedRay.at(t), point(tilted.at(t)) | stretch);
+        check_near(movedLine.at(-t), point(line.at(-t)) | stretch);
+    }
+
+    const Plane<float> plane = Plane<float>::through(Vec3{1.F, 2.F, -1.F}, Vec3{1.F, -1.F, 2.F});
+    const Plane<float> movedPlane = plane | stretch;
+    for (const Vec3<float>& onPlane :
+         {Vec3{1.F, 2.F, -1.F}, Vec3{3.F, 2.F, -2.F}, Vec3{0.F, 1.F, -1.F}})
+    {
+        REQUIRE(dot(plane.normal, onPlane) == plane.distance);
+        CHECK_THAT(dot(movedPlane.normal, point(onPlane) | stretch),
+                   WithinAbs(movedPlane.distance, 1e-4));
+    }
+
+    // A triangle keeps its winding, and so the side its normal faces
+    const Triangle<float> triangle{Vec3{0.F}, Vec3{1.F, 0.F, 0.F}, Vec3{0.F, 1.F, 1.F}};
+    const Triangle<float> movedTriangle = triangle | stretch;
+    check_near(movedTriangle.b, point(triangle.b) | stretch);
+    check_near(triangle_normal(movedTriangle),
+               normalize(normal(triangle_normal(triangle)) | stretch));
+
+    // A mirror image reverses it
+    const Triangle<float> mirrored = triangle | mirror(Vec3{1.F, 0.F, 0.F});
+    check_near(triangle_normal(mirrored),
+               -normalize(normal(triangle_normal(triangle)) | mirror(Vec3{1.F, 0.F, 0.F})));
+
+    // An affine matrix moves them as its stage does, in 2D too
+    const Mat4<float> matrix = stretch.matrix();
+    check_near((tilted | matrix).origin, movedRay.origin);
+    check_near((tilted | matrix).direction, movedRay.direction);
+    CHECK_THAT((plane | matrix).distance, WithinAbs(movedPlane.distance, 1e-4));
+    const auto turn2 = rotate(0.5F) | translate(1.F, 0.F);
+    const Segment<float, 2> flat{Vec2{0.F}, Vec2{1.F, 0.F}};
+    check_near((flat | turn2.matrix()).end, (flat | turn2).end);
+
+    // Quaternions are stages too
+    const Quat<float> quarter = Quat<float>::from_axis_angle(HALF_PI<float>, Vec3{0.F, 0.F, 1.F});
+    check_near((ray | quarter).direction, Vec3{0.F, 0.F, -1.F});
+    check_near((ray | quarter).origin, Vec3{-2.F, 1.F, 3.F});
+
+    // The stage must fit the shape; a sphere has no pipe
+    STATIC_REQUIRE(Pipes<Ray<float>, Move3>);
+    STATIC_REQUIRE(!Pipes<Ray<float, 2>, Move3>);
+    STATIC_REQUIRE(!Pipes<Ray<double>, Move3>);
+    STATIC_REQUIRE(!Pipes<Triangle<float>, Move2>);
+    STATIC_REQUIRE(Pipes<Plane<float, 2>, Move2>);
+    STATIC_REQUIRE(!Pipes<Sphere<float>, Move3>);
+    STATIC_REQUIRE(!Pipes<Sphere<float>, Mat4<float>>);
+    STATIC_REQUIRE(!Pipes<Ray<float>, Mat3<float>>);
+}
 } // namespace aest::math::tests
