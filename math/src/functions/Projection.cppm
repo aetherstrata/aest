@@ -91,19 +91,60 @@ inline ValueTypeOf<V> signed_angle(const V& x, const Y& y, const R& reference)
  * @param[in] from The vector at 0, unit length
  * @param[in] to The vector at 1, unit length, not opposite @p from
  * @param[in] t The fraction of the angle from @p from to @p to
- * @return The vector turned by that fraction, unit length; linear for
- *         nearly equal vectors, where the turn is too small to divide by.
+ * @return The interpolated vector. Spherical interpolation preserves unit length.
+ *         When the sine of the angle is too small, linear interpolation is used
+ *         for stable spherical weights.
  */
 template <FloatVectorLike V, SameShape<V> Y>
 inline VectorOf<V> slerp(const V& from, const Y& to, const std::type_identity_t<ValueTypeOf<V>> t)
 {
-    using T            = ValueTypeOf<V>;
-    const T turn       = angle(from, to);
-    const T sine       = std::sin(turn);
-    const bool tiny    = sine <= EPSILON<T>;
-    const T fromWeight = tiny ? T{1} - t : std::sin((T{1} - t) * turn) / sine;
-    const T toWeight   = tiny ? t : std::sin(t * turn) / sine;
-    return from * fromWeight + to * toWeight;
+    using T = ValueTypeOf<V>;
+
+    // The dot-product formulation is faster for most angles but becomes inaccurate
+    // near pi. Switch to the half-angle formulation only for turns greater than
+    // approximately 154 degrees.
+    constexpr T farthestByCosine{-0.9};
+
+    // For unit vectors, the dot product gives cos(turn). It is clamped to account
+    // for rounding errors that might otherwise take it outside [-1, 1].
+    T cosine = std::clamp(dot(from, to), T{-1}, T{1});
+    T sine   = T{0};
+    T turn   = T{0};
+
+    // Using sin((1 - t) turn) = sin(turn) cos(t turn) - cos(turn) sin(t turn)
+    // avoids a second sine evaluation when computing the interpolation weights.
+    if (cosine >= farthestByCosine)
+    {
+        // acos of the cosine loses digits for small turns but the weights
+        // then barely depend on the turn, so they keep theirs.
+        sine = std::sqrt((T{1} - cosine) * (T{1} + cosine));
+        turn = std::acos(cosine);
+    }
+    else
+    {
+        // Near pi, cos(turn) differs from -1 only quadratically in pi - turn,
+        // making the small sine sensitive to rounding errors.
+        //
+        // For unit vectors, these lengths encode the half-angle directly:
+        //   apart    = 2 sin(turn / 2)
+        //   together = 2 cos(turn / 2)
+        //
+        // They allow us to recover the angle and its sine and cosine without
+        // relying on the poorly conditioned dot product.
+        const T apart          = length(from - to);
+        const T together       = length(from + to);
+        const T inverseSquares = T{1} / (apart * apart + together * together);
+
+        sine   = T{2} * apart * together * inverseSquares;
+        cosine = (together - apart) * (together + apart) * inverseSquares;
+        turn   = T{2} * std::atan2(apart, together);
+    }
+
+    if (sine <= EPSILON<T>)
+        return from * (T{1} - t) + to * t;
+
+    const T toWeight = std::sin(t * turn) / sine;
+    return from * (std::cos(t * turn) - cosine * toWeight) + to * toWeight;
 }
 
 /// @}

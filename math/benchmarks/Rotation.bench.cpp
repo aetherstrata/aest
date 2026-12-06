@@ -356,6 +356,24 @@ void quat_slerp_glm(benchmark::State& state)
     }, glm_rotations(), glm_other_rotations());
 }
 
+/** @brief Times slerp with an extra spin, aest. @param[in,out] state The benchmark state */
+void quat_slerp_spin_aest(benchmark::State& state)
+{
+    measure(state, [](const math::Quat<float>& a, const math::Quat<float>& b)
+    {
+        return math::slerp(a, b, 0.3F, 1);
+    }, aest_rotations(), aest_other_rotations());
+}
+
+/** @brief Times slerp with an extra spin, GLM. @param[in,out] state The benchmark state */
+void quat_slerp_spin_glm(benchmark::State& state)
+{
+    measure(state, [](const glm::quat& a, const glm::quat& b)
+    {
+        return glm::slerp(a, b, 0.3F, 1);
+    }, glm_rotations(), glm_other_rotations());
+}
+
 /** @brief Times the conversion to a 3x3 matrix, aest. @param[in,out] state The benchmark state */
 void quat_to_matrix_aest(benchmark::State& state)
 {
@@ -416,6 +434,8 @@ BENCHMARK(quat_rotate_pipeline);
 BENCHMARK(quat_rotate_glm);
 BENCHMARK(quat_slerp_aest);
 BENCHMARK(quat_slerp_glm);
+BENCHMARK(quat_slerp_spin_aest);
+BENCHMARK(quat_slerp_spin_glm);
 BENCHMARK(quat_to_matrix_aest);
 BENCHMARK(quat_to_matrix_glm);
 BENCHMARK(quat_from_matrix_aest);

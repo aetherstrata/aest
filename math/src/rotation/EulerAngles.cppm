@@ -142,23 +142,31 @@ inline Vec3<T> euler_angles(const Mat3<T>& m)
         // m = R_A(c) R_B(b) R_A(a): its row A is (cos b, sin b sin a, sin b cos a)
         // in the mirrored frame. The sign picks the solution with b in [0, pi]
         // once mirrored back.
-        const T first = std::atan2(SIGN * m(A, B), SIGN * m(A, THIRD));
-        const T middle =
-            std::atan2(SIGN * std::sqrt(m(A, B) * m(A, B) + m(A, THIRD) * m(A, THIRD)), m(A, A));
-        const T cosine = std::cos(first);
-        const T sine   = std::sin(first);
-        const T last   = std::atan2(cosine * m(THIRD, B) - sine * m(THIRD, THIRD),
-                                    cosine * m(B, B) - sine * m(B, THIRD));
+        const T sinFirst = SIGN * m(A, B);
+        const T cosFirst = SIGN * m(A, THIRD);
+        const T radius   = std::sqrt(m(A, B) * m(A, B) + m(A, THIRD) * m(A, THIRD));
+        const T first    = std::atan2(sinFirst, cosFirst);
+        const T middle   = std::atan2(SIGN * radius, m(A, A));
+        // The cosine and sine of the first angle, scaled by radius, which
+        // atan2 ignores. In gimbal lock the radius is 0 and so are they.
+        const bool locked = radius <= T{0};
+        const T cosine    = locked ? std::cos(first) : cosFirst;
+        const T sine      = locked ? std::sin(first) : sinFirst;
+        const T last      = std::atan2(cosine * m(THIRD, B) - sine * m(THIRD, THIRD),
+                                       cosine * m(B, B) - sine * m(B, THIRD));
         return Vec3<T>{first, middle, last} * SIGN;
     }
     else
     {
         // m = R_C(c) R_B(b) R_A(a): its row C is (-sin b, sin a cos b, cos a cos b)
         // in the mirrored frame
+        const T radius = std::sqrt(m(C, B) * m(C, B) + m(C, C) * m(C, C));
         const T first  = std::atan2(m(C, B), m(C, C));
-        const T middle = std::atan2(-m(C, A), std::sqrt(m(C, B) * m(C, B) + m(C, C) * m(C, C)));
-        const T cosine = std::cos(first);
-        const T sine   = std::sin(first);
+        const T middle = std::atan2(-m(C, A), radius);
+        // The cosine and sine of the first angle, scaled by radius, as above
+        const bool locked = radius <= T{0};
+        const T cosine    = locked ? std::cos(first) : m(C, C);
+        const T sine      = locked ? std::sin(first) : m(C, B);
         const T last =
             std::atan2(sine * m(A, C) - cosine * m(A, B), cosine * m(B, B) - sine * m(B, C));
         return Vec3<T>{first, middle, last} * SIGN;

@@ -752,8 +752,13 @@ inline Quaternion<T> slerp(const Quaternion<T>& from,
     if (cosTheta > T{1} - EPSILON<T>)
         return from + (closer - from) * t;
 
-    const T angle = std::acos(cosTheta);
-    return (std::sin((T{1} - t) * angle) * from + std::sin(t * angle) * closer) / std::sin(angle);
+    // sin(angle) is sqrt(1 - cos^2), and sin((1 - t) angle) expands to
+    // sin(angle) cos(t angle) - cos(angle) sin(t angle): one sine and cosine
+    // of t angle give both weights
+    const T sine     = std::sqrt((T{1} - cosTheta) * (T{1} + cosTheta));
+    const T angle    = std::acos(cosTheta);
+    const T toWeight = std::sin(t * angle) / sine;
+    return from * (std::cos(t * angle) - cosTheta * toWeight) + closer * toWeight;
 }
 
 /**
@@ -782,9 +787,13 @@ inline Quaternion<T> slerp(const Quaternion<T>& from,
     if (cosTheta > T{1} - EPSILON<T>)
         return from + (closer - from) * t;
 
-    const T angle = std::acos(cosTheta);
-    const T phi   = angle + static_cast<T>(spins) * PI<T>;
-    return (std::sin(angle - t * phi) * from + std::sin(t * phi) * closer) / std::sin(angle);
+    // As in slerp(), sin(angle - t phi) expands to
+    // sin(angle) cos(t phi) - cos(angle) sin(t phi)
+    const T sine     = std::sqrt((T{1} - cosTheta) * (T{1} + cosTheta));
+    const T angle    = std::acos(cosTheta);
+    const T phi      = angle + static_cast<T>(spins) * PI<T>;
+    const T toWeight = std::sin(t * phi) / sine;
+    return from * (std::cos(t * phi) - cosTheta * toWeight) + closer * toWeight;
 }
 
 /**

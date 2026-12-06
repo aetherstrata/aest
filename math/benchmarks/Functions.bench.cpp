@@ -14,6 +14,7 @@
 #define GLM_ENABLE_EXPERIMENTAL
 #include "Harness.hpp"
 
+#include <glm/gtx/rotate_vector.hpp>
 #include <glm/gtx/vector_angle.hpp>
 
 namespace bench
@@ -236,6 +237,24 @@ void angle_between_glm(benchmark::State& state)
         return glm::angle(x, y);
     }, glm_directions(), glm_other_directions());
 }
+
+/** @brief Times slerp between two directions, aest. @param[in,out] state The benchmark state */
+void vec3_slerp_aest(benchmark::State& state)
+{
+    measure(state, [](const math::Vec3<float>& x, const math::Vec3<float>& y)
+    {
+        return math::slerp(x, y, 0.3F);
+    }, aest_directions(), aest_other_directions());
+}
+
+/** @brief Times slerp between two directions, GLM. @param[in,out] state The benchmark state */
+void vec3_slerp_glm(benchmark::State& state)
+{
+    measure(state, [](const glm::vec3& x, const glm::vec3& y)
+    {
+        return glm::slerp(x, y, 0.3F);
+    }, glm_directions(), glm_other_directions());
+}
 } // namespace
 
 BENCHMARK(mat4_transpose<Aest>);
@@ -268,4 +287,6 @@ BENCHMARK(vec3_reflect<Aest>);
 BENCHMARK(vec3_reflect<Glm>);
 BENCHMARK(angle_between_aest);
 BENCHMARK(angle_between_glm);
+BENCHMARK(vec3_slerp_aest);
+BENCHMARK(vec3_slerp_glm);
 } // namespace bench
