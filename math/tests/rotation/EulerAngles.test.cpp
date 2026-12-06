@@ -55,6 +55,30 @@ Vec3<double> unit(const std::size_t axis)
 }
 
 /**
+ * @brief The 24 rotations that map the axes onto the axes: their elements
+ *        are exactly 0 and 1, so the Euler angles of many are in exact
+ *        gimbal lock.
+ * @return The rotation matrices.
+ */
+std::vector<Mat3<double>> axis_aligned_rotations()
+{
+    std::vector<Mat3<double>> result;
+    std::array<std::size_t, 3> axes{0, 1, 2};
+    do
+    {
+        for (const std::uint32_t signs : std::views::iota(0U, 8U))
+        {
+            Mat3<double> m;
+            for (const std::size_t column : std::views::iota(0U, 3U))
+                m[column] = unit(axes[column]) * ((signs >> column & 1U) != 0 ? -1.0 : 1.0);
+            if (determinant(m) > 0)
+                result.push_back(m);
+        }
+    } while (std::ranges::next_permutation(axes).found);
+    return result;
+}
+
+/**
  * @brief Checks one order of three axes: rotate() against the chain of
  *        single rotations, and euler_angles() turning it back.
  * @tparam A The first axis
@@ -84,6 +108,13 @@ void check_order()
         CHECK((found.y() >= 0 && found.y() <= PI<double>));
     else
         CHECK(std::abs(found.y()) <= HALF_PI<double>);
+
+    // Exact gimbal lock, where the first angle is atan2 of zeros
+    for (const Mat3<double>& aligned : axis_aligned_rotations())
+    {
+        const Vec3<double> exact = euler_angles<A, B, C>(aligned);
+        check_near(rotate<A, B, C>(exact.x(), exact.y(), exact.z()).basis, aligned);
+    }
 
     // The quaternion of the same order
     const Quat<double> q = Quat<double>::from_euler<A, B, C>(angles.x(), angles.y(), angles.z());

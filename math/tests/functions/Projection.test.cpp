@@ -85,6 +85,40 @@ TEST_CASE("slerp turns between vectors at a steady rate", "[math][projection]")
                Vec2{INV_ROOT_TWO<float>, -INV_ROOT_TWO<float>});
 }
 
+TEST_CASE("slerp stays accurate near equal and opposite vectors", "[math][projection]")
+{
+    // Turns close to 0 and to pi, where the rounded dot product alone loses
+    // the angle, against slerp in double precision of the same float inputs
+    // Directions spread over the sphere by the golden angle, so that the
+    // rounding of some of them goes the bad way
+    for (const std::uint32_t index : std::views::iota(0U, 256U))
+    {
+        const double height = 1.0 - (2.0 * index + 1.0) / 256.0;
+        const double around = 2.39996322972865332 * index;
+        const double ring   = std::sqrt(1.0 - height * height);
+        const Vec3<double> start{ring * std::cos(around), ring * std::sin(around), height};
+        const Vec3<double> side = normalize(cross(start, Vec3{0.6, 0.0, 0.8}));
+        for (const double turn : {0.0, 1e-6, 1e-3, 2.0, 2.7, 3.1, 3.14})
+        {
+            const Vec3<float> from = normalize(Vec3<float>{start});
+            const Vec3<float> to =
+                normalize(Vec3<float>{start * std::cos(turn) + side * std::sin(turn)});
+            const Vec3<double> fromExact{from};
+            const Vec3<double> toExact{to};
+            const double exactTurn =
+                std::atan2(length(cross(fromExact, toExact)), dot(fromExact, toExact));
+            const Vec3<double> expected =
+                exactTurn <= 0.0
+                    ? fromExact
+                    : (fromExact * std::sin(0.7 * exactTurn) + toExact * std::sin(0.3 * exactTurn))
+                          / std::sin(exactTurn);
+            const Vec3<float> found = slerp(from, to, 0.3F);
+            CHECK(std::isfinite(found.x()));
+            CHECK_THAT(distance(Vec3<double>{found}, expected), WithinAbs(0, 1e-4));
+        }
+    }
+}
+
 TEST_CASE("proj, perp and orthonormalize split vectors", "[math][projection]")
 {
     STATIC_REQUIRE(proj(Vec3{3.F, 4.F, 5.F}, Vec3{0.F, 2.F, 0.F}) == Vec3{0.F, 4.F, 0.F});
