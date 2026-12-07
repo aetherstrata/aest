@@ -314,8 +314,7 @@ TEST_CASE("vectors are contiguous ranges of their components", "[math][vector]")
     STATIC_REQUIRE(std::same_as<Point<double, 2>::ValueType, double>);
     STATIC_REQUIRE(std::same_as<Quat<float>::ValueType, float>);
 
-    // Members are noexcept, map() as far as its function is
-    STATIC_REQUIRE(noexcept(Vec3<float>{}.length2()));
+    // map() is noexcept as far as its function is
     STATIC_REQUIRE(noexcept(Vec3<float>{}.map([](float value) noexcept
     {
         return value;

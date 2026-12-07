@@ -184,40 +184,6 @@ struct Vector : Storage<T, Size>, detail::SwizzleMembers<Size>
     /// @{
 
     /**
-     * @brief Squared length, as aest::math::length2().
-     * @return The dot product of the vector with itself.
-     */
-    [[nodiscard]] constexpr T length2() const noexcept
-    requires(!std::same_as<T, bool>)
-    {
-        return detail::pairwise_dot(*this, *this);
-    }
-
-    /**
-     * @brief Length, as aest::math::length().
-     * @return The Euclidean length of the vector.
-     */
-    [[nodiscard]] inline T length() const noexcept
-    requires std::floating_point<T>
-    {
-        return std::sqrt(length2());
-    }
-
-    /**
-     * @brief Unit vector, as aest::math::normalize().
-     * @return The vector divided by its length.
-     */
-    [[nodiscard]] inline Vector normalize() const noexcept
-    requires std::floating_point<T>
-    {
-        const T inverse = T{1} / length();
-        return detail::componentwise<T>([inverse](const T value)
-        {
-            return value * inverse;
-        }, *this);
-    }
-
-    /**
      * @brief Applies a function to each component, as aest::math::map().
      * @tparam F The function type
      * @param[in] function The function, called with each component in order

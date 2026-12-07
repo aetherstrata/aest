@@ -248,7 +248,7 @@ struct Quaternion : Storage<T, 4>
         // (|f||g| + f.g, f x g) is the rotation by the angle between them, at
         // twice the length of a unit one: normalizing halves the angle. Only
         // for opposite directions is all of it lost to rounding.
-        const T lengths = std::sqrt(f.length2() * g.length2());
+        const T lengths = std::sqrt(aest::math::length2(f) * aest::math::length2(g));
         const Quaternion raw{lengths + dot(f, g), cross(f, g)};
         const T tolerance = lengths * EPSILON<T> * T{4};
         if (raw.length2() > tolerance * tolerance)
@@ -262,7 +262,7 @@ struct Quaternion : Storage<T, 4>
         const Vec3<T> other = mx <= my && mx <= mz ? Vec3<T>{T{1}, T{0}, T{0}}
                                                    : (my <= mz ? Vec3<T>{T{0}, T{1}, T{0}}
                                                                : Vec3<T>{T{0}, T{0}, T{1}});
-        return {T{0}, math::normalize(cross(f, other))};
+        return {T{0}, aest::math::normalize(cross(f, other))};
     }
 
     /**

@@ -104,22 +104,4 @@ constexpr auto componentwise(const Operation operation, const A&... arguments)
     }
 }
 
-/**
- * @brief The dot product of two vector-like values, summed in pairs,
- *        `(x0 y0 + x1 y1) + (x2 y2 + x3 y3)`: the two halves add independently
- * @tparam V The type of @p x
- * @tparam Y The type of @p y, of the same shape
- * @param[in] x The first value
- * @param[in] y The second value
- * @return The sum of the products of the components.
- */
-template <typename V, typename Y>
-constexpr ValueTypeOf<V> pairwise_dot(const V& x, const Y& y)
-{
-    using T = ValueTypeOf<V>;
-    std::array<T, 2> halves{};
-    for (std::size_t index = 0; index < SIZE_OF<V>; ++index)
-        halves[index / 2] = static_cast<T>(halves[index / 2] + x[index] * y[index]);
-    return static_cast<T>(halves[0] + halves[1]);
-}
 } // namespace aest::math::detail

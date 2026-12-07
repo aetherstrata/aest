@@ -34,14 +34,14 @@ template <typename L, typename R>
 concept HasCross = requires(const L& x, const R& y) { cross(x, y); };
 
 /**
- * @brief Whether a value of type @p V has the member `normalize()`.
+ * @brief Whether a value of type @p V has a member `normalize()`.
  * @tparam V The type
  */
 template <typename V>
 concept HasNormalizeMember = requires(const V& vector) { vector.normalize(); };
 
 /**
- * @brief Whether a value of type @p V has the member `length2()`.
+ * @brief Whether a value of type @p V has a member `length2()`.
  * @tparam V The type
  */
 template <typename V>
@@ -131,25 +131,28 @@ TEST_CASE("views work in the geometric functions", "[math][geometric]")
     CHECK(cross(Vec3{1.F, 0.F, 0.F}, point.xyz()) == Vec3{0.F, -4.F, 9.F});
 }
 
-TEST_CASE("vector members chain as the free functions", "[math][vector]")
+TEST_CASE("vectors are measured and normalized by the free functions only", "[math][vector]")
 {
-    STATIC_REQUIRE(Vec2{3.F, 4.F}.length2() == 25);
-    STATIC_REQUIRE(Vec3<std::int32_t>{1, 2, 2}.length2() == 9);
-    CHECK(Vec2{3.F, 4.F}.length() == 5);
-    CHECK(Vec2{3.F, 4.F}.normalize() == Vec2{0.6F, 0.8F});
-    CHECK(Vec2{0.F, 7.F}.normalize().map([](const float component)
+    STATIC_REQUIRE(length2(Vec2{3.F, 4.F}) == 25);
+    STATIC_REQUIRE(length2(Vec3<std::int32_t>{1, 2, 2}) == 9);
+    CHECK(length(Vec2{3.F, 4.F}) == 5);
+    CHECK(normalize(Vec2{3.F, 4.F}) == Vec2{0.6F, 0.8F});
+    CHECK(normalize(Vec2{0.F, 7.F})
+              .map([](const float component)
     {
         return component * 2;
     }) == Vec2{0.F, 2.F});
 
-    STATIC_REQUIRE(HasNormalizeMember<Vec3<float>>);
-    STATIC_REQUIRE(!HasNormalizeMember<Vec3<std::int32_t>>);
-    STATIC_REQUIRE(HasLength2Member<Vec3<std::int32_t>>);
-    STATIC_REQUIRE(!HasLength2Member<Vec3<bool>>);
+    // No members, which would drop the kind or apply to a point
+    STATIC_REQUIRE(!HasNormalizeMember<Vec3<float>>);
+    STATIC_REQUIRE(!HasLength2Member<Vec3<float>>);
+    STATIC_REQUIRE(!HasNormalizeMember<Direction<float, 3>>);
+    STATIC_REQUIRE(!HasNormalizeMember<Point<float, 3>>);
+    STATIC_REQUIRE(
+        std::is_same_v<decltype(normalize(direction(Vec2{3.F, 4.F}))), Direction<float, 2>>);
 
-    // Views have no members: the free functions take them
+    // Views take the free functions too
     Vec3 vector{3.F, 4.F, 0.F};
-    STATIC_REQUIRE(!HasNormalizeMember<decltype(vector.xy())>);
     CHECK(normalize(vector.xy()) == Vec2{0.6F, 0.8F});
 }
 

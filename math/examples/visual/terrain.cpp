@@ -263,7 +263,7 @@ inline void fill_colors(State& state)
 
     // The light comes from the north-west, high in the sky; the relief is
     // drawn far taller than the map is wide, or the slopes would not show
-    const math::Vec3 light = math::Vec3{-1.F, 1.F, 1.5F}.normalize();
+    const math::Vec3 light = math::normalize(math::Vec3{-1.F, 1.F, 1.5F});
     constexpr float RELIEF = 40;
     for (const auto [x, y] : math::lattice(SIDE, SIDE))
     {

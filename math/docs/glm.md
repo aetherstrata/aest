@@ -26,7 +26,7 @@ the rest carries over unchanged.
 | `glm::mat4(1.0f)`, `glm::identity<glm::mat4>()` | `Mat4<float>::identity()` or `Mat4{1.F}` | The identity |
 | `m[c][r]` | `m[c][r]` or `m(r, c)` | `m(r, c)` reads in mathematical order |
 | - | `Mat3<float>::from_rows(r0, r1, r2)` | Writes a matrix as on paper |
-| `v.length()` | - | The component count is the template argument `N`; aest's `v.length()` is the Euclidean length |
+| `v.length()` | `v.size()` | The component count, also the template argument `N`; the Euclidean length is `length(v)` |
 | `v.xy`, `v.bgr` | `v.xy()`, `v.zyx()`; `swizzle<2, 1, 0>(v)` or `swizzle<Z, Y, X>(v)` with `aest::math::letters` in generic code | Writable on non-const vectors, and on views: `v.xyz().zx()` |
 | `v.x`, `v.r`, `v.s` | `v.x()`, `v[0]` | Accessors `x()` to `w()`, writable: `v.x() = 1`; `q.w()` likewise on quaternions |
 | `for (int i = 0; i < v.length(); ++i)` | `for (float& c : v)` | Vectors and swizzle views are ranges of their components, matrices of their columns; `v.size()`, `m.size()` give the counts |
@@ -84,8 +84,7 @@ Unlike GLM, every operation also accepts swizzle views.
 | `glm::gaussRand(mean, deviation)` | aest::math::gauss_rand(): spreads by `deviation`; GLM's spreads by its square |
 | `glm::circularRand`, `glm::sphericalRand`, `glm::diskRand`, `glm::ballRand` | circular_rand(), spherical_rand(), disk_rand(), ball_rand(), with the generator last |
 | `glm::faceforward` | aest::math::face_forward() |
-| `glm::length2`, `glm::distance2` (GTX) | aest::math::length2(), aest::math::distance2(); also `v.length2()` |
-| `glm::length(v)`, `glm::normalize(v)` | Also the members `v.length()`, `v.normalize()` |
+| `glm::length2`, `glm::distance2` (GTX) | aest::math::length2(), aest::math::distance2() |
 | `glm::lessThan`, `glm::lessThanEqual` | aest::math::less_than(), aest::math::less_than_equal() |
 | `glm::greaterThan`, `glm::greaterThanEqual` | aest::math::greater_than(), aest::math::greater_than_equal() |
 | `glm::notEqual` | aest::math::not_equal() |

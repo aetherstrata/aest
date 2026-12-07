@@ -27,8 +27,13 @@ export namespace aest::math
 template <ArithmeticVectorLike V, SameShape<V> Y>
 constexpr ValueTypeOf<V> dot(const V& x, const Y& y)
 {
-    // Summed in pairs, as GLM does, so the results match GLM's
-    return detail::pairwise_dot(x, y);
+    // Summed in pairs, `(x0 y0 + x1 y1) + (x2 y2 + x3 y3)`, as GLM does, so
+    // the results match GLM's and the two halves add independently
+    using T = ValueTypeOf<V>;
+    std::array<T, 2> halves{};
+    for (std::size_t index = 0; index < SIZE_OF<V>; ++index)
+        halves[index / 2] = static_cast<T>(halves[index / 2] + x[index] * y[index]);
+    return static_cast<T>(halves[0] + halves[1]);
 }
 
 /**
@@ -77,15 +82,14 @@ constexpr ValueTypeOf<L> cross(const L& x, const R& y)
 template <ArithmeticVectorLike V>
 constexpr ValueTypeOf<V> length2(const V& x)
 {
-    const VectorOf<V>& vector = x;
-    return vector.length2();
+    return dot(x, x);
 }
 
 /**
  * @brief Length.
  *
- * @remarks Unlike GLM's `v.length()`, which counts the components,
- *          the member `v.length()` of aest::math::Vector calls this function.
+ * @remarks GLM's `v.length()` counts the components; aest::math::Vector
+ *          has no such member, and its `size()` counts them.
  *
  * @tparam V A vector-like type of floating-point elements
  * @param[in] x The value
@@ -94,8 +98,7 @@ constexpr ValueTypeOf<V> length2(const V& x)
 template <FloatVectorLike V>
 inline ValueTypeOf<V> length(const V& x)
 {
-    const VectorOf<V>& vector = x;
-    return vector.length();
+    return std::sqrt(length2(x));
 }
 
 /**
@@ -140,8 +143,12 @@ inline ValueTypeOf<V> distance(const V& p0, const Y& p1)
 template <FloatVectorLike V>
 inline VectorOf<V> normalize(const V& x)
 {
-    const VectorOf<V>& vector = x;
-    return vector.normalize();
+    using T         = ValueTypeOf<V>;
+    const T inverse = T{1} / length(x);
+    return detail::componentwise<T>([inverse](const T value)
+    {
+        return value * inverse;
+    }, x);
 }
 
 /**

@@ -81,22 +81,22 @@ associated namespace.
 
 ### Vector members
 
-For chaining, aest::math::Vector also has the members `length()`,
-`length2()`, `normalize()` and `map(f)`, each calling the free function of
-the same name:
+Vectors are measured and normalized by the free functions only, which
+take swizzle views alike, `length(v.xy())`, and keep the kind of a
+direction or a normal: `normalize(b - a)` of two points is a direction.
+For chaining, aest::math::Vector has the member `map(f)`, which calls
+aest::math::map():
 
 ```cpp
-const Vec3 unit = (target - eye).normalize();
+const auto unit = normalize(target - eye);
 const Vec3 lit = normal.map([](float c) { return c > 0; });
 ```
 
 aest::math::map() applies a function to each component; the element type
-of the result is what the function returns. Swizzle views have no
-members besides the swizzles: call the free functions on them,
-`length(v.xy())`.
+of the result is what the function returns.
 
-@note GLM's `v.length()` counts the components; here it is the Euclidean
-length, as `length(v)`.
+@note GLM's `v.length()` counts the components; aest::math::Vector has no
+`length()` member, and `v.size()` counts them.
 
 ### Comparisons
 
