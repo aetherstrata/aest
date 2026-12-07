@@ -114,7 +114,7 @@ TEST_CASE("infinite_perspective puts the far plane at infinity", "[math][clip_sp
     CHECK(depth_at(tweaked, -1e300) < 1);
 }
 
-TEST_CASE("project and un_project map to the window and back", "[math][clip_space]")
+TEST_CASE("project and unproject map to the window and back", "[math][clip_space]")
 {
     constexpr Mat4 model      = Mat4<double>::identity();
     constexpr Mat4 projection = ortho(-1.0, 1.0, -1.0, 1.0, 0.0, 2.0);
@@ -124,6 +124,14 @@ TEST_CASE("project and un_project map to the window and back", "[math][clip_spac
                    == Vec3{800.0, 600.0, 0.5});
     STATIC_REQUIRE(unproject(Vec3{800.0, 600.0, 0.5}, model, projection, viewport)
                    == Vec3{1.0, 1.0, -1.0});
+
+    // The point unprojected pipes as a point
+    STATIC_REQUIRE(
+        std::is_same_v<decltype(unproject(Vec3{0.0, 0.0, 0.0}, model, projection, viewport)),
+                       Point<double, 3>>);
+    STATIC_REQUIRE(
+        (unproject(Vec3{800.0, 600.0, 0.5}, model, projection, viewport) | translate(1.0, 0, 0))
+        == Vec3{2.0, 1.0, -1.0});
 
     // With depth -1 to 1, window depth still runs 0 to 1
     constexpr Mat4<double> opengl =

@@ -37,9 +37,8 @@ struct OrbitCamera
         using math::letters::Y;
 
         // Out along +z, raised by the pitch, then swung round by the yaw
-        const math::Vec3 eye =
-            math::point(math::Vec3{0.F, 0.F, distance}) | math::rotate<X, Y>(-pitch, yaw);
-        view       = math::look_at(eye, math::Vec3{0.F}, math::Vec3{0.F, 1.F, 0.F});
+        const math::Vec3 eye = math::Point{0.F, 0.F, distance} | math::rotate<X, Y>(-pitch, yaw);
+        view                 = math::look_at(eye, math::Vec3{0.F}, math::Vec3{0.F, 1.F, 0.F});
         projection = math::perspective(math::radians(50.F), size.x() / size.y(), 0.1F, 100);
         viewport   = math::Vec4{0.F, 0.F, size.x(), size.y()};
     }

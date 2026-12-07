@@ -16,6 +16,7 @@ export module aest.math:intersect;
 
 import std;
 import :geometric;
+import :kinds;
 import :vector;
 
 export namespace aest::math
@@ -25,20 +26,37 @@ export namespace aest::math
 
 /**
  * @brief A ray: the points `origin + t * direction` for `t >= 0`.
+ *
+ * Its origin is an aest::math::Point and its direction an
+ * aest::math::Direction, so each moves by its kind; plain vectors build it.
+ *
  * @tparam T The element type, a floating-point type
  * @tparam N The dimension, 3 by default
  */
 template <std::floating_point T, std::size_t N = 3>
 struct Ray
 {
-    Vector<T, N> origin;    ///< Where it starts.
-    Vector<T, N> direction; ///< Where it heads, of any non-zero length.
+    Point<T, N> origin;        ///< Where it starts.
+    Direction<T, N> direction; ///< Where it heads, of any non-zero length.
+
+    /** @brief The ray from the origin along no direction. */
+    constexpr Ray() noexcept = default;
+
+    /**
+     * @brief The ray from a point along a direction.
+     * @param[in] from Where it starts
+     * @param[in] heading Where it heads, of any non-zero length
+     */
+    constexpr Ray(const Vector<T, N>& from, const Vector<T, N>& heading) noexcept
+        : origin(from)
+        , direction(heading)
+    {}
 
     /**
      * @brief A point along the ray. @param[in] t The parameter
      * @return `origin + t * direction`.
      */
-    [[nodiscard]] constexpr Vector<T, N> at(const T t) const noexcept
+    [[nodiscard]] constexpr Point<T, N> at(const T t) const noexcept
     {
         return origin + direction * t;
     }
@@ -46,20 +64,37 @@ struct Ray
 
 /**
  * @brief A line: the points `origin + t * direction` for every `t`.
+ *
+ * Its origin is an aest::math::Point and its direction an
+ * aest::math::Direction, so each moves by its kind; plain vectors build it.
+ *
  * @tparam T The element type, a floating-point type
  * @tparam N The dimension, 3 by default
  */
 template <std::floating_point T, std::size_t N = 3>
 struct Line
 {
-    Vector<T, N> origin;    ///< A point on it.
-    Vector<T, N> direction; ///< Its direction, of any non-zero length.
+    Point<T, N> origin;        ///< A point on it.
+    Direction<T, N> direction; ///< Its direction, of any non-zero length.
+
+    /** @brief The line through the origin along no direction. */
+    constexpr Line() noexcept = default;
+
+    /**
+     * @brief The line through a point along a direction.
+     * @param[in] through A point on it
+     * @param[in] heading Its direction, of any non-zero length
+     */
+    constexpr Line(const Vector<T, N>& through, const Vector<T, N>& heading) noexcept
+        : origin(through)
+        , direction(heading)
+    {}
 
     /**
      * @brief A point on the line. @param[in] t The parameter
      * @return `origin + t * direction`.
      */
-    [[nodiscard]] constexpr Vector<T, N> at(const T t) const noexcept
+    [[nodiscard]] constexpr Point<T, N> at(const T t) const noexcept
     {
         return origin + direction * t;
     }
@@ -67,26 +102,59 @@ struct Line
 
 /**
  * @brief A segment: the points between two ends.
+ *
+ * Its ends are aest::math::Point; plain vectors build it.
+ *
  * @tparam T The element type, a floating-point type
  * @tparam N The dimension, 3 by default
  */
 template <std::floating_point T, std::size_t N = 3>
 struct Segment
 {
-    Vector<T, N> start; ///< One end.
-    Vector<T, N> end;   ///< The other end.
+    Point<T, N> start; ///< One end.
+    Point<T, N> end;   ///< The other end.
+
+    /** @brief The segment of both ends at the origin. */
+    constexpr Segment() noexcept = default;
+
+    /**
+     * @brief The segment between two points.
+     * @param[in] from One end
+     * @param[in] to The other end
+     */
+    constexpr Segment(const Vector<T, N>& from, const Vector<T, N>& to) noexcept
+        : start(from)
+        , end(to)
+    {}
 };
 
 /**
  * @brief A plane, a line in 2D: the points `p` with `dot(normal, p) == distance`.
+ *
+ * Its normal is an aest::math::Normal; plain vectors build it.
+ *
  * @tparam T The element type, a floating-point type
  * @tparam N The dimension, 3 by default
  */
 template <std::floating_point T, std::size_t N = 3>
 struct Plane
 {
-    Vector<T, N> normal; ///< Its normal, of any non-zero length.
+    Normal<T, N> normal; ///< Its normal, of any non-zero length.
     T distance{};        ///< Its distance from the origin along the normal, in units of its length.
+
+    /** @brief The plane of no normal. */
+    constexpr Plane() noexcept = default;
+
+    /**
+     * @brief The plane of a normal at a distance from the origin.
+     * @param[in] facing Its normal, of any non-zero length
+     * @param[in] offset Its distance from the origin along @p facing, in
+     *            units of its length
+     */
+    constexpr Plane(const Vector<T, N>& facing, const T offset) noexcept
+        : normal(facing)
+        , distance(offset)
+    {}
 
     /**
      * @brief The plane through a point. @param[in] point A point on it
@@ -98,30 +166,78 @@ struct Plane
     {
         return {normal, dot(normal, point)};
     }
+
+    /**
+     * @brief A normal then a point, the wrong way round: does not compile.
+     *        Only marked kinds pick it, never plain vectors or braces.
+     * @tparam M The type of @p normal, aest::math::Normal
+     * @tparam P The type of @p point, aest::math::Point
+     * @param[in] normal The normal, given first
+     * @param[in] point The point, given second
+     * @return Nothing: deleted.
+     */
+    template <typename M, typename P>
+    requires(std::same_as<M, Normal<T, N>> && std::same_as<P, Point<T, N>>)
+    static Plane through(const M& normal, const P& point) = delete;
 };
 
 /**
  * @brief A sphere, a circle in 2D.
+ *
+ * Its center is an aest::math::Point; a plain vector builds it.
+ *
  * @tparam T The element type, a floating-point type
  * @tparam N The dimension, 3 by default
  */
 template <std::floating_point T, std::size_t N = 3>
 struct Sphere
 {
-    Vector<T, N> center; ///< Its center.
-    T radius{};          ///< Its radius.
+    Point<T, N> center; ///< Its center.
+    T radius{};         ///< Its radius.
+
+    /** @brief The sphere of no radius at the origin. */
+    constexpr Sphere() noexcept = default;
+
+    /**
+     * @brief The sphere about a point.
+     * @param[in] middle Its center
+     * @param[in] size Its radius
+     */
+    constexpr Sphere(const Vector<T, N>& middle, const T size) noexcept
+        : center(middle)
+        , radius(size)
+    {}
 };
 
 /**
  * @brief A triangle in 3D, counterclockwise from the side its normal faces.
+ *
+ * Its corners are aest::math::Point, so their differences are directions;
+ * plain vectors build it.
+ *
  * @tparam T The element type, a floating-point type
  */
 template <std::floating_point T>
 struct Triangle
 {
-    Vec3<T> a; ///< The first corner.
-    Vec3<T> b; ///< The second corner.
-    Vec3<T> c; ///< The third corner.
+    Point<T, 3> a; ///< The first corner.
+    Point<T, 3> b; ///< The second corner.
+    Point<T, 3> c; ///< The third corner.
+
+    /** @brief The triangle of all its corners at the origin. */
+    constexpr Triangle() noexcept = default;
+
+    /**
+     * @brief The triangle of three corners.
+     * @param[in] first The first corner
+     * @param[in] second The second corner
+     * @param[in] third The third corner
+     */
+    constexpr Triangle(const Vec3<T>& first, const Vec3<T>& second, const Vec3<T>& third) noexcept
+        : a(first)
+        , b(second)
+        , c(third)
+    {}
 };
 
 /// @}
@@ -264,8 +380,8 @@ constexpr std::optional<TriangleHit<T>> meet_triangle(const Vec3<T>& origin,
                                                       const Vec3<T>& direction,
                                                       const Triangle<T>& triangle)
 {
-    const Vec3<T> edge1   = triangle.b - triangle.a;
-    const Vec3<T> edge2   = triangle.c - triangle.a;
+    const Direction edge1 = triangle.b - triangle.a;
+    const Direction edge2 = triangle.c - triangle.a;
     const Vec3<T> pVector = cross(direction, edge2);
     const T determinant   = dot(edge1, pVector);
     if (determinant == T{0})
@@ -335,7 +451,7 @@ constexpr std::optional<TriangleHit<T>> intersect(const Ray<T, 3>& ray, const Tr
  * @return The foot of the perpendicular from @p point.
  */
 template <std::floating_point T, std::size_t N>
-constexpr Vector<T, N> closest_point(const Line<T, N>& line, const Vector<T, N>& point)
+constexpr Point<T, N> closest_point(const Line<T, N>& line, const Vector<T, N>& point)
 {
     return line.at(dot(point - line.origin, line.direction) / dot(line.direction, line.direction));
 }
@@ -350,7 +466,7 @@ constexpr Vector<T, N> closest_point(const Line<T, N>& line, const Vector<T, N>&
  *         falls behind it.
  */
 template <std::floating_point T, std::size_t N>
-constexpr Vector<T, N> closest_point(const Ray<T, N>& ray, const Vector<T, N>& point)
+constexpr Point<T, N> closest_point(const Ray<T, N>& ray, const Vector<T, N>& point)
 {
     const T t = dot(point - ray.origin, ray.direction) / dot(ray.direction, ray.direction);
     return ray.at(std::max(t, T{0}));
@@ -366,10 +482,10 @@ constexpr Vector<T, N> closest_point(const Ray<T, N>& ray, const Vector<T, N>& p
  *         it falls outside.
  */
 template <std::floating_point T, std::size_t N>
-constexpr Vector<T, N> closest_point(const Segment<T, N>& segment, const Vector<T, N>& point)
+constexpr Point<T, N> closest_point(const Segment<T, N>& segment, const Vector<T, N>& point)
 {
-    const Vector<T, N> along = segment.end - segment.start;
-    const T t                = dot(point - segment.start, along) / dot(along, along);
+    const Direction<T, N> along = segment.end - segment.start;
+    const T t                   = dot(point - segment.start, along) / dot(along, along);
     return segment.start + along * std::clamp(t, T{0}, T{1});
 }
 
@@ -382,10 +498,10 @@ constexpr Vector<T, N> closest_point(const Segment<T, N>& segment, const Vector<
  * @return The foot of the perpendicular from @p point.
  */
 template <std::floating_point T, std::size_t N>
-constexpr Vector<T, N> closest_point(const Plane<T, N>& plane, const Vector<T, N>& point)
+constexpr Point<T, N> closest_point(const Plane<T, N>& plane, const Vector<T, N>& point)
 {
     const T above = (dot(plane.normal, point) - plane.distance) / dot(plane.normal, plane.normal);
-    return point - plane.normal * above;
+    return Point<T, N>{point - plane.normal * above};
 }
 
 /**
@@ -395,7 +511,7 @@ constexpr Vector<T, N> closest_point(const Plane<T, N>& plane, const Vector<T, N
  * @return The unit normal, facing the side the corners turn counterclockwise from.
  */
 template <std::floating_point T>
-inline Vec3<T> triangle_normal(const Triangle<T>& triangle)
+inline Normal<T, 3> triangle_normal(const Triangle<T>& triangle)
 {
     return normalize(cross(triangle.b - triangle.a, triangle.c - triangle.a));
 }

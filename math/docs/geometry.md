@@ -5,13 +5,24 @@ Intersections, closest points and cubic curves.
 ## Intersections
 
 aest::math::Ray, aest::math::Line, aest::math::Segment, aest::math::Plane
-and aest::math::Sphere are aggregates in 3D by default, or 2D as
-`Ray<float, 2>`; aest::math::Triangle is 3D. `Ray<float>`, `Plane<double>` and the like
-fix the element type. A ray and a line are `origin + t * direction`, `t >= 0`
+and aest::math::Sphere are 3D by default, or 2D as `Ray<float, 2>`;
+aest::math::Triangle is 3D. `Ray<float>`, `Plane<double>` and the like fix
+the element type, and plain vectors build them, deducing it:
+`Ray{origin, direction}`.
+
+Each part is of the kind its role always has, in any dimension: origins,
+ends, centers and corners are aest::math::Point, the directions of rays
+and lines aest::math::Direction, the normal of a plane aest::math::Normal.
+So `triangle.b - triangle.a` is a direction, and `ray.at(t)`,
+closest_point() and unproject() return points, triangle_normal() a normal,
+which pipe by their kind with no marking. `Plane<float>::through(point,
+normal)` takes the point first, and a normal and a point marked the other
+way round do not compile.
+
+A ray and a line are `origin + t * direction`, `t >= 0`
 for a ray; the direction needs no unit length, and the parameters `t` the
 functions return are distances only when it has one. A plane holds the
-points `p` with `dot(normal, p) == distance`; `Plane<float>::through(point, normal)`
-builds one. Rays, lines, segments, planes and triangles move through the
+points `p` with `dot(normal, p) == distance`. Rays, lines, segments, planes and triangles move through the
 transform pipeline, each part by its kind: `ray | model`
 (see @ref math_transform).
 

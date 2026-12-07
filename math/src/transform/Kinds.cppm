@@ -47,11 +47,14 @@ export namespace aest::math
  * the result always has one, `b - a` of two points is a direction, and
  * gives a plain vector otherwise.
  *
+ * A kind exists in any dimension, as the parts of shapes do, and its
+ * arithmetic with it; only 2D and 3D kinds pipe, as the stages do, and a
+ * 4D one is never taken for 3D homogeneous coordinates.
+ *
  * @tparam T The element type
- * @tparam N The dimension, 2 or 3
+ * @tparam N The dimension
  */
 template <typename T, std::size_t N>
-requires(N == 2 || N == 3)
 struct Point : Vector<T, N>
 {
     /** @brief The constructors of aest::math::Vector: `Point<float, 3>{1, 2, 3}`. */
@@ -70,13 +73,37 @@ struct Point : Vector<T, N>
 };
 
 /**
+ * @brief Deduces a point from its components, as `Vec3` does:
+ *        `Point{0.F, 0.F, -5.F}` is a `Point<float, 3>`.
+ * @tparam T The type of the first component
+ * @tparam U The types of the others, the same
+ */
+template <Arithmetic T, std::same_as<T>... U>
+Point(T, U...) -> Point<T, 1 + sizeof...(U)>;
+
+/**
+ * @brief Deduces a point from a vector, or from another kind.
+ * @tparam T The element type
+ * @tparam N The dimension
+ */
+template <typename T, std::size_t N>
+Point(const Vector<T, N>&) -> Point<T, N>;
+
+/**
+ * @brief Deduces a point from a swizzle.
+ * @tparam V The type of the swizzle
+ */
+template <VectorLike V>
+requires(!std::derived_from<V, VectorOf<V>>)
+Point(const V&) -> Point<ValueTypeOf<V>, SIZE_OF<V>>;
+
+/**
  * @brief A direction or displacement, such as a velocity, which
  *        translations leave alone: what direction() returns.
  * @tparam T The element type
- * @tparam N The dimension, 2 or 3
+ * @tparam N The dimension
  */
 template <typename T, std::size_t N>
-requires(N == 2 || N == 3)
 struct Direction : Vector<T, N>
 {
     /** @brief The constructors of aest::math::Vector: `Direction<float, 3>{1, 2, 3}`. */
@@ -95,6 +122,31 @@ struct Direction : Vector<T, N>
 };
 
 /**
+ * @brief Deduces a direction from its components, as `Vec3` does:
+ *        `Direction{0.F, 1.F}` is a `Direction<float, 2>`.
+ * @tparam T The type of the first component
+ * @tparam U The types of the others, the same
+ */
+template <Arithmetic T, std::same_as<T>... U>
+Direction(T, U...) -> Direction<T, 1 + sizeof...(U)>;
+
+/**
+ * @brief Deduces a direction from a vector, or from another kind.
+ * @tparam T The element type
+ * @tparam N The dimension
+ */
+template <typename T, std::size_t N>
+Direction(const Vector<T, N>&) -> Direction<T, N>;
+
+/**
+ * @brief Deduces a direction from a swizzle.
+ * @tparam V The type of the swizzle
+ */
+template <VectorLike V>
+requires(!std::derived_from<V, VectorOf<V>>)
+Direction(const V&) -> Direction<ValueTypeOf<V>, SIZE_OF<V>>;
+
+/**
  * @brief A surface normal, which transforms by the inverse transpose so
  *        that it stays perpendicular to the surface: what normal() returns.
  *
@@ -102,10 +154,9 @@ struct Direction : Vector<T, N>
  * scale or shear took part.
  *
  * @tparam T The element type
- * @tparam N The dimension, 2 or 3
+ * @tparam N The dimension
  */
 template <typename T, std::size_t N>
-requires(N == 2 || N == 3)
 struct Normal : Vector<T, N>
 {
     /** @brief The constructors of aest::math::Vector: `Normal<float, 3>{1, 2, 3}`. */
@@ -122,6 +173,31 @@ struct Normal : Vector<T, N>
         : Vector<T, N>(vector)
     {}
 };
+
+/**
+ * @brief Deduces a normal from its components, as `Vec3` does:
+ *        `Normal{0.F, 1.F, 0.F}` is a `Normal<float, 3>`.
+ * @tparam T The type of the first component
+ * @tparam U The types of the others, the same
+ */
+template <Arithmetic T, std::same_as<T>... U>
+Normal(T, U...) -> Normal<T, 1 + sizeof...(U)>;
+
+/**
+ * @brief Deduces a normal from a vector, or from another kind.
+ * @tparam T The element type
+ * @tparam N The dimension
+ */
+template <typename T, std::size_t N>
+Normal(const Vector<T, N>&) -> Normal<T, N>;
+
+/**
+ * @brief Deduces a normal from a swizzle.
+ * @tparam V The type of the swizzle
+ */
+template <VectorLike V>
+requires(!std::derived_from<V, VectorOf<V>>)
+Normal(const V&) -> Normal<ValueTypeOf<V>, SIZE_OF<V>>;
 
 /**
  * @brief Marks a vector-like value as a point, for the pipeline.

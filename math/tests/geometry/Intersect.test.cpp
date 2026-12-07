@@ -30,18 +30,65 @@ void check_near(const Vector<float, N>& value, const Vector<float, N>& expected)
         CHECK_THAT(component, WithinAbs(expectedComponent, 1e-5));
 }
 
+/**
+ * @brief Whether Plane::through() takes a point and a normal of these types.
+ * @tparam P The type of the point
+ * @tparam M The type of the normal
+ */
+template <typename P, typename M>
+concept ThroughTakes =
+    requires(const P& point, const M& normal) { Plane<float>::through(point, normal); };
+
 /// A triangle in the plane z = 0.
 constexpr Triangle<float> TRIANGLE{{0, 0, 0}, {2, 0, 0}, {0, 2, 0}};
 } // namespace
 
-TEST_CASE("shapes are aggregates in 3D by default", "[math][intersect]")
+TEST_CASE("shapes are 3D by default and their parts are kinds", "[math][intersect]")
 {
     STATIC_REQUIRE(std::is_same_v<Ray<float>, Ray<float, 3>>);
     STATIC_REQUIRE(std::is_same_v<Plane<double>, Plane<double, 3>>);
-    STATIC_REQUIRE(std::is_aggregate_v<Ray<float>>);
-    STATIC_REQUIRE(std::is_aggregate_v<Triangle<float>>);
+    STATIC_REQUIRE(std::is_trivially_copyable_v<Ray<float>>);
+    STATIC_REQUIRE(std::is_trivially_copyable_v<Triangle<float>>);
     STATIC_REQUIRE(Ray<float>{{1, 2, 3}, {0, 0, 2}}.at(1.5F) == Vec3{1.F, 2.F, 6.F});
     STATIC_REQUIRE(Plane<float>::through({0, 0, 3}, {0, 0, 2}).distance == 6);
+
+    // Each part is of the kind its role always has, in any dimension
+    STATIC_REQUIRE(std::is_same_v<decltype(Ray<float>::origin), Point<float, 3>>);
+    STATIC_REQUIRE(std::is_same_v<decltype(Ray<float>::direction), Direction<float, 3>>);
+    STATIC_REQUIRE(std::is_same_v<decltype(Line<float, 2>::origin), Point<float, 2>>);
+    STATIC_REQUIRE(std::is_same_v<decltype(Line<float, 2>::direction), Direction<float, 2>>);
+    STATIC_REQUIRE(std::is_same_v<decltype(Segment<float>::end), Point<float, 3>>);
+    STATIC_REQUIRE(std::is_same_v<decltype(Plane<float>::normal), Normal<float, 3>>);
+    STATIC_REQUIRE(std::is_same_v<decltype(Sphere<float, 2>::center), Point<float, 2>>);
+    STATIC_REQUIRE(std::is_same_v<decltype(Triangle<float>::a), Point<float, 3>>);
+
+    STATIC_REQUIRE(std::is_same_v<decltype(Ray<float, 4>::origin), Point<float, 4>>);
+    STATIC_REQUIRE(std::is_same_v<decltype(Plane<float, 4>::normal), Normal<float, 4>>);
+    STATIC_REQUIRE(Ray<float, 4>{{1, 2, 3, 4}, {0, 0, 0, 2}}.at(1.5F) == Vec4{1.F, 2.F, 3.F, 7.F});
+
+    // Plain vectors build them, and deduce their type
+    constexpr Vec3 corner{1.F, 0.F, 0.F};
+    STATIC_REQUIRE(std::is_same_v<decltype(Ray{corner, corner}), Ray<float, 3>>);
+    STATIC_REQUIRE(
+        std::is_same_v<decltype(Segment{Vec2{0.0, 1.0}, Vec2{1.0, 0.0}}), Segment<double, 2>>);
+    STATIC_REQUIRE(std::is_same_v<decltype(Triangle{corner, corner, corner}), Triangle<float>>);
+
+    // So arithmetic on the parts keeps the kind
+    STATIC_REQUIRE(std::is_same_v<decltype(TRIANGLE.b - TRIANGLE.a), Direction<float, 3>>);
+    STATIC_REQUIRE(std::is_same_v<decltype(Ray<float>{}.at(1.F)), Point<float, 3>>);
+}
+
+TEST_CASE("a plane through a point takes the point first", "[math][intersect]")
+{
+    STATIC_REQUIRE(ThroughTakes<Point<float, 3>, Normal<float, 3>>);
+    STATIC_REQUIRE(ThroughTakes<Vec3<float>, Vec3<float>>);
+    STATIC_REQUIRE(ThroughTakes<Point<float, 3>, Direction<float, 3>>);
+
+    // Marked the wrong way round, it does not compile
+    STATIC_REQUIRE(!ThroughTakes<Normal<float, 3>, Point<float, 3>>);
+    STATIC_REQUIRE(
+        Plane<float>::through(point(Vec3{0.F, 0.F, 3.F}), normal(Vec3{0.F, 0.F, 2.F})).distance
+        == 6);
 }
 
 TEST_CASE("rays and lines meet planes", "[math][intersect]")
@@ -127,10 +174,23 @@ TEST_CASE("closest points on lines, rays, segments and planes", "[math][intersec
 
     STATIC_REQUIRE(closest_point(Segment<float, 2>{{0, 0}, {4, 0}}, Vec2{1.F, 3.F})
                    == Vec2{1.F, 0.F});
+
+    // A point, which pipes as one, in the dimensions with kinds
+    STATIC_REQUIRE(std::is_same_v<decltype(closest_point(Line<float>{}, point)), Point<float, 3>>);
+    STATIC_REQUIRE(std::is_same_v<decltype(closest_point(Ray<float>{}, point)), Point<float, 3>>);
+    STATIC_REQUIRE(std::is_same_v<decltype(closest_point(Segment<float, 2>{}, Vec2{1.F, 3.F})),
+                                  Point<float, 2>>);
+    STATIC_REQUIRE(std::is_same_v<decltype(closest_point(Plane<float>{}, point)), Point<float, 3>>);
+    STATIC_REQUIRE(std::is_same_v<decltype(closest_point(Segment<float, 4>{}, Vec4<float>{})),
+                                  Point<float, 4>>);
+    STATIC_REQUIRE(
+        closest_point(Segment<float, 4>{{0, 0, 0, 0}, {0, 4, 0, 0}}, Vec4{1.F, 5.F, 3.F, 0.F})
+        == Vec4{0.F, 4.F, 0.F, 0.F});
 }
 
 TEST_CASE("triangle_normal faces the counterclockwise side", "[math][intersect]")
 {
+    STATIC_REQUIRE(std::is_same_v<decltype(triangle_normal(TRIANGLE)), Normal<float, 3>>);
     check_near(triangle_normal(TRIANGLE), Vec3{0.F, 0.F, 1.F});
     check_near(triangle_normal(Triangle<float>{TRIANGLE.a, TRIANGLE.c, TRIANGLE.b}),
                Vec3{0.F, 0.F, -1.F});

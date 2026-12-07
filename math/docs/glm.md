@@ -115,7 +115,7 @@ Unlike GLM, every operation also accepts swizzle views.
 | `glm::perspective`, `glm::ortho`, `glm::frustum` ... | Same names, with the conventions as template arguments: `perspective<LeftHanded, NegativeOneToOne>()` |
 | `glm::perspectiveRH_NO`, `glm::orthoLH_ZO` ... | The convention as template arguments, not in the name: `perspective<RightHanded, NegativeOneToOne>()`, `ortho<LeftHanded, ZeroToOne>()` |
 | `glm::perspectiveRH`, `glm::perspectiveZO` ... | Name the convention GLM takes from its macros: `perspective<RightHanded, NegativeOneToOne>()` for GLM's defaults |
-| `glm::projectZO`, `glm::unProjectNO`, `glm::pickMatrix` | `project<ZeroToOne>()`, `un_project<NegativeOneToOne>()`, aest::math::pick_matrix() |
+| `glm::projectZO`, `glm::unProjectNO`, `glm::pickMatrix` | `project<ZeroToOne>()`, `unproject<NegativeOneToOne>()`, aest::math::pick_matrix() |
 | - | aest::math::ReversedZ: depth 1 to 0, for every projection |
 | `glm::quat`, `glm::dquat` | `Quat<float>`, `Quat<double>`: the same layout, `x, y, z, w` |
 | `glm::quat q;`, `glm::quat(1, 0, 0, 0)` | `Quat<float> q;` is zero; `Quat<float>::identity()`, or `Quat<float>{1, 0, 0, 0}` with `w` first as in GLM |

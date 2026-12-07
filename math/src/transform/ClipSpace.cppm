@@ -13,7 +13,7 @@
  * where GLM spells the convention in the name, `perspectiveLH_ZO`.
  *
  * The planes are `nearPlane` and `farPlane`, since `near` and `far` are
- * macros in `<windows.h>`. ortho(), frustum(), project(), un_project() and
+ * macros in `<windows.h>`. ortho(), frustum(), project(), unproject() and
  * pick_matrix() are `constexpr`; the projections from an angle need
  * `<cmath>` and run at run time.
  */
@@ -22,6 +22,7 @@ export module aest.math:clip_space;
 import std;
 import :constants;
 import :conventions;
+import :kinds;
 import :matrix;
 import :matrix_functions;
 import :transform;
@@ -383,15 +384,15 @@ constexpr Vec3<T> project(const O& object,
  * @param[in] model The model-view matrix
  * @param[in] projection The projection matrix
  * @param[in] viewport The viewport: x, y, width and height
- * @return The point in object space.
+ * @return The point in object space, which pipes as a point.
  * @pre `projection * model` is invertible.
  */
 template <DepthTag Depth = ZeroToOne, VectorOfSize<3> W, std::floating_point T, VectorOfSize<4> V>
 requires(std::same_as<ValueTypeOf<W>, T> && Arithmetic<ValueTypeOf<V>>)
-constexpr Vec3<T> unproject(const W& window,
-                            const Mat4<T>& model,
-                            const Mat4<T>& projection,
-                            const V& viewport)
+constexpr Point<T, 3> unproject(const W& window,
+                                const Mat4<T>& model,
+                                const Mat4<T>& projection,
+                                const V& viewport)
 {
     const T x = (window[0] - static_cast<T>(viewport[0])) / static_cast<T>(viewport[2]);
     const T y = (window[1] - static_cast<T>(viewport[1])) / static_cast<T>(viewport[3]);
@@ -402,7 +403,7 @@ constexpr Vec3<T> unproject(const W& window,
         * Vector<T, 4>{x * T{2} - T{1}, y * T{2} - T{1},
                        std::same_as<Depth, NegativeOneToOne> ? z * T{2} - T{1} : z, T{1}};
     object /= object.w();
-    return Vec3<T>{object};
+    return Point<T, 3>{object.xyz()};
 }
 
 /**

@@ -35,11 +35,16 @@ is a vector, with `x()`, `y()`, `z()`, swizzles and iteration, and works whereve
 one does:
 
 ```cpp
-const auto eye = point(Vec3{0.F, 0.F, 5.F}) | model;   // a Point<float, 3>
-const float height = eye.y;
+const auto eye = Point{0.F, 0.F, 5.F} | model;    // a Point<float, 3>
+const float height = eye.y();
 const Vec3<float> copy{eye};
-const Point<float, 3> origin{0, 0, 0};            // the vector constructors
+const Point<double, 3> origin{0, 0, 0};           // the vector constructors
+const auto up = Direction{wide.xyz()};            // from a vector or a swizzle
 ```
+
+A kind deduces its type from its components, as `Vec3` does, or from a
+vector or a swizzle, so a literal needs no point(): `Point{0.F, 0.F, 5.F}`
+is a `Point<float, 3>`.
 
 Arithmetic keeps a kind where its result always has one, so that result
 pipes by its kind with no marking: `(b - a) | model` moves the difference
@@ -61,7 +66,9 @@ directions, but not the mirrored normal. Any other arithmetic on kinds, such
 as the sum of two points, gives a plain vector, which no longer pipes, and
 a plain vector becomes a kind only through point(), direction() or
 normal(), or the explicit constructor. A 3D kind is never read as 2D homogeneous
-coordinates, though it is a `Vec3`.
+coordinates, though it is a `Vec3`. The kinds exist in any dimension, as
+the parts of shapes do, with the same arithmetic; only 2D and 3D ones pipe,
+and a 4D kind is never read as 3D homogeneous coordinates.
 
 Rays, lines, segments, planes and triangles pipe too, each part by its
 kind: `ray | model` moves the origin as a point and the direction as a
@@ -160,7 +167,7 @@ its type: `ortho(0.F, 800, 600, 0)`.
 | aest::math::frustum() | Perspective from the edges of the near plane | Yes |
 | aest::math::perspective(), aest::math::perspective_fov() | Symmetric perspective from the field of view | No |
 | aest::math::infinite_perspective(), aest::math::tweaked_infinite_perspective() | Perspective without a far plane | No |
-| aest::math::project(), aest::math::un_project() | Object space to window coordinates and back | Yes |
+| aest::math::project(), aest::math::unproject() | Object space to window coordinates and back | Yes |
 | aest::math::pick_matrix() | Restrict drawing to a region of the viewport | Yes |
 
 `examples/camera.cpp` builds a model-view-projection matrix and projects a

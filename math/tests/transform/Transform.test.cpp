@@ -67,10 +67,38 @@ template <typename P, typename S, typename Q>
 concept PrecedenceSlipCompiles = requires(const P& p, const S& s, const Q& q) { p | s == q; };
 #pragma GCC diagnostic pop
 
+/**
+ * @brief Whether a point deduces its type from components of these types.
+ * @tparam C The types of the components
+ */
+template <typename... C>
+concept DeducesPoint = requires(C... components) { Point{components...}; };
+
 using Move3   = Translation<float, 3>;        ///< A 3D translation stage.
 using Move2   = Translation<float, 2>;        ///< A 2D translation stage.
 using MoveInt = Translation<std::int32_t, 3>; ///< A 3D integer translation stage.
 } // namespace
+
+TEST_CASE("kinds deduce their type as vectors do", "[math][transform]")
+{
+    STATIC_REQUIRE(std::is_same_v<decltype(Point{0.F, 0.F, -5.F}), Point<float, 3>>);
+    STATIC_REQUIRE(std::is_same_v<decltype(Direction{1.0, 2.0}), Direction<double, 2>>);
+    STATIC_REQUIRE(std::is_same_v<decltype(Normal{0.F, 1.F, 0.F, 0.F}), Normal<float, 4>>);
+    STATIC_REQUIRE(Point{1.F, 2.F, 3.F} == Vec3{1.F, 2.F, 3.F});
+
+    // From a vector, a swizzle or another kind
+    constexpr Vec4 wide{1.F, 2.F, 3.F, 1.F};
+    STATIC_REQUIRE(std::is_same_v<decltype(Point{wide.xyz()}), Point<float, 3>>);
+    STATIC_REQUIRE(Point{wide.xyz()} == Vec3{1.F, 2.F, 3.F});
+    STATIC_REQUIRE(std::is_same_v<decltype(Direction{Vec2{1.F, 0.F}}), Direction<float, 2>>);
+    constexpr Point corner{1.F, 2.F, 3.F};
+    STATIC_REQUIRE(std::is_same_v<decltype(Point{corner}), Point<float, 3>>);
+    STATIC_REQUIRE(std::is_same_v<decltype(Normal{corner}), Normal<float, 3>>);
+
+    // Components of mixed types do not deduce, as for vectors
+    STATIC_REQUIRE(DeducesPoint<float, float, float>);
+    STATIC_REQUIRE(!DeducesPoint<float, int, double>);
+}
 
 TEST_CASE("values say what they stand for", "[math][transform]")
 {
@@ -85,6 +113,13 @@ TEST_CASE("values say what they stand for", "[math][transform]")
     STATIC_REQUIRE(!Pipes<Point<float, 2>, Move3>);
     STATIC_REQUIRE(!Pipes<Point<double, 3>, Move3>);
     STATIC_REQUIRE(!Pipes<Move2, Move3>);
+
+    // A kind exists in any dimension, but a 4D one is not homogeneous
+    // coordinates, through a stage or a matrix
+    STATIC_REQUIRE(!Pipes<Point<float, 4>, Move3>);
+    STATIC_REQUIRE(!Pipes<Direction<float, 4>, Mat4<float>>);
+    STATIC_REQUIRE((Point<float, 4>{1, 2, 3, 4} - Point<float, 4>{})
+                   == Direction<float, 4>{1, 2, 3, 4});
 
     // The precedence slip is a compile error, the parenthesized form works
     STATIC_REQUIRE(!PrecedenceSlipCompiles<Point<float, 3>, Move3, Vec3<float>>);
