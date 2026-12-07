@@ -530,13 +530,11 @@ TEST_CASE("shapes move through the pipe by the kinds of their parts", "[math][tr
     const Triangle<float> triangle{Vec3{0.F}, Vec3{1.F, 0.F, 0.F}, Vec3{0.F, 1.F, 1.F}};
     const Triangle<float> movedTriangle = triangle | stretch;
     check_near(movedTriangle.b, point(triangle.b) | stretch);
-    check_near(triangle_normal(movedTriangle),
-               normalize(normal(triangle_normal(triangle)) | stretch));
+    check_near(movedTriangle.normal(), normalize(triangle.normal() | stretch));
 
     // A mirror image reverses it
     const Triangle<float> mirrored = triangle | mirror(Vec3{1.F, 0.F, 0.F});
-    check_near(triangle_normal(mirrored),
-               -normalize(normal(triangle_normal(triangle)) | mirror(Vec3{1.F, 0.F, 0.F})));
+    check_near(mirrored.normal(), -normalize(triangle.normal() | mirror(Vec3{1.F, 0.F, 0.F})));
 
     // An affine matrix moves them as its stage does, in 2D too
     const Mat4<float> matrix = stretch.matrix();

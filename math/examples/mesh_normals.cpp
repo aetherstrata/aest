@@ -41,7 +41,7 @@ int main()
         // The cross product is twice the area long: summing it weights the
         // faces by area, the cheap way, and the one GLM's sample uses
         const Vec3 twiceArea = math::cross(face.b - face.a, face.c - face.a);
-        const Vec3 unit      = math::triangle_normal(face);
+        const Vec3 unit      = face.normal();
         for (std::size_t corner = 0; corner < 3; ++corner)
         {
             const Vec3 at   = positions[corners[corner]];
@@ -83,6 +83,6 @@ int main()
 
     // The normal of the stretched face itself, its corners moved as points,
     // agrees with the second
-    const Vec3 rebuilt = math::triangle_normal(face | stretch);
+    const Vec3 rebuilt = (face | stretch).normal();
     std::println("of the stretched face {:6.3f}", rebuilt);
 }

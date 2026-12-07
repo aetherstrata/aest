@@ -113,7 +113,7 @@ TEST_CASE("intersections and closest points match GLM", "[math][glm]")
                        0.F, 0.F},
             glm::vec4{glm::closestPointOnLine(glm::vec2{go}, glm::vec2{ga}, glm::vec2{gb}), 0, 0},
             1e-4F);
-        check_near(math::Vec4{math::triangle_normal(math::Triangle<float>{va, vb, vc}), 0.F},
+        check_near(math::Vec4{math::Triangle<float>{va, vb, vc}.normal(), 0.F},
                    glm::vec4{glm::triangleNormal(ga, gb, gc), 0}, 1e-4F);
     }
     CHECK(triangleHits > 5);

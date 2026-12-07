@@ -136,7 +136,7 @@ Unlike GLM, every operation also accepts swizzle views.
 | `glm::intersectRaySphere(o, d, c, r * r, t)` (GTX) | `intersect(Ray<float>{o, d}, Sphere<float>{c, r})`: the radius, and a direction of any length |
 | `glm::intersectLineSphere(p0, p1, c, r, ...)` (GTX) | `intersect(Line<float>{p0, p1 - p0}, Sphere<float>{c, r})`: the parameters where it enters and leaves; the points are `line.at(t)` |
 | `glm::closestPointOnLine(p, a, b)` (GTX) | `closest_point(Segment<float>{a, b}, p)`; also lines, rays and planes |
-| `glm::triangleNormal(a, b, c)` (GTX) | `triangle_normal(Triangle<float>{a, b, c})` |
+| `glm::triangleNormal(a, b, c)` (GTX) | `Triangle<float>{a, b, c}.normal()` |
 | `glm::angle(x, y)`, `glm::orientedAngle` (GTX) | aest::math::angle(), aest::math::signed_angle(): any length, accurate near 0 and pi |
 | `glm::rotation(from, to)` (GTX) | `Quat<float>::between(from, to)`: any length |
 | `glm::orientation(normal, up)` (GTX) | `Quat<float>::between(up, normal).matrix()` |

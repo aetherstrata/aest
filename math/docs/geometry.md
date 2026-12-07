@@ -14,7 +14,7 @@ Each part is of the kind its role always has, in any dimension: origins,
 ends, centers and corners are aest::math::Point, the directions of rays
 and lines aest::math::Direction, the normal of a plane aest::math::Normal.
 So `triangle.b - triangle.a` is a direction, and `ray.at(t)`,
-closest_point() and unproject() return points, triangle_normal() a normal,
+closest_point() and unproject() return points, `triangle.normal()` a normal,
 which pipe by their kind with no marking. `Plane<float>::through(point,
 normal)` takes the point first, and a normal and a point marked the other
 way round do not compile.
@@ -41,11 +41,11 @@ if (const auto t = intersect(ray, Sphere<float>{center, radius}))
 | `intersect(line, sphere)` | aest::math::SphereHits: the `entry` and `exit` parameters | No |
 | `intersect(ray, triangle)`, `intersect(line, triangle)` | aest::math::TriangleHit: the parameter and the barycentric coordinates, from either side | Yes |
 | closest_point() | The point of a line, ray, segment or plane nearest another | Yes |
-| triangle_normal() | The unit normal, facing the side the corners turn counterclockwise from | No |
+| `triangle.normal()` | The unit normal, facing the side the corners turn counterclockwise from; `cross(b - a, c - a)` is the same normal, twice the area long, without the square root | No |
 
 `examples/picking.cpp` casts the mouse into the scene against these shapes.
 `examples/mesh_normals.cpp` builds smooth vertex normals from
-triangle_normal(), weighted by area and by angle, and carries them through
+`triangle.normal()`, weighted by area and by angle, and carries them through
 a non-uniform scale with `normal(n)`.
 Its interactive version, `examples/visual/mesh_normals.cpp`
 (`-DAEST_BUILD_VISUAL_EXAMPLES=ON`), draws the normals and lets you split

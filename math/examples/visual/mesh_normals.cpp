@@ -93,7 +93,7 @@ inline std::array<Vec3<float>, POSITIONS.size()> vertex_normals(const std::array
                                          POSITIONS[corners[2]]};
         // The cross product is twice the area long
         const Vec3 twiceArea = math::cross(face.b - face.a, face.c - face.a);
-        const Vec3 unit      = math::triangle_normal(face);
+        const Vec3 unit      = face.normal();
         for (std::size_t corner = 0; corner < 3; ++corner)
         {
             const Vec3 at   = POSITIONS[corners[corner]];
@@ -229,8 +229,8 @@ int main(const int argc, char** argv)
                                              POSITIONS[corners[2]]};
             // The normal of the face, and the truth: that of the stretched face,
             // its corners moved as points
-            const Vec3 normal = math::triangle_normal(face);
-            const Vec3 truth  = math::triangle_normal(face | stretch);
+            const Vec3 normal = face.normal();
+            const Vec3 truth  = (face | stretch).normal();
             const Vec3 kept   = math::normalize(math::normal(normal) | stretch);
             const Vec3 leaned = math::normalize(math::direction(normal) | stretch);
             worstAsNormal     = std::max(worstAsNormal, math::degrees(math::angle(kept, truth)));

@@ -9,7 +9,7 @@
  * otherwise where along the ray the hit is. Positions along rays and lines
  * are parameters `t` of `origin + t * direction`, so they are distances when
  * the direction has unit length, and need no unit length otherwise. Those
- * that need a square root, the spheres and triangle_normal(), run at run
+ * that need a square root, the spheres and Triangle::normal(), run at run
  * time; the others are `constexpr`.
  */
 export module aest.math:intersect;
@@ -238,6 +238,20 @@ struct Triangle
         , b(second)
         , c(third)
     {}
+
+    /**
+     * @brief The unit normal of the triangle, not degenerate.
+     *
+     * Where the length does not matter, or should weigh by area, the cross
+     * product of two edges is the same normal without the square root,
+     * twice the area long: `cross(b - a, c - a)`.
+     *
+     * @return The unit normal, facing the side the corners turn counterclockwise from.
+     */
+    [[nodiscard]] inline Normal<T, 3> normal() const noexcept
+    {
+        return normalize(cross(b - a, c - a));
+    }
 };
 
 /// @}
@@ -502,18 +516,6 @@ constexpr Point<T, N> closest_point(const Plane<T, N>& plane, const Vector<T, N>
 {
     const T above = (dot(plane.normal, point) - plane.distance) / dot(plane.normal, plane.normal);
     return Point<T, N>{point - plane.normal * above};
-}
-
-/**
- * @brief The normal of a triangle
- * @tparam T The element type
- * @param[in] triangle The triangle, not degenerate
- * @return The unit normal, facing the side the corners turn counterclockwise from.
- */
-template <std::floating_point T>
-inline Normal<T, 3> triangle_normal(const Triangle<T>& triangle)
-{
-    return normalize(cross(triangle.b - triangle.a, triangle.c - triangle.a));
 }
 /// @}
 } // namespace aest::math

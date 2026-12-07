@@ -735,7 +735,7 @@ constexpr Plane<T, N> operator|(const Plane<T, N>& plane, const S& stage)
 /**
  * @brief Moves a triangle through a stage: its corners as points.
  *
- * A mirror image reverses the winding: triangle_normal() of the moved
+ * A mirror image reverses the winding: Triangle::normal() of the moved
  * triangle then points opposite to its normal moved as a normal.
  *
  * @tparam T The element type

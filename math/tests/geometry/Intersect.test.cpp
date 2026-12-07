@@ -188,11 +188,10 @@ TEST_CASE("closest points on lines, rays, segments and planes", "[math][intersec
         == Vec4{0.F, 4.F, 0.F, 0.F});
 }
 
-TEST_CASE("triangle_normal faces the counterclockwise side", "[math][intersect]")
+TEST_CASE("the normal of a triangle faces the counterclockwise side", "[math][intersect]")
 {
-    STATIC_REQUIRE(std::is_same_v<decltype(triangle_normal(TRIANGLE)), Normal<float, 3>>);
-    check_near(triangle_normal(TRIANGLE), Vec3{0.F, 0.F, 1.F});
-    check_near(triangle_normal(Triangle<float>{TRIANGLE.a, TRIANGLE.c, TRIANGLE.b}),
-               Vec3{0.F, 0.F, -1.F});
+    STATIC_REQUIRE(std::is_same_v<decltype(TRIANGLE.normal()), Normal<float, 3>>);
+    check_near(TRIANGLE.normal(), Vec3{0.F, 0.F, 1.F});
+    check_near(Triangle{TRIANGLE.a, TRIANGLE.c, TRIANGLE.b}.normal(), Vec3{0.F, 0.F, -1.F});
 }
 } // namespace aest::math::tests
