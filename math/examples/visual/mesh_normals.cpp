@@ -225,10 +225,12 @@ int main(const int argc, char** argv)
         float worstAsDirection = 0;
         for (const Corners& corners : faces)
         {
-            const Vec3 normal = math::triangle_normal(math::Triangle<float>{
-                POSITIONS[corners[0]], POSITIONS[corners[1]], POSITIONS[corners[2]]});
-            const Vec3 truth  = math::triangle_normal(
-                math::Triangle<float>{placed[corners[0]], placed[corners[1]], placed[corners[2]]});
+            const math::Triangle<float> face{POSITIONS[corners[0]], POSITIONS[corners[1]],
+                                             POSITIONS[corners[2]]};
+            // The normal of the face, and the truth: that of the stretched face,
+            // its corners moved as points
+            const Vec3 normal = math::triangle_normal(face);
+            const Vec3 truth  = math::triangle_normal(face | stretch);
             const Vec3 kept   = math::normalize(math::normal(normal) | stretch);
             const Vec3 leaned = math::normalize(math::direction(normal) | stretch);
             worstAsNormal     = std::max(worstAsNormal, math::degrees(math::angle(kept, truth)));

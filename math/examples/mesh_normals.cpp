@@ -64,21 +64,25 @@ int main()
 
     // Stretch the pyramid 3 times along x. A normal must stay perpendicular
     // to the surface: turned as a direction it leans off it; turned as a
-    // normal, by the inverse transpose, it stays
+    // normal, by the inverse transpose, it stays. The edges of a face, as
+    // differences of points, are directions, and their cross product is a
+    // normal, so each pipes by its kind with no marking
     const auto stretch = math::scale(3.F, 1.F, 1.F);
-    const Vec3 side =
-        math::triangle_normal(math::Triangle{positions[0], positions[3], positions[4]});
-    const Vec3 edge   = math::normalize(math::direction(positions[4] - positions[0]) | stretch);
+    const math::Triangle face{positions[0], positions[3], positions[4]};
+    const auto corner = math::point(face.a);
+    const auto base   = math::point(face.b) - corner;
+    const auto toApex = math::point(face.c) - corner;
+    const auto side   = math::normalize(math::cross(base, toApex)); // a Normal<float, 3>
+    const Vec3 edge   = math::normalize(toApex | stretch);
     const Vec3 leaned = math::normalize(math::direction(side) | stretch);
-    const Vec3 kept   = math::normalize(math::normal(side) | stretch);
+    const Vec3 kept   = math::normalize(side | stretch);
     std::println("as a direction {:6.3f}, its dot with an edge {:.3f}", leaned,
                  math::dot(leaned, edge));
     std::println("as a normal    {:6.3f}, its dot with an edge {:.3f}", kept,
                  math::dot(kept, edge));
 
-    // The normal of the stretched face itself agrees with the second
-    const Vec3 rebuilt = math::triangle_normal(math::Triangle{math::point(positions[0]) | stretch,
-                                                              math::point(positions[3]) | stretch,
-                                                              math::point(positions[4]) | stretch});
+    // The normal of the stretched face itself, its corners moved as points,
+    // agrees with the second
+    const Vec3 rebuilt = math::triangle_normal(face | stretch);
     std::println("of the stretched face {:6.3f}", rebuilt);
 }

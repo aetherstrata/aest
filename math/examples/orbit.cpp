@@ -30,10 +30,14 @@ int main()
         const float t          = static_cast<float>(frame) / 4;
         const Quat orientation = math::slerp(start, end, t);
 
-        // The camera sits on a sphere around the target, looking at it
+        // The camera sits on a sphere around the target, looking at it. Its
+        // line of sight, from its origin down -z, moves as a ray: the origin
+        // as a point, the direction as a direction, which no translation moves
         const auto camera = math::translate(0, 0, radius) | orientation | math::translate(target);
-        const Vec3 eye    = math::point(Vec3{0.F, 0.F, 0.F}) | camera;
-        const Vec3 ahead  = math::direction(Vec3{0.F, 0.F, -1.F}) | orientation;
+        const math::Ray<float> sight = math::Ray{Vec3{0.F}, Vec3{0.F, 0.F, -1.F}} | camera;
+
+        const Vec3 eye   = sight.origin;
+        const Vec3 ahead = sight.direction;
 
         // The view is the inverse of the camera's placement, exactly
         const Vec3 seen = math::point(target) | math::inverse(camera);

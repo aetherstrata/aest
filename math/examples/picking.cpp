@@ -3,7 +3,8 @@
  * @author Davide Pierotti
  * @file picking.cpp
  * @brief Picks the object under the mouse: the click unprojected into a ray,
- *        tested against a sphere, the ground plane and a triangle.
+ *        tested against a sphere, the ground plane and a triangle placed by
+ *        a transform, which the ray moves into.
  */
 
 import std;
@@ -24,7 +25,10 @@ int main()
     // The scene
     const math::Sphere ball{Vec3{1.F, 1.F, 0.F}, 1.0F};
     const math::Plane ground = math::Plane<float>::through(Vec3{0.F}, Vec3{0.F, 1.F, 0.F});
-    const math::Triangle<float> sign{{-3, 0, -1}, {-1, 0, -1}, {-2, 2, -1}};
+
+    // The sign is modeled in its own space and placed in the world by a transform
+    const math::Triangle<float> sign{{-1, 0, 0}, {1, 0, 0}, {0, 2, 0}};
+    const auto placement = math::translate(-2.F, 0.F, -1.F);
 
     // Clicks on the ball, the sign, the ground and the sky: the pixels where
     // project() puts points of the scene. Window coordinates have y up, from
@@ -55,7 +59,9 @@ int main()
             nearest = *t;
             picked  = "ground";
         }
-        if (const auto hit = math::intersect(ray, sign);
+        // The sign stays in its own space, and the ray moves there instead,
+        // It passes the moved points at the same parameters, so t needs no converting
+        if (const auto hit = math::intersect(ray | math::inverse(placement), sign);
             hit && hit->distance >= 0 && hit->distance < nearest)
         {
             nearest = hit->distance;
