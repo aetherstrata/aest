@@ -16,7 +16,16 @@ namespace aest::math::detail
 {
 // Each member forwards to the free aest::math::swizzle(), found through the argument,
 // aest::math::Vector or aest::math::Swizzle: it picks a view or a copy by the value
-// category of the object, and folds a swizzle of a view into one view of the viewed vector
+// category of the object, and folds a swizzle of a view into one view of the viewed vector.
+// Each size adds the members that read its last component and inherits the others, so a
+// swizzle is defined once; the explicit object parameter still sees the derived type.
+#define AEST_SWIZZLE(name, ...)                                                                    \
+    template <typename Self>                                                                       \
+    [[nodiscard]] constexpr auto name(this Self&& self) noexcept                                   \
+    {                                                                                              \
+        return swizzle<__VA_ARGS__>(std::forward<Self>(self));                                     \
+    }
+
 template <std::size_t Size>
 struct SwizzleMembers
 {};
@@ -24,2441 +33,359 @@ struct SwizzleMembers
 template <>
 struct SwizzleMembers<1>
 {
-    template <typename Self>
-    [[nodiscard]] constexpr auto xx(this Self&& self) noexcept
-    {
-        return swizzle<0, 0>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto xxx(this Self&& self) noexcept
-    {
-        return swizzle<0, 0, 0>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto xxxx(this Self&& self) noexcept
-    {
-        return swizzle<0, 0, 0, 0>(std::forward<Self>(self));
-    }
+    AEST_SWIZZLE(xx, 0, 0)
+    AEST_SWIZZLE(xxx, 0, 0, 0)
+    AEST_SWIZZLE(xxxx, 0, 0, 0, 0)
 };
 
 template <>
-struct SwizzleMembers<2>
+struct SwizzleMembers<2> : SwizzleMembers<1>
 {
-    template <typename Self>
-    [[nodiscard]] constexpr auto xx(this Self&& self) noexcept
-    {
-        return swizzle<0, 0>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto xy(this Self&& self) noexcept
-    {
-        return swizzle<0, 1>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto yx(this Self&& self) noexcept
-    {
-        return swizzle<1, 0>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto yy(this Self&& self) noexcept
-    {
-        return swizzle<1, 1>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto xxx(this Self&& self) noexcept
-    {
-        return swizzle<0, 0, 0>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto xxy(this Self&& self) noexcept
-    {
-        return swizzle<0, 0, 1>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto xyx(this Self&& self) noexcept
-    {
-        return swizzle<0, 1, 0>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto xyy(this Self&& self) noexcept
-    {
-        return swizzle<0, 1, 1>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto yxx(this Self&& self) noexcept
-    {
-        return swizzle<1, 0, 0>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto yxy(this Self&& self) noexcept
-    {
-        return swizzle<1, 0, 1>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto yyx(this Self&& self) noexcept
-    {
-        return swizzle<1, 1, 0>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto yyy(this Self&& self) noexcept
-    {
-        return swizzle<1, 1, 1>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto xxxx(this Self&& self) noexcept
-    {
-        return swizzle<0, 0, 0, 0>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto xxxy(this Self&& self) noexcept
-    {
-        return swizzle<0, 0, 0, 1>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto xxyx(this Self&& self) noexcept
-    {
-        return swizzle<0, 0, 1, 0>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto xxyy(this Self&& self) noexcept
-    {
-        return swizzle<0, 0, 1, 1>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto xyxx(this Self&& self) noexcept
-    {
-        return swizzle<0, 1, 0, 0>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto xyxy(this Self&& self) noexcept
-    {
-        return swizzle<0, 1, 0, 1>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto xyyx(this Self&& self) noexcept
-    {
-        return swizzle<0, 1, 1, 0>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto xyyy(this Self&& self) noexcept
-    {
-        return swizzle<0, 1, 1, 1>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto yxxx(this Self&& self) noexcept
-    {
-        return swizzle<1, 0, 0, 0>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto yxxy(this Self&& self) noexcept
-    {
-        return swizzle<1, 0, 0, 1>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto yxyx(this Self&& self) noexcept
-    {
-        return swizzle<1, 0, 1, 0>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto yxyy(this Self&& self) noexcept
-    {
-        return swizzle<1, 0, 1, 1>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto yyxx(this Self&& self) noexcept
-    {
-        return swizzle<1, 1, 0, 0>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto yyxy(this Self&& self) noexcept
-    {
-        return swizzle<1, 1, 0, 1>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto yyyx(this Self&& self) noexcept
-    {
-        return swizzle<1, 1, 1, 0>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto yyyy(this Self&& self) noexcept
-    {
-        return swizzle<1, 1, 1, 1>(std::forward<Self>(self));
-    }
+    AEST_SWIZZLE(xy, 0, 1)
+    AEST_SWIZZLE(yx, 1, 0)
+    AEST_SWIZZLE(yy, 1, 1)
+    AEST_SWIZZLE(xxy, 0, 0, 1)
+    AEST_SWIZZLE(xyx, 0, 1, 0)
+    AEST_SWIZZLE(xyy, 0, 1, 1)
+    AEST_SWIZZLE(yxx, 1, 0, 0)
+    AEST_SWIZZLE(yxy, 1, 0, 1)
+    AEST_SWIZZLE(yyx, 1, 1, 0)
+    AEST_SWIZZLE(yyy, 1, 1, 1)
+    AEST_SWIZZLE(xxxy, 0, 0, 0, 1)
+    AEST_SWIZZLE(xxyx, 0, 0, 1, 0)
+    AEST_SWIZZLE(xxyy, 0, 0, 1, 1)
+    AEST_SWIZZLE(xyxx, 0, 1, 0, 0)
+    AEST_SWIZZLE(xyxy, 0, 1, 0, 1)
+    AEST_SWIZZLE(xyyx, 0, 1, 1, 0)
+    AEST_SWIZZLE(xyyy, 0, 1, 1, 1)
+    AEST_SWIZZLE(yxxx, 1, 0, 0, 0)
+    AEST_SWIZZLE(yxxy, 1, 0, 0, 1)
+    AEST_SWIZZLE(yxyx, 1, 0, 1, 0)
+    AEST_SWIZZLE(yxyy, 1, 0, 1, 1)
+    AEST_SWIZZLE(yyxx, 1, 1, 0, 0)
+    AEST_SWIZZLE(yyxy, 1, 1, 0, 1)
+    AEST_SWIZZLE(yyyx, 1, 1, 1, 0)
+    AEST_SWIZZLE(yyyy, 1, 1, 1, 1)
 };
 
 template <>
-struct SwizzleMembers<3>
+struct SwizzleMembers<3> : SwizzleMembers<2>
 {
-    template <typename Self>
-    [[nodiscard]] constexpr auto xx(this Self&& self) noexcept
-    {
-        return swizzle<0, 0>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto xy(this Self&& self) noexcept
-    {
-        return swizzle<0, 1>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto xz(this Self&& self) noexcept
-    {
-        return swizzle<0, 2>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto yx(this Self&& self) noexcept
-    {
-        return swizzle<1, 0>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto yy(this Self&& self) noexcept
-    {
-        return swizzle<1, 1>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto yz(this Self&& self) noexcept
-    {
-        return swizzle<1, 2>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto zx(this Self&& self) noexcept
-    {
-        return swizzle<2, 0>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto zy(this Self&& self) noexcept
-    {
-        return swizzle<2, 1>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto zz(this Self&& self) noexcept
-    {
-        return swizzle<2, 2>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto xxx(this Self&& self) noexcept
-    {
-        return swizzle<0, 0, 0>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto xxy(this Self&& self) noexcept
-    {
-        return swizzle<0, 0, 1>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto xxz(this Self&& self) noexcept
-    {
-        return swizzle<0, 0, 2>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto xyx(this Self&& self) noexcept
-    {
-        return swizzle<0, 1, 0>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto xyy(this Self&& self) noexcept
-    {
-        return swizzle<0, 1, 1>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto xyz(this Self&& self) noexcept
-    {
-        return swizzle<0, 1, 2>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto xzx(this Self&& self) noexcept
-    {
-        return swizzle<0, 2, 0>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto xzy(this Self&& self) noexcept
-    {
-        return swizzle<0, 2, 1>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto xzz(this Self&& self) noexcept
-    {
-        return swizzle<0, 2, 2>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto yxx(this Self&& self) noexcept
-    {
-        return swizzle<1, 0, 0>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto yxy(this Self&& self) noexcept
-    {
-        return swizzle<1, 0, 1>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto yxz(this Self&& self) noexcept
-    {
-        return swizzle<1, 0, 2>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto yyx(this Self&& self) noexcept
-    {
-        return swizzle<1, 1, 0>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto yyy(this Self&& self) noexcept
-    {
-        return swizzle<1, 1, 1>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto yyz(this Self&& self) noexcept
-    {
-        return swizzle<1, 1, 2>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto yzx(this Self&& self) noexcept
-    {
-        return swizzle<1, 2, 0>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto yzy(this Self&& self) noexcept
-    {
-        return swizzle<1, 2, 1>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto yzz(this Self&& self) noexcept
-    {
-        return swizzle<1, 2, 2>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto zxx(this Self&& self) noexcept
-    {
-        return swizzle<2, 0, 0>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto zxy(this Self&& self) noexcept
-    {
-        return swizzle<2, 0, 1>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto zxz(this Self&& self) noexcept
-    {
-        return swizzle<2, 0, 2>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto zyx(this Self&& self) noexcept
-    {
-        return swizzle<2, 1, 0>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto zyy(this Self&& self) noexcept
-    {
-        return swizzle<2, 1, 1>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto zyz(this Self&& self) noexcept
-    {
-        return swizzle<2, 1, 2>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto zzx(this Self&& self) noexcept
-    {
-        return swizzle<2, 2, 0>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto zzy(this Self&& self) noexcept
-    {
-        return swizzle<2, 2, 1>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto zzz(this Self&& self) noexcept
-    {
-        return swizzle<2, 2, 2>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto xxxx(this Self&& self) noexcept
-    {
-        return swizzle<0, 0, 0, 0>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto xxxy(this Self&& self) noexcept
-    {
-        return swizzle<0, 0, 0, 1>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto xxxz(this Self&& self) noexcept
-    {
-        return swizzle<0, 0, 0, 2>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto xxyx(this Self&& self) noexcept
-    {
-        return swizzle<0, 0, 1, 0>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto xxyy(this Self&& self) noexcept
-    {
-        return swizzle<0, 0, 1, 1>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto xxyz(this Self&& self) noexcept
-    {
-        return swizzle<0, 0, 1, 2>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto xxzx(this Self&& self) noexcept
-    {
-        return swizzle<0, 0, 2, 0>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto xxzy(this Self&& self) noexcept
-    {
-        return swizzle<0, 0, 2, 1>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto xxzz(this Self&& self) noexcept
-    {
-        return swizzle<0, 0, 2, 2>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto xyxx(this Self&& self) noexcept
-    {
-        return swizzle<0, 1, 0, 0>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto xyxy(this Self&& self) noexcept
-    {
-        return swizzle<0, 1, 0, 1>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto xyxz(this Self&& self) noexcept
-    {
-        return swizzle<0, 1, 0, 2>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto xyyx(this Self&& self) noexcept
-    {
-        return swizzle<0, 1, 1, 0>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto xyyy(this Self&& self) noexcept
-    {
-        return swizzle<0, 1, 1, 1>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto xyyz(this Self&& self) noexcept
-    {
-        return swizzle<0, 1, 1, 2>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto xyzx(this Self&& self) noexcept
-    {
-        return swizzle<0, 1, 2, 0>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto xyzy(this Self&& self) noexcept
-    {
-        return swizzle<0, 1, 2, 1>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto xyzz(this Self&& self) noexcept
-    {
-        return swizzle<0, 1, 2, 2>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto xzxx(this Self&& self) noexcept
-    {
-        return swizzle<0, 2, 0, 0>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto xzxy(this Self&& self) noexcept
-    {
-        return swizzle<0, 2, 0, 1>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto xzxz(this Self&& self) noexcept
-    {
-        return swizzle<0, 2, 0, 2>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto xzyx(this Self&& self) noexcept
-    {
-        return swizzle<0, 2, 1, 0>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto xzyy(this Self&& self) noexcept
-    {
-        return swizzle<0, 2, 1, 1>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto xzyz(this Self&& self) noexcept
-    {
-        return swizzle<0, 2, 1, 2>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto xzzx(this Self&& self) noexcept
-    {
-        return swizzle<0, 2, 2, 0>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto xzzy(this Self&& self) noexcept
-    {
-        return swizzle<0, 2, 2, 1>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto xzzz(this Self&& self) noexcept
-    {
-        return swizzle<0, 2, 2, 2>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto yxxx(this Self&& self) noexcept
-    {
-        return swizzle<1, 0, 0, 0>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto yxxy(this Self&& self) noexcept
-    {
-        return swizzle<1, 0, 0, 1>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto yxxz(this Self&& self) noexcept
-    {
-        return swizzle<1, 0, 0, 2>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto yxyx(this Self&& self) noexcept
-    {
-        return swizzle<1, 0, 1, 0>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto yxyy(this Self&& self) noexcept
-    {
-        return swizzle<1, 0, 1, 1>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto yxyz(this Self&& self) noexcept
-    {
-        return swizzle<1, 0, 1, 2>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto yxzx(this Self&& self) noexcept
-    {
-        return swizzle<1, 0, 2, 0>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto yxzy(this Self&& self) noexcept
-    {
-        return swizzle<1, 0, 2, 1>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto yxzz(this Self&& self) noexcept
-    {
-        return swizzle<1, 0, 2, 2>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto yyxx(this Self&& self) noexcept
-    {
-        return swizzle<1, 1, 0, 0>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto yyxy(this Self&& self) noexcept
-    {
-        return swizzle<1, 1, 0, 1>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto yyxz(this Self&& self) noexcept
-    {
-        return swizzle<1, 1, 0, 2>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto yyyx(this Self&& self) noexcept
-    {
-        return swizzle<1, 1, 1, 0>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto yyyy(this Self&& self) noexcept
-    {
-        return swizzle<1, 1, 1, 1>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto yyyz(this Self&& self) noexcept
-    {
-        return swizzle<1, 1, 1, 2>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto yyzx(this Self&& self) noexcept
-    {
-        return swizzle<1, 1, 2, 0>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto yyzy(this Self&& self) noexcept
-    {
-        return swizzle<1, 1, 2, 1>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto yyzz(this Self&& self) noexcept
-    {
-        return swizzle<1, 1, 2, 2>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto yzxx(this Self&& self) noexcept
-    {
-        return swizzle<1, 2, 0, 0>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto yzxy(this Self&& self) noexcept
-    {
-        return swizzle<1, 2, 0, 1>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto yzxz(this Self&& self) noexcept
-    {
-        return swizzle<1, 2, 0, 2>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto yzyx(this Self&& self) noexcept
-    {
-        return swizzle<1, 2, 1, 0>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto yzyy(this Self&& self) noexcept
-    {
-        return swizzle<1, 2, 1, 1>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto yzyz(this Self&& self) noexcept
-    {
-        return swizzle<1, 2, 1, 2>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto yzzx(this Self&& self) noexcept
-    {
-        return swizzle<1, 2, 2, 0>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto yzzy(this Self&& self) noexcept
-    {
-        return swizzle<1, 2, 2, 1>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto yzzz(this Self&& self) noexcept
-    {
-        return swizzle<1, 2, 2, 2>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto zxxx(this Self&& self) noexcept
-    {
-        return swizzle<2, 0, 0, 0>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto zxxy(this Self&& self) noexcept
-    {
-        return swizzle<2, 0, 0, 1>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto zxxz(this Self&& self) noexcept
-    {
-        return swizzle<2, 0, 0, 2>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto zxyx(this Self&& self) noexcept
-    {
-        return swizzle<2, 0, 1, 0>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto zxyy(this Self&& self) noexcept
-    {
-        return swizzle<2, 0, 1, 1>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto zxyz(this Self&& self) noexcept
-    {
-        return swizzle<2, 0, 1, 2>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto zxzx(this Self&& self) noexcept
-    {
-        return swizzle<2, 0, 2, 0>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto zxzy(this Self&& self) noexcept
-    {
-        return swizzle<2, 0, 2, 1>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto zxzz(this Self&& self) noexcept
-    {
-        return swizzle<2, 0, 2, 2>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto zyxx(this Self&& self) noexcept
-    {
-        return swizzle<2, 1, 0, 0>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto zyxy(this Self&& self) noexcept
-    {
-        return swizzle<2, 1, 0, 1>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto zyxz(this Self&& self) noexcept
-    {
-        return swizzle<2, 1, 0, 2>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto zyyx(this Self&& self) noexcept
-    {
-        return swizzle<2, 1, 1, 0>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto zyyy(this Self&& self) noexcept
-    {
-        return swizzle<2, 1, 1, 1>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto zyyz(this Self&& self) noexcept
-    {
-        return swizzle<2, 1, 1, 2>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto zyzx(this Self&& self) noexcept
-    {
-        return swizzle<2, 1, 2, 0>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto zyzy(this Self&& self) noexcept
-    {
-        return swizzle<2, 1, 2, 1>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto zyzz(this Self&& self) noexcept
-    {
-        return swizzle<2, 1, 2, 2>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto zzxx(this Self&& self) noexcept
-    {
-        return swizzle<2, 2, 0, 0>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto zzxy(this Self&& self) noexcept
-    {
-        return swizzle<2, 2, 0, 1>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto zzxz(this Self&& self) noexcept
-    {
-        return swizzle<2, 2, 0, 2>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto zzyx(this Self&& self) noexcept
-    {
-        return swizzle<2, 2, 1, 0>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto zzyy(this Self&& self) noexcept
-    {
-        return swizzle<2, 2, 1, 1>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto zzyz(this Self&& self) noexcept
-    {
-        return swizzle<2, 2, 1, 2>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto zzzx(this Self&& self) noexcept
-    {
-        return swizzle<2, 2, 2, 0>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto zzzy(this Self&& self) noexcept
-    {
-        return swizzle<2, 2, 2, 1>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto zzzz(this Self&& self) noexcept
-    {
-        return swizzle<2, 2, 2, 2>(std::forward<Self>(self));
-    }
+    AEST_SWIZZLE(xz, 0, 2)
+    AEST_SWIZZLE(yz, 1, 2)
+    AEST_SWIZZLE(zx, 2, 0)
+    AEST_SWIZZLE(zy, 2, 1)
+    AEST_SWIZZLE(zz, 2, 2)
+    AEST_SWIZZLE(xxz, 0, 0, 2)
+    AEST_SWIZZLE(xyz, 0, 1, 2)
+    AEST_SWIZZLE(xzx, 0, 2, 0)
+    AEST_SWIZZLE(xzy, 0, 2, 1)
+    AEST_SWIZZLE(xzz, 0, 2, 2)
+    AEST_SWIZZLE(yxz, 1, 0, 2)
+    AEST_SWIZZLE(yyz, 1, 1, 2)
+    AEST_SWIZZLE(yzx, 1, 2, 0)
+    AEST_SWIZZLE(yzy, 1, 2, 1)
+    AEST_SWIZZLE(yzz, 1, 2, 2)
+    AEST_SWIZZLE(zxx, 2, 0, 0)
+    AEST_SWIZZLE(zxy, 2, 0, 1)
+    AEST_SWIZZLE(zxz, 2, 0, 2)
+    AEST_SWIZZLE(zyx, 2, 1, 0)
+    AEST_SWIZZLE(zyy, 2, 1, 1)
+    AEST_SWIZZLE(zyz, 2, 1, 2)
+    AEST_SWIZZLE(zzx, 2, 2, 0)
+    AEST_SWIZZLE(zzy, 2, 2, 1)
+    AEST_SWIZZLE(zzz, 2, 2, 2)
+    AEST_SWIZZLE(xxxz, 0, 0, 0, 2)
+    AEST_SWIZZLE(xxyz, 0, 0, 1, 2)
+    AEST_SWIZZLE(xxzx, 0, 0, 2, 0)
+    AEST_SWIZZLE(xxzy, 0, 0, 2, 1)
+    AEST_SWIZZLE(xxzz, 0, 0, 2, 2)
+    AEST_SWIZZLE(xyxz, 0, 1, 0, 2)
+    AEST_SWIZZLE(xyyz, 0, 1, 1, 2)
+    AEST_SWIZZLE(xyzx, 0, 1, 2, 0)
+    AEST_SWIZZLE(xyzy, 0, 1, 2, 1)
+    AEST_SWIZZLE(xyzz, 0, 1, 2, 2)
+    AEST_SWIZZLE(xzxx, 0, 2, 0, 0)
+    AEST_SWIZZLE(xzxy, 0, 2, 0, 1)
+    AEST_SWIZZLE(xzxz, 0, 2, 0, 2)
+    AEST_SWIZZLE(xzyx, 0, 2, 1, 0)
+    AEST_SWIZZLE(xzyy, 0, 2, 1, 1)
+    AEST_SWIZZLE(xzyz, 0, 2, 1, 2)
+    AEST_SWIZZLE(xzzx, 0, 2, 2, 0)
+    AEST_SWIZZLE(xzzy, 0, 2, 2, 1)
+    AEST_SWIZZLE(xzzz, 0, 2, 2, 2)
+    AEST_SWIZZLE(yxxz, 1, 0, 0, 2)
+    AEST_SWIZZLE(yxyz, 1, 0, 1, 2)
+    AEST_SWIZZLE(yxzx, 1, 0, 2, 0)
+    AEST_SWIZZLE(yxzy, 1, 0, 2, 1)
+    AEST_SWIZZLE(yxzz, 1, 0, 2, 2)
+    AEST_SWIZZLE(yyxz, 1, 1, 0, 2)
+    AEST_SWIZZLE(yyyz, 1, 1, 1, 2)
+    AEST_SWIZZLE(yyzx, 1, 1, 2, 0)
+    AEST_SWIZZLE(yyzy, 1, 1, 2, 1)
+    AEST_SWIZZLE(yyzz, 1, 1, 2, 2)
+    AEST_SWIZZLE(yzxx, 1, 2, 0, 0)
+    AEST_SWIZZLE(yzxy, 1, 2, 0, 1)
+    AEST_SWIZZLE(yzxz, 1, 2, 0, 2)
+    AEST_SWIZZLE(yzyx, 1, 2, 1, 0)
+    AEST_SWIZZLE(yzyy, 1, 2, 1, 1)
+    AEST_SWIZZLE(yzyz, 1, 2, 1, 2)
+    AEST_SWIZZLE(yzzx, 1, 2, 2, 0)
+    AEST_SWIZZLE(yzzy, 1, 2, 2, 1)
+    AEST_SWIZZLE(yzzz, 1, 2, 2, 2)
+    AEST_SWIZZLE(zxxx, 2, 0, 0, 0)
+    AEST_SWIZZLE(zxxy, 2, 0, 0, 1)
+    AEST_SWIZZLE(zxxz, 2, 0, 0, 2)
+    AEST_SWIZZLE(zxyx, 2, 0, 1, 0)
+    AEST_SWIZZLE(zxyy, 2, 0, 1, 1)
+    AEST_SWIZZLE(zxyz, 2, 0, 1, 2)
+    AEST_SWIZZLE(zxzx, 2, 0, 2, 0)
+    AEST_SWIZZLE(zxzy, 2, 0, 2, 1)
+    AEST_SWIZZLE(zxzz, 2, 0, 2, 2)
+    AEST_SWIZZLE(zyxx, 2, 1, 0, 0)
+    AEST_SWIZZLE(zyxy, 2, 1, 0, 1)
+    AEST_SWIZZLE(zyxz, 2, 1, 0, 2)
+    AEST_SWIZZLE(zyyx, 2, 1, 1, 0)
+    AEST_SWIZZLE(zyyy, 2, 1, 1, 1)
+    AEST_SWIZZLE(zyyz, 2, 1, 1, 2)
+    AEST_SWIZZLE(zyzx, 2, 1, 2, 0)
+    AEST_SWIZZLE(zyzy, 2, 1, 2, 1)
+    AEST_SWIZZLE(zyzz, 2, 1, 2, 2)
+    AEST_SWIZZLE(zzxx, 2, 2, 0, 0)
+    AEST_SWIZZLE(zzxy, 2, 2, 0, 1)
+    AEST_SWIZZLE(zzxz, 2, 2, 0, 2)
+    AEST_SWIZZLE(zzyx, 2, 2, 1, 0)
+    AEST_SWIZZLE(zzyy, 2, 2, 1, 1)
+    AEST_SWIZZLE(zzyz, 2, 2, 1, 2)
+    AEST_SWIZZLE(zzzx, 2, 2, 2, 0)
+    AEST_SWIZZLE(zzzy, 2, 2, 2, 1)
+    AEST_SWIZZLE(zzzz, 2, 2, 2, 2)
 };
 
 template <>
-struct SwizzleMembers<4>
+struct SwizzleMembers<4> : SwizzleMembers<3>
 {
-    template <typename Self>
-    [[nodiscard]] constexpr auto xx(this Self&& self) noexcept
-    {
-        return swizzle<0, 0>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto xy(this Self&& self) noexcept
-    {
-        return swizzle<0, 1>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto xz(this Self&& self) noexcept
-    {
-        return swizzle<0, 2>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto xw(this Self&& self) noexcept
-    {
-        return swizzle<0, 3>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto yx(this Self&& self) noexcept
-    {
-        return swizzle<1, 0>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto yy(this Self&& self) noexcept
-    {
-        return swizzle<1, 1>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto yz(this Self&& self) noexcept
-    {
-        return swizzle<1, 2>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto yw(this Self&& self) noexcept
-    {
-        return swizzle<1, 3>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto zx(this Self&& self) noexcept
-    {
-        return swizzle<2, 0>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto zy(this Self&& self) noexcept
-    {
-        return swizzle<2, 1>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto zz(this Self&& self) noexcept
-    {
-        return swizzle<2, 2>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto zw(this Self&& self) noexcept
-    {
-        return swizzle<2, 3>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto wx(this Self&& self) noexcept
-    {
-        return swizzle<3, 0>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto wy(this Self&& self) noexcept
-    {
-        return swizzle<3, 1>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto wz(this Self&& self) noexcept
-    {
-        return swizzle<3, 2>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto ww(this Self&& self) noexcept
-    {
-        return swizzle<3, 3>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto xxx(this Self&& self) noexcept
-    {
-        return swizzle<0, 0, 0>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto xxy(this Self&& self) noexcept
-    {
-        return swizzle<0, 0, 1>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto xxz(this Self&& self) noexcept
-    {
-        return swizzle<0, 0, 2>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto xxw(this Self&& self) noexcept
-    {
-        return swizzle<0, 0, 3>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto xyx(this Self&& self) noexcept
-    {
-        return swizzle<0, 1, 0>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto xyy(this Self&& self) noexcept
-    {
-        return swizzle<0, 1, 1>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto xyz(this Self&& self) noexcept
-    {
-        return swizzle<0, 1, 2>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto xyw(this Self&& self) noexcept
-    {
-        return swizzle<0, 1, 3>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto xzx(this Self&& self) noexcept
-    {
-        return swizzle<0, 2, 0>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto xzy(this Self&& self) noexcept
-    {
-        return swizzle<0, 2, 1>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto xzz(this Self&& self) noexcept
-    {
-        return swizzle<0, 2, 2>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto xzw(this Self&& self) noexcept
-    {
-        return swizzle<0, 2, 3>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto xwx(this Self&& self) noexcept
-    {
-        return swizzle<0, 3, 0>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto xwy(this Self&& self) noexcept
-    {
-        return swizzle<0, 3, 1>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto xwz(this Self&& self) noexcept
-    {
-        return swizzle<0, 3, 2>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto xww(this Self&& self) noexcept
-    {
-        return swizzle<0, 3, 3>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto yxx(this Self&& self) noexcept
-    {
-        return swizzle<1, 0, 0>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto yxy(this Self&& self) noexcept
-    {
-        return swizzle<1, 0, 1>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto yxz(this Self&& self) noexcept
-    {
-        return swizzle<1, 0, 2>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto yxw(this Self&& self) noexcept
-    {
-        return swizzle<1, 0, 3>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto yyx(this Self&& self) noexcept
-    {
-        return swizzle<1, 1, 0>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto yyy(this Self&& self) noexcept
-    {
-        return swizzle<1, 1, 1>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto yyz(this Self&& self) noexcept
-    {
-        return swizzle<1, 1, 2>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto yyw(this Self&& self) noexcept
-    {
-        return swizzle<1, 1, 3>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto yzx(this Self&& self) noexcept
-    {
-        return swizzle<1, 2, 0>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto yzy(this Self&& self) noexcept
-    {
-        return swizzle<1, 2, 1>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto yzz(this Self&& self) noexcept
-    {
-        return swizzle<1, 2, 2>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto yzw(this Self&& self) noexcept
-    {
-        return swizzle<1, 2, 3>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto ywx(this Self&& self) noexcept
-    {
-        return swizzle<1, 3, 0>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto ywy(this Self&& self) noexcept
-    {
-        return swizzle<1, 3, 1>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto ywz(this Self&& self) noexcept
-    {
-        return swizzle<1, 3, 2>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto yww(this Self&& self) noexcept
-    {
-        return swizzle<1, 3, 3>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto zxx(this Self&& self) noexcept
-    {
-        return swizzle<2, 0, 0>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto zxy(this Self&& self) noexcept
-    {
-        return swizzle<2, 0, 1>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto zxz(this Self&& self) noexcept
-    {
-        return swizzle<2, 0, 2>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto zxw(this Self&& self) noexcept
-    {
-        return swizzle<2, 0, 3>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto zyx(this Self&& self) noexcept
-    {
-        return swizzle<2, 1, 0>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto zyy(this Self&& self) noexcept
-    {
-        return swizzle<2, 1, 1>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto zyz(this Self&& self) noexcept
-    {
-        return swizzle<2, 1, 2>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto zyw(this Self&& self) noexcept
-    {
-        return swizzle<2, 1, 3>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto zzx(this Self&& self) noexcept
-    {
-        return swizzle<2, 2, 0>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto zzy(this Self&& self) noexcept
-    {
-        return swizzle<2, 2, 1>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto zzz(this Self&& self) noexcept
-    {
-        return swizzle<2, 2, 2>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto zzw(this Self&& self) noexcept
-    {
-        return swizzle<2, 2, 3>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto zwx(this Self&& self) noexcept
-    {
-        return swizzle<2, 3, 0>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto zwy(this Self&& self) noexcept
-    {
-        return swizzle<2, 3, 1>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto zwz(this Self&& self) noexcept
-    {
-        return swizzle<2, 3, 2>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto zww(this Self&& self) noexcept
-    {
-        return swizzle<2, 3, 3>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto wxx(this Self&& self) noexcept
-    {
-        return swizzle<3, 0, 0>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto wxy(this Self&& self) noexcept
-    {
-        return swizzle<3, 0, 1>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto wxz(this Self&& self) noexcept
-    {
-        return swizzle<3, 0, 2>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto wxw(this Self&& self) noexcept
-    {
-        return swizzle<3, 0, 3>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto wyx(this Self&& self) noexcept
-    {
-        return swizzle<3, 1, 0>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto wyy(this Self&& self) noexcept
-    {
-        return swizzle<3, 1, 1>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto wyz(this Self&& self) noexcept
-    {
-        return swizzle<3, 1, 2>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto wyw(this Self&& self) noexcept
-    {
-        return swizzle<3, 1, 3>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto wzx(this Self&& self) noexcept
-    {
-        return swizzle<3, 2, 0>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto wzy(this Self&& self) noexcept
-    {
-        return swizzle<3, 2, 1>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto wzz(this Self&& self) noexcept
-    {
-        return swizzle<3, 2, 2>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto wzw(this Self&& self) noexcept
-    {
-        return swizzle<3, 2, 3>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto wwx(this Self&& self) noexcept
-    {
-        return swizzle<3, 3, 0>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto wwy(this Self&& self) noexcept
-    {
-        return swizzle<3, 3, 1>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto wwz(this Self&& self) noexcept
-    {
-        return swizzle<3, 3, 2>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto www(this Self&& self) noexcept
-    {
-        return swizzle<3, 3, 3>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto xxxx(this Self&& self) noexcept
-    {
-        return swizzle<0, 0, 0, 0>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto xxxy(this Self&& self) noexcept
-    {
-        return swizzle<0, 0, 0, 1>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto xxxz(this Self&& self) noexcept
-    {
-        return swizzle<0, 0, 0, 2>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto xxxw(this Self&& self) noexcept
-    {
-        return swizzle<0, 0, 0, 3>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto xxyx(this Self&& self) noexcept
-    {
-        return swizzle<0, 0, 1, 0>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto xxyy(this Self&& self) noexcept
-    {
-        return swizzle<0, 0, 1, 1>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto xxyz(this Self&& self) noexcept
-    {
-        return swizzle<0, 0, 1, 2>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto xxyw(this Self&& self) noexcept
-    {
-        return swizzle<0, 0, 1, 3>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto xxzx(this Self&& self) noexcept
-    {
-        return swizzle<0, 0, 2, 0>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto xxzy(this Self&& self) noexcept
-    {
-        return swizzle<0, 0, 2, 1>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto xxzz(this Self&& self) noexcept
-    {
-        return swizzle<0, 0, 2, 2>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto xxzw(this Self&& self) noexcept
-    {
-        return swizzle<0, 0, 2, 3>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto xxwx(this Self&& self) noexcept
-    {
-        return swizzle<0, 0, 3, 0>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto xxwy(this Self&& self) noexcept
-    {
-        return swizzle<0, 0, 3, 1>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto xxwz(this Self&& self) noexcept
-    {
-        return swizzle<0, 0, 3, 2>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto xxww(this Self&& self) noexcept
-    {
-        return swizzle<0, 0, 3, 3>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto xyxx(this Self&& self) noexcept
-    {
-        return swizzle<0, 1, 0, 0>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto xyxy(this Self&& self) noexcept
-    {
-        return swizzle<0, 1, 0, 1>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto xyxz(this Self&& self) noexcept
-    {
-        return swizzle<0, 1, 0, 2>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto xyxw(this Self&& self) noexcept
-    {
-        return swizzle<0, 1, 0, 3>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto xyyx(this Self&& self) noexcept
-    {
-        return swizzle<0, 1, 1, 0>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto xyyy(this Self&& self) noexcept
-    {
-        return swizzle<0, 1, 1, 1>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto xyyz(this Self&& self) noexcept
-    {
-        return swizzle<0, 1, 1, 2>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto xyyw(this Self&& self) noexcept
-    {
-        return swizzle<0, 1, 1, 3>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto xyzx(this Self&& self) noexcept
-    {
-        return swizzle<0, 1, 2, 0>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto xyzy(this Self&& self) noexcept
-    {
-        return swizzle<0, 1, 2, 1>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto xyzz(this Self&& self) noexcept
-    {
-        return swizzle<0, 1, 2, 2>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto xyzw(this Self&& self) noexcept
-    {
-        return swizzle<0, 1, 2, 3>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto xywx(this Self&& self) noexcept
-    {
-        return swizzle<0, 1, 3, 0>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto xywy(this Self&& self) noexcept
-    {
-        return swizzle<0, 1, 3, 1>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto xywz(this Self&& self) noexcept
-    {
-        return swizzle<0, 1, 3, 2>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto xyww(this Self&& self) noexcept
-    {
-        return swizzle<0, 1, 3, 3>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto xzxx(this Self&& self) noexcept
-    {
-        return swizzle<0, 2, 0, 0>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto xzxy(this Self&& self) noexcept
-    {
-        return swizzle<0, 2, 0, 1>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto xzxz(this Self&& self) noexcept
-    {
-        return swizzle<0, 2, 0, 2>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto xzxw(this Self&& self) noexcept
-    {
-        return swizzle<0, 2, 0, 3>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto xzyx(this Self&& self) noexcept
-    {
-        return swizzle<0, 2, 1, 0>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto xzyy(this Self&& self) noexcept
-    {
-        return swizzle<0, 2, 1, 1>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto xzyz(this Self&& self) noexcept
-    {
-        return swizzle<0, 2, 1, 2>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto xzyw(this Self&& self) noexcept
-    {
-        return swizzle<0, 2, 1, 3>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto xzzx(this Self&& self) noexcept
-    {
-        return swizzle<0, 2, 2, 0>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto xzzy(this Self&& self) noexcept
-    {
-        return swizzle<0, 2, 2, 1>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto xzzz(this Self&& self) noexcept
-    {
-        return swizzle<0, 2, 2, 2>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto xzzw(this Self&& self) noexcept
-    {
-        return swizzle<0, 2, 2, 3>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto xzwx(this Self&& self) noexcept
-    {
-        return swizzle<0, 2, 3, 0>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto xzwy(this Self&& self) noexcept
-    {
-        return swizzle<0, 2, 3, 1>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto xzwz(this Self&& self) noexcept
-    {
-        return swizzle<0, 2, 3, 2>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto xzww(this Self&& self) noexcept
-    {
-        return swizzle<0, 2, 3, 3>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto xwxx(this Self&& self) noexcept
-    {
-        return swizzle<0, 3, 0, 0>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto xwxy(this Self&& self) noexcept
-    {
-        return swizzle<0, 3, 0, 1>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto xwxz(this Self&& self) noexcept
-    {
-        return swizzle<0, 3, 0, 2>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto xwxw(this Self&& self) noexcept
-    {
-        return swizzle<0, 3, 0, 3>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto xwyx(this Self&& self) noexcept
-    {
-        return swizzle<0, 3, 1, 0>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto xwyy(this Self&& self) noexcept
-    {
-        return swizzle<0, 3, 1, 1>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto xwyz(this Self&& self) noexcept
-    {
-        return swizzle<0, 3, 1, 2>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto xwyw(this Self&& self) noexcept
-    {
-        return swizzle<0, 3, 1, 3>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto xwzx(this Self&& self) noexcept
-    {
-        return swizzle<0, 3, 2, 0>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto xwzy(this Self&& self) noexcept
-    {
-        return swizzle<0, 3, 2, 1>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto xwzz(this Self&& self) noexcept
-    {
-        return swizzle<0, 3, 2, 2>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto xwzw(this Self&& self) noexcept
-    {
-        return swizzle<0, 3, 2, 3>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto xwwx(this Self&& self) noexcept
-    {
-        return swizzle<0, 3, 3, 0>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto xwwy(this Self&& self) noexcept
-    {
-        return swizzle<0, 3, 3, 1>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto xwwz(this Self&& self) noexcept
-    {
-        return swizzle<0, 3, 3, 2>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto xwww(this Self&& self) noexcept
-    {
-        return swizzle<0, 3, 3, 3>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto yxxx(this Self&& self) noexcept
-    {
-        return swizzle<1, 0, 0, 0>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto yxxy(this Self&& self) noexcept
-    {
-        return swizzle<1, 0, 0, 1>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto yxxz(this Self&& self) noexcept
-    {
-        return swizzle<1, 0, 0, 2>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto yxxw(this Self&& self) noexcept
-    {
-        return swizzle<1, 0, 0, 3>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto yxyx(this Self&& self) noexcept
-    {
-        return swizzle<1, 0, 1, 0>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto yxyy(this Self&& self) noexcept
-    {
-        return swizzle<1, 0, 1, 1>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto yxyz(this Self&& self) noexcept
-    {
-        return swizzle<1, 0, 1, 2>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto yxyw(this Self&& self) noexcept
-    {
-        return swizzle<1, 0, 1, 3>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto yxzx(this Self&& self) noexcept
-    {
-        return swizzle<1, 0, 2, 0>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto yxzy(this Self&& self) noexcept
-    {
-        return swizzle<1, 0, 2, 1>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto yxzz(this Self&& self) noexcept
-    {
-        return swizzle<1, 0, 2, 2>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto yxzw(this Self&& self) noexcept
-    {
-        return swizzle<1, 0, 2, 3>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto yxwx(this Self&& self) noexcept
-    {
-        return swizzle<1, 0, 3, 0>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto yxwy(this Self&& self) noexcept
-    {
-        return swizzle<1, 0, 3, 1>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto yxwz(this Self&& self) noexcept
-    {
-        return swizzle<1, 0, 3, 2>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto yxww(this Self&& self) noexcept
-    {
-        return swizzle<1, 0, 3, 3>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto yyxx(this Self&& self) noexcept
-    {
-        return swizzle<1, 1, 0, 0>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto yyxy(this Self&& self) noexcept
-    {
-        return swizzle<1, 1, 0, 1>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto yyxz(this Self&& self) noexcept
-    {
-        return swizzle<1, 1, 0, 2>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto yyxw(this Self&& self) noexcept
-    {
-        return swizzle<1, 1, 0, 3>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto yyyx(this Self&& self) noexcept
-    {
-        return swizzle<1, 1, 1, 0>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto yyyy(this Self&& self) noexcept
-    {
-        return swizzle<1, 1, 1, 1>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto yyyz(this Self&& self) noexcept
-    {
-        return swizzle<1, 1, 1, 2>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto yyyw(this Self&& self) noexcept
-    {
-        return swizzle<1, 1, 1, 3>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto yyzx(this Self&& self) noexcept
-    {
-        return swizzle<1, 1, 2, 0>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto yyzy(this Self&& self) noexcept
-    {
-        return swizzle<1, 1, 2, 1>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto yyzz(this Self&& self) noexcept
-    {
-        return swizzle<1, 1, 2, 2>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto yyzw(this Self&& self) noexcept
-    {
-        return swizzle<1, 1, 2, 3>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto yywx(this Self&& self) noexcept
-    {
-        return swizzle<1, 1, 3, 0>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto yywy(this Self&& self) noexcept
-    {
-        return swizzle<1, 1, 3, 1>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto yywz(this Self&& self) noexcept
-    {
-        return swizzle<1, 1, 3, 2>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto yyww(this Self&& self) noexcept
-    {
-        return swizzle<1, 1, 3, 3>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto yzxx(this Self&& self) noexcept
-    {
-        return swizzle<1, 2, 0, 0>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto yzxy(this Self&& self) noexcept
-    {
-        return swizzle<1, 2, 0, 1>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto yzxz(this Self&& self) noexcept
-    {
-        return swizzle<1, 2, 0, 2>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto yzxw(this Self&& self) noexcept
-    {
-        return swizzle<1, 2, 0, 3>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto yzyx(this Self&& self) noexcept
-    {
-        return swizzle<1, 2, 1, 0>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto yzyy(this Self&& self) noexcept
-    {
-        return swizzle<1, 2, 1, 1>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto yzyz(this Self&& self) noexcept
-    {
-        return swizzle<1, 2, 1, 2>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto yzyw(this Self&& self) noexcept
-    {
-        return swizzle<1, 2, 1, 3>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto yzzx(this Self&& self) noexcept
-    {
-        return swizzle<1, 2, 2, 0>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto yzzy(this Self&& self) noexcept
-    {
-        return swizzle<1, 2, 2, 1>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto yzzz(this Self&& self) noexcept
-    {
-        return swizzle<1, 2, 2, 2>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto yzzw(this Self&& self) noexcept
-    {
-        return swizzle<1, 2, 2, 3>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto yzwx(this Self&& self) noexcept
-    {
-        return swizzle<1, 2, 3, 0>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto yzwy(this Self&& self) noexcept
-    {
-        return swizzle<1, 2, 3, 1>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto yzwz(this Self&& self) noexcept
-    {
-        return swizzle<1, 2, 3, 2>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto yzww(this Self&& self) noexcept
-    {
-        return swizzle<1, 2, 3, 3>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto ywxx(this Self&& self) noexcept
-    {
-        return swizzle<1, 3, 0, 0>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto ywxy(this Self&& self) noexcept
-    {
-        return swizzle<1, 3, 0, 1>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto ywxz(this Self&& self) noexcept
-    {
-        return swizzle<1, 3, 0, 2>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto ywxw(this Self&& self) noexcept
-    {
-        return swizzle<1, 3, 0, 3>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto ywyx(this Self&& self) noexcept
-    {
-        return swizzle<1, 3, 1, 0>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto ywyy(this Self&& self) noexcept
-    {
-        return swizzle<1, 3, 1, 1>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto ywyz(this Self&& self) noexcept
-    {
-        return swizzle<1, 3, 1, 2>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto ywyw(this Self&& self) noexcept
-    {
-        return swizzle<1, 3, 1, 3>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto ywzx(this Self&& self) noexcept
-    {
-        return swizzle<1, 3, 2, 0>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto ywzy(this Self&& self) noexcept
-    {
-        return swizzle<1, 3, 2, 1>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto ywzz(this Self&& self) noexcept
-    {
-        return swizzle<1, 3, 2, 2>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto ywzw(this Self&& self) noexcept
-    {
-        return swizzle<1, 3, 2, 3>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto ywwx(this Self&& self) noexcept
-    {
-        return swizzle<1, 3, 3, 0>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto ywwy(this Self&& self) noexcept
-    {
-        return swizzle<1, 3, 3, 1>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto ywwz(this Self&& self) noexcept
-    {
-        return swizzle<1, 3, 3, 2>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto ywww(this Self&& self) noexcept
-    {
-        return swizzle<1, 3, 3, 3>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto zxxx(this Self&& self) noexcept
-    {
-        return swizzle<2, 0, 0, 0>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto zxxy(this Self&& self) noexcept
-    {
-        return swizzle<2, 0, 0, 1>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto zxxz(this Self&& self) noexcept
-    {
-        return swizzle<2, 0, 0, 2>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto zxxw(this Self&& self) noexcept
-    {
-        return swizzle<2, 0, 0, 3>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto zxyx(this Self&& self) noexcept
-    {
-        return swizzle<2, 0, 1, 0>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto zxyy(this Self&& self) noexcept
-    {
-        return swizzle<2, 0, 1, 1>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto zxyz(this Self&& self) noexcept
-    {
-        return swizzle<2, 0, 1, 2>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto zxyw(this Self&& self) noexcept
-    {
-        return swizzle<2, 0, 1, 3>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto zxzx(this Self&& self) noexcept
-    {
-        return swizzle<2, 0, 2, 0>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto zxzy(this Self&& self) noexcept
-    {
-        return swizzle<2, 0, 2, 1>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto zxzz(this Self&& self) noexcept
-    {
-        return swizzle<2, 0, 2, 2>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto zxzw(this Self&& self) noexcept
-    {
-        return swizzle<2, 0, 2, 3>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto zxwx(this Self&& self) noexcept
-    {
-        return swizzle<2, 0, 3, 0>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto zxwy(this Self&& self) noexcept
-    {
-        return swizzle<2, 0, 3, 1>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto zxwz(this Self&& self) noexcept
-    {
-        return swizzle<2, 0, 3, 2>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto zxww(this Self&& self) noexcept
-    {
-        return swizzle<2, 0, 3, 3>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto zyxx(this Self&& self) noexcept
-    {
-        return swizzle<2, 1, 0, 0>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto zyxy(this Self&& self) noexcept
-    {
-        return swizzle<2, 1, 0, 1>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto zyxz(this Self&& self) noexcept
-    {
-        return swizzle<2, 1, 0, 2>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto zyxw(this Self&& self) noexcept
-    {
-        return swizzle<2, 1, 0, 3>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto zyyx(this Self&& self) noexcept
-    {
-        return swizzle<2, 1, 1, 0>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto zyyy(this Self&& self) noexcept
-    {
-        return swizzle<2, 1, 1, 1>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto zyyz(this Self&& self) noexcept
-    {
-        return swizzle<2, 1, 1, 2>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto zyyw(this Self&& self) noexcept
-    {
-        return swizzle<2, 1, 1, 3>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto zyzx(this Self&& self) noexcept
-    {
-        return swizzle<2, 1, 2, 0>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto zyzy(this Self&& self) noexcept
-    {
-        return swizzle<2, 1, 2, 1>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto zyzz(this Self&& self) noexcept
-    {
-        return swizzle<2, 1, 2, 2>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto zyzw(this Self&& self) noexcept
-    {
-        return swizzle<2, 1, 2, 3>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto zywx(this Self&& self) noexcept
-    {
-        return swizzle<2, 1, 3, 0>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto zywy(this Self&& self) noexcept
-    {
-        return swizzle<2, 1, 3, 1>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto zywz(this Self&& self) noexcept
-    {
-        return swizzle<2, 1, 3, 2>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto zyww(this Self&& self) noexcept
-    {
-        return swizzle<2, 1, 3, 3>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto zzxx(this Self&& self) noexcept
-    {
-        return swizzle<2, 2, 0, 0>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto zzxy(this Self&& self) noexcept
-    {
-        return swizzle<2, 2, 0, 1>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto zzxz(this Self&& self) noexcept
-    {
-        return swizzle<2, 2, 0, 2>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto zzxw(this Self&& self) noexcept
-    {
-        return swizzle<2, 2, 0, 3>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto zzyx(this Self&& self) noexcept
-    {
-        return swizzle<2, 2, 1, 0>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto zzyy(this Self&& self) noexcept
-    {
-        return swizzle<2, 2, 1, 1>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto zzyz(this Self&& self) noexcept
-    {
-        return swizzle<2, 2, 1, 2>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto zzyw(this Self&& self) noexcept
-    {
-        return swizzle<2, 2, 1, 3>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto zzzx(this Self&& self) noexcept
-    {
-        return swizzle<2, 2, 2, 0>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto zzzy(this Self&& self) noexcept
-    {
-        return swizzle<2, 2, 2, 1>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto zzzz(this Self&& self) noexcept
-    {
-        return swizzle<2, 2, 2, 2>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto zzzw(this Self&& self) noexcept
-    {
-        return swizzle<2, 2, 2, 3>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto zzwx(this Self&& self) noexcept
-    {
-        return swizzle<2, 2, 3, 0>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto zzwy(this Self&& self) noexcept
-    {
-        return swizzle<2, 2, 3, 1>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto zzwz(this Self&& self) noexcept
-    {
-        return swizzle<2, 2, 3, 2>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto zzww(this Self&& self) noexcept
-    {
-        return swizzle<2, 2, 3, 3>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto zwxx(this Self&& self) noexcept
-    {
-        return swizzle<2, 3, 0, 0>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto zwxy(this Self&& self) noexcept
-    {
-        return swizzle<2, 3, 0, 1>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto zwxz(this Self&& self) noexcept
-    {
-        return swizzle<2, 3, 0, 2>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto zwxw(this Self&& self) noexcept
-    {
-        return swizzle<2, 3, 0, 3>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto zwyx(this Self&& self) noexcept
-    {
-        return swizzle<2, 3, 1, 0>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto zwyy(this Self&& self) noexcept
-    {
-        return swizzle<2, 3, 1, 1>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto zwyz(this Self&& self) noexcept
-    {
-        return swizzle<2, 3, 1, 2>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto zwyw(this Self&& self) noexcept
-    {
-        return swizzle<2, 3, 1, 3>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto zwzx(this Self&& self) noexcept
-    {
-        return swizzle<2, 3, 2, 0>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto zwzy(this Self&& self) noexcept
-    {
-        return swizzle<2, 3, 2, 1>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto zwzz(this Self&& self) noexcept
-    {
-        return swizzle<2, 3, 2, 2>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto zwzw(this Self&& self) noexcept
-    {
-        return swizzle<2, 3, 2, 3>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto zwwx(this Self&& self) noexcept
-    {
-        return swizzle<2, 3, 3, 0>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto zwwy(this Self&& self) noexcept
-    {
-        return swizzle<2, 3, 3, 1>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto zwwz(this Self&& self) noexcept
-    {
-        return swizzle<2, 3, 3, 2>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto zwww(this Self&& self) noexcept
-    {
-        return swizzle<2, 3, 3, 3>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto wxxx(this Self&& self) noexcept
-    {
-        return swizzle<3, 0, 0, 0>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto wxxy(this Self&& self) noexcept
-    {
-        return swizzle<3, 0, 0, 1>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto wxxz(this Self&& self) noexcept
-    {
-        return swizzle<3, 0, 0, 2>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto wxxw(this Self&& self) noexcept
-    {
-        return swizzle<3, 0, 0, 3>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto wxyx(this Self&& self) noexcept
-    {
-        return swizzle<3, 0, 1, 0>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto wxyy(this Self&& self) noexcept
-    {
-        return swizzle<3, 0, 1, 1>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto wxyz(this Self&& self) noexcept
-    {
-        return swizzle<3, 0, 1, 2>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto wxyw(this Self&& self) noexcept
-    {
-        return swizzle<3, 0, 1, 3>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto wxzx(this Self&& self) noexcept
-    {
-        return swizzle<3, 0, 2, 0>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto wxzy(this Self&& self) noexcept
-    {
-        return swizzle<3, 0, 2, 1>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto wxzz(this Self&& self) noexcept
-    {
-        return swizzle<3, 0, 2, 2>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto wxzw(this Self&& self) noexcept
-    {
-        return swizzle<3, 0, 2, 3>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto wxwx(this Self&& self) noexcept
-    {
-        return swizzle<3, 0, 3, 0>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto wxwy(this Self&& self) noexcept
-    {
-        return swizzle<3, 0, 3, 1>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto wxwz(this Self&& self) noexcept
-    {
-        return swizzle<3, 0, 3, 2>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto wxww(this Self&& self) noexcept
-    {
-        return swizzle<3, 0, 3, 3>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto wyxx(this Self&& self) noexcept
-    {
-        return swizzle<3, 1, 0, 0>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto wyxy(this Self&& self) noexcept
-    {
-        return swizzle<3, 1, 0, 1>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto wyxz(this Self&& self) noexcept
-    {
-        return swizzle<3, 1, 0, 2>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto wyxw(this Self&& self) noexcept
-    {
-        return swizzle<3, 1, 0, 3>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto wyyx(this Self&& self) noexcept
-    {
-        return swizzle<3, 1, 1, 0>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto wyyy(this Self&& self) noexcept
-    {
-        return swizzle<3, 1, 1, 1>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto wyyz(this Self&& self) noexcept
-    {
-        return swizzle<3, 1, 1, 2>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto wyyw(this Self&& self) noexcept
-    {
-        return swizzle<3, 1, 1, 3>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto wyzx(this Self&& self) noexcept
-    {
-        return swizzle<3, 1, 2, 0>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto wyzy(this Self&& self) noexcept
-    {
-        return swizzle<3, 1, 2, 1>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto wyzz(this Self&& self) noexcept
-    {
-        return swizzle<3, 1, 2, 2>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto wyzw(this Self&& self) noexcept
-    {
-        return swizzle<3, 1, 2, 3>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto wywx(this Self&& self) noexcept
-    {
-        return swizzle<3, 1, 3, 0>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto wywy(this Self&& self) noexcept
-    {
-        return swizzle<3, 1, 3, 1>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto wywz(this Self&& self) noexcept
-    {
-        return swizzle<3, 1, 3, 2>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto wyww(this Self&& self) noexcept
-    {
-        return swizzle<3, 1, 3, 3>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto wzxx(this Self&& self) noexcept
-    {
-        return swizzle<3, 2, 0, 0>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto wzxy(this Self&& self) noexcept
-    {
-        return swizzle<3, 2, 0, 1>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto wzxz(this Self&& self) noexcept
-    {
-        return swizzle<3, 2, 0, 2>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto wzxw(this Self&& self) noexcept
-    {
-        return swizzle<3, 2, 0, 3>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto wzyx(this Self&& self) noexcept
-    {
-        return swizzle<3, 2, 1, 0>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto wzyy(this Self&& self) noexcept
-    {
-        return swizzle<3, 2, 1, 1>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto wzyz(this Self&& self) noexcept
-    {
-        return swizzle<3, 2, 1, 2>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto wzyw(this Self&& self) noexcept
-    {
-        return swizzle<3, 2, 1, 3>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto wzzx(this Self&& self) noexcept
-    {
-        return swizzle<3, 2, 2, 0>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto wzzy(this Self&& self) noexcept
-    {
-        return swizzle<3, 2, 2, 1>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto wzzz(this Self&& self) noexcept
-    {
-        return swizzle<3, 2, 2, 2>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto wzzw(this Self&& self) noexcept
-    {
-        return swizzle<3, 2, 2, 3>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto wzwx(this Self&& self) noexcept
-    {
-        return swizzle<3, 2, 3, 0>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto wzwy(this Self&& self) noexcept
-    {
-        return swizzle<3, 2, 3, 1>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto wzwz(this Self&& self) noexcept
-    {
-        return swizzle<3, 2, 3, 2>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto wzww(this Self&& self) noexcept
-    {
-        return swizzle<3, 2, 3, 3>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto wwxx(this Self&& self) noexcept
-    {
-        return swizzle<3, 3, 0, 0>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto wwxy(this Self&& self) noexcept
-    {
-        return swizzle<3, 3, 0, 1>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto wwxz(this Self&& self) noexcept
-    {
-        return swizzle<3, 3, 0, 2>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto wwxw(this Self&& self) noexcept
-    {
-        return swizzle<3, 3, 0, 3>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto wwyx(this Self&& self) noexcept
-    {
-        return swizzle<3, 3, 1, 0>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto wwyy(this Self&& self) noexcept
-    {
-        return swizzle<3, 3, 1, 1>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto wwyz(this Self&& self) noexcept
-    {
-        return swizzle<3, 3, 1, 2>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto wwyw(this Self&& self) noexcept
-    {
-        return swizzle<3, 3, 1, 3>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto wwzx(this Self&& self) noexcept
-    {
-        return swizzle<3, 3, 2, 0>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto wwzy(this Self&& self) noexcept
-    {
-        return swizzle<3, 3, 2, 1>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto wwzz(this Self&& self) noexcept
-    {
-        return swizzle<3, 3, 2, 2>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto wwzw(this Self&& self) noexcept
-    {
-        return swizzle<3, 3, 2, 3>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto wwwx(this Self&& self) noexcept
-    {
-        return swizzle<3, 3, 3, 0>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto wwwy(this Self&& self) noexcept
-    {
-        return swizzle<3, 3, 3, 1>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto wwwz(this Self&& self) noexcept
-    {
-        return swizzle<3, 3, 3, 2>(std::forward<Self>(self));
-    }
-    template <typename Self>
-    [[nodiscard]] constexpr auto wwww(this Self&& self) noexcept
-    {
-        return swizzle<3, 3, 3, 3>(std::forward<Self>(self));
-    }
+    AEST_SWIZZLE(xw, 0, 3)
+    AEST_SWIZZLE(yw, 1, 3)
+    AEST_SWIZZLE(zw, 2, 3)
+    AEST_SWIZZLE(wx, 3, 0)
+    AEST_SWIZZLE(wy, 3, 1)
+    AEST_SWIZZLE(wz, 3, 2)
+    AEST_SWIZZLE(ww, 3, 3)
+    AEST_SWIZZLE(xxw, 0, 0, 3)
+    AEST_SWIZZLE(xyw, 0, 1, 3)
+    AEST_SWIZZLE(xzw, 0, 2, 3)
+    AEST_SWIZZLE(xwx, 0, 3, 0)
+    AEST_SWIZZLE(xwy, 0, 3, 1)
+    AEST_SWIZZLE(xwz, 0, 3, 2)
+    AEST_SWIZZLE(xww, 0, 3, 3)
+    AEST_SWIZZLE(yxw, 1, 0, 3)
+    AEST_SWIZZLE(yyw, 1, 1, 3)
+    AEST_SWIZZLE(yzw, 1, 2, 3)
+    AEST_SWIZZLE(ywx, 1, 3, 0)
+    AEST_SWIZZLE(ywy, 1, 3, 1)
+    AEST_SWIZZLE(ywz, 1, 3, 2)
+    AEST_SWIZZLE(yww, 1, 3, 3)
+    AEST_SWIZZLE(zxw, 2, 0, 3)
+    AEST_SWIZZLE(zyw, 2, 1, 3)
+    AEST_SWIZZLE(zzw, 2, 2, 3)
+    AEST_SWIZZLE(zwx, 2, 3, 0)
+    AEST_SWIZZLE(zwy, 2, 3, 1)
+    AEST_SWIZZLE(zwz, 2, 3, 2)
+    AEST_SWIZZLE(zww, 2, 3, 3)
+    AEST_SWIZZLE(wxx, 3, 0, 0)
+    AEST_SWIZZLE(wxy, 3, 0, 1)
+    AEST_SWIZZLE(wxz, 3, 0, 2)
+    AEST_SWIZZLE(wxw, 3, 0, 3)
+    AEST_SWIZZLE(wyx, 3, 1, 0)
+    AEST_SWIZZLE(wyy, 3, 1, 1)
+    AEST_SWIZZLE(wyz, 3, 1, 2)
+    AEST_SWIZZLE(wyw, 3, 1, 3)
+    AEST_SWIZZLE(wzx, 3, 2, 0)
+    AEST_SWIZZLE(wzy, 3, 2, 1)
+    AEST_SWIZZLE(wzz, 3, 2, 2)
+    AEST_SWIZZLE(wzw, 3, 2, 3)
+    AEST_SWIZZLE(wwx, 3, 3, 0)
+    AEST_SWIZZLE(wwy, 3, 3, 1)
+    AEST_SWIZZLE(wwz, 3, 3, 2)
+    AEST_SWIZZLE(www, 3, 3, 3)
+    AEST_SWIZZLE(xxxw, 0, 0, 0, 3)
+    AEST_SWIZZLE(xxyw, 0, 0, 1, 3)
+    AEST_SWIZZLE(xxzw, 0, 0, 2, 3)
+    AEST_SWIZZLE(xxwx, 0, 0, 3, 0)
+    AEST_SWIZZLE(xxwy, 0, 0, 3, 1)
+    AEST_SWIZZLE(xxwz, 0, 0, 3, 2)
+    AEST_SWIZZLE(xxww, 0, 0, 3, 3)
+    AEST_SWIZZLE(xyxw, 0, 1, 0, 3)
+    AEST_SWIZZLE(xyyw, 0, 1, 1, 3)
+    AEST_SWIZZLE(xyzw, 0, 1, 2, 3)
+    AEST_SWIZZLE(xywx, 0, 1, 3, 0)
+    AEST_SWIZZLE(xywy, 0, 1, 3, 1)
+    AEST_SWIZZLE(xywz, 0, 1, 3, 2)
+    AEST_SWIZZLE(xyww, 0, 1, 3, 3)
+    AEST_SWIZZLE(xzxw, 0, 2, 0, 3)
+    AEST_SWIZZLE(xzyw, 0, 2, 1, 3)
+    AEST_SWIZZLE(xzzw, 0, 2, 2, 3)
+    AEST_SWIZZLE(xzwx, 0, 2, 3, 0)
+    AEST_SWIZZLE(xzwy, 0, 2, 3, 1)
+    AEST_SWIZZLE(xzwz, 0, 2, 3, 2)
+    AEST_SWIZZLE(xzww, 0, 2, 3, 3)
+    AEST_SWIZZLE(xwxx, 0, 3, 0, 0)
+    AEST_SWIZZLE(xwxy, 0, 3, 0, 1)
+    AEST_SWIZZLE(xwxz, 0, 3, 0, 2)
+    AEST_SWIZZLE(xwxw, 0, 3, 0, 3)
+    AEST_SWIZZLE(xwyx, 0, 3, 1, 0)
+    AEST_SWIZZLE(xwyy, 0, 3, 1, 1)
+    AEST_SWIZZLE(xwyz, 0, 3, 1, 2)
+    AEST_SWIZZLE(xwyw, 0, 3, 1, 3)
+    AEST_SWIZZLE(xwzx, 0, 3, 2, 0)
+    AEST_SWIZZLE(xwzy, 0, 3, 2, 1)
+    AEST_SWIZZLE(xwzz, 0, 3, 2, 2)
+    AEST_SWIZZLE(xwzw, 0, 3, 2, 3)
+    AEST_SWIZZLE(xwwx, 0, 3, 3, 0)
+    AEST_SWIZZLE(xwwy, 0, 3, 3, 1)
+    AEST_SWIZZLE(xwwz, 0, 3, 3, 2)
+    AEST_SWIZZLE(xwww, 0, 3, 3, 3)
+    AEST_SWIZZLE(yxxw, 1, 0, 0, 3)
+    AEST_SWIZZLE(yxyw, 1, 0, 1, 3)
+    AEST_SWIZZLE(yxzw, 1, 0, 2, 3)
+    AEST_SWIZZLE(yxwx, 1, 0, 3, 0)
+    AEST_SWIZZLE(yxwy, 1, 0, 3, 1)
+    AEST_SWIZZLE(yxwz, 1, 0, 3, 2)
+    AEST_SWIZZLE(yxww, 1, 0, 3, 3)
+    AEST_SWIZZLE(yyxw, 1, 1, 0, 3)
+    AEST_SWIZZLE(yyyw, 1, 1, 1, 3)
+    AEST_SWIZZLE(yyzw, 1, 1, 2, 3)
+    AEST_SWIZZLE(yywx, 1, 1, 3, 0)
+    AEST_SWIZZLE(yywy, 1, 1, 3, 1)
+    AEST_SWIZZLE(yywz, 1, 1, 3, 2)
+    AEST_SWIZZLE(yyww, 1, 1, 3, 3)
+    AEST_SWIZZLE(yzxw, 1, 2, 0, 3)
+    AEST_SWIZZLE(yzyw, 1, 2, 1, 3)
+    AEST_SWIZZLE(yzzw, 1, 2, 2, 3)
+    AEST_SWIZZLE(yzwx, 1, 2, 3, 0)
+    AEST_SWIZZLE(yzwy, 1, 2, 3, 1)
+    AEST_SWIZZLE(yzwz, 1, 2, 3, 2)
+    AEST_SWIZZLE(yzww, 1, 2, 3, 3)
+    AEST_SWIZZLE(ywxx, 1, 3, 0, 0)
+    AEST_SWIZZLE(ywxy, 1, 3, 0, 1)
+    AEST_SWIZZLE(ywxz, 1, 3, 0, 2)
+    AEST_SWIZZLE(ywxw, 1, 3, 0, 3)
+    AEST_SWIZZLE(ywyx, 1, 3, 1, 0)
+    AEST_SWIZZLE(ywyy, 1, 3, 1, 1)
+    AEST_SWIZZLE(ywyz, 1, 3, 1, 2)
+    AEST_SWIZZLE(ywyw, 1, 3, 1, 3)
+    AEST_SWIZZLE(ywzx, 1, 3, 2, 0)
+    AEST_SWIZZLE(ywzy, 1, 3, 2, 1)
+    AEST_SWIZZLE(ywzz, 1, 3, 2, 2)
+    AEST_SWIZZLE(ywzw, 1, 3, 2, 3)
+    AEST_SWIZZLE(ywwx, 1, 3, 3, 0)
+    AEST_SWIZZLE(ywwy, 1, 3, 3, 1)
+    AEST_SWIZZLE(ywwz, 1, 3, 3, 2)
+    AEST_SWIZZLE(ywww, 1, 3, 3, 3)
+    AEST_SWIZZLE(zxxw, 2, 0, 0, 3)
+    AEST_SWIZZLE(zxyw, 2, 0, 1, 3)
+    AEST_SWIZZLE(zxzw, 2, 0, 2, 3)
+    AEST_SWIZZLE(zxwx, 2, 0, 3, 0)
+    AEST_SWIZZLE(zxwy, 2, 0, 3, 1)
+    AEST_SWIZZLE(zxwz, 2, 0, 3, 2)
+    AEST_SWIZZLE(zxww, 2, 0, 3, 3)
+    AEST_SWIZZLE(zyxw, 2, 1, 0, 3)
+    AEST_SWIZZLE(zyyw, 2, 1, 1, 3)
+    AEST_SWIZZLE(zyzw, 2, 1, 2, 3)
+    AEST_SWIZZLE(zywx, 2, 1, 3, 0)
+    AEST_SWIZZLE(zywy, 2, 1, 3, 1)
+    AEST_SWIZZLE(zywz, 2, 1, 3, 2)
+    AEST_SWIZZLE(zyww, 2, 1, 3, 3)
+    AEST_SWIZZLE(zzxw, 2, 2, 0, 3)
+    AEST_SWIZZLE(zzyw, 2, 2, 1, 3)
+    AEST_SWIZZLE(zzzw, 2, 2, 2, 3)
+    AEST_SWIZZLE(zzwx, 2, 2, 3, 0)
+    AEST_SWIZZLE(zzwy, 2, 2, 3, 1)
+    AEST_SWIZZLE(zzwz, 2, 2, 3, 2)
+    AEST_SWIZZLE(zzww, 2, 2, 3, 3)
+    AEST_SWIZZLE(zwxx, 2, 3, 0, 0)
+    AEST_SWIZZLE(zwxy, 2, 3, 0, 1)
+    AEST_SWIZZLE(zwxz, 2, 3, 0, 2)
+    AEST_SWIZZLE(zwxw, 2, 3, 0, 3)
+    AEST_SWIZZLE(zwyx, 2, 3, 1, 0)
+    AEST_SWIZZLE(zwyy, 2, 3, 1, 1)
+    AEST_SWIZZLE(zwyz, 2, 3, 1, 2)
+    AEST_SWIZZLE(zwyw, 2, 3, 1, 3)
+    AEST_SWIZZLE(zwzx, 2, 3, 2, 0)
+    AEST_SWIZZLE(zwzy, 2, 3, 2, 1)
+    AEST_SWIZZLE(zwzz, 2, 3, 2, 2)
+    AEST_SWIZZLE(zwzw, 2, 3, 2, 3)
+    AEST_SWIZZLE(zwwx, 2, 3, 3, 0)
+    AEST_SWIZZLE(zwwy, 2, 3, 3, 1)
+    AEST_SWIZZLE(zwwz, 2, 3, 3, 2)
+    AEST_SWIZZLE(zwww, 2, 3, 3, 3)
+    AEST_SWIZZLE(wxxx, 3, 0, 0, 0)
+    AEST_SWIZZLE(wxxy, 3, 0, 0, 1)
+    AEST_SWIZZLE(wxxz, 3, 0, 0, 2)
+    AEST_SWIZZLE(wxxw, 3, 0, 0, 3)
+    AEST_SWIZZLE(wxyx, 3, 0, 1, 0)
+    AEST_SWIZZLE(wxyy, 3, 0, 1, 1)
+    AEST_SWIZZLE(wxyz, 3, 0, 1, 2)
+    AEST_SWIZZLE(wxyw, 3, 0, 1, 3)
+    AEST_SWIZZLE(wxzx, 3, 0, 2, 0)
+    AEST_SWIZZLE(wxzy, 3, 0, 2, 1)
+    AEST_SWIZZLE(wxzz, 3, 0, 2, 2)
+    AEST_SWIZZLE(wxzw, 3, 0, 2, 3)
+    AEST_SWIZZLE(wxwx, 3, 0, 3, 0)
+    AEST_SWIZZLE(wxwy, 3, 0, 3, 1)
+    AEST_SWIZZLE(wxwz, 3, 0, 3, 2)
+    AEST_SWIZZLE(wxww, 3, 0, 3, 3)
+    AEST_SWIZZLE(wyxx, 3, 1, 0, 0)
+    AEST_SWIZZLE(wyxy, 3, 1, 0, 1)
+    AEST_SWIZZLE(wyxz, 3, 1, 0, 2)
+    AEST_SWIZZLE(wyxw, 3, 1, 0, 3)
+    AEST_SWIZZLE(wyyx, 3, 1, 1, 0)
+    AEST_SWIZZLE(wyyy, 3, 1, 1, 1)
+    AEST_SWIZZLE(wyyz, 3, 1, 1, 2)
+    AEST_SWIZZLE(wyyw, 3, 1, 1, 3)
+    AEST_SWIZZLE(wyzx, 3, 1, 2, 0)
+    AEST_SWIZZLE(wyzy, 3, 1, 2, 1)
+    AEST_SWIZZLE(wyzz, 3, 1, 2, 2)
+    AEST_SWIZZLE(wyzw, 3, 1, 2, 3)
+    AEST_SWIZZLE(wywx, 3, 1, 3, 0)
+    AEST_SWIZZLE(wywy, 3, 1, 3, 1)
+    AEST_SWIZZLE(wywz, 3, 1, 3, 2)
+    AEST_SWIZZLE(wyww, 3, 1, 3, 3)
+    AEST_SWIZZLE(wzxx, 3, 2, 0, 0)
+    AEST_SWIZZLE(wzxy, 3, 2, 0, 1)
+    AEST_SWIZZLE(wzxz, 3, 2, 0, 2)
+    AEST_SWIZZLE(wzxw, 3, 2, 0, 3)
+    AEST_SWIZZLE(wzyx, 3, 2, 1, 0)
+    AEST_SWIZZLE(wzyy, 3, 2, 1, 1)
+    AEST_SWIZZLE(wzyz, 3, 2, 1, 2)
+    AEST_SWIZZLE(wzyw, 3, 2, 1, 3)
+    AEST_SWIZZLE(wzzx, 3, 2, 2, 0)
+    AEST_SWIZZLE(wzzy, 3, 2, 2, 1)
+    AEST_SWIZZLE(wzzz, 3, 2, 2, 2)
+    AEST_SWIZZLE(wzzw, 3, 2, 2, 3)
+    AEST_SWIZZLE(wzwx, 3, 2, 3, 0)
+    AEST_SWIZZLE(wzwy, 3, 2, 3, 1)
+    AEST_SWIZZLE(wzwz, 3, 2, 3, 2)
+    AEST_SWIZZLE(wzww, 3, 2, 3, 3)
+    AEST_SWIZZLE(wwxx, 3, 3, 0, 0)
+    AEST_SWIZZLE(wwxy, 3, 3, 0, 1)
+    AEST_SWIZZLE(wwxz, 3, 3, 0, 2)
+    AEST_SWIZZLE(wwxw, 3, 3, 0, 3)
+    AEST_SWIZZLE(wwyx, 3, 3, 1, 0)
+    AEST_SWIZZLE(wwyy, 3, 3, 1, 1)
+    AEST_SWIZZLE(wwyz, 3, 3, 1, 2)
+    AEST_SWIZZLE(wwyw, 3, 3, 1, 3)
+    AEST_SWIZZLE(wwzx, 3, 3, 2, 0)
+    AEST_SWIZZLE(wwzy, 3, 3, 2, 1)
+    AEST_SWIZZLE(wwzz, 3, 3, 2, 2)
+    AEST_SWIZZLE(wwzw, 3, 3, 2, 3)
+    AEST_SWIZZLE(wwwx, 3, 3, 3, 0)
+    AEST_SWIZZLE(wwwy, 3, 3, 3, 1)
+    AEST_SWIZZLE(wwwz, 3, 3, 3, 2)
+    AEST_SWIZZLE(wwww, 3, 3, 3, 3)
 };
+
+#undef AEST_SWIZZLE
 } // namespace aest::math::detail
 /// @endcond

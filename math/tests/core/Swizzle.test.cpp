@@ -85,6 +85,24 @@ TEST_CASE("swizzles of const vectors read copies in any order", "[math][swizzle]
     STATIC_REQUIRE(vector.xy().xyxy() == Vec4{1.F, 2.F, 1.F, 2.F});
 }
 
+TEST_CASE("each size has the swizzles of the smaller ones", "[math][swizzle]")
+{
+    // The members of a size come from each smaller size, on vectors and views
+    constexpr Vec4 vector{1.F, 2.F, 3.F, 4.F};
+    STATIC_REQUIRE(vector.xx() == Vec2{1.F, 1.F});
+    STATIC_REQUIRE(vector.yx() == Vec2{2.F, 1.F});
+    STATIC_REQUIRE(vector.zyx() == Vec3{3.F, 2.F, 1.F});
+    STATIC_REQUIRE(vector.wzyx() == Vec4{4.F, 3.F, 2.F, 1.F});
+    STATIC_REQUIRE(Vector<float, 1>{7.F}.xxxx() == Vec4{7.F});
+
+    // A view reads its own components, and has only the members of its size
+    Vec4 source{1.F, 2.F, 3.F, 4.F};
+    CHECK(source.wzy().yx() == Vec2{3.F, 4.F});
+    STATIC_REQUIRE(HasMemberZyx<decltype(source.wzy())>);
+    STATIC_REQUIRE(!HasMemberZyx<decltype(source.wz())>);
+    STATIC_REQUIRE(!HasMemberZyx<Vec2<float>>);
+}
+
 TEST_CASE("swizzle letters name the indices of xyzw", "[math][swizzle]")
 {
     using namespace letters;
