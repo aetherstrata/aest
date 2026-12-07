@@ -54,6 +54,14 @@ TEST_CASE("matrices are column-major and tightly packed", "[math][matrix]")
     STATIC_REQUIRE(matrix[1][0] == 4);
     STATIC_REQUIRE(matrix(0, 1) == 4);
     STATIC_REQUIRE(matrix(2, 0) == 3);
+
+    // elements() reads them column by column, as GPU APIs take them
+    Mat2x3 written = matrix;
+    const std::span<const std::int32_t, 6> elements{std::as_const(written).elements(), 6};
+    CHECK(std::ranges::equal(elements, std::array{1, 2, 3, 4, 5, 6}));
+    written.elements()[4] = 9;
+    CHECK(written(1, 1) == 9);
+    STATIC_REQUIRE(std::is_same_v<decltype(matrix.elements()), const std::int32_t*>);
 }
 
 TEST_CASE("matrix constructors follow GLSL", "[math][matrix]")

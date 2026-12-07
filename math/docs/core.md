@@ -215,7 +215,7 @@ explicit constructor reads a `std::span` of the right size, as stored:
 ```cpp
 std::memcpy(mapped, &model, sizeof model);   // into a GPU buffer
 glUniform3fv(location, 1, position.data());  // a vector or quaternion
-glUniformMatrix4fv(location, 1, GL_FALSE, reinterpret_cast<const float*>(&model));
+glUniformMatrix4fv(location, 1, GL_FALSE, model.elements()); // column-major
 const auto bytes = std::as_bytes(std::span{&model, 1});
 
 const Mat4 loaded{std::span<const float, 16>{file.data(), 16}}; // column-major

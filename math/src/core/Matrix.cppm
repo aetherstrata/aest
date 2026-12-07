@@ -227,6 +227,20 @@ public:
     [[nodiscard]] static constexpr std::size_t size() noexcept { return Columns; }
 
     /**
+     * @brief The elements in memory for the APIs that take a pointer:
+     *        `glUniformMatrix4fv(location, 1, GL_FALSE, m.elements())`
+     *
+     * @return A pointer to the first element packed in column-major order
+     */
+    [[nodiscard]] constexpr T* elements() noexcept { return _columns[0].data(); }
+
+    /**
+     * @brief The elements in memory as read-only
+     * @return A pointer to the first element packed in column-major order
+     */
+    [[nodiscard]] constexpr const T* elements() const noexcept { return _columns[0].data(); }
+
+    /**
      * @brief Accesses an element by row and column, in the order of mathematical notation.
      * @param[in] row The index of the row, 0 to `Rows - 1`
      * @param[in] column The index of the column, 0 to `Columns - 1`

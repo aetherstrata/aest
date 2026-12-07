@@ -77,7 +77,7 @@ Unlike GLM, every operation also accepts swizzle views.
 | `glm::packUint4x8`, `glm::packInt2x16`, `glm::packDouble2x32` ... | `std::bit_cast`: `std::bit_cast<std::uint32_t>(Vec4<std::uint8_t>{...})` |
 | `glm::to_string(v)`, `glm::to_string(q)` (GTX `string_cast`) | `std::format("{}", v)`: `(1, 2, 3)`, with the format spec applied to each component, `std::format("{:.2f}", v)`; quaternions write `w` first; matrices write their columns, `((1, 0), (0, 1))`, without GLM's `mat2x2` prefix, as vectors drop `vec3` |
 | `std::hash<glm::vec3>` ... (GTX `hash`) | `std::hash<Vec3<float>>`, `std::hash<Mat4<float>>`, `std::hash<Quat<float>>`: no macro or extra header, they come with `import aest.math` |
-| `glm::value_ptr(v)`, `glm::value_ptr(m)` (GTC `type_ptr`) | `v.data()` for vectors and quaternions; `reinterpret_cast<const float*>(&m)` for matrices: the types are tightly packed, with GLM's layout |
+| `glm::value_ptr(v)`, `glm::value_ptr(m)` (GTC `type_ptr`) | `v.data()` for vectors and quaternions, `m.elements()` for matrices: the types are tightly packed, with GLM's layout |
 | `glm::make_vec3(p)`, `glm::make_mat4(p)`, `glm::make_quat(p)` (GTC `type_ptr`) | The span constructors: `Vec3<float>{std::span<const float, 3>{p, 3}}`, or `Vec3<float>{array}` from a `std::array` or a C array; `std::bit_cast<Mat4<float>>(array)` also works |
 | `glm::perlin`, `glm::simplex` (GTC) | Same names, the same values: to the bit when both build with the same floating-point flags |
 | `glm::linearRand(min, max)`, `glm::gaussRand` ... (GTC) | `linear_rand(min, max, generator)` ...: the generator is an argument, not `std::rand`, and one seed gives the same values on every standard library |
