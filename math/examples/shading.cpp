@@ -17,7 +17,7 @@ using math::Vec3;
 using math::Vec4;
 
 /** @brief The size of the image, in characters. */
-constexpr Vec2<std::int32_t> SIZE{48, 24};
+constexpr Vec2 SIZE{48, 24};
 
 /** @brief The brightness ramp, from dark to bright. */
 constexpr std::string_view RAMP = " .:-=+*#%@";
@@ -29,7 +29,7 @@ constexpr std::string_view RAMP = " .:-=+*#%@";
  */
 Vec4<float> shade(const Vec2<float>& uv)
 {
-    const float radius2 = math::dot(uv, uv);
+    const float radius2 = math::length2(uv);
     if (radius2 > 1)
         return Vec4{0.F};
 
