@@ -88,7 +88,7 @@ const Plane<float> wall = Plane<float>::through(corner, facing) | model;
 |-------|----------|-------------|
 | aest::math::Translation | translate(), 2D or 3D | Yes |
 | aest::math::Scaling | scale(), per axis | Yes |
-| aest::math::Rotation | rotate(angle) in 2D, rotate(angle, axis) in 3D | No: sin and cos |
+| aest::math::Rotation | rotate(angle) in 2D, rotate(angle, axis) in 3D; rotate(from, to), the shortest turn of one direction onto another | No: sin and cos, or a square root |
 | aest::math::Affine | shear() in 2D or 3D, about a point that stays in place; affine(m) for a matrix known to be affine | Yes |
 | aest::math::Affine | flatten(normal), projecting onto the line or plane through the origin across it; mirror(normal), reflecting across it | No: normalizes |
 | aest::math::Homogeneous | any matrix in a chain, such as a projection: points divide by `w` | Yes |
@@ -113,6 +113,17 @@ product, `view | projection == projection * view`.
 A chain built once costs about what a matrix does per point, 15% more as
 the stages run one after another; for many points, fold it once with
 `.matrix()`. Build a rotation outside the loop: rotate() pays sin and cos.
+
+rotate(from, to) needs no angle, so it pays no trigonometry: the dot and the
+cross product of the two directions already hold the cosine and sine of the
+angle. It stands a model built along one axis on a surface:
+
+```cpp
+const auto place = rotate(Direction{0.F, 1.F, 0.F}, triangle.normal()) | translate(hit);
+```
+
+Opposite directions have no single shortest turn; it takes a half turn
+about an axis perpendicular to them.
 
 @note `p | t == q` parses as `p | (t == q)`, which does not compile: write
 `(p | t) == q`.

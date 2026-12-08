@@ -116,6 +116,42 @@ void between_glm(benchmark::State& state)
 }
 
 /**
+ * @brief Times the rotation matrix between two directions, aest: rotate(from, to).
+ * @param[in,out] state The benchmark state
+ */
+void between_matrix_aest(benchmark::State& state)
+{
+    measure(state, [](const math::Vec3<float>& from, const math::Vec3<float>& to)
+    {
+        return math::rotate(from, to).basis;
+    }, aest_directions(), aest_other_directions());
+}
+
+/**
+ * @brief Times the same matrix through the quaternion, aest: `Quat::between(from, to).basis()`.
+ * @param[in,out] state The benchmark state
+ */
+void between_quat_matrix_aest(benchmark::State& state)
+{
+    measure(state, [](const math::Vec3<float>& from, const math::Vec3<float>& to)
+    {
+        return math::Quat<float>::between(from, to).basis();
+    }, aest_directions(), aest_other_directions());
+}
+
+/**
+ * @brief Times the same matrix, GLM: `mat3_cast(rotation(from, to))`.
+ * @param[in,out] state The benchmark state
+ */
+void between_matrix_glm(benchmark::State& state)
+{
+    measure(state, [](const glm::vec3& from, const glm::vec3& to)
+    {
+        return glm::mat3_cast(glm::rotation(from, to));
+    }, glm_directions(), glm_other_directions());
+}
+
+/**
  * @brief The shared random rigid transforms, for aest.
  * @param[in] shift How far to rotate the pool, for a second operand
  * @return The pool of rotations from the 4D samples, translated by the 3D ones.
@@ -419,6 +455,9 @@ BENCHMARK(euler_extract_aest);
 BENCHMARK(euler_extract_glm);
 BENCHMARK(between_aest);
 BENCHMARK(between_glm);
+BENCHMARK(between_matrix_aest);
+BENCHMARK(between_quat_matrix_aest);
+BENCHMARK(between_matrix_glm);
 BENCHMARK(dualquat_mul_aest);
 BENCHMARK(dualquat_mul_glm);
 BENCHMARK(dualquat_point_aest);

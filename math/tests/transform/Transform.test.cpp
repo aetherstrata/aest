@@ -330,6 +330,60 @@ TEST_CASE("rotations turn counterclockwise", "[math][transform]")
     check_near(Point{1.F, 0.F} | rotate(quarter), Vec2{0.F, 1.F});
 }
 
+TEST_CASE("a rotation turns one direction onto another, the shortest way", "[math][transform]")
+{
+    const std::array<std::pair<Vec3<float>, Vec3<float>>, 8> pairs{{
+        {{0.F, 1.F, 0.F}, {1.F, 0.F, 0.F}},
+        {{1.F, 2.F, 3.F}, {-4.F, 0.5F, 2.F}},
+        {{0.F, 0.F, 2.F}, {0.F, 3.F, 3.F}},
+        {{1.F, 1.F, 1.F}, {-1.F, -1.F, 0.9F}},
+        {{0.F, 1.F, 0.F}, {1e-3F, -1.F, 0.F}},
+        {{0.F, 1.F, 0.F}, {1e-6F, -1.F, 0.F}},
+        {{3.F, -1.F, 2.F}, {3.F, -1.F, 2.001F}},
+        {{0.F, 0.F, 1.F}, {0.F, 0.F, 7.F}},
+    }};
+    for (const auto& [from, to] : pairs)
+    {
+        const Rotation<float, 3> turn = rotate(from, to);
+
+        // From onto to, keeping its length, by a rotation
+        check_near(direction(from) | turn, normalize(to) * length(from));
+        check_near(turn.basis * transpose(turn.basis), Mat3<float>::identity());
+        CHECK_THAT(determinant(turn.basis), WithinAbs(1, 1e-5));
+
+        // The same turn as the quaternion between them, away from opposite
+        // directions, where its w cancels and it loses digits
+        if (dot(normalize(from), normalize(to)) > -0.9F)
+            check_near(turn.basis, Quat<float>::between(from, to).basis());
+    }
+
+    // The axis of the turn stays: it is the shortest way
+    const Vec3 axis = cross(Vec3{1.F, 2.F, 3.F}, Vec3{-4.F, 0.5F, 2.F});
+    check_near(axis | rotate(Vec3{1.F, 2.F, 3.F}, Vec3{-4.F, 0.5F, 2.F}).basis, axis);
+
+    // The same direction gives the identity
+    CHECK(rotate(Vec3{0.F, 2.F, 0.F}, Vec3{0.F, 1.F, 0.F}).basis == Mat3<float>::identity());
+
+    // Opposite directions take a half turn about an axis perpendicular to them
+    for (const Vec3 from : {Vec3{1.F, 0.F, 0.F}, Vec3{0.F, -2.F, 0.F}, Vec3{1.F, 2.F, 3.F}})
+    {
+        const Rotation<float, 3> half = rotate(from, -from);
+        check_near(direction(from) | half, -from);
+        check_near(half.basis * transpose(half.basis), Mat3<float>::identity());
+        CHECK_THAT(determinant(half.basis), WithinAbs(1, 1e-5));
+    }
+
+    // Kinds, swizzles and doubles, and it pipes and chains as any stage
+    const Vec4 wide{0.F, 0.F, 1.F, 9.F};
+    check_near(Point{0.F, 0.F, 2.F} | rotate(Direction{0.F, 0.F, 1.F}, wide.zxy()),
+               Vec3{2.F, 0.F, 0.F});
+    check_near(Normal{0.F, 1.F, 0.F} | rotate(Vec3{0.F, 1.F, 0.F}, Vec3{1.F, 0.F, 0.F})
+                   | translate(5.F, 0.F, 0.F),
+               Vec3{1.F, 0.F, 0.F});
+    STATIC_REQUIRE(
+        std::is_same_v<decltype(rotate(Vec3<double>{}, Vec3<double>{})), Rotation<double, 3>>);
+}
+
 TEST_CASE("shear keeps its point in place", "[math][transform]")
 {
     constexpr Vec3 center{1.F, 2.F, 3.F};

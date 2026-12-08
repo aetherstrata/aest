@@ -15,6 +15,7 @@
 export module aest.math:transform;
 
 import std;
+import :constants;
 import :conventions;
 import :geometric;
 import :intersect;
@@ -181,6 +182,76 @@ template <std::floating_point T, Arithmetic X, Arithmetic Y, Arithmetic Z>
 inline Rotation<T, 3> rotate(const T angle, const X x, const Y y, const Z z)
 {
     return rotate(angle, Vec3<T>{static_cast<T>(x), static_cast<T>(y), static_cast<T>(z)});
+}
+
+/**
+ * @brief The 3D rotation stage that turns one direction onto another, the
+ *        shortest way: about their cross product, by the angle between them.
+ *
+ * It takes no angle, so it needs no `sin`, `cos` or `acos`: the dot and the
+ * cross product of the directions already hold the cosine and sine of the
+ * angle. `rotate(modelUp, normal) | translate(hit)` stands a model built
+ * along `modelUp` on a surface. For opposite directions, every axis
+ * perpendicular to them is as short; it turns a half turn about one.
+ *
+ * @tparam V The type of @p from, vector-like of 3 floating-point elements
+ * @tparam U The type of @p to, of the same shape
+ * @param[in] from The direction to turn from, of any non-zero length
+ * @param[in] to The direction to turn onto, of any non-zero length
+ * @return The stage, turning @p from onto @p to and keeping its length.
+ */
+template <VectorOfSize<3> V, SameShape<V> U>
+requires std::floating_point<ValueTypeOf<V>>
+inline Rotation<ValueTypeOf<V>, 3> rotate(const V& from, const U& to)
+{
+    using T = ValueTypeOf<V>;
+    const Vec3<T> f{from};
+    const Vec3<T> g{to};
+
+    // The cosine and sine of the angle, scaled by the product of the lengths
+    const Vec3<T> axis  = cross(f, g);
+    const T cosine      = dot(f, g);
+    const T sineSquared = length2(axis);
+    const T lengths     = std::sqrt(cosine * cosine + sineSquared);
+    const T tolerance   = lengths * EPSILON<T> * T{4};
+
+    if (cosine < T{0} && sineSquared <= tolerance * tolerance)
+    {
+        // Opposite: 2 n n^T - I, a half turn about n, perpendicular to `f`
+        // through the coordinate axis least aligned with it
+        const T mx           = std::abs(f.x());
+        const T my           = std::abs(f.y());
+        const T mz           = std::abs(f.z());
+        const Vec3<T> other  = mx <= my && mx <= mz ? Vec3<T>{T{1}, T{0}, T{0}}
+                                                    : (my <= mz ? Vec3<T>{T{0}, T{1}, T{0}}
+                                                                : Vec3<T>{T{0}, T{0}, T{1}});
+        const Vec3<T> half   = normalize(cross(f, other));
+        const auto [a, b, c] = half * T{2};
+        return {Mat3<T>{Vec3<T>{a * half.x() - T{1}, a * half.y(), a * half.z()},
+                        Vec3<T>{b * half.x(), b * half.y() - T{1}, b * half.z()},
+                        Vec3<T>{c * half.x(), c * half.y(), c * half.z() - T{1}}}};
+    }
+
+    // The weight of v v^T is (1 - c) / s^2. Up to a quarter turn it is
+    // 1 / (1 + c); past it, 1 + c cancels and (1 - c) / s^2 does not. One
+    // division serves both the weight and the scaling to unit length.
+    const bool near      = cosine >= T{0};
+    const T denominator  = near ? lengths + cosine : sineSquared;
+    const T numerator    = near ? T{1} : lengths - cosine;
+    const T reciprocal   = T{1} / (lengths * denominator);
+    const T inverse      = denominator * reciprocal;
+    const T weight       = numerator * reciprocal;
+    const T unitCosine   = cosine * inverse;
+    const auto [x, y, z] = axis * inverse;
+
+    // Columns of c I + [v]x + (1 - c) / s^2 v v^T, by Rodrigues' formula
+    // with the unit axis times the sine as v
+    const T wx = weight * axis.x();
+    const T wy = weight * axis.y();
+    const T wz = weight * axis.z();
+    return {Mat3<T>{Vec3<T>{unitCosine + wx * axis.x(), wx * axis.y() + z, wx * axis.z() - y},
+                    Vec3<T>{wx * axis.y() - z, unitCosine + wy * axis.y(), wy * axis.z() + x},
+                    Vec3<T>{wx * axis.z() + y, wy * axis.z() - x, unitCosine + wz * axis.z()}}};
 }
 
 /**

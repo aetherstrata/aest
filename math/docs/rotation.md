@@ -43,7 +43,7 @@ and gives the quaternion `b * a`. `q * v` rotates a vector too.
 | `.basis()`, `.matrix()` | The 3x3 rotation matrix; the 4x4 one | Yes |
 | `Quat<float>::from_matrix(m)`, `Quat<float>::from_euler<1, 0, 2>(a, b, c)` | From a rotation matrix; from Euler angles in any order (see below) | No |
 | `Quat<float>::from_axis_angle(a, axis)` | About an axis of any length | No |
-| `Quat<float>::between(from, to)` | The shortest rotation from one direction to another, both of any length | No |
+| `Quat<float>::between(from, to)` | The shortest rotation from one direction to another, both of any length; rotate(from, to) is the same turn as a rotation stage | No |
 | `Quat<float>::look_toward(d, up)` | Turns the forward axis, -z, or +z with `look_toward<LeftHanded>`, to a direction | No |
 | axis_angle(), `euler_angles<1, 0, 2>(q)` | Take a rotation apart | No |
 | slerp(), nlerp() | Interpolate along the shorter arc; slerp() also takes a spin count | No |

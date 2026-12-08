@@ -190,6 +190,7 @@ TEST_CASE("rotations between directions, axis-angle and interpolation match GLM"
         CHECK_THAT(std::abs(math::dot(
                        turn, math::Quat<float>{glmTurn.w, glmTurn.x, glmTurn.y, glmTurn.z})),
                    WithinAbs(1, 1e-4F));
+        check_near(math::rotate(vx, vy).matrix(), glm::mat4_cast(glmTurn), 1e-4F);
 
         // Rotations by angles under pi, where the axis is unambiguous
         const float angle           = (t + 0.05F) * 2.8F;

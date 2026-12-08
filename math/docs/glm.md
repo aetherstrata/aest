@@ -138,8 +138,8 @@ Unlike GLM, every operation also accepts swizzle views.
 | `glm::closestPointOnLine(p, a, b)` (GTX) | `closest_point(Segment<float>{a, b}, p)`; also lines, rays and planes |
 | `glm::triangleNormal(a, b, c)` (GTX) | `Triangle<float>{a, b, c}.normal()` |
 | `glm::angle(x, y)`, `glm::orientedAngle` (GTX) | aest::math::angle(), aest::math::signed_angle(): any length, accurate near 0 and pi |
-| `glm::rotation(from, to)` (GTX) | `Quat<float>::between(from, to)`: any length |
-| `glm::orientation(normal, up)` (GTX) | `Quat<float>::between(up, normal).matrix()` |
+| `glm::rotation(from, to)` (GTX) | `Quat<float>::between(from, to)`: any length; `rotate(from, to)` for the rotation stage |
+| `glm::orientation(normal, up)` (GTX) | `rotate(up, normal).matrix()` |
 | `glm::rotateX(v, a)` ... , `glm::rotate(v, a, axis)` (GTX `rotate_vector`) | The pipeline: `direction(v) \| rotate<X>(a)`, `direction(v) \| rotate(a, axis)` |
 | `glm::slerp(x, y, t)` (vectors, GTX) | aest::math::slerp(): linear for nearly equal vectors, where GLM divides by zero |
 | `glm::axisAngle(m, axis, angle)` (GTX) | `axis_angle(m)`, an aest::math::AxisAngle, also of a quaternion or a stage; +z for the identity, where GLM gives +x |
