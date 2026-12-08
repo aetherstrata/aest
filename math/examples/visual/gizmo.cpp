@@ -61,8 +61,8 @@ struct Scene
      */
     [[nodiscard]] static inline Quat<float> initial()
     {
-        return Quat<float>::from_euler<Y, X, Z>(math::radians(30.F), math::radians(-15.F),
-                                                math::radians(10.F));
+        return Quat<float>::from_euler<Z, X, Y>(math::radians(10.F), math::radians(-15.F),
+                                                math::radians(30.F));
     }
 };
 
@@ -149,16 +149,20 @@ inline void panel(Scene& scene, const Mat4<float>& model)
                        "orbit, scroll to zoom.");
 
     // The sliders show euler_angles() of the rotation, and set it with
-    // from_euler(): turn the box with a ring and they follow
+    // from_euler(): turn the box with a ring and they follow. Roll applies
+    // first and yaw last, so yaw turns about the world's up axis, pitch about
+    // the box's side axis once yawed, and roll about the box's own z axis.
+    // Applied the other way round, pitch and roll would turn about the world's
+    // x and z axes, which once the box is yawed are none of its own.
     ImGui::SeparatorText("Edit");
-    Vec3 angles  = math::degrees(math::euler_angles<Y, X, Z>(scene.rotation));
+    Vec3 angles  = math::degrees(math::euler_angles<Z, X, Y>(scene.rotation).zyx());
     bool changed = ImGui::SliderFloat("yaw (y)", angles.data(), -180, 180, "%.1f deg");
     changed |= ImGui::SliderFloat("pitch (x)", angles.data() + 1, -90, 90, "%.1f deg");
     changed |= ImGui::SliderFloat("roll (z)", angles.data() + 2, -180, 180, "%.1f deg");
     if (changed)
     {
         const Vec3 turn = math::radians(angles);
-        scene.rotation  = Quat<float>::from_euler<Y, X, Z>(turn.x(), turn.y(), turn.z());
+        scene.rotation  = Quat<float>::from_euler<Z, X, Y>(turn.z(), turn.y(), turn.x());
     }
     ImGui::DragFloat3("scale", scene.scale.data(), 0.01F, 0.1F, 3, "%.2f");
     ImGui::DragFloat3("translation", scene.translation.data(), 0.02F, -4, 4, "%.2f");
@@ -173,8 +177,9 @@ inline void panel(Scene& scene, const Mat4<float>& model)
         row("translation", std::format("{:.2f}", parts->translation));
         row("scale", std::format("{:.2f}", parts->scale));
         row("rotation", std::format("{:.3f}", parts->rotation));
-        row("euler YXZ",
-            std::format("{:.1f}", math::degrees(math::euler_angles<Y, X, Z>(parts->rotation))));
+        row("yaw, pitch, roll",
+            std::format("{:.1f}",
+                        math::degrees(math::euler_angles<Z, X, Y>(parts->rotation).zyx())));
         row("axis_angle", std::format("{:.1f} deg about {:.2f}", math::degrees(angle), axis));
     }
     else
@@ -302,11 +307,10 @@ inline void draw_world(const Scene& scene,
     if (scene.ring)
     {
         const Vec3<float>& ringAxis = AXES[*scene.ring];
-        const Vec3 start            = center + math::normalize(scene.grabbed) * RING_RADIUS;
-        const Vec3 now              = center
-                                    + (math::direction(math::normalize(scene.grabbed))
-                                       | math::rotate(scene.turned, ringAxis))
-                                          * RING_RADIUS;
+        const math::Direction dragged =
+            math::direction(math::normalize(scene.grabbed)) | math::rotate(scene.turned, ringAxis);
+        const Vec3 start = center + math::normalize(scene.grabbed) * RING_RADIUS;
+        const Vec3 now   = center + dragged * RING_RADIUS;
         line(draw, camera, center, start, IM_COL32(255, 255, 255, 160), 1.5F);
         line(draw, camera, center, now, IM_COL32(255, 220, 90, 255), 2);
         const ImVec2 mouse = ImGui::GetIO().MousePos;
