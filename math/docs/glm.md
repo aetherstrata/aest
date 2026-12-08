@@ -10,7 +10,7 @@ the rest carries over unchanged.
 | GLM | aest | Notes |
 |-----|------|-------|
 | `glm::vec<N, T>` | aest::math::Vector `<T, N>` | Element type first, like `std::array` |
-| `glm::vec3`, `glm::dvec3` | `Vec3<float>`, `Vec3<double>` | Also `Vec2`, `Vec4`; `Vector<T, 1>` for `vec1` |
+| `glm::vec3`, `glm::dvec3` | `Vec3<float>`, `Vec3<double>` | Also `Vec1`, `Vec2`, `Vec4` |
 | `glm::ivec3`, `glm::uvec3`, `glm::bvec3` | `Vec3<std::int32_t>`, `Vec3<std::uint32_t>`, `Vec3<bool>` | |
 | `glm::u8vec4`, `glm::i16vec2` ... | `Vec4<std::uint8_t>`, `Vec2<std::int16_t>` ... | |
 | `glm::mat<C, R, T>` | aest::math::Matrix `<T, R, C>` | Rows first, as in mathematical notation |

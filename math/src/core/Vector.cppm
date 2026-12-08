@@ -1182,6 +1182,13 @@ map(const V& vector, F function)
 /// @{
 
 /**
+ * @brief A vector of 1 component, GLM `vec1`.
+ * @tparam T The element type
+ */
+template <typename T>
+using Vec1 = Vector<T, 1>;
+
+/**
  * @brief A vector of 2 components, GLM `vec2`.
  * @tparam T The element type
  */
