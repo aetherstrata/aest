@@ -43,7 +43,7 @@ TEST_CASE("the hash agrees with ==", "[math][hash]")
     CHECK(hash_of(Quat<float>{1, 0, 0, 0}) == hash_of(Quat<float>::identity()));
 
     // Order matters: permuted components and transposed matrices hash apart
-    CHECK(hash_of(Vec2<std::int32_t>{1, 2}) != hash_of(Vec2<std::int32_t>{2, 1}));
+    CHECK(hash_of(Vec2{1, 2}) != hash_of(Vec2{2, 1}));
     CHECK(hash_of(Mat2<float>{1, 2, 3, 4}) != hash_of(Mat2<float>{1, 3, 2, 4}));
     CHECK(hash_of(Quat<float>{1, 0, 0, 0}) != hash_of(Quat<float>{0, 0, 0, 1}));
 }
@@ -60,8 +60,8 @@ TEST_CASE("vectors key unordered containers", "[math][hash]")
     }
     CHECK(cells.size() == 64 * 64 * 64);
     CHECK(hashes.size() > 64 * 64 * 64 - 8);
-    CHECK(cells.contains(Vec3<std::int32_t>{3, -7, 31}));
-    CHECK(!cells.contains(Vec3<std::int32_t>{32, 0, 0}));
+    CHECK(cells.contains(Vec3{3, -7, 31}));
+    CHECK(!cells.contains(Vec3{32, 0, 0}));
 
     std::unordered_map<Vec2<std::int32_t>, std::string> tiles{{{0, 0}, "origin"}, {{1, 0}, "east"}};
     CHECK(tiles.at(Vec2<std::int32_t>{1, 0}) == "east");

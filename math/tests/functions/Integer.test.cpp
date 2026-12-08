@@ -126,9 +126,9 @@ TEST_CASE("extended arithmetic keeps the bits that overflow", "[math][integer]")
     STATIC_REQUIRE(multiply(0x1'0000U, 0x1'0000U) == std::pair<std::uint32_t, std::uint32_t>{1, 0});
 
     // -1 * 2 is -2: all high bits set
-    const auto [msb, lsb] = multiply(Vec2<std::int32_t>{-1, 1 << 30}, Vec2<std::int32_t>{2, 8});
-    CHECK(msb == Vec2<std::int32_t>{-1, 2});
-    CHECK(lsb == Vec2<std::int32_t>{-2, 0});
+    const auto [msb, lsb] = multiply(Vec2{-1, 1 << 30}, Vec2{2, 8});
+    CHECK(msb == Vec2{-1, 2});
+    CHECK(lsb == Vec2{-2, 0});
 }
 
 TEST_CASE("bitfield_extract and bitfield_insert work on ranges of bits", "[math][integer]")
@@ -148,9 +148,9 @@ TEST_CASE("bitfield_extract and bitfield_insert work on ranges of bits", "[math]
     STATIC_REQUIRE(bitfield_insert(0U, 0xABCU, 4, 8) == 0xBC0U);
     STATIC_REQUIRE(bitfield_insert(0x12U, 0x34U, 0, 0) == 0x12U);
     STATIC_REQUIRE(bitfield_insert(0U, 0xFFFF'FFFFU, 0, 32) == 0xFFFF'FFFFU);
-    STATIC_REQUIRE(bitfield_insert(Vec2<std::int32_t>{0, -1}, Vec2<std::int32_t>{1, 0}, 31, 1)
-                   == Vec2<std::int32_t>{std::numeric_limits<std::int32_t>::min(),
-                                         std::numeric_limits<std::int32_t>::max()});
+    STATIC_REQUIRE(bitfield_insert(Vec2{0, -1}, Vec2{1, 0}, 31, 1)
+                   == Vec2{std::numeric_limits<std::int32_t>::min(),
+                           std::numeric_limits<std::int32_t>::max()});
 }
 
 TEST_CASE("bitfield_reverse mirrors the bits of each width", "[math][integer]")
@@ -167,15 +167,13 @@ TEST_CASE("bitfield_reverse mirrors the bits of each width", "[math][integer]")
 
 TEST_CASE("popcount, find_lsb and find_msb follow GLSL", "[math][integer]")
 {
-    STATIC_REQUIRE(popcount(Vec4<std::uint32_t>{0, 1, 0xFF, 0xFFFF'FFFFU})
-                   == Vec4<std::int32_t>{0, 1, 8, 32});
-    STATIC_REQUIRE(popcount(Vec2<std::uint8_t>{255, 3}) == Vec2<std::int32_t>{8, 2});
+    STATIC_REQUIRE(popcount(Vec4<std::uint32_t>{0, 1, 0xFF, 0xFFFF'FFFFU}) == Vec4{0, 1, 8, 32});
+    STATIC_REQUIRE(popcount(Vec2<std::uint8_t>{255, 3}) == Vec2{8, 2});
 
     STATIC_REQUIRE(find_lsb(0U) == -1);
     STATIC_REQUIRE(find_lsb(0b1000U) == 3);
     STATIC_REQUIRE(find_lsb(std::int32_t{-2}) == 1);
-    STATIC_REQUIRE(find_lsb(Vec3<std::uint64_t>{1, 0, std::uint64_t{1} << 63U})
-                   == Vec3<std::int32_t>{0, -1, 63});
+    STATIC_REQUIRE(find_lsb(Vec3<std::uint64_t>{1, 0, std::uint64_t{1} << 63U}) == Vec3{0, -1, 63});
 
     STATIC_REQUIRE(find_msb(0U) == -1);
     STATIC_REQUIRE(find_msb(1U) == 0);
@@ -184,6 +182,6 @@ TEST_CASE("popcount, find_lsb and find_msb follow GLSL", "[math][integer]")
     STATIC_REQUIRE(find_msb(std::int32_t{-1}) == -1);
     STATIC_REQUIRE(find_msb(std::int32_t{-2}) == 0);
     STATIC_REQUIRE(find_msb(std::numeric_limits<std::int32_t>::min()) == 30);
-    STATIC_REQUIRE(find_msb(Vec2<std::int16_t>{0x100, -0x100}) == Vec2<std::int32_t>{8, 7});
+    STATIC_REQUIRE(find_msb(Vec2<std::int16_t>{0x100, -0x100}) == Vec2{8, 7});
 }
 } // namespace aest::math::tests

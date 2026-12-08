@@ -29,7 +29,7 @@ template <VectorLike A, VectorLike B>
 void check_near(const A& value, const B& expected)
 {
     for (const auto [component, expectedComponent] : std::views::zip(value, expected))
-        CHECK_THAT(component, WithinAbs(expectedComponent, 1e-5));
+        CHECK_THAT(component, WithinAbs(expectedComponent, 1e-6));
 }
 
 /**
@@ -119,8 +119,8 @@ TEST_CASE("quaternions rotate vectors", "[math][quaternion]")
     check_near(quarter * Vec3{1.F, 0.F, 0.F}, Vec3{0.F, 1.F, 0.F});
     Vec4 w{0.F, 0.F, 1.F, 7.F};
     check_near(quarter * w.zyx(), Vec3{0.F, 1.F, 0.F}); // a swizzle view
-    check_near(point(Vec3{1.F, 0.F, 0.F}) | quarter, Vec3{0.F, 1.F, 0.F});
-    check_near(direction(Vec3{0.F, 1.F, 0.F}) | quarter, Vec3{-1.F, 0.F, 0.F});
+    check_near(Point{1.F, 0.F, 0.F} | quarter, Vec3{0.F, 1.F, 0.F});
+    check_near(Direction{0.F, 1.F, 0.F} | quarter, Vec3{-1.F, 0.F, 0.F});
     check_near(Vec4{1.F, 0.F, 0.F, 0.F} | quarter, Vec4{0.F, 1.F, 0.F, 0.F});
     check_near(quarter.basis() * Vec3{1.F, 2.F, 3.F}, quarter * Vec3{1.F, 2.F, 3.F});
     check_near(quarter.matrix() * Vec4{1.F, 2.F, 3.F, 1.F},
@@ -128,7 +128,7 @@ TEST_CASE("quaternions rotate vectors", "[math][quaternion]")
 
     // The same rotation as the pipeline's rotate()
     const auto turned = rotate(radians(90.F), 0.F, 0.F, 1.F);
-    check_near(point(Vec3{1.F, 2.F, 3.F}) | quarter, point(Vec3{1.F, 2.F, 3.F}) | turned);
+    check_near(Point{1.F, 2.F, 3.F} | quarter, Point{1.F, 2.F, 3.F} | turned);
 
     // A plain Vec3 does not pipe, as with every stage; q * v takes it
     STATIC_REQUIRE(!Pipes<Vec3<float>, Quat<float>>);
@@ -139,8 +139,8 @@ TEST_CASE("quaternions join chains", "[math][quaternion]")
 {
     const Quat<float> quarter = Quat<float>::from_axis_angle(radians(90.F), Vec3{0.F, 0.F, 1.F});
     const auto model          = translate(1.F, 0.F, 0.F) | quarter | scale(Vec3{2.F});
-    check_near(point(Vec3{0.F, 0.F, 0.F}) | model, Vec3{0.F, 2.F, 0.F});
-    check_near(point(point(Vec3{0.F, 0.F, 0.F}) | model) | inverse(model), Vec3{0.F, 0.F, 0.F});
+    check_near(Point{0.F, 0.F, 0.F} | model, Vec3{0.F, 2.F, 0.F});
+    check_near(Point{0.F, 0.F, 0.F} | model | inverse(model), Vec3{0.F, 0.F, 0.F});
     check_near(model.matrix() * Vec4{0.F, 0.F, 0.F, 1.F}, Vec4{0.F, 2.F, 0.F, 1.F});
 
     // Two rotations in a row stay one quaternion
@@ -150,7 +150,7 @@ TEST_CASE("quaternions join chains", "[math][quaternion]")
 
 TEST_CASE("quaternions convert to and from matrices and Euler angles", "[math][quaternion]")
 {
-    const Quat<float> q = normalize(Quat<float>{0.7F, 0.1F, -0.5F, 0.3F});
+    const Quat<float> q = normalize(Quat{0.7F, 0.1F, -0.5F, 0.3F});
     check_same_rotation(Quat<float>::from_matrix(q.basis()), q);
     check_same_rotation(Quat<float>::from_matrix(q.matrix()), q);
 
@@ -241,8 +241,8 @@ TEST_CASE("quaternions compare coefficient by coefficient", "[math][quaternion]"
 {
     constexpr Quat<float> a{1, 2, 3, 4};
     constexpr Quat<float> b{1, 2.5F, 3, 4};
-    STATIC_REQUIRE(equal(a, b) == Vec4<bool>{false, true, true, true});
-    STATIC_REQUIRE(not_equal(a, b) == Vec4<bool>{true, false, false, false});
+    STATIC_REQUIRE(equal(a, b) == Vec4{false, true, true, true});
+    STATIC_REQUIRE(not_equal(a, b) == Vec4{true, false, false, false});
     STATIC_REQUIRE(all(equal(a, b, 0.5F)));
     STATIC_REQUIRE(any(not_equal(a, b, 0.25F)));
     STATIC_REQUIRE(a != b);
@@ -251,9 +251,9 @@ TEST_CASE("quaternions compare coefficient by coefficient", "[math][quaternion]"
 TEST_CASE("quaternions copy their components from spans, w last", "[math][quaternion]")
 {
     // Memory order, x, y, z, w, as glTF stores rotations
-    constexpr std::array<float, 4> stored{0.5F, -0.5F, 0.5F, 0.5F};
+    constexpr std::array stored{0.5F, -0.5F, 0.5F, 0.5F};
     constexpr Quat<float> q{stored};
-    STATIC_REQUIRE(q == Quat<float>{0.5F, 0.5F, -0.5F, 0.5F});
+    STATIC_REQUIRE(q == Quat{0.5F, 0.5F, -0.5F, 0.5F});
     STATIC_REQUIRE(q.w() == 0.5F);
     STATIC_REQUIRE(q.y() == -0.5F);
     CHECK(std::bit_cast<std::array<float, 4>>(q) == stored);

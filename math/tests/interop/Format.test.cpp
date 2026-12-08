@@ -16,10 +16,10 @@ TEST_CASE("vectors format their components", "[math][format]")
 {
     CHECK(std::format("{}", Vec3{1.F, 2.5F, -3.F}) == "(1, 2.5, -3)");
     CHECK(std::format("{:.2f}", Vec2{1.F, 2.F}) == "(1.00, 2.00)");
-    CHECK(std::format("{:>4}", Vec3<std::int32_t>{1, 22, 333}) == "(   1,   22,  333)");
+    CHECK(std::format("{:>4}", Vec3{1, 22, 333}) == "(   1,   22,  333)");
     CHECK(std::format("{:x}", Vec2<std::uint8_t>{255, 16}) == "(ff, 10)");
-    CHECK(std::format("{}", Vec2<bool>{true, false}) == "(true, false)");
-    CHECK(std::format("{}", Vector<double, 1>{0.5}) == "(0.5)");
+    CHECK(std::format("{}", Vec2{true, false}) == "(true, false)");
+    CHECK(std::format("{}", Vec1{0.5}) == "(0.5)");
     CHECK(std::format("[{}]", Vec4<float>{}) == "[(0, 0, 0, 0)]");
 }
 

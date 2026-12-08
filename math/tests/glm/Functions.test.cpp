@@ -137,10 +137,12 @@ TEST_CASE("3x3 determinant and inverse match GLM", "[math][glm]")
         const glm::mat3 referenceInverted = glm::inverse(reference);
         for (std::size_t column = 0; column < 3; ++column)
             for (std::size_t row = 0; row < 3; ++row)
+            {
                 CHECK_THAT(inverted(row, column),
                            WithinRel(referenceInverted[static_cast<glm::length_t>(column)]
                                                       [static_cast<glm::length_t>(row)],
                                      1e-3F));
+            }
     }
 }
 

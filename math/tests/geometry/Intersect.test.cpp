@@ -27,7 +27,7 @@ template <std::size_t N>
 void check_near(const Vector<float, N>& value, const Vector<float, N>& expected)
 {
     for (const auto [component, expectedComponent] : std::views::zip(value, expected))
-        CHECK_THAT(component, WithinAbs(expectedComponent, 1e-5));
+        CHECK_THAT(component, WithinAbs(expectedComponent, 1e-6));
 }
 
 /**
@@ -86,9 +86,8 @@ TEST_CASE("a plane through a point takes the point first", "[math][intersect]")
 
     // Marked the wrong way round, it does not compile
     STATIC_REQUIRE(!ThroughTakes<Normal<float, 3>, Point<float, 3>>);
-    STATIC_REQUIRE(
-        Plane<float>::through(point(Vec3{0.F, 0.F, 3.F}), normal(Vec3{0.F, 0.F, 2.F})).distance
-        == 6);
+    STATIC_REQUIRE(Plane<float>::through(Point{0.F, 0.F, 3.F}, normal(Vec3{0.F, 0.F, 2.F})).distance
+                   == 6);
 }
 
 TEST_CASE("rays and lines meet planes", "[math][intersect]")

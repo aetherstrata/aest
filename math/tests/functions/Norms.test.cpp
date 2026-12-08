@@ -34,7 +34,7 @@ TEST_CASE("norms measure lengths", "[math][norms]")
 {
     STATIC_REQUIRE(l1_norm(Vec3{3.F, -4.F, 1.F}) == 8);
     STATIC_REQUIRE(linf_norm(Vec3{3.F, -4.F, 1.F}) == 4);
-    STATIC_REQUIRE(l1_norm(Vec2<std::int32_t>{-2, 5}) == 7);
+    STATIC_REQUIRE(l1_norm(Vec2{-2, 5}) == 7);
     STATIC_REQUIRE(linf_norm(Vec2<std::uint8_t>{2, 5}) == 5);
 
     // Swizzle views of a non-const vector measure the viewed components
@@ -48,9 +48,9 @@ TEST_CASE("norms measure lengths", "[math][norms]")
     CHECK(l2_norm(Vec2{3.F, 4.F}) == 5);
     CHECK(lx_norm<1>(Vec3{3.F, -4.F, 1.F}) == 8);
     CHECK_THAT(lx_norm<2>(Vec2{3.F, -4.F}), WithinAbs(5, 1e-6));
-    CHECK_THAT(lx_norm<3>(Vec2{-3.F, 3.F}), WithinAbs(std::cbrt(54.F), 1e-5));
+    CHECK_THAT(lx_norm<3>(Vec2{-3.F, 3.F}), WithinAbs(std::cbrt(54.F), 1e-6));
 
     // Higher powers approach the largest component
-    CHECK_THAT(lx_norm<64>(Vec2{1.0, 2.0}), WithinAbs(2, 1e-2));
+    CHECK_THAT(lx_norm<64>(Vec2{1.0, 2.0}), WithinAbs(2, 1e-6));
 }
 } // namespace aest::math::tests

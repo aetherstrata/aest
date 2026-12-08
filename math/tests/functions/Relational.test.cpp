@@ -45,17 +45,15 @@ TEST_CASE("comparisons are component-wise and give bool vectors", "[math][relati
 {
     constexpr Vec4 x{1.F, 2.F, 3.F, 4.F};
     constexpr Vec4 y{4.F, 2.F, 2.F, 5.F};
-    STATIC_REQUIRE(less_than(x, y) == Vec4<bool>{true, false, false, true});
-    STATIC_REQUIRE(less_than_equal(x, y) == Vec4<bool>{true, true, false, true});
-    STATIC_REQUIRE(greater_than(x, y) == Vec4<bool>{false, false, true, false});
-    STATIC_REQUIRE(greater_than_equal(x, y) == Vec4<bool>{false, true, true, false});
-    STATIC_REQUIRE(equal(x, y) == Vec4<bool>{false, true, false, false});
-    STATIC_REQUIRE(not_equal(x, y) == Vec4<bool>{true, false, true, true});
+    STATIC_REQUIRE(less_than(x, y) == Vec4{true, false, false, true});
+    STATIC_REQUIRE(less_than_equal(x, y) == Vec4{true, true, false, true});
+    STATIC_REQUIRE(greater_than(x, y) == Vec4{false, false, true, false});
+    STATIC_REQUIRE(greater_than_equal(x, y) == Vec4{false, true, true, false});
+    STATIC_REQUIRE(equal(x, y) == Vec4{false, true, false, false});
+    STATIC_REQUIRE(not_equal(x, y) == Vec4{true, false, true, true});
 
-    STATIC_REQUIRE(less_than(Vec2<std::int32_t>{-1, 1}, Vec2<std::int32_t>{0, 0})
-                   == Vec2<bool>{true, false});
-    STATIC_REQUIRE(equal(Vec2<bool>{true, false}, Vec2<bool>{true, true})
-                   == Vec2<bool>{true, false});
+    STATIC_REQUIRE(less_than(Vec2{-1, 1}, Vec2{0, 0}) == Vec2{true, false});
+    STATIC_REQUIRE(equal(Vec2{true, false}, Vec2{true, true}) == Vec2{true, false});
 
     STATIC_REQUIRE(HasLessThan<Vec3<float>, Vec3<float>>);
     STATIC_REQUIRE(!HasLessThan<Vec2<bool>, Vec2<bool>>);
@@ -67,11 +65,11 @@ TEST_CASE("comparisons are component-wise and give bool vectors", "[math][relati
 
 TEST_CASE("any, all and logical_not reduce and negate bool vectors", "[math][relational]")
 {
-    STATIC_REQUIRE(any(Vec3<bool>{false, true, false}));
+    STATIC_REQUIRE(any(Vec3{false, true, false}));
     STATIC_REQUIRE(!any(Vec3<bool>{}));
-    STATIC_REQUIRE(all(Vec3<bool>{true, true, true}));
-    STATIC_REQUIRE(!all(Vec3<bool>{true, false, true}));
-    STATIC_REQUIRE(logical_not(Vec2<bool>{true, false}) == Vec2<bool>{false, true});
+    STATIC_REQUIRE(all(Vec3{true, true, true}));
+    STATIC_REQUIRE(!all(Vec3{true, false, true}));
+    STATIC_REQUIRE(logical_not(Vec2{true, false}) == Vec2{false, true});
     STATIC_REQUIRE(all(less_than(Vec2{1.F, 2.F}, Vec2{3.F, 4.F})));
 
     STATIC_REQUIRE(HasAny<Vec2<bool>>);
@@ -83,9 +81,8 @@ TEST_CASE("equal and not_equal take a tolerance, inclusive", "[math][relational]
     STATIC_REQUIRE(equal(1.F, 1.5F, 0.5F));
     STATIC_REQUIRE(!not_equal(1.F, 1.5F, 0.5F));
     STATIC_REQUIRE(not_equal(1.F, 1.6F, 0.5F));
-    STATIC_REQUIRE(equal(Vec2{1.F, 2.F}, Vec2{1.5F, 3.F}, 0.5F) == Vec2<bool>{true, false});
-    STATIC_REQUIRE(equal(Vec2{1.F, 2.F}, Vec2{1.5F, 3.F}, Vec2{0.25F, 1.F})
-                   == Vec2<bool>{false, true});
+    STATIC_REQUIRE(equal(Vec2{1.F, 2.F}, Vec2{1.5F, 3.F}, 0.5F) == Vec2{true, false});
+    STATIC_REQUIRE(equal(Vec2{1.F, 2.F}, Vec2{1.5F, 3.F}, Vec2{0.25F, 1.F}) == Vec2{false, true});
 
     // A double tolerance applies to a float vector, as any scalar would
     STATIC_REQUIRE(all(equal(Vec2{1.F, 2.F}, Vec2{1.F, 2.25F}, 0.5)));
@@ -106,10 +103,9 @@ TEST_CASE("equal and not_equal take a number of ULPs", "[math][relational]")
     STATIC_REQUIRE(not_equal(NAN_F, NAN_F, 100));
     STATIC_REQUIRE(!equal(one, one, -1));
 
-    STATIC_REQUIRE(equal(Vec2{1.F, 1.F}, Vec2{1.F, next_float(one, 2)}, 1)
-                   == Vec2<bool>{true, false});
-    STATIC_REQUIRE(equal(Vec2{1.F, 1.F}, Vec2{1.F, next_float(one, 2)}, Vec2<std::int32_t>{0, 2})
-                   == Vec2<bool>{true, true});
+    STATIC_REQUIRE(equal(Vec2{1.F, 1.F}, Vec2{1.F, next_float(one, 2)}, 1) == Vec2{true, false});
+    STATIC_REQUIRE(equal(Vec2{1.F, 1.F}, Vec2{1.F, next_float(one, 2)}, Vec2{0, 2})
+                   == Vec2{true, true});
 }
 
 TEST_CASE("views work in the relational functions", "[math][relational]")
@@ -137,7 +133,7 @@ TEST_CASE("equal and not_equal compare matrices column by column", "[math][relat
     // A number of ULPs, likewise
     constexpr auto c = Matrix<float, 2, 3>::from_rows({1, 2, next_float(3.F, 2)}, {4, 5, 6});
     STATIC_REQUIRE(equal(a, c, 1) == Bools{true, true, false});
-    STATIC_REQUIRE(equal(a, c, Vec3<std::int32_t>{0, 0, 2}) == Bools{true, true, true});
+    STATIC_REQUIRE(equal(a, c, Vec3{0, 0, 2}) == Bools{true, true, true});
     STATIC_REQUIRE(not_equal(a, c, 1) == Bools{false, false, true});
 }
 } // namespace aest::math::tests

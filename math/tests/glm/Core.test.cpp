@@ -52,9 +52,11 @@ TEST_CASE("matrix products match GLM", "[math][glm]")
         {
             const auto glmColumn = static_cast<glm::length_t>(column);
             for (std::size_t row = 0; row < 4; ++row)
+            {
                 CHECK_THAT(
                     product(row, column),
                     WithinRel(referenceProduct[glmColumn][static_cast<glm::length_t>(row)], 1e-5F));
+            }
             CHECK_THAT(transformed[column], WithinRel(referenceTransformed[glmColumn], 1e-5F));
             CHECK_THAT(rowTransformed[column],
                        WithinRel(referenceRowTransformed[glmColumn], 1e-5F));
@@ -78,10 +80,12 @@ TEST_CASE("non-square products and transpose match GLM", "[math][glm]")
     const glm::mat3 referenceProduct = referenceA * referenceB;
     for (std::size_t column = 0; column < 3; ++column)
         for (std::size_t row = 0; row < 3; ++row)
+        {
             CHECK_THAT(product(row, column),
                        WithinRel(referenceProduct[static_cast<glm::length_t>(column)]
                                                  [static_cast<glm::length_t>(row)],
                                  1e-5F));
+        }
 }
 
 TEST_CASE("constants match GLM", "[math][glm]")
@@ -90,9 +94,9 @@ TEST_CASE("constants match GLM", "[math][glm]")
     {
         // GLM rounds its literals through double; allow one step of float
         return value == reference
-            || (value - reference < 0 ? reference - value : value - reference)
-                   <= 2 * std::numeric_limits<double>::epsilon()
-                          * (reference < 0 ? -reference : reference);
+            || ((value - reference < 0 ? reference - value : value - reference)
+                <= 2 * (reference < 0 ? -reference : reference)
+                       * std::numeric_limits<double>::epsilon());
     };
     CHECK(same(math::PI<double>, glm::pi<double>()));
     CHECK(same(math::TWO_PI<double>, glm::two_pi<double>()));

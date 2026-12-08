@@ -29,7 +29,7 @@ TEST_CASE("structured bindings take vectors apart", "[math][structured_binding]"
     // By value, at compile time, for every size
     STATIC_REQUIRE([]
     {
-        const auto [x]          = Vector<float, 1>{5};
+        const auto [x]          = Vec1{5.F};
         const auto [a, b]       = Vec2{1.F, 2.F};
         const auto [c, d, e]    = Vec3{3.F, 4.F, 5.F};
         const auto [f, g, h, i] = Vec4{6.F, 7.F, 8.F, 9.F};
@@ -52,20 +52,20 @@ TEST_CASE("structured bindings take vectors apart", "[math][structured_binding]"
     auto&& [tx, ty] = Vec2{7.F, 8.F};
     CHECK(tx + ty == 15);
 
-    const auto [p, q] = Vec2<bool>{true, false};
+    const auto [p, q] = Vec2{true, false};
     CHECK((p && !q));
 }
 
 TEST_CASE("points, directions, normals and quaternions take apart too",
           "[math][structured_binding]")
 {
-    const auto [x, y] = point(Vec2{1.F, 2.F}) | translate(3.F, 4.F);
+    const auto [x, y] = Point{1.F, 2.F} | translate(3.F, 4.F);
     CHECK((x == 4 && y == 6));
 
-    const auto [dx, dy, dz] = direction(Vec3{0.F, 1.F, 0.F}) | translate(Vec3{9.F});
+    const auto [dx, dy, dz] = Direction{0.F, 1.F, 0.F} | translate(Vec3{9.F});
     CHECK((dx == 0 && dy == 1 && dz == 0));
 
-    const auto [nx, ny, nz] = normal(Vec3{0.F, 0.F, 1.F});
+    const auto [nx, ny, nz] = Normal{0.F, 0.F, 1.F};
     CHECK(nz == 1);
 
     // In memory order, w last, unlike the constructor

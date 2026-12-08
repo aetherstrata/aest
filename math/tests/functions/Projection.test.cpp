@@ -27,7 +27,7 @@ template <std::size_t N>
 void check_near(const Vector<float, N>& value, const Vector<float, N>& expected)
 {
     for (const auto [component, expectedComponent] : std::views::zip(value, expected))
-        CHECK_THAT(component, WithinAbs(expectedComponent, 1e-5));
+        CHECK_THAT(component, WithinAbs(expectedComponent, 1e-6));
 }
 
 /**

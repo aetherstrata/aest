@@ -79,7 +79,7 @@ TEST_CASE("swizzles of const vectors read copies in any order", "[math][swizzle]
     // Smaller vectors swizzle into larger ones, as in GLSL
     constexpr Vec2 small{5.F, 6.F};
     STATIC_REQUIRE(small.yxyx() == Vec4{6.F, 5.F, 6.F, 5.F});
-    STATIC_REQUIRE(Vector<float, 1>{7}.xxx() == Vec3{7.F});
+    STATIC_REQUIRE(Vec1{7.F}.xxx() == Vec3{7.F});
 
     // Swizzles of swizzles
     STATIC_REQUIRE(vector.xy().xyxy() == Vec4{1.F, 2.F, 1.F, 2.F});
@@ -93,7 +93,7 @@ TEST_CASE("each size has the swizzles of the smaller ones", "[math][swizzle]")
     STATIC_REQUIRE(vector.yx() == Vec2{2.F, 1.F});
     STATIC_REQUIRE(vector.zyx() == Vec3{3.F, 2.F, 1.F});
     STATIC_REQUIRE(vector.wzyx() == Vec4{4.F, 3.F, 2.F, 1.F});
-    STATIC_REQUIRE(Vector<float, 1>{7.F}.xxxx() == Vec4{7.F});
+    STATIC_REQUIRE(Vec1{7.F}.xxxx() == Vec4{7.F});
 
     // A view reads its own components, and has only the members of its size
     Vec4 source{1.F, 2.F, 3.F, 4.F};
@@ -168,26 +168,26 @@ TEST_CASE("integer compound assignment and increments write through views", "[ma
 {
     Vec3 vector{7, 12, 5};
     vector.xz() %= 4;
-    CHECK(vector == Vec3<std::int32_t>{3, 12, 1});
-    vector.yx() &= Vec2<std::int32_t>{4, 1};
-    CHECK(vector == Vec3<std::int32_t>{1, 4, 1});
+    CHECK(vector == Vec3{3, 12, 1});
+    vector.yx() &= Vec2{4, 1};
+    CHECK(vector == Vec3{1, 4, 1});
     vector.xy() |= 8;
-    CHECK(vector == Vec3<std::int32_t>{9, 12, 1});
-    vector.zy() ^= Vec2<std::int32_t>{3, 4};
-    CHECK(vector == Vec3<std::int32_t>{9, 8, 2});
+    CHECK(vector == Vec3{9, 12, 1});
+    vector.zy() ^= Vec2{3, 4};
+    CHECK(vector == Vec3{9, 8, 2});
     vector.xz() <<= 1;
-    CHECK(vector == Vec3<std::int32_t>{18, 8, 4});
-    vector.yz() >>= Vec2<std::int32_t>{2, 1};
-    CHECK(vector == Vec3<std::int32_t>{18, 2, 2});
+    CHECK(vector == Vec3{18, 8, 4});
+    vector.yz() >>= Vec2{2, 1};
+    CHECK(vector == Vec3{18, 2, 2});
 
     ++vector.xy();
-    CHECK(vector == Vec3<std::int32_t>{19, 3, 2});
+    CHECK(vector == Vec3{19, 3, 2});
     --vector.zy();
-    CHECK(vector == Vec3<std::int32_t>{19, 2, 1});
-    CHECK(vector.yz()++ == Vec2<std::int32_t>{2, 1});
-    CHECK(vector == Vec3<std::int32_t>{19, 3, 2});
-    CHECK(vector.xz()-- == Vec2<std::int32_t>{19, 2});
-    CHECK(vector == Vec3<std::int32_t>{18, 3, 1});
+    CHECK(vector == Vec3{19, 2, 1});
+    CHECK(vector.yz()++ == Vec2{2, 1});
+    CHECK(vector == Vec3{19, 3, 2});
+    CHECK(vector.xz()-- == Vec2{19, 2});
+    CHECK(vector == Vec3{18, 3, 1});
 
     // The integer operators stay off floating-point views
     using FloatView = Swizzle<Vec3<float>, 0, 1>;
@@ -212,7 +212,7 @@ TEST_CASE("views work in every operation", "[math][swizzle]")
     CHECK(diagonal(vector.xyz()) == diagonal(Vec3{1.F, 2.F, 3.F}));
 
     Vec3 integers{1, 2, 3};
-    CHECK((integers.xy() << integers.yx()) == Vec2<std::int32_t>{4, 4});
+    CHECK((integers.xy() << integers.yx()) == Vec2{4, 4});
     Vec3 flags{true, false, true};
     CHECK((flags.xy() && flags.zx()) == Vec2<bool>{true, false});
 

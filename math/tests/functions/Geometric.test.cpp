@@ -69,16 +69,15 @@ TEST_CASE("geometric functions take the types GLSL allows", "[math][geometric]")
 TEST_CASE("dot, cross and the squared lengths are constexpr", "[math][geometric]")
 {
     STATIC_REQUIRE(dot(Vec3{1.F, 2.F, 3.F}, Vec3{4.F, -5.F, 6.F}) == 12);
-    STATIC_REQUIRE(dot(Vec3<std::int32_t>{1, 2, 3}, Vec3<std::int32_t>{1, 1, 1}) == 6);
+    STATIC_REQUIRE(dot(Vec3{1, 2, 3}, Vec3{1, 1, 1}) == 6);
 
     STATIC_REQUIRE(cross(Vec3{1.F, 0.F, 0.F}, Vec3{0.F, 1.F, 0.F}) == Vec3{0.F, 0.F, 1.F});
     STATIC_REQUIRE(cross(Vec3{0.F, 1.F, 0.F}, Vec3{1.F, 0.F, 0.F}) == Vec3{0.F, 0.F, -1.F});
-    STATIC_REQUIRE(cross(Vec3<std::int32_t>{1, 2, 3}, Vec3<std::int32_t>{4, 5, 6})
-                   == Vec3<std::int32_t>{-3, 6, -3});
+    STATIC_REQUIRE(cross(Vec3{1, 2, 3}, Vec3{4, 5, 6}) == Vec3{-3, 6, -3});
 
     STATIC_REQUIRE(length2(Vec2{3.F, 4.F}) == 25);
     STATIC_REQUIRE(distance2(Vec2{1.F, 1.F}, Vec2{4.F, 5.F}) == 25);
-    STATIC_REQUIRE(distance2(Vec2<std::int32_t>{1, 1}, Vec2<std::int32_t>{4, 5}) == 25);
+    STATIC_REQUIRE(distance2(Vec2{1, 1}, Vec2{4, 5}) == 25);
 }
 
 TEST_CASE("length, distance and normalize", "[math][geometric]")
@@ -134,7 +133,7 @@ TEST_CASE("views work in the geometric functions", "[math][geometric]")
 TEST_CASE("vectors are measured and normalized by the free functions only", "[math][vector]")
 {
     STATIC_REQUIRE(length2(Vec2{3.F, 4.F}) == 25);
-    STATIC_REQUIRE(length2(Vec3<std::int32_t>{1, 2, 2}) == 9);
+    STATIC_REQUIRE(length2(Vec3{1, 2, 2}) == 9);
     CHECK(length(Vec2{3.F, 4.F}) == 5);
     CHECK(normalize(Vec2{3.F, 4.F}) == Vec2{0.6F, 0.8F});
     CHECK(normalize(Vec2{0.F, 7.F})
@@ -148,8 +147,7 @@ TEST_CASE("vectors are measured and normalized by the free functions only", "[ma
     STATIC_REQUIRE(!HasLength2Member<Vec3<float>>);
     STATIC_REQUIRE(!HasNormalizeMember<Direction<float, 3>>);
     STATIC_REQUIRE(!HasNormalizeMember<Point<float, 3>>);
-    STATIC_REQUIRE(
-        std::is_same_v<decltype(normalize(direction(Vec2{3.F, 4.F}))), Direction<float, 2>>);
+    STATIC_REQUIRE(std::is_same_v<decltype(normalize(Direction{3.F, 4.F})), Direction<float, 2>>);
 
     // Views take the free functions too
     Vec3 vector{3.F, 4.F, 0.F};

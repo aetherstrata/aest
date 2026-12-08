@@ -14,6 +14,7 @@ namespace aest::math::tests
 {
 TEST_CASE("vector aliases name Vector of their size", "[math][vector]")
 {
+    STATIC_REQUIRE(std::is_same_v<Vec1<float>, Vector<float, 1>>);
     STATIC_REQUIRE(std::is_same_v<Vec2<float>, Vector<float, 2>>);
     STATIC_REQUIRE(std::is_same_v<Vec3<float>, Vector<float, 3>>);
     STATIC_REQUIRE(std::is_same_v<Vec4<float>, Vector<float, 4>>);
@@ -23,7 +24,7 @@ TEST_CASE("vector aliases name Vector of their size", "[math][vector]")
 
 TEST_CASE("vectors are tightly packed and trivially copyable", "[math][vector]")
 {
-    STATIC_REQUIRE(sizeof(Vector<float, 1>) == sizeof(float));
+    STATIC_REQUIRE(sizeof(Vec1<float>) == sizeof(float));
     STATIC_REQUIRE(sizeof(Vec2<float>) == 2 * sizeof(float));
     STATIC_REQUIRE(sizeof(Vec3<float>) == 3 * sizeof(float));
     STATIC_REQUIRE(sizeof(Vec4<float>) == 4 * sizeof(float));
@@ -38,7 +39,7 @@ TEST_CASE("vector constructors follow GLSL", "[math][vector]")
     STATIC_REQUIRE(Vec3<float>{} == Vec3{0.F, 0.F, 0.F});
     STATIC_REQUIRE(Vec3{2.F} == Vec3{2.F, 2.F, 2.F});
     STATIC_REQUIRE(Vec4{5.F} == Vec4{5.F, 5.F, 5.F, 5.F});
-    STATIC_REQUIRE(Vector<float, 1>{7}.x() == 7);
+    STATIC_REQUIRE(Vec1{7.F}.x() == 7);
 
     constexpr Vec2 xy{1.F, 2.F};
     STATIC_REQUIRE(Vec3{xy, 3.F} == Vec3{1.F, 2.F, 3.F});
@@ -54,11 +55,11 @@ TEST_CASE("vector constructors follow GLSL", "[math][vector]")
 TEST_CASE("vector conversions change the type or truncate", "[math][vector]")
 {
     constexpr Vec4 wide{1.5, 2.5, 3.5, 4.5};
-    STATIC_REQUIRE(Vec4<std::int32_t>{wide} == Vec4<std::int32_t>{1, 2, 3, 4});
+    STATIC_REQUIRE(Vec4<std::int32_t>{wide} == Vec4{1, 2, 3, 4});
     STATIC_REQUIRE(Vec3<float>{wide} == Vec3{1.5F, 2.5F, 3.5F});
     STATIC_REQUIRE(Vec2<float>{wide} == Vec2{1.5F, 2.5F});
-    STATIC_REQUIRE(Vector<float, 1>{wide}.x() == 1.5F);
-    STATIC_REQUIRE(Vec2<std::int64_t>{Vec3<std::int32_t>{7, 8, 9}} == Vec2<std::int64_t>{7, 8});
+    STATIC_REQUIRE(Vec1<float>{wide}.x() == 1.5F);
+    STATIC_REQUIRE(Vec2<std::int64_t>{Vec3{7, 8, 9}} == Vec2<std::int64_t>{7, 8});
 
     // Conversions are explicit
     STATIC_REQUIRE(!std::is_convertible_v<Vec3<double>, Vec3<float>>);
@@ -81,7 +82,7 @@ TEST_CASE("vector components are members and indices", "[math][vector]")
     mutableVector.z() = 6;
     CHECK(mutableVector == Vec3{0.F, 5.F, 6.F});
 
-    Vector<float, 1> single{};
+    Vec1<float> single{};
     single[0] = 2;
     CHECK(single.x() == 2);
 }
@@ -119,29 +120,29 @@ TEST_CASE("vector arithmetic is component-wise", "[math][vector]")
 TEST_CASE("vector compound assignment and increments", "[math][vector]")
 {
     Vec2 vector{1, 2};
-    vector += Vec2<std::int32_t>{1, 1};
-    CHECK(vector == Vec2<std::int32_t>{2, 3});
+    vector += Vec2{1, 1};
+    CHECK(vector == Vec2{2, 3});
     vector -= 1;
-    CHECK(vector == Vec2<std::int32_t>{1, 2});
-    vector *= Vec2<std::int32_t>{3, 4};
-    CHECK(vector == Vec2<std::int32_t>{3, 8});
+    CHECK(vector == Vec2{1, 2});
+    vector *= Vec2{3, 4};
+    CHECK(vector == Vec2{3, 8});
     vector /= 2;
-    CHECK(vector == Vec2<std::int32_t>{1, 4});
+    CHECK(vector == Vec2{1, 4});
     vector *= 3;
-    CHECK(vector == Vec2<std::int32_t>{3, 12});
+    CHECK(vector == Vec2{3, 12});
     vector += 1;
-    CHECK(vector == Vec2<std::int32_t>{4, 13});
-    vector /= Vec2<std::int32_t>{2, 13};
-    CHECK(vector == Vec2<std::int32_t>{2, 1});
-    vector -= Vec2<std::int32_t>{2, 1};
-    CHECK(vector == Vec2<std::int32_t>{0, 0});
+    CHECK(vector == Vec2{4, 13});
+    vector /= Vec2{2, 13};
+    CHECK(vector == Vec2{2, 1});
+    vector -= Vec2{2, 1};
+    CHECK(vector == Vec2{0, 0});
 
-    CHECK(++vector == Vec2<std::int32_t>{1, 1});
-    CHECK(vector++ == Vec2<std::int32_t>{1, 1});
-    CHECK(vector == Vec2<std::int32_t>{2, 2});
-    CHECK(--vector == Vec2<std::int32_t>{1, 1});
-    CHECK(vector-- == Vec2<std::int32_t>{1, 1});
-    CHECK(vector == Vec2<std::int32_t>{0, 0});
+    CHECK(++vector == Vec2{1, 1});
+    CHECK(vector++ == Vec2{1, 1});
+    CHECK(vector == Vec2{2, 2});
+    CHECK(--vector == Vec2{1, 1});
+    CHECK(vector-- == Vec2{1, 1});
+    CHECK(vector == Vec2{0, 0});
 }
 
 TEST_CASE("integer vectors have remainder and bitwise operators", "[math][vector]")
@@ -171,39 +172,39 @@ TEST_CASE("integer vectors have remainder and bitwise operators", "[math][vector
     STATIC_REQUIRE((0b1111 ^ UVec4{1, 2, 4, 8}) == UVec4{14, 13, 11, 7});
 
     Vec2 vector{13, 6};
-    vector %= Vec2<std::int32_t>{5, 4};
-    CHECK(vector == Vec2<std::int32_t>{3, 2});
+    vector %= Vec2{5, 4};
+    CHECK(vector == Vec2{3, 2});
     vector <<= 2;
-    CHECK(vector == Vec2<std::int32_t>{12, 8});
-    vector >>= Vec2<std::int32_t>{1, 3};
-    CHECK(vector == Vec2<std::int32_t>{6, 1});
+    CHECK(vector == Vec2{12, 8});
+    vector >>= Vec2{1, 3};
+    CHECK(vector == Vec2{6, 1});
     vector |= 8;
-    CHECK(vector == Vec2<std::int32_t>{14, 9});
-    vector &= Vec2<std::int32_t>{6, 1};
-    CHECK(vector == Vec2<std::int32_t>{6, 1});
+    CHECK(vector == Vec2{14, 9});
+    vector &= Vec2{6, 1};
+    CHECK(vector == Vec2{6, 1});
     vector ^= 3;
-    CHECK(vector == Vec2<std::int32_t>{5, 2});
+    CHECK(vector == Vec2{5, 2});
     vector %= 3;
-    CHECK(vector == Vec2<std::int32_t>{2, 2});
-    vector <<= Vec2<std::int32_t>{1, 2};
-    CHECK(vector == Vec2<std::int32_t>{4, 8});
+    CHECK(vector == Vec2{2, 2});
+    vector <<= Vec2{1, 2};
+    CHECK(vector == Vec2{4, 8});
     vector >>= 2;
-    CHECK(vector == Vec2<std::int32_t>{1, 2});
-    vector |= Vec2<std::int32_t>{2, 1};
-    CHECK(vector == Vec2<std::int32_t>{3, 3});
+    CHECK(vector == Vec2{1, 2});
+    vector |= Vec2{2, 1};
+    CHECK(vector == Vec2{3, 3});
     vector &= 1;
-    CHECK(vector == Vec2<std::int32_t>{1, 1});
-    vector ^= Vec2<std::int32_t>{1, 0};
-    CHECK(vector == Vec2<std::int32_t>{0, 1});
+    CHECK(vector == Vec2{1, 1});
+    vector ^= Vec2{1, 0};
+    CHECK(vector == Vec2{0, 1});
 }
 
 TEST_CASE("boolean vectors have logical operators", "[math][vector]")
 {
     constexpr Vec4 a{true, true, false, false};
     constexpr Vec4 b{true, false, true, false};
-    STATIC_REQUIRE((a && b) == Vec4<bool>{true, false, false, false});
-    STATIC_REQUIRE((a || b) == Vec4<bool>{true, true, true, false});
-    STATIC_REQUIRE(Vec3<bool>{} == Vec3<bool>{false});
+    STATIC_REQUIRE((a && b) == Vec4{true, false, false, false});
+    STATIC_REQUIRE((a || b) == Vec4{true, true, true, false});
+    STATIC_REQUIRE(Vec3<bool>{} == Vec3{false});
 }
 
 TEST_CASE("map applies a function to each component", "[math][vector]")
@@ -220,7 +221,7 @@ TEST_CASE("map applies a function to each component", "[math][vector]")
     {
         return component > 0;
     };
-    STATIC_REQUIRE(Vec2{-1.F, 1.F}.map(positive) == Vec2<bool>{false, true});
+    STATIC_REQUIRE(Vec2{-1.F, 1.F}.map(positive) == Vec2{false, true});
     STATIC_REQUIRE(std::is_same_v<decltype(Vec2<float>{}.map(positive)), Vec2<bool>>);
 
     // A mutable function object keeps its state across the components
@@ -229,7 +230,7 @@ TEST_CASE("map applies a function to each component", "[math][vector]")
     {
         return ++calls;
     });
-    CHECK(counted == Vec4<std::int32_t>{1, 2, 3, 4});
+    CHECK(counted == Vec4{1, 2, 3, 4});
 
     // Views take the free function
     Vec4 vector{1.F, 2.F, 3.F, 4.F};
@@ -251,8 +252,8 @@ TEST_CASE("vectors copy their components from spans", "[math][vector]")
     constexpr std::array<double, 4> values{1, 2, 3, 4};
     STATIC_REQUIRE(Vec3<float>{raw} == Vec3{1.F, 2.F, 3.F});
     STATIC_REQUIRE(Vec4<double>{values} == Vec4{1.0, 2.0, 3.0, 4.0});
-    STATIC_REQUIRE(Vector<float, 1>{std::span<const float, 1>{raw, 1}}.x() == 1);
-    STATIC_REQUIRE(Vec2<float>{std::span{raw}.first<2>()} == Vec2{1.F, 2.F});
+    STATIC_REQUIRE(Vec1{std::span<const float, 1>{raw, 1}}.x() == 1);
+    STATIC_REQUIRE(Vec2{std::span{raw}.first<2>()} == Vec2{1.F, 2.F});
 
     // A buffer of floats, through a span of the vector's size
     const std::vector<float> buffer{5, 6, 7, 8, 9};
@@ -299,7 +300,7 @@ TEST_CASE("vectors are contiguous ranges of their components", "[math][vector]")
     STATIC_REQUIRE(std::same_as<std::ranges::iterator_t<Vec3<float>>, float*>);
     STATIC_REQUIRE(std::same_as<std::ranges::iterator_t<const Vec3<float>>, const float*>);
     STATIC_REQUIRE(std::ranges::sized_range<Vec4<float>>);
-    STATIC_REQUIRE(std::ranges::random_access_range<const Vector<float, 1>>);
+    STATIC_REQUIRE(std::ranges::random_access_range<const Vec1<float>>);
     STATIC_REQUIRE(std::ranges::contiguous_range<Vec3<float>>);
     STATIC_REQUIRE(std::same_as<std::ranges::range_reference_t<Vec3<float>>, float&>);
     STATIC_REQUIRE(std::same_as<std::ranges::range_reference_t<const Vec3<float>>, const float&>);
@@ -327,8 +328,8 @@ TEST_CASE("vectors are contiguous ranges of their components", "[math][vector]")
     // The storage adds nothing to the vector
     STATIC_REQUIRE(sizeof(Vec3<float>) == 3 * sizeof(float));
 
-    STATIC_REQUIRE(sum(Vec4<std::int32_t>{1, 2, 3, 4}) == 10);
-    STATIC_REQUIRE(doubled(Vec3<std::int32_t>{1, -2, 3}) == Vec3<std::int32_t>{2, -4, 6});
+    STATIC_REQUIRE(sum(Vec4{1, 2, 3, 4}) == 10);
+    STATIC_REQUIRE(doubled(Vec3{1, -2, 3}) == Vec3{2, -4, 6});
     STATIC_REQUIRE(Vec4<float>::size() == 4);
     STATIC_REQUIRE(std::ranges::size(Vec2<float>{}) == 2);
 

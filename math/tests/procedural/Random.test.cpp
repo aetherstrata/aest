@@ -91,9 +91,8 @@ TEST_CASE("linear_rand draws uniformly between the bounds", "[math][random]")
         CHECK(component < high);
     }
     CHECK(linear_rand(5U, 5U, generator) == 5U);
-    const auto extremes =
-        linear_rand(Vec2<std::int64_t>{std::numeric_limits<std::int64_t>::min()},
-                    Vec2<std::int64_t>{std::numeric_limits<std::int64_t>::max()}, generator);
+    const auto extremes = linear_rand(Vec2{std::numeric_limits<std::int64_t>::min()},
+                                      Vec2{std::numeric_limits<std::int64_t>::max()}, generator);
     CHECK(extremes.x() != extremes.y());
 }
 

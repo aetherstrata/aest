@@ -58,8 +58,8 @@ TEST_CASE("the rounding functions take the types they allow", "[math][round]")
 TEST_CASE("the power-of-two functions of <bit> work per component", "[math][round]")
 {
     STATIC_REQUIRE(has_single_bit(Vec4<std::uint32_t>{0, 1, 6, 8})
-                   == Vec4<bool>{false, true, false, true});
-    STATIC_REQUIRE(has_single_bit(Vec2<std::uint8_t>{128, 127}) == Vec2<bool>{true, false});
+                   == Vec4{false, true, false, true});
+    STATIC_REQUIRE(has_single_bit(Vec2<std::uint8_t>{128, 127}) == Vec2{true, false});
 
     STATIC_REQUIRE(bit_ceil(Vec4<std::uint32_t>{0, 1, 5, 0x8000'0000U})
                    == Vec4<std::uint32_t>{1, 1, 8, 0x8000'0000U});
@@ -78,29 +78,24 @@ TEST_CASE("round_power_of_two rounds the magnitude and keeps the sign", "[math][
     // Small signed types negate in promoted arithmetic
     STATIC_REQUIRE(round_power_of_two(std::int8_t{-5}) == std::int8_t{-4});
     STATIC_REQUIRE(round_power_of_two(std::int8_t{-7}) == std::int8_t{-8});
-    STATIC_REQUIRE(round_power_of_two(Vec3<std::int32_t>{-7, 3, 1})
-                   == Vec3<std::int32_t>{-8, 2, 1});
+    STATIC_REQUIRE(round_power_of_two(Vec3{-7, 3, 1}) == Vec3{-8, 2, 1});
 }
 
 TEST_CASE("integer multiples round towards their side", "[math][round]")
 {
     STATIC_REQUIRE(is_multiple(12, 4));
     STATIC_REQUIRE(!is_multiple(13U, 4U));
-    STATIC_REQUIRE(is_multiple(Vec3<std::int32_t>{-6, 7, 0}, 3) == Vec3<bool>{true, false, true});
+    STATIC_REQUIRE(is_multiple(Vec3{-6, 7, 0}, 3) == Vec3{true, false, true});
 
-    STATIC_REQUIRE(ceil_multiple(Vec4<std::int32_t>{7, 8, -7, 0}, 4)
-                   == Vec4<std::int32_t>{8, 8, -4, 0});
-    STATIC_REQUIRE(floor_multiple(Vec4<std::int32_t>{7, 8, -7, -8}, 4)
-                   == Vec4<std::int32_t>{4, 8, -8, -8});
+    STATIC_REQUIRE(ceil_multiple(Vec4{7, 8, -7, 0}, 4) == Vec4{8, 8, -4, 0});
+    STATIC_REQUIRE(floor_multiple(Vec4{7, 8, -7, -8}, 4) == Vec4{4, 8, -8, -8});
     STATIC_REQUIRE(ceil_multiple(0U, 16U) == 0U);
     STATIC_REQUIRE(ceil_multiple(17U, 16U) == 32U);
     STATIC_REQUIRE(floor_multiple(31U, 16U) == 16U);
-    STATIC_REQUIRE(ceil_multiple(Vec2<std::int32_t>{5, 5}, Vec2<std::int32_t>{2, 3})
-                   == Vec2<std::int32_t>{6, 6});
+    STATIC_REQUIRE(ceil_multiple(Vec2{5, 5}, Vec2{2, 3}) == Vec2{6, 6});
 
     // Halfway, away from zero
-    STATIC_REQUIRE(round_multiple(Vec4<std::int32_t>{5, 4, -5, -6}, 10)
-                   == Vec4<std::int32_t>{10, 0, -10, -10});
+    STATIC_REQUIRE(round_multiple(Vec4{5, 4, -5, -6}, 10) == Vec4{10, 0, -10, -10});
     STATIC_REQUIRE(round_multiple(std::uint8_t{240}, std::uint8_t{100}) == 200);
 }
 

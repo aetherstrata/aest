@@ -175,8 +175,8 @@ TEST_CASE("the 10-10-10-2 layouts pack normalized and integer fields", "[math][p
 
     STATIC_REQUIRE(pack_u3x10_1x2(Vec4<std::uint32_t>{1023, 0, 5, 3}) == 0xC050'03FFU);
     STATIC_REQUIRE(unpack_u3x10_1x2(0xC050'03FFU) == Vec4<std::uint32_t>{1023, 0, 5, 3});
-    STATIC_REQUIRE(pack_i3x10_1x2(Vec4<std::int32_t>{-512, 511, -1, -2}) == 0xBFF7'FE00U);
-    STATIC_REQUIRE(unpack_i3x10_1x2(0xBFF7'FE00U) == Vec4<std::int32_t>{-512, 511, -1, -2});
+    STATIC_REQUIRE(pack_i3x10_1x2(Vec4{-512, 511, -1, -2}) == 0xBFF7'FE00U);
+    STATIC_REQUIRE(unpack_i3x10_1x2(0xBFF7'FE00U) == Vec4{-512, 511, -1, -2});
 }
 
 TEST_CASE("the floating-point layouts keep the range of half", "[math][packing]")
@@ -246,8 +246,7 @@ TEST_CASE("the packing functions take components", "[math][packing]")
                    == pack_snorm3x10_1x2(Vec4{-0.1F, 0.2F, -0.3F, 1.F}));
     STATIC_REQUIRE(pack_u3x10_1x2(1, 2, 1023, 3)
                    == pack_u3x10_1x2(Vec4<std::uint32_t>{1, 2, 1023, 3}));
-    STATIC_REQUIRE(pack_i3x10_1x2(-1, 2, -512, 1)
-                   == pack_i3x10_1x2(Vec4<std::int32_t>{-1, 2, -512, 1}));
+    STATIC_REQUIRE(pack_i3x10_1x2(-1, 2, -512, 1) == pack_i3x10_1x2(Vec4{-1, 2, -512, 1}));
     STATIC_REQUIRE(pack_f2x11_1x10(1.F, 0.5F, 2.F) == pack_f2x11_1x10(Vec3{1.F, 0.5F, 2.F}));
     STATIC_REQUIRE(pack_f3x9_e1x5(0.75F, 0.5F, 0.25F) == pack_f3x9_e1x5(Vec3{0.75F, 0.5F, 0.25F}));
 

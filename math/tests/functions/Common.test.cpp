@@ -76,14 +76,14 @@ TEST_CASE("the functions std has take vectors only", "[math][common]")
 TEST_CASE("abs and sign work on every arithmetic type", "[math][common]")
 {
     STATIC_REQUIRE(abs(Vec3{-1.F, 0.F, 2.F}) == Vec3{1.F, 0.F, 2.F});
-    STATIC_REQUIRE(abs(Vec3<std::int32_t>{-3, 4, -5}) == Vec3<std::int32_t>{3, 4, 5});
+    STATIC_REQUIRE(abs(Vec3{-3, 4, -5}) == Vec3{3, 4, 5});
     STATIC_REQUIRE(abs(Vec2<std::uint32_t>{3, 4}) == Vec2<std::uint32_t>{3, 4});
     STATIC_REQUIRE(abs(Vec2<std::int8_t>{-7, 7}) == Vec2<std::int8_t>{7, 7});
     STATIC_REQUIRE(std::is_same_v<decltype(abs(Vec2<std::int8_t>{})), Vec2<std::int8_t>>);
 
     STATIC_REQUIRE(sign(Vec3{-4.F, 0.F, 9.F}) == Vec3{-1.F, 0.F, 1.F});
     STATIC_REQUIRE(sign(-3.0) == -1.0);
-    STATIC_REQUIRE(sign(Vec3<std::int32_t>{-8, 0, 2}) == Vec3<std::int32_t>{-1, 0, 1});
+    STATIC_REQUIRE(sign(Vec3{-8, 0, 2}) == Vec3{-1, 0, 1});
     STATIC_REQUIRE(sign(Vec2<std::uint32_t>{0, 5}) == Vec2<std::uint32_t>{0, 1});
     STATIC_REQUIRE(sign(NAN_F) == 0);
 
@@ -118,7 +118,7 @@ TEST_CASE("min, max and clamp take a vector or a scalar bound", "[math][common]"
 {
     STATIC_REQUIRE(max(Vec3{1.F, 5.F, 3.F}, Vec3{4.F, 2.F, 6.F}) == Vec3{4.F, 5.F, 6.F});
     STATIC_REQUIRE(min(Vec3{1.F, 5.F, 3.F}, 2) == Vec3{1.F, 2.F, 2.F});
-    STATIC_REQUIRE(max(Vec3<std::int32_t>{-1, 5, 0}, 0) == Vec3<std::int32_t>{0, 5, 0});
+    STATIC_REQUIRE(max(Vec3{-1, 5, 0}, 0) == Vec3{0, 5, 0});
     STATIC_REQUIRE(clamp(Vec3{-1.F, 0.5F, 2.F}, 0, 1) == Vec3{0.F, 0.5F, 1.F});
     STATIC_REQUIRE(clamp(Vec3{-1.F, 0.5F, 2.F}, Vec3{0.F, 0.75F, 0.F}, 1.F)
                    == Vec3{0.F, 0.75F, 1.F});
@@ -140,9 +140,7 @@ TEST_CASE("lerp, mix, step and smoothstep interpolate", "[math][common]")
     STATIC_REQUIRE(lerp(Vec2{0.F, 10.F}, Vec2{10.F, 20.F}, 2.F) == Vec2{20.F, 30.F});
 
     // A bool selector picks components, for any element type
-    STATIC_REQUIRE(
-        mix(Vec3<std::int32_t>{1, 2, 3}, Vec3<std::int32_t>{7, 8, 9}, Vec3<bool>{true, false, true})
-        == Vec3<std::int32_t>{7, 2, 9});
+    STATIC_REQUIRE(mix(Vec3{1, 2, 3}, Vec3{7, 8, 9}, Vec3{true, false, true}) == Vec3{7, 2, 9});
     STATIC_REQUIRE(mix(1.F, 2.F, true) == 2.F);
 
     STATIC_REQUIRE(step(0.5F, 0.25F) == 0.F);
@@ -160,9 +158,9 @@ TEST_CASE("lerp, mix, step and smoothstep interpolate", "[math][common]")
 TEST_CASE("isnan and isinf classify per component", "[math][common]")
 {
     STATIC_REQUIRE(isinf(Vec2{-INFINITY_F, std::numeric_limits<float>::max()})
-                   == Vec2<bool>{true, false});
-    STATIC_REQUIRE(isnan(Vec3{NAN_F, 0.F, INFINITY_F}) == Vec3<bool>{true, false, false});
-    STATIC_REQUIRE(isinf(Vec3{NAN_F, 0.F, INFINITY_F}) == Vec3<bool>{false, false, true});
+                   == Vec2{true, false});
+    STATIC_REQUIRE(isnan(Vec3{NAN_F, 0.F, INFINITY_F}) == Vec3{true, false, false});
+    STATIC_REQUIRE(isinf(Vec3{NAN_F, 0.F, INFINITY_F}) == Vec3{false, false, true});
     STATIC_REQUIRE(std::is_same_v<decltype(isnan(Vec3<double>{})), Vec3<bool>>);
 }
 

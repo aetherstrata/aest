@@ -49,8 +49,8 @@ TEST_CASE("matrices are column-major and tightly packed", "[math][matrix]")
     STATIC_REQUIRE(std::is_standard_layout_v<Mat3<double>>);
 
     // m[c] is a column; m(r, c) reads in mathematical order
-    constexpr Mat2x3 matrix{Vec3<std::int32_t>{1, 2, 3}, Vec3<std::int32_t>{4, 5, 6}};
-    STATIC_REQUIRE(matrix[1] == Vec3<std::int32_t>{4, 5, 6});
+    constexpr Mat2x3 matrix{Vec3{1, 2, 3}, Vec3{4, 5, 6}};
+    STATIC_REQUIRE(matrix[1] == Vec3{4, 5, 6});
     STATIC_REQUIRE(matrix[1][0] == 4);
     STATIC_REQUIRE(matrix(0, 1) == 4);
     STATIC_REQUIRE(matrix(2, 0) == 3);
@@ -79,7 +79,7 @@ TEST_CASE("matrix constructors follow GLSL", "[math][matrix]")
     STATIC_REQUIRE(Mat2<float>{{1, 2}, {3, 4}} == Mat2<float>{1, 2, 3, 4});
     STATIC_REQUIRE(Mat3<float>{{1, 2, 3}, {4, 5, 6}, {7, 8, 9}}
                    == Mat3<float>{1, 2, 3, 4, 5, 6, 7, 8, 9});
-    STATIC_REQUIRE(Mat4<float>{Vec4{1.F}, Vec4{2.F}, Vec4{3.F}, Vec4{4.F}}[3] == Vec4{4.F});
+    STATIC_REQUIRE(Mat4{Vec4{1.F}, Vec4{2.F}, Vec4{3.F}, Vec4{4.F}}[3] == Vec4{4.F});
 
     // Rows, in the order matrices are written on paper
     STATIC_REQUIRE(Mat2<float>::from_rows({1, 2}, {3, 4}) == Mat2<float>{1, 3, 2, 4});
@@ -108,7 +108,7 @@ TEST_CASE("matrix conversions fill from the identity", "[math][matrix]")
                    == Mat4<float>{1, 2, 3, 0, 4, 5, 6, 0, 7, 8, 9, 0, 0, 0, 0, 1});
     STATIC_REQUIRE(Mat2<float>{matrix} == Mat2<float>{1, 2, 4, 5});
     STATIC_REQUIRE(Mat2x3<float>{matrix} == Mat2x3<float>{1, 2, 3, 4, 5, 6});
-    STATIC_REQUIRE(Mat3<std::int32_t>{Mat3{1.5}} == Mat3<std::int32_t>{1});
+    STATIC_REQUIRE(Mat3<std::int32_t>{Mat3{1.5}} == Mat3{1});
     STATIC_REQUIRE(!std::is_convertible_v<Mat3<float>, Mat4<float>>);
 }
 
@@ -153,10 +153,10 @@ TEST_CASE("matrix products use column vectors", "[math][matrix]")
     STATIC_REQUIRE(translation * Vec4{1.F, 2.F, 3.F, 0.F} == Vec4{1.F, 2.F, 3.F, 0.F});
 
     constexpr Mat2x3 wide = Mat2x3<std::int32_t>::from_rows({1, 4}, {2, 5}, {3, 6});
-    STATIC_REQUIRE(wide * Vec2<std::int32_t>{1, 1} == Vec3<std::int32_t>{5, 7, 9});
+    STATIC_REQUIRE(wide * Vec2{1, 1} == Vec3{5, 7, 9});
 
     // A row vector times a matrix is the transpose applied
-    STATIC_REQUIRE(Vec3<std::int32_t>{1, 1, 1} * wide == Vec2<std::int32_t>{6, 15});
+    STATIC_REQUIRE(Vec3{1, 1, 1} * wide == Vec2{6, 15});
 
     constexpr auto lhs = Matrix<std::int32_t, 2, 3>::from_rows({1, 2, 3}, {4, 5, 6});
     constexpr auto rhs = Matrix<std::int32_t, 3, 2>::from_rows({7, 8}, {9, 10}, {11, 12});
@@ -164,7 +164,7 @@ TEST_CASE("matrix products use column vectors", "[math][matrix]")
 
     // The product applies the right-hand matrix first
     constexpr Mat2 swap  = Mat2<std::int32_t>::from_rows({0, 1}, {1, 0});
-    constexpr Mat2 twice = Mat2<std::int32_t>{2};
+    constexpr Mat2 twice = Mat2{2};
     constexpr Vec2 point{1, 3};
     STATIC_REQUIRE((swap * twice) * point == swap * (twice * point));
 

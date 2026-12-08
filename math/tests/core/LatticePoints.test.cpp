@@ -57,15 +57,15 @@ TEST_CASE("lattice of sizes starts from zero, sizes excluded", "[math][lattice_p
     CHECK(visited == expected);
 
     // A vector of sizes is the same box, and the sizes differ per axis
-    CHECK(std::ranges::equal(lattice(3, 2), lattice(Vec2<std::int32_t>{3, 2})));
+    CHECK(std::ranges::equal(lattice(3, 2), lattice(Vec2{3, 2})));
     CHECK(lattice(1, 2, 3, 4).size() == 1 * 2 * 3 * 4);
-    CHECK(std::ranges::equal(lattice(std::uint32_t{3})
-                                 | std::views::transform(
-                                     [](const Vector<std::uint32_t, 1> v)
+
+    const auto transformed = lattice(3U)
+                           | std::views::transform([](const Vec1<std::uint32_t> v)
     {
         return v.x();
-    }),
-                             std::views::iota(0U, 3U)));
+    });
+    CHECK(std::ranges::equal(transformed, std::views::iota(0U, 3U)));
 
     // A size of 0, or below for signed elements, empties the box
     CHECK(lattice(3, 0).empty());
@@ -81,8 +81,8 @@ TEST_CASE("lattice takes two corners", "[math][lattice_points]")
     CHECK(std::ranges::equal(lattice(Vec2<std::uint32_t>{0, 5}, Vec2<std::uint32_t>{2, 6}), tile));
 
     // One component is std::views::iota, bounds included
-    const auto transformed = lattice(Vector<std::int32_t, 1>{3}, Vector<std::int32_t, 1>{6})
-                           | std::views::transform([](const Vector<std::int32_t, 1> v)
+    const auto transformed = lattice(Vec1{3}, Vec1{6})
+                           | std::views::transform([](const Vec1<std::int32_t> v)
     {
         return v.x();
     });
@@ -96,33 +96,32 @@ TEST_CASE("lattice takes two corners", "[math][lattice_points]")
 
 TEST_CASE("lattice takes swizzle views and the transform kinds", "[math][lattice_points]")
 {
-    Vec4<std::int32_t> low{0, 9, 5, 9};
-    Vec4<std::int32_t> high{2, 9, 6, 9};
-    Vec3<std::int32_t> sizes{2, 3, 0};
+    Vec4 low{0, 9, 5, 9};
+    Vec4 high{2, 9, 6, 9};
+    Vec3 sizes{2, 3, 0};
 
     // Views of non-const vectors, mixed with a vector
     STATIC_REQUIRE(
         std::same_as<decltype(lattice(low.xz(), high.xz())), LatticePoints<std::int32_t, 2>>);
     const std::array<Vec2<std::int32_t>, 6> tile{{{0, 5}, {1, 5}, {2, 5}, {0, 6}, {1, 6}, {2, 6}}};
     CHECK(std::ranges::equal(lattice(low.xz(), high.xz()), tile));
-    CHECK(std::ranges::equal(lattice(low.xz(), Vec2<std::int32_t>{2, 6}), tile));
+    CHECK(std::ranges::equal(lattice(low.xz(), Vec2{2, 6}), tile));
 
     // A view of sizes is the same box as the vector of them
     CHECK(std::ranges::equal(lattice(sizes.yx()), lattice(3, 2)));
 
     // Points, directions and normals are vectors too
-    CHECK(
-        std::ranges::equal(lattice(Point<std::int32_t, 2>{0, 5}, Vec2<std::int32_t>{2, 6}), tile));
-    STATIC_REQUIRE(lattice(Direction<std::int32_t, 3>{3, 3, 3}).size() == 27);
+    CHECK(std::ranges::equal(lattice(Point{0, 5}, Vec2{2, 6}), tile));
+    STATIC_REQUIRE(lattice(Direction{3, 3, 3}).size() == 27);
 }
 
 TEST_CASE("lattice of an inverted box is empty", "[math][lattice_points]")
 {
-    const auto empty = lattice(Vec3<std::int32_t>{0, 0, 0}, Vec3<std::int32_t>{4, -1, 4});
+    const auto empty = lattice(Vec3{0, 0, 0}, Vec3{4, -1, 4});
     CHECK(empty.empty());
     CHECK(empty.size() == 0);
     CHECK(empty.begin() == empty.end());
-    CHECK(lattice(Vec2<std::int32_t>{0, 0}, Vec2<std::int32_t>{0, 0}).size() == 1);
+    CHECK(lattice(Vec2{0, 0}, Vec2{0, 0}).size() == 1);
 }
 
 TEST_CASE("lattice is constexpr and works with the standard algorithms", "[math][lattice_points]")
@@ -137,7 +136,7 @@ TEST_CASE("lattice is constexpr and works with the standard algorithms", "[math]
     STATIC_REQUIRE([]
     {
         std::int32_t sum = 0;
-        for (const auto [x, y] : lattice(Vec2<std::int32_t>{1, 1}, Vec2<std::int32_t>{3, 2}))
+        for (const auto [x, y] : lattice(Vec2{1, 1}, Vec2{3, 2}))
             sum += x * y;
         return sum;
     }() == (1 + 2 + 3) * (1 + 2));
@@ -145,22 +144,18 @@ TEST_CASE("lattice is constexpr and works with the standard algorithms", "[math]
     // Extremes of the element type do not overflow the size or the iteration
     constexpr std::int8_t low  = std::numeric_limits<std::int8_t>::min();
     constexpr std::int8_t high = std::numeric_limits<std::int8_t>::max();
-    STATIC_REQUIRE(lattice(Vector<std::int8_t, 1>{low}, Vector<std::int8_t, 1>{high}).size()
-                   == 256);
-    STATIC_REQUIRE(
-        std::ranges::distance(lattice(Vector<std::int8_t, 1>{low}, Vector<std::int8_t, 1>{high}))
-        == 256);
+    STATIC_REQUIRE(lattice(Vec1{low}, Vec1{high}).size() == 256);
+    STATIC_REQUIRE(std::ranges::distance(lattice(Vec1{low}, Vec1{high})) == 256);
     STATIC_REQUIRE([]
     {
-        Vector<std::int8_t, 1> visited{};
-        for (const Vector<std::int8_t, 1> v :
-             lattice(Vector<std::int8_t, 1>{low}, Vector<std::int8_t, 1>{high}))
+        Vec1<std::int8_t> visited{};
+        for (const Vec1 v : lattice(Vec1{low}, Vec1{high}))
             visited = v;
         return visited;
-    }() == Vector<std::int8_t, 1>{high});
+    }() == Vec1{high});
 
     // Iterators outlive the view
     const auto first = std::ranges::begin(lattice({-1, -1}, {1, 1}));
-    CHECK(*first == Vec2<std::int32_t>{-1, -1});
+    CHECK(*first == Vec2{-1, -1});
 }
 } // namespace aest::math::tests

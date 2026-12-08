@@ -17,7 +17,6 @@ using Catch::Matchers::WithinAbs;
 
 TEST_CASE("transpose swaps rows and columns", "[math][matrix_functions]")
 {
-
     constexpr auto matrix = Matrix<std::int32_t, 2, 3>::from_rows({1, 2, 3}, {4, 5, 6});
     STATIC_REQUIRE(transpose(matrix)
                    == Matrix<std::int32_t, 3, 2>::from_rows({1, 4}, {2, 5}, {3, 6}));
@@ -26,7 +25,6 @@ TEST_CASE("transpose swaps rows and columns", "[math][matrix_functions]")
 
 TEST_CASE("diagonal puts a vector on the diagonal", "[math][matrix_functions]")
 {
-
     constexpr Vec3 scale{2.0, 3.0, 4.0};
     STATIC_REQUIRE(diagonal(scale) == Mat3<double>::from_rows({2, 0, 0}, {0, 3, 0}, {0, 0, 4}));
     STATIC_REQUIRE(diagonal(scale) * Vec3{1.0} == scale);
@@ -62,11 +60,10 @@ TEST_CASE("inverse of a 3x3 matrix", "[math][matrix_functions]")
 
 TEST_CASE("determinant of 2x2 and 4x4 matrices", "[math][matrix_functions]")
 {
-
     STATIC_REQUIRE(determinant(Mat2<std::int32_t>::from_rows({3, 8}, {4, 6})) == -14);
     STATIC_REQUIRE(determinant(Mat2{2.0}) == 4);
 
-    STATIC_REQUIRE(determinant(Mat4<std::int32_t>{1}) == 1);
+    STATIC_REQUIRE(determinant(Mat4{1}) == 1);
     STATIC_REQUIRE(determinant(Mat4<std::int32_t>::from_rows({2, 0, 0, 0}, {0, 3, 0, 0},
                                                              {0, 0, 4, 0}, {0, 0, 0, 5}))
                    == 120);
@@ -133,8 +130,7 @@ TEST_CASE("affine_inverse and inverse_transpose", "[math][matrix_functions]")
 
 TEST_CASE("outer_product and hadamard_product", "[math][matrix_functions]")
 {
-
-    STATIC_REQUIRE(outer_product(Vec3<std::int32_t>{1, 2, 3}, Vec2<std::int32_t>{4, 5})
+    STATIC_REQUIRE(outer_product(Vec3{1, 2, 3}, Vec2{4, 5})
                    == Matrix<std::int32_t, 3, 2>::from_rows({4, 5}, {8, 10}, {12, 15}));
 
     constexpr auto a = Matrix<std::int32_t, 2, 3>::from_rows({1, 2, 3}, {4, 5, 6});
@@ -145,13 +141,12 @@ TEST_CASE("outer_product and hadamard_product", "[math][matrix_functions]")
 
 TEST_CASE("row and column read and replace", "[math][matrix_functions]")
 {
-
     constexpr auto matrix = Matrix<std::int32_t, 2, 3>::from_rows({1, 2, 3}, {4, 5, 6});
-    STATIC_REQUIRE(row(matrix, 1) == Vec3<std::int32_t>{4, 5, 6});
-    STATIC_REQUIRE(column(matrix, 2) == Vec2<std::int32_t>{3, 6});
-    STATIC_REQUIRE(row(matrix, 0, Vec3<std::int32_t>{7, 8, 9})
+    STATIC_REQUIRE(row(matrix, 1) == Vec3{4, 5, 6});
+    STATIC_REQUIRE(column(matrix, 2) == Vec2{3, 6});
+    STATIC_REQUIRE(row(matrix, 0, Vec3{7, 8, 9})
                    == Matrix<std::int32_t, 2, 3>::from_rows({7, 8, 9}, {4, 5, 6}));
-    STATIC_REQUIRE(column(matrix, 1, Vec2<std::int32_t>{0, 0})
+    STATIC_REQUIRE(column(matrix, 1, Vec2{0, 0})
                    == Matrix<std::int32_t, 2, 3>::from_rows({1, 0, 3}, {4, 0, 6}));
 }
 
@@ -159,12 +154,12 @@ TEST_CASE("adjugates and cross product matrices", "[math][matrix_functions]")
 {
     // The adjugate times the matrix is the determinant times the identity
     constexpr auto m2 = Mat2<float>::from_rows({1, 2}, {3, 4});
-    STATIC_REQUIRE(adjugate(m2) * m2 == Mat2<float>{determinant(m2)});
+    STATIC_REQUIRE(adjugate(m2) * m2 == Mat2{determinant(m2)});
     constexpr auto m3 = Mat3<float>::from_rows({2, 0, 1}, {1, 3, 2}, {1, 1, 1});
-    STATIC_REQUIRE(adjugate(m3) * m3 == Mat3<float>{determinant(m3)});
+    STATIC_REQUIRE(adjugate(m3) * m3 == Mat3{determinant(m3)});
     constexpr auto m4 =
         Mat4<float>::from_rows({1, 0, 2, 0}, {0, 1, 0, 3}, {2, 0, 1, 0}, {0, 1, 0, 2});
-    STATIC_REQUIRE(adjugate(m4) * m4 == Mat4<float>{determinant(m4)});
+    STATIC_REQUIRE(adjugate(m4) * m4 == Mat4{determinant(m4)});
 
     // Defined for singular and integer matrices too
     constexpr auto singular = Mat3<std::int32_t>::from_rows({1, 2, 3}, {2, 4, 6}, {0, 1, 1});
