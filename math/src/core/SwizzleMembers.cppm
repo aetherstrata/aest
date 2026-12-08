@@ -19,11 +19,11 @@ namespace aest::math::detail
 // category of the object, and folds a swizzle of a view into one view of the viewed vector.
 // Each size adds the members that read its last component and inherits the others, so a
 // swizzle is defined once; the explicit object parameter still sees the derived type.
-#define AEST_SWIZZLE(name, ...)                                                                    \
-    template <typename Self>                                                                       \
-    [[nodiscard]] constexpr auto name(this Self&& self) noexcept                                   \
-    {                                                                                              \
-        return swizzle<__VA_ARGS__>(std::forward<Self>(self));                                     \
+#define AEST_SWIZZLE(name, ...)                                  \
+    template <typename Self>                                     \
+    [[nodiscard]] constexpr auto name(this Self&& self) noexcept \
+    {                                                            \
+        return swizzle<__VA_ARGS__>(std::forward<Self>(self));   \
     }
 
 template <std::size_t Size>

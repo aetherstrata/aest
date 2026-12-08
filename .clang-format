@@ -8,7 +8,7 @@ InsertNewlineAtEOF: true
 LineEnding: LF
 AccessModifierOffset: -4
 
-
+AlignEscapedNewlines: LeftWithLastLine
 AllowShortLambdasOnASingleLine: Empty
 AllowShortFunctionsOnASingleLine: Inline
 AllowAllParametersOfDeclarationOnNextLine: false
