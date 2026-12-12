@@ -25,11 +25,11 @@ jobs:
         include:
           - preset: linux-gcc
             os: ubuntu-26.04
-            packages: g++-16
+            packages: g++-16 ninja-build
             cmake-args: -DCMAKE_CXX_COMPILER=g++-16
           - preset: linux-clang
             os: ubuntu-26.04
-            packages: clang-22 clang-tools-22 libstdc++-16-dev
+            packages: clang-22 clang-tools-22 libstdc++-16-dev ninja-build
             cmake-args: -DCMAKE_CXX_COMPILER=clang++-22 -DCMAKE_CXX_COMPILER_CLANG_SCAN_DEPS=clang-scan-deps-22
           - preset: windows-msvc
             os: windows-2025-vs2026
@@ -44,11 +44,6 @@ jobs:
 
       - uses: ilammy/msvc-dev-cmd@v1
         if: runner.os == 'Windows'
-
-      # import std needs CMake 4.5: pin it rather than rely on the runner image
-      - uses: lukka/get-cmake@latest
-        with:
-          cmakeVersion: "~4.5.0"
 
       - name: Tool versions
         run: cmake --version && ninja --version
@@ -87,12 +82,7 @@ jobs:
           submodules: true
 
       - name: Install compiler
-        run: sudo apt-get update && sudo apt-get install -y clang-22 clang-tools-22 llvm-22 libstdc++-16-dev
-
-      # import std needs CMake 4.5: pin it rather than rely on the runner image
-      - uses: lukka/get-cmake@latest
-        with:
-          cmakeVersion: "~4.5.0"
+        run: sudo apt-get update && sudo apt-get install -y clang-22 clang-tools-22 llvm-22 libstdc++-16-dev ninja-build
 
       - uses: ./.github/actions/setup-vcpkg
         with:
@@ -123,7 +113,7 @@ jobs:
       matrix:
         include:
           - os: ubuntu-26.04
-            packages: g++-16
+            packages: g++-16 ninja-build
             cmake-args: -DCMAKE_CXX_COMPILER=g++-16
           - os: windows-2025-vs2026
             cmake-args: -DCMAKE_CXX_COMPILER=cl
@@ -166,12 +156,7 @@ jobs:
       - uses: actions/checkout@v6
 
       - name: Install compiler
-        run: sudo apt-get update && sudo apt-get install -y g++-16
-
-      # import std needs CMake 4.5: pin it rather than rely on the runner image
-      - uses: lukka/get-cmake@latest
-        with:
-          cmakeVersion: "~4.5.0"
+        run: sudo apt-get update && sudo apt-get install -y g++-16 ninja-build
 
       - name: Install Doxygen
         run: |
