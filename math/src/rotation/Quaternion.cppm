@@ -214,18 +214,16 @@ struct Quaternion : Storage<T, 4>
      *
      * Unlike GLM, the axis needs no normalizing, as for rotate().
      *
-     * @tparam V The type of @p axis, vector-like of 3 elements of type @p T
      * @param[in] angle The angle in radians, counterclockwise looking down
      *                  @p axis toward the origin
      * @param[in] axis The axis of rotation, of any non-zero length
      * @return The rotation, unit length.
      */
-    template <VectorOfSize<3> V>
-    requires std::same_as<ValueTypeOf<V>, T>
-    [[nodiscard]] static inline Quaternion from_axis_angle(const T angle, const V& axis) noexcept
+    [[nodiscard]] static inline Quaternion from_axis_angle(const T angle,
+                                                           const Vec3<T>& axis) noexcept
     {
         const T half = angle * T{0.5};
-        return {std::cos(half), math::normalize(Vec3<T>{axis}) * std::sin(half)};
+        return {std::cos(half), math::normalize(axis) * std::sin(half)};
     }
 
     /**

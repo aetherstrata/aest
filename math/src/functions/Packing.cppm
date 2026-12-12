@@ -589,12 +589,10 @@ constexpr GenTypeOf<G, float> unpack_half(const G& x)
 /**
  * @brief Packs 4 components into unsigned normalized bytes, GLSL
  *        `packUnorm4x8`.
- * @tparam V A vector-like type of 4 `float`
  * @param[in] value The components, clamped to [0, 1]
  * @return The word, `x` in bits 0-7 up to `w` in bits 24-31.
  */
-template <VectorOfShape<float, 4> V>
-constexpr std::uint32_t pack_unorm4x8(const V& value)
+constexpr std::uint32_t pack_unorm4x8(const Vec4<float>& value)
 {
     return detail::pack_unorm_fields<std::uint32_t, 8, 8, 8, 8>(value);
 }
@@ -633,12 +631,10 @@ constexpr Vec4<float> unpack_unorm4x8(const std::uint32_t word)
 /**
  * @brief Packs 4 components into signed normalized bytes, GLSL
  *        `packSnorm4x8`.
- * @tparam V A vector-like type of 4 `float`
  * @param[in] value The components, clamped to [-1, 1]
  * @return The word, `x` in bits 0-7 up to `w` in bits 24-31.
  */
-template <VectorOfShape<float, 4> V>
-constexpr std::uint32_t pack_snorm4x8(const V& value)
+constexpr std::uint32_t pack_snorm4x8(const Vec4<float>& value)
 {
     return detail::pack_snorm_fields<std::uint32_t, 8, 8, 8, 8>(value);
 }
@@ -677,12 +673,10 @@ constexpr Vec4<float> unpack_snorm4x8(const std::uint32_t word)
 /**
  * @brief Packs 2 components into unsigned normalized 16-bit integers, GLSL
  *        `packUnorm2x16`.
- * @tparam V A vector-like type of 2 `float`
  * @param[in] value The components, clamped to [0, 1]
  * @return The word, `x` in bits 0-15 and `y` in bits 16-31.
  */
-template <VectorOfShape<float, 2> V>
-constexpr std::uint32_t pack_unorm2x16(const V& value)
+constexpr std::uint32_t pack_unorm2x16(const Vec2<float>& value)
 {
     return detail::pack_unorm_fields<std::uint32_t, 16, 16>(value);
 }
@@ -717,12 +711,10 @@ constexpr Vec2<float> unpack_unorm2x16(const std::uint32_t word)
 /**
  * @brief Packs 2 components into signed normalized 16-bit integers, GLSL
  *        `packSnorm2x16`.
- * @tparam V A vector-like type of 2 `float`
  * @param[in] value The components, clamped to [-1, 1]
  * @return The word, `x` in bits 0-15 and `y` in bits 16-31.
  */
-template <VectorOfShape<float, 2> V>
-constexpr std::uint32_t pack_snorm2x16(const V& value)
+constexpr std::uint32_t pack_snorm2x16(const Vec2<float>& value)
 {
     return detail::pack_snorm_fields<std::uint32_t, 16, 16>(value);
 }
@@ -756,13 +748,11 @@ constexpr Vec2<float> unpack_snorm2x16(const std::uint32_t word)
 
 /**
  * @brief Packs 2 components into half floats, GLSL `packHalf2x16`.
- * @tparam V A vector-like type of 2 `float`
  * @param[in] value The components
  * @return The word, `x` in bits 0-15 and `y` in bits 16-31, each as
  *         pack_half() converts it.
  */
-template <VectorOfShape<float, 2> V>
-constexpr std::uint32_t pack_half2x16(const V& value)
+constexpr std::uint32_t pack_half2x16(const Vec2<float>& value)
 {
     return detail::to_half(value[0]) | std::uint32_t{detail::to_half(value[1])} << 16U;
 }
@@ -800,12 +790,10 @@ constexpr Vec2<float> unpack_half2x16(const std::uint32_t word)
 
 /**
  * @brief Packs 2 components into 4-bit unsigned normalized fields
- * @tparam V A vector-like type of 2 `float`
  * @param[in] value The components, clamped to [0, 1]
  * @return The byte, `x` in bits 0-3 and `y` in bits 4-7.
  */
-template <VectorOfShape<float, 2> V>
-constexpr std::uint8_t pack_unorm2x4(const V& value)
+constexpr std::uint8_t pack_unorm2x4(const Vec2<float>& value)
 {
     return detail::pack_unorm_fields<std::uint8_t, 4, 4>(value);
 }
@@ -838,12 +826,10 @@ constexpr Vec2<float> unpack_unorm2x4(const std::uint8_t byte)
 
 /**
  * @brief Packs 4 components into 4-bit unsigned normalized fields
- * @tparam V A vector-like type of 4 `float`
  * @param[in] value The components, clamped to [0, 1]
  * @return The word, `x` in bits 0-3 up to `w` in bits 12-15.
  */
-template <VectorOfShape<float, 4> V>
-constexpr std::uint16_t pack_unorm4x4(const V& value)
+constexpr std::uint16_t pack_unorm4x4(const Vec4<float>& value)
 {
     return detail::pack_unorm_fields<std::uint16_t, 4, 4, 4, 4>(value);
 }
@@ -881,13 +867,11 @@ constexpr Vec4<float> unpack_unorm4x4(const std::uint16_t word)
 
 /**
  * @brief Packs 3 components into 5-, 6- and 5-bit unsigned normalized fields
- * @tparam V A vector-like type of 3 `float`
  * @param[in] value The components, clamped to [0, 1]
  * @return The word, `x` in bits 0-4, `y` in 5-10 and `z` in 11-15: red in
  *         `z` gives Vulkan's `R5G6B5_UNORM_PACK16`.
  */
-template <VectorOfShape<float, 3> V>
-constexpr std::uint16_t pack_unorm1x5_1x6_1x5(const V& value)
+constexpr std::uint16_t pack_unorm1x5_1x6_1x5(const Vec3<float>& value)
 {
     return detail::pack_unorm_fields<std::uint16_t, 5, 6, 5>(value);
 }
@@ -923,13 +907,11 @@ constexpr Vec3<float> unpack_unorm1x5_1x6_1x5(const std::uint16_t word)
 
 /**
  * @brief Packs 4 components into three 5-bit and one 1-bit unsigned normalized fields
- * @tparam V A vector-like type of 4 `float`
  * @param[in] value The components, clamped to [0, 1]
  * @return The word, `x`, `y` and `z` in bits 0-4, 5-9 and 10-14, `w` in
  *         bit 15.
  */
-template <VectorOfShape<float, 4> V>
-constexpr std::uint16_t pack_unorm3x5_1x1(const V& value)
+constexpr std::uint16_t pack_unorm3x5_1x1(const Vec4<float>& value)
 {
     return detail::pack_unorm_fields<std::uint16_t, 5, 5, 5, 1>(value);
 }
@@ -968,12 +950,10 @@ constexpr Vec4<float> unpack_unorm3x5_1x1(const std::uint16_t word)
 
 /**
  * @brief Packs 3 components into 3-, 3- and 2-bit unsigned normalized fields
- * @tparam V A vector-like type of 3 `float`
  * @param[in] value The components, clamped to [0, 1]
  * @return The byte, `x` in bits 0-2, `y` in 3-5 and `z` in 6-7.
  */
-template <VectorOfShape<float, 3> V>
-constexpr std::uint8_t pack_unorm2x3_1x2(const V& value)
+constexpr std::uint8_t pack_unorm2x3_1x2(const Vec3<float>& value)
 {
     return detail::pack_unorm_fields<std::uint8_t, 3, 3, 2>(value);
 }
@@ -1013,13 +993,11 @@ constexpr Vec3<float> unpack_unorm2x3_1x2(const std::uint8_t byte)
 
 /**
  * @brief Packs 4 components into three 10-bit and one 2-bit unsigned normalized fields
- * @tparam V A vector-like type of 4 `float`
  * @param[in] value The components, clamped to [0, 1]
  * @return The word, `x`, `y` and `z` in bits 0-9, 10-19 and 20-29, `w` in
  *         bits 30-31: Vulkan's `A2B10G10R10_UNORM_PACK32` for RGBA.
  */
-template <VectorOfShape<float, 4> V>
-constexpr std::uint32_t pack_unorm3x10_1x2(const V& value)
+constexpr std::uint32_t pack_unorm3x10_1x2(const Vec4<float>& value)
 {
     return detail::pack_unorm_fields<std::uint32_t, 10, 10, 10, 2>(value);
 }
@@ -1058,13 +1036,11 @@ constexpr Vec4<float> unpack_unorm3x10_1x2(const std::uint32_t word)
 
 /**
  * @brief Packs 4 components into three 10-bit and one 2-bit signed normalized fields
- * @tparam V A vector-like type of 4 `float`
  * @param[in] value The components, clamped to [-1, 1]
  * @return The word, `x`, `y` and `z` in bits 0-9, 10-19 and 20-29 as
  *         multiples of 1/511, `w` in bits 30-31 as -1, 0 or 1.
  */
-template <VectorOfShape<float, 4> V>
-constexpr std::uint32_t pack_snorm3x10_1x2(const V& value)
+constexpr std::uint32_t pack_snorm3x10_1x2(const Vec4<float>& value)
 {
     return detail::pack_snorm_fields<std::uint32_t, 10, 10, 10, 2>(value);
 }
@@ -1103,13 +1079,11 @@ constexpr Vec4<float> unpack_snorm3x10_1x2(const std::uint32_t word)
 
 /**
  * @brief Packs 4 unsigned integers into three 10-bit and one 2-bit fields
- * @tparam V A vector-like type of 4 `std::uint32_t`
  * @param[in] value The components; the bits above each field are dropped
  * @return The word, `x`, `y` and `z` in bits 0-9, 10-19 and 20-29, `w` in
  *         bits 30-31.
  */
-template <VectorOfShape<std::uint32_t, 4> V>
-constexpr std::uint32_t pack_u3x10_1x2(const V& value)
+constexpr std::uint32_t pack_u3x10_1x2(const Vec4<std::uint32_t>& value)
 {
     return detail::join_fields<std::uint32_t>(
         std::array<std::uint64_t, 4>{value[0], value[1], value[2], value[3]},
@@ -1151,14 +1125,12 @@ constexpr Vec4<std::uint32_t> unpack_u3x10_1x2(const std::uint32_t word)
 
 /**
  * @brief Packs 4 signed integers into three 10-bit and one 2-bit two's complement fields
- * @tparam V A vector-like type of 4 `std::int32_t`
  * @param[in] value The components, from -512 to 511 and -2 to 1; the bits
  *                  above each field are dropped
  * @return The word, `x`, `y` and `z` in bits 0-9, 10-19 and 20-29, `w` in
  *         bits 30-31.
  */
-template <VectorOfShape<std::int32_t, 4> V>
-constexpr std::uint32_t pack_i3x10_1x2(const V& value)
+constexpr std::uint32_t pack_i3x10_1x2(const Vec4<std::int32_t>& value)
 {
     const auto bits = [](const std::int32_t component)
     {
@@ -1217,14 +1189,12 @@ constexpr Vec4<std::int32_t> unpack_i3x10_1x2(const std::uint32_t word)
  * bits: about 2 and 1.5 significant digits. Each component rounds to
  * nearest even; above 65024, 64512 for `z`, it rounds to infinity.
  *
- * @tparam V A vector-like type of 3 `float`
  * @param[in] value The components
  * @return The word, `x` in bits 0-10, `y` in 11-21 and `z` in 22-31:
  *         Vulkan's `B10G11R11_UFLOAT_PACK32` for RGB. Negative numbers
  *         give 0, NaN gives NaN.
  */
-template <VectorOfShape<float, 3> V>
-constexpr std::uint32_t pack_f2x11_1x10(const V& value)
+constexpr std::uint32_t pack_f2x11_1x10(const Vec3<float>& value)
 {
     return detail::to_unsigned_float5<detail::FLOAT11_MANTISSA>(value[0])
          | detail::to_unsigned_float5<detail::FLOAT11_MANTISSA>(value[1]) << 11U
@@ -1270,14 +1240,12 @@ constexpr Vec3<float> unpack_f2x11_1x10(const std::uint32_t word)
  * each mantissa is rounded to nearest. The largest component keeps 9
  * significant bits; one far smaller keeps fewer, down to none.
  *
- * @tparam V A vector-like type of 3 `float`
  * @param[in] value The components; NaN counts as 0
  * @return The word, the mantissas of `x`, `y` and `z` in bits 0-8, 9-17 and
  *         18-26 and the exponent in bits 27-31: Vulkan's
  *         `E5B9G9R9_UFLOAT_PACK32` for RGB.
  */
-template <VectorOfShape<float, 3> V>
-constexpr std::uint32_t pack_f3x9_e1x5(const V& value)
+constexpr std::uint32_t pack_f3x9_e1x5(const Vec3<float>& value)
 {
     // NaN fails the comparison and counts as 0
     const auto limit = [](const float component)
