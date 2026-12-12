@@ -105,6 +105,10 @@ Work is done when all of these hold, as CI checks them:
 - `scripts/build-docs.sh --strict` reports no Doxygen warnings, whenever doc
   comments or `docs/` pages changed.
 
+`scripts/coverage.sh <gcc|clang>` reports the test coverage of the
+libraries' `src/` folders through the `linux-<compiler>-coverage` presets;
+CI uploads the Clang report. Coverage is informational: no threshold gates CI.
+
 `tests/package/` is a consumer project that installs the ports through
 vcpkg overlays and builds `import aest;`. Run it after touching CMake
 install logic or `ports/`:

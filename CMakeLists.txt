@@ -21,6 +21,7 @@ option(AEST_BUILD_BENCHMARKS "Build the performance benchmarks" OFF)
 option(AEST_BUILD_VISUAL_EXAMPLES "Build the interactive examples (Dear ImGui, GLFW, OpenGL)" OFF)
 option(AEST_BUILD_DOCS "Build the Doxygen documentation" OFF)
 option(AEST_WARNINGS_AS_ERRORS "Treat compiler warnings as errors" OFF)
+option(AEST_COVERAGE "Instrument libraries and tests for code coverage" OFF)
 option(AEST_USE_VCPKG "Use vcpkg (VCPKG_ROOT or the vcpkg submodule) for dependencies" ON)
 
 if(AEST_USE_VCPKG)

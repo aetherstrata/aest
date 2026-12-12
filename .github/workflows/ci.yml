@@ -78,6 +78,40 @@ jobs:
         if: ${{ !cancelled() && steps.build-release.outcome == 'success' }}
         run: ctest --preset ${{ matrix.preset }}-release
 
+  # Line and branch coverage of the Clang Debug tests, uploaded as an HTML report.
+  coverage:
+    runs-on: ubuntu-26.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: true
+
+      - name: Install compiler
+        run: sudo apt-get update && sudo apt-get install -y clang-22 clang-tools-22 llvm-22 libstdc++-16-dev
+
+      # import std needs CMake 4.5: pin it rather than rely on the runner image
+      - uses: lukka/get-cmake@latest
+        with:
+          cmakeVersion: "~4.5.0"
+
+      - uses: ./.github/actions/setup-vcpkg
+        with:
+          cache-key: linux-clang-coverage
+
+      - name: Coverage
+        env:
+          LLVM_PROFDATA: llvm-profdata-22
+          LLVM_COV: llvm-cov-22
+        run: >-
+          scripts/coverage.sh clang -DAEST_WARNINGS_AS_ERRORS=ON
+          -DCMAKE_CXX_COMPILER=clang++-22 -DCMAKE_CXX_COMPILER_CLANG_SCAN_DEPS=clang-scan-deps-22
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: coverage-report
+          path: build/linux-clang-coverage/coverage/
+          if-no-files-found: error
+
   # On hold: vcpkg builds ports with its own CMake, still 4.4, and import std
   # needs 4.5. Re-enable once the vcpkg submodule bundles CMake 4.5.
   ports:

@@ -86,10 +86,26 @@ ctest --preset linux-gcc-debug
 | `AEST_BUILD_DOCS`            | `OFF`      | Add the `aest_docs` Doxygen target                  |
 | `AEST_WARNINGS_AS_ERRORS`    | `OFF`      | Treat warnings as errors (on in CI)                 |
 | `AEST_USE_VCPKG`             | `ON`       | Use vcpkg for dependencies                          |
+| `AEST_COVERAGE`              | `OFF`      | Instrument libraries and tests for code coverage    |
 
 On Linux, vcpkg builds GLFW's X11 libraries from source for the visual
 examples, which needs `autoconf`, `autoconf-archive`, `automake` and
 `libtool` from the system package manager.
+
+### Coverage
+
+`scripts/coverage.sh gcc` or `scripts/coverage.sh clang` builds the
+`linux-<compiler>-coverage` preset, runs the tests and writes an HTML report
+to `build/linux-<compiler>-coverage/coverage/index.html`. GCC needs `gcovr`;
+Clang needs the `llvm-profdata` and `llvm-cov` of its own version.
+
+In CLion, enable a coverage preset and use *Run with Coverage* on a test
+configuration. On Windows, the `windows-msvc-coverage` preset links with
+`/PROFILE`, as the coverage tools of Visual Studio and
+`Microsoft.CodeCoverage.Console` need.
+
+Calls evaluated at compile time, such as those in a `static_assert`, do not
+count as covered, and templates that are never instantiated do not appear.
 
 ---
 
