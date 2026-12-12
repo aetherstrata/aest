@@ -22,6 +22,22 @@ include(CMakePackageConfigHelpers)
 
 set(_aest_config_template "${CMAKE_CURRENT_LIST_DIR}/aest-package-config.cmake.in")
 
+# Prefer C++26 when the compiler exposes the corresponding CMake compile
+# feature. CMake 4.5 does not provide cxx_std_26 for MSVC, whose C++26 features
+# are enabled through /std:c++latest. Since MSVC 19.52, CMake maps cxx_std_23
+# to /std:c++23, so override that mapping to enable the latest standard instead.
+# The import std module uses the same mapping, ensuring it is built with the
+# same standard mode as the rest of the project.
+if("cxx_std_26" IN_LIST CMAKE_CXX_COMPILE_FEATURES)
+    set(_aest_cxx_standard cxx_std_26)
+elseif(MSVC)
+    set(_aest_cxx_standard cxx_std_23)
+    set(CMAKE_CXX23_STANDARD_COMPILE_OPTION "-std:c++latest")
+    set(CMAKE_CXX23_EXTENSION_COMPILE_OPTION "-std:c++latest")
+else()
+    message(FATAL_ERROR "${CMAKE_CXX_COMPILER_ID} ${CMAKE_CXX_COMPILER_VERSION} has no C++26 mode")
+endif()
+
 # Returns the CMake package name for library <name>.
 function(_aest_package_name name out_var)
     if(name STREQUAL "aest")
@@ -80,7 +96,7 @@ function(aest_add_library name)
         EXPORT_NAME ${name}
         OUTPUT_NAME ${package}
         VERSION ${PROJECT_VERSION})
-    target_compile_features(${target} PUBLIC cxx_std_26)
+    target_compile_features(${target} PUBLIC ${_aest_cxx_standard})
 
     target_sources(${target}
         PUBLIC FILE_SET CXX_MODULES BASE_DIRS src FILES ${arg_MODULES}
