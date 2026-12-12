@@ -36,7 +36,7 @@ struct Vector : Storage<T, Size>, detail::SwizzleMembers<Size>
 
     /**
      * @brief Copies the components from memory, such as an array or a
-     *        buffer, `x` first.
+     *        buffer, `x` first
      * @param[in] values The components, as stored
      */
     explicit constexpr Vector(const std::span<const T, Size> values) noexcept
@@ -44,7 +44,7 @@ struct Vector : Storage<T, Size>, detail::SwizzleMembers<Size>
     {}
 
     /**
-     * @brief Builds a vector with every component set to @p scalar.
+     * @brief Builds a vector with every component set to @p scalar
      * @param[in] scalar The value of each component
      */
     explicit constexpr Vector(const T scalar) noexcept
@@ -52,7 +52,7 @@ struct Vector : Storage<T, Size>, detail::SwizzleMembers<Size>
     {}
 
     /**
-     * @brief Builds a 2-component vector from its components.
+     * @brief Builds a 2-component vector from its components
      * @param[in] valueX The x component
      * @param[in] valueY The y component
      */
@@ -62,7 +62,7 @@ struct Vector : Storage<T, Size>, detail::SwizzleMembers<Size>
     {}
 
     /**
-     * @brief Builds a 3-component vector from its components.
+     * @brief Builds a 3-component vector from its components
      * @param[in] valueX The x component
      * @param[in] valueY The y component
      * @param[in] valueZ The z component
@@ -73,7 +73,7 @@ struct Vector : Storage<T, Size>, detail::SwizzleMembers<Size>
     {}
 
     /**
-     * @brief Builds a 3-component vector from `xy` and `z`.
+     * @brief Builds a 3-component vector from `xy` and `z`
      * @param[in] xy The x and y components
      * @param[in] valueZ The z component
      */
@@ -83,7 +83,7 @@ struct Vector : Storage<T, Size>, detail::SwizzleMembers<Size>
     {}
 
     /**
-     * @brief Builds a 3-component vector from `x` and `yz`.
+     * @brief Builds a 3-component vector from `x` and `yz`
      * @param[in] valueX The x component
      * @param[in] yz The y and z components
      */
@@ -93,7 +93,7 @@ struct Vector : Storage<T, Size>, detail::SwizzleMembers<Size>
     {}
 
     /**
-     * @brief Builds a 4-component vector from its components.
+     * @brief Builds a 4-component vector from its components
      * @param[in] valueX The x component
      * @param[in] valueY The y component
      * @param[in] valueZ The z component
@@ -105,7 +105,7 @@ struct Vector : Storage<T, Size>, detail::SwizzleMembers<Size>
     {}
 
     /**
-     * @brief Builds a 4-component vector from `xyz` and `w`.
+     * @brief Builds a 4-component vector from `xyz` and `w`
      * @param[in] xyz The x, y and z components
      * @param[in] valueW The w component
      */
@@ -115,7 +115,7 @@ struct Vector : Storage<T, Size>, detail::SwizzleMembers<Size>
     {}
 
     /**
-     * @brief Builds a 4-component vector from `x` and `yzw`.
+     * @brief Builds a 4-component vector from `x` and `yzw`
      * @param[in] valueX The x component
      * @param[in] yzw The y, z and w components
      */
@@ -125,7 +125,7 @@ struct Vector : Storage<T, Size>, detail::SwizzleMembers<Size>
     {}
 
     /**
-     * @brief Builds a 4-component vector from `xy` and `zw`.
+     * @brief Builds a 4-component vector from `xy` and `zw`
      * @param[in] xy The x and y components
      * @param[in] zw The z and w components
      */
@@ -135,7 +135,7 @@ struct Vector : Storage<T, Size>, detail::SwizzleMembers<Size>
     {}
 
     /**
-     * @brief Builds a 4-component vector from `xy`, `z` and `w`.
+     * @brief Builds a 4-component vector from `xy`, `z` and `w`
      * @param[in] xy The x and y components
      * @param[in] valueZ The z component
      * @param[in] valueW The w component
@@ -146,7 +146,7 @@ struct Vector : Storage<T, Size>, detail::SwizzleMembers<Size>
     {}
 
     /**
-     * @brief Builds a 4-component vector from `x`, `yz` and `w`.
+     * @brief Builds a 4-component vector from `x`, `yz` and `w`
      * @param[in] valueX The x component
      * @param[in] yz The y and z components
      * @param[in] valueW The w component
@@ -157,7 +157,7 @@ struct Vector : Storage<T, Size>, detail::SwizzleMembers<Size>
     {}
 
     /**
-     * @brief Builds a 4-component vector from `x`, `y` and `zw`.
+     * @brief Builds a 4-component vector from `x`, `y` and `zw`
      * @param[in] valueX The x component
      * @param[in] valueY The y component
      * @param[in] zw The z and w components
@@ -169,7 +169,7 @@ struct Vector : Storage<T, Size>, detail::SwizzleMembers<Size>
 
     /**
      * @brief Converts a vector of another element type, or truncates a
-     *        larger one, keeping its first components.
+     *        larger one, keeping its first components
      * @tparam U The element type of @p other
      * @tparam OtherSize The size of @p other, at least @p Size
      * @param[in] other The vector to convert
@@ -184,10 +184,10 @@ struct Vector : Storage<T, Size>, detail::SwizzleMembers<Size>
     /// @{
 
     /**
-     * @brief Applies a function to each component, as aest::math::map().
+     * @brief Applies a function to each component, as aest::math::map()
      * @tparam F The function type
      * @param[in] function The function, called with each component in order
-     * @return The vector of what @p function returns, of that element type.
+     * @return The vector of what @p function returns, of that element type
      */
     template <typename F>
     requires std::invocable<F&, const T&>
@@ -204,7 +204,7 @@ struct Vector : Storage<T, Size>, detail::SwizzleMembers<Size>
 private:
     /**
      * @brief Copies @p Size elements of a range: the span and conversion
-     *        constructors.
+     *        constructors
      * @tparam R The range type, indexable
      * @tparam Index `0` to `Size - 1`
      * @param[in] values The range
@@ -215,7 +215,7 @@ private:
     {}
 
     /**
-     * @brief Repeats a scalar: the broadcast constructor.
+     * @brief Repeats a scalar: the broadcast constructor
      * @tparam Index `0` to `Size - 1`
      * @param[in] scalar The value of each component
      */
@@ -229,15 +229,15 @@ private:
 
 namespace aest::math::detail
 {
-/** @brief Function object for `lhs << rhs`, which `<functional>` lacks. */
+/// Function object for `lhs << rhs`, which `<functional>` lacks
 struct ShiftLeft
 {
     /**
-     * @brief Shifts @p lhs left by @p rhs bits.
+     * @brief Shifts @p lhs left by @p rhs bits
      * @tparam T The integer type
      * @param[in] lhs The value to shift
      * @param[in] rhs The number of bits
-     * @return `lhs << rhs`.
+     * @return `lhs << rhs`
      */
     template <typename T>
     [[nodiscard]] constexpr auto operator()(const T lhs, const T rhs) const noexcept
@@ -246,15 +246,15 @@ struct ShiftLeft
     }
 };
 
-/** @brief Function object for `lhs >> rhs`, which `<functional>` lacks. */
+/// Function object for `lhs >> rhs`, which `<functional>` lacks
 struct ShiftRight
 {
     /**
-     * @brief Shifts @p lhs right by @p rhs bits.
+     * @brief Shifts @p lhs right by @p rhs bits
      * @tparam T The integer type
      * @param[in] lhs The value to shift
      * @param[in] rhs The number of bits
-     * @return `lhs >> rhs`.
+     * @return `lhs >> rhs`
      */
     template <typename T>
     [[nodiscard]] constexpr auto operator()(const T lhs, const T rhs) const noexcept
@@ -267,12 +267,12 @@ struct ShiftRight
 export namespace aest::math
 {
 /**
- * @brief Compares two vector-like values component by component.
+ * @brief Compares two vector-like values component by component
  * @tparam L The type of @p lhs
  * @tparam R The type of @p rhs, of the same shape
  * @param[in] lhs The left-hand value
  * @param[in] rhs The right-hand value
- * @return Whether every component of @p lhs equals the one of @p rhs.
+ * @return Whether every component of @p lhs equals the one of @p rhs
  */
 template <VectorLike L, VectorLike R>
 requires SameShape<L, R>
@@ -285,12 +285,12 @@ constexpr bool operator==(const L& lhs, const R& rhs)
 /// @{
 
 /**
- * @brief Adds two vector-like values component-wise.
+ * @brief Adds two vector-like values component-wise
  * @tparam L The type of @p lhs
  * @tparam R The type of @p rhs, of the same shape
  * @param[in] lhs The left-hand value
  * @param[in] rhs The right-hand value
- * @return The vector of `lhs[i] + rhs[i]`.
+ * @return The vector of `lhs[i] + rhs[i]`
  */
 template <VectorLike L, VectorLike R>
 requires(SameShape<L, R> && Arithmetic<ValueTypeOf<L>>)
@@ -300,11 +300,11 @@ constexpr VectorOf<L> operator+(const L& lhs, const R& rhs)
 }
 
 /**
- * @brief Adds a scalar to each component.
+ * @brief Adds a scalar to each component
  * @tparam V The type of @p lhs
  * @param[in] lhs The vector-like value
  * @param[in] rhs The scalar, converted to the element type
- * @return The vector of `lhs[i] + rhs`.
+ * @return The vector of `lhs[i] + rhs`
  */
 template <VectorLike V>
 requires Arithmetic<ValueTypeOf<V>>
@@ -314,11 +314,11 @@ constexpr VectorOf<V> operator+(const V& lhs, const ValueTypeOf<V> rhs)
 }
 
 /**
- * @brief Adds each component to a scalar.
+ * @brief Adds each component to a scalar
  * @tparam V The type of @p rhs
  * @param[in] lhs The scalar, converted to the element type
  * @param[in] rhs The vector-like value
- * @return The vector of `lhs + rhs[i]`.
+ * @return The vector of `lhs + rhs[i]`
  */
 template <VectorLike V>
 requires Arithmetic<ValueTypeOf<V>>
@@ -328,12 +328,12 @@ constexpr VectorOf<V> operator+(const ValueTypeOf<V> lhs, const V& rhs)
 }
 
 /**
- * @brief Subtracts two vector-like values component-wise.
+ * @brief Subtracts two vector-like values component-wise
  * @tparam L The type of @p lhs
  * @tparam R The type of @p rhs, of the same shape
  * @param[in] lhs The left-hand value
  * @param[in] rhs The right-hand value
- * @return The vector of `lhs[i] - rhs[i]`.
+ * @return The vector of `lhs[i] - rhs[i]`
  */
 template <VectorLike L, VectorLike R>
 requires(SameShape<L, R> && Arithmetic<ValueTypeOf<L>>)
@@ -343,11 +343,11 @@ constexpr VectorOf<L> operator-(const L& lhs, const R& rhs)
 }
 
 /**
- * @brief Subtracts a scalar from each component.
+ * @brief Subtracts a scalar from each component
  * @tparam V The type of @p lhs
  * @param[in] lhs The vector-like value
  * @param[in] rhs The scalar, converted to the element type
- * @return The vector of `lhs[i] - rhs`.
+ * @return The vector of `lhs[i] - rhs`
  */
 template <VectorLike V>
 requires Arithmetic<ValueTypeOf<V>>
@@ -357,11 +357,11 @@ constexpr VectorOf<V> operator-(const V& lhs, const ValueTypeOf<V> rhs)
 }
 
 /**
- * @brief Subtracts each component from a scalar.
+ * @brief Subtracts each component from a scalar
  * @tparam V The type of @p rhs
  * @param[in] lhs The scalar, converted to the element type
  * @param[in] rhs The vector-like value
- * @return The vector of `lhs - rhs[i]`.
+ * @return The vector of `lhs - rhs[i]`
  */
 template <VectorLike V>
 requires Arithmetic<ValueTypeOf<V>>
@@ -371,12 +371,12 @@ constexpr VectorOf<V> operator-(const ValueTypeOf<V> lhs, const V& rhs)
 }
 
 /**
- * @brief Multiplies two vector-like values component-wise.
+ * @brief Multiplies two vector-like values component-wise
  * @tparam L The type of @p lhs
  * @tparam R The type of @p rhs, of the same shape
  * @param[in] lhs The left-hand value
  * @param[in] rhs The right-hand value
- * @return The vector of `lhs[i] * rhs[i]`.
+ * @return The vector of `lhs[i] * rhs[i]`
  */
 template <VectorLike L, VectorLike R>
 requires(SameShape<L, R> && Arithmetic<ValueTypeOf<L>>)
@@ -386,11 +386,11 @@ constexpr VectorOf<L> operator*(const L& lhs, const R& rhs)
 }
 
 /**
- * @brief Multiplies each component by a scalar.
+ * @brief Multiplies each component by a scalar
  * @tparam V The type of @p lhs
  * @param[in] lhs The vector-like value
  * @param[in] rhs The scalar, converted to the element type
- * @return The vector of `lhs[i] * rhs`.
+ * @return The vector of `lhs[i] * rhs`
  */
 template <VectorLike V>
 requires Arithmetic<ValueTypeOf<V>>
@@ -400,11 +400,11 @@ constexpr VectorOf<V> operator*(const V& lhs, const ValueTypeOf<V> rhs)
 }
 
 /**
- * @brief Multiplies a scalar by each component.
+ * @brief Multiplies a scalar by each component
  * @tparam V The type of @p rhs
  * @param[in] lhs The scalar, converted to the element type
  * @param[in] rhs The vector-like value
- * @return The vector of `lhs * rhs[i]`.
+ * @return The vector of `lhs * rhs[i]`
  */
 template <VectorLike V>
 requires Arithmetic<ValueTypeOf<V>>
@@ -414,12 +414,12 @@ constexpr VectorOf<V> operator*(const ValueTypeOf<V> lhs, const V& rhs)
 }
 
 /**
- * @brief Divides two vector-like values component-wise.
+ * @brief Divides two vector-like values component-wise
  * @tparam L The type of @p lhs
  * @tparam R The type of @p rhs, of the same shape
  * @param[in] lhs The left-hand value
  * @param[in] rhs The right-hand value
- * @return The vector of `lhs[i] / rhs[i]`.
+ * @return The vector of `lhs[i] / rhs[i]`
  */
 template <VectorLike L, VectorLike R>
 requires(SameShape<L, R> && Arithmetic<ValueTypeOf<L>>)
@@ -429,11 +429,11 @@ constexpr VectorOf<L> operator/(const L& lhs, const R& rhs)
 }
 
 /**
- * @brief Divides each component by a scalar.
+ * @brief Divides each component by a scalar
  * @tparam V The type of @p lhs
  * @param[in] lhs The vector-like value
  * @param[in] rhs The scalar, converted to the element type
- * @return The vector of `lhs[i] / rhs`.
+ * @return The vector of `lhs[i] / rhs`
  */
 template <VectorLike V>
 requires Arithmetic<ValueTypeOf<V>>
@@ -443,11 +443,11 @@ constexpr VectorOf<V> operator/(const V& lhs, const ValueTypeOf<V> rhs)
 }
 
 /**
- * @brief Divides a scalar by each component.
+ * @brief Divides a scalar by each component
  * @tparam V The type of @p rhs
  * @param[in] lhs The scalar, converted to the element type
  * @param[in] rhs The vector-like value
- * @return The vector of `lhs / rhs[i]`.
+ * @return The vector of `lhs / rhs[i]`
  */
 template <VectorLike V>
 requires Arithmetic<ValueTypeOf<V>>
@@ -457,10 +457,10 @@ constexpr VectorOf<V> operator/(const ValueTypeOf<V> lhs, const V& rhs)
 }
 
 /**
- * @brief Copies a vector-like value into a vector.
+ * @brief Copies a vector-like value into a vector
  * @tparam V The type of @p vector
  * @param[in] vector The value
- * @return The vector of its components.
+ * @return The vector of its components
  */
 template <VectorLike V>
 requires Arithmetic<ValueTypeOf<V>>
@@ -470,10 +470,10 @@ constexpr VectorOf<V> operator+(const V& vector)
 }
 
 /**
- * @brief Negates each component.
+ * @brief Negates each component
  * @tparam V The type of @p vector
  * @param[in] vector The value
- * @return The vector of `-vector[i]`.
+ * @return The vector of `-vector[i]`
  */
 template <VectorLike V>
 requires Arithmetic<ValueTypeOf<V>>
@@ -485,12 +485,12 @@ constexpr VectorOf<V> operator-(const V& vector)
 // Integer: remainder and bitwise
 
 /**
- * @brief Takes the remainder of two integer vector-like values component-wise.
+ * @brief Takes the remainder of two integer vector-like values component-wise
  * @tparam L The type of @p lhs
  * @tparam R The type of @p rhs, of the same shape
  * @param[in] lhs The left-hand value
  * @param[in] rhs The right-hand value
- * @return The vector of `lhs[i] % rhs[i]`.
+ * @return The vector of `lhs[i] % rhs[i]`
  */
 template <VectorLike L, VectorLike R>
 requires(SameShape<L, R> && Integer<ValueTypeOf<L>>)
@@ -500,11 +500,11 @@ constexpr VectorOf<L> operator%(const L& lhs, const R& rhs)
 }
 
 /**
- * @brief Takes the remainder of each component by a scalar.
+ * @brief Takes the remainder of each component by a scalar
  * @tparam V The type of @p lhs
  * @param[in] lhs The vector-like value
  * @param[in] rhs The scalar, converted to the element type
- * @return The vector of `lhs[i] % rhs`.
+ * @return The vector of `lhs[i] % rhs`
  */
 template <VectorLike V>
 requires Integer<ValueTypeOf<V>>
@@ -514,11 +514,11 @@ constexpr VectorOf<V> operator%(const V& lhs, const ValueTypeOf<V> rhs)
 }
 
 /**
- * @brief Takes the remainder of a scalar by each component.
+ * @brief Takes the remainder of a scalar by each component
  * @tparam V The type of @p rhs
  * @param[in] lhs The scalar, converted to the element type
  * @param[in] rhs The vector-like value
- * @return The vector of `lhs % rhs[i]`.
+ * @return The vector of `lhs % rhs[i]`
  */
 template <VectorLike V>
 requires Integer<ValueTypeOf<V>>
@@ -528,12 +528,12 @@ constexpr VectorOf<V> operator%(const ValueTypeOf<V> lhs, const V& rhs)
 }
 
 /**
- * @brief Takes the bitwise and of two integer vector-like values component-wise.
+ * @brief Takes the bitwise and of two integer vector-like values component-wise
  * @tparam L The type of @p lhs
  * @tparam R The type of @p rhs, of the same shape
  * @param[in] lhs The left-hand value
  * @param[in] rhs The right-hand value
- * @return The vector of `lhs[i] & rhs[i]`.
+ * @return The vector of `lhs[i] & rhs[i]`
  */
 template <VectorLike L, VectorLike R>
 requires(SameShape<L, R> && Integer<ValueTypeOf<L>>)
@@ -543,11 +543,11 @@ constexpr VectorOf<L> operator&(const L& lhs, const R& rhs)
 }
 
 /**
- * @brief Takes the bitwise and of each component with a scalar.
+ * @brief Takes the bitwise and of each component with a scalar
  * @tparam V The type of @p lhs
  * @param[in] lhs The vector-like value
  * @param[in] rhs The scalar, converted to the element type
- * @return The vector of `lhs[i] & rhs`.
+ * @return The vector of `lhs[i] & rhs`
  */
 template <VectorLike V>
 requires Integer<ValueTypeOf<V>>
@@ -557,11 +557,11 @@ constexpr VectorOf<V> operator&(const V& lhs, const ValueTypeOf<V> rhs)
 }
 
 /**
- * @brief Takes the bitwise and of a scalar with each component.
+ * @brief Takes the bitwise and of a scalar with each component
  * @tparam V The type of @p rhs
  * @param[in] lhs The scalar, converted to the element type
  * @param[in] rhs The vector-like value
- * @return The vector of `lhs & rhs[i]`.
+ * @return The vector of `lhs & rhs[i]`
  */
 template <VectorLike V>
 requires Integer<ValueTypeOf<V>>
@@ -571,12 +571,12 @@ constexpr VectorOf<V> operator&(const ValueTypeOf<V> lhs, const V& rhs)
 }
 
 /**
- * @brief Takes the bitwise or of two integer vector-like values component-wise.
+ * @brief Takes the bitwise or of two integer vector-like values component-wise
  * @tparam L The type of @p lhs
  * @tparam R The type of @p rhs, of the same shape
  * @param[in] lhs The left-hand value
  * @param[in] rhs The right-hand value
- * @return The vector of `lhs[i] | rhs[i]`.
+ * @return The vector of `lhs[i] | rhs[i]`
  */
 template <VectorLike L, VectorLike R>
 requires(SameShape<L, R> && Integer<ValueTypeOf<L>>)
@@ -586,11 +586,11 @@ constexpr VectorOf<L> operator|(const L& lhs, const R& rhs)
 }
 
 /**
- * @brief Takes the bitwise or of each component with a scalar.
+ * @brief Takes the bitwise or of each component with a scalar
  * @tparam V The type of @p lhs
  * @param[in] lhs The vector-like value
  * @param[in] rhs The scalar, converted to the element type
- * @return The vector of `lhs[i] | rhs`.
+ * @return The vector of `lhs[i] | rhs`
  */
 template <VectorLike V>
 requires Integer<ValueTypeOf<V>>
@@ -600,11 +600,11 @@ constexpr VectorOf<V> operator|(const V& lhs, const ValueTypeOf<V> rhs)
 }
 
 /**
- * @brief Takes the bitwise or of a scalar with each component.
+ * @brief Takes the bitwise or of a scalar with each component
  * @tparam V The type of @p rhs
  * @param[in] lhs The scalar, converted to the element type
  * @param[in] rhs The vector-like value
- * @return The vector of `lhs | rhs[i]`.
+ * @return The vector of `lhs | rhs[i]`
  */
 template <VectorLike V>
 requires Integer<ValueTypeOf<V>>
@@ -614,12 +614,12 @@ constexpr VectorOf<V> operator|(const ValueTypeOf<V> lhs, const V& rhs)
 }
 
 /**
- * @brief Takes the bitwise exclusive or of two integer vector-like values component-wise.
+ * @brief Takes the bitwise exclusive or of two integer vector-like values component-wise
  * @tparam L The type of @p lhs
  * @tparam R The type of @p rhs, of the same shape
  * @param[in] lhs The left-hand value
  * @param[in] rhs The right-hand value
- * @return The vector of `lhs[i] ^ rhs[i]`.
+ * @return The vector of `lhs[i] ^ rhs[i]`
  */
 template <VectorLike L, VectorLike R>
 requires(SameShape<L, R> && Integer<ValueTypeOf<L>>)
@@ -629,11 +629,11 @@ constexpr VectorOf<L> operator^(const L& lhs, const R& rhs)
 }
 
 /**
- * @brief Takes the bitwise exclusive or of each component with a scalar.
+ * @brief Takes the bitwise exclusive or of each component with a scalar
  * @tparam V The type of @p lhs
  * @param[in] lhs The vector-like value
  * @param[in] rhs The scalar, converted to the element type
- * @return The vector of `lhs[i] ^ rhs`.
+ * @return The vector of `lhs[i] ^ rhs`
  */
 template <VectorLike V>
 requires Integer<ValueTypeOf<V>>
@@ -643,11 +643,11 @@ constexpr VectorOf<V> operator^(const V& lhs, const ValueTypeOf<V> rhs)
 }
 
 /**
- * @brief Takes the bitwise exclusive or of a scalar with each component.
+ * @brief Takes the bitwise exclusive or of a scalar with each component
  * @tparam V The type of @p rhs
  * @param[in] lhs The scalar, converted to the element type
  * @param[in] rhs The vector-like value
- * @return The vector of `lhs ^ rhs[i]`.
+ * @return The vector of `lhs ^ rhs[i]`
  */
 template <VectorLike V>
 requires Integer<ValueTypeOf<V>>
@@ -657,12 +657,12 @@ constexpr VectorOf<V> operator^(const ValueTypeOf<V> lhs, const V& rhs)
 }
 
 /**
- * @brief Shifts left, component-wise, two integer vector-like values.
+ * @brief Shifts left, component-wise, two integer vector-like values
  * @tparam L The type of @p lhs
  * @tparam R The type of @p rhs, of the same shape
  * @param[in] lhs The left-hand value
  * @param[in] rhs The right-hand value
- * @return The vector of `lhs[i] << rhs[i]`.
+ * @return The vector of `lhs[i] << rhs[i]`
  */
 template <VectorLike L, VectorLike R>
 requires(SameShape<L, R> && Integer<ValueTypeOf<L>>)
@@ -672,11 +672,11 @@ constexpr VectorOf<L> operator<<(const L& lhs, const R& rhs)
 }
 
 /**
- * @brief Shifts each component left by a number of bits.
+ * @brief Shifts each component left by a number of bits
  * @tparam V The type of @p lhs
  * @param[in] lhs The vector-like value
  * @param[in] rhs The scalar, converted to the element type
- * @return The vector of `lhs[i] << rhs`.
+ * @return The vector of `lhs[i] << rhs`
  */
 template <VectorLike V>
 requires Integer<ValueTypeOf<V>>
@@ -686,11 +686,11 @@ constexpr VectorOf<V> operator<<(const V& lhs, const ValueTypeOf<V> rhs)
 }
 
 /**
- * @brief Shifts a scalar left by each component.
+ * @brief Shifts a scalar left by each component
  * @tparam V The type of @p rhs
  * @param[in] lhs The scalar, converted to the element type
  * @param[in] rhs The vector-like value
- * @return The vector of `lhs << rhs[i]`.
+ * @return The vector of `lhs << rhs[i]`
  */
 template <VectorLike V>
 requires Integer<ValueTypeOf<V>>
@@ -700,12 +700,12 @@ constexpr VectorOf<V> operator<<(const ValueTypeOf<V> lhs, const V& rhs)
 }
 
 /**
- * @brief Shifts right, component-wise, two integer vector-like values.
+ * @brief Shifts right, component-wise, two integer vector-like values
  * @tparam L The type of @p lhs
  * @tparam R The type of @p rhs, of the same shape
  * @param[in] lhs The left-hand value
  * @param[in] rhs The right-hand value
- * @return The vector of `lhs[i] >> rhs[i]`.
+ * @return The vector of `lhs[i] >> rhs[i]`
  */
 template <VectorLike L, VectorLike R>
 requires(SameShape<L, R> && Integer<ValueTypeOf<L>>)
@@ -715,11 +715,11 @@ constexpr VectorOf<L> operator>>(const L& lhs, const R& rhs)
 }
 
 /**
- * @brief Shifts each component right by a number of bits.
+ * @brief Shifts each component right by a number of bits
  * @tparam V The type of @p lhs
  * @param[in] lhs The vector-like value
  * @param[in] rhs The scalar, converted to the element type
- * @return The vector of `lhs[i] >> rhs`.
+ * @return The vector of `lhs[i] >> rhs`
  */
 template <VectorLike V>
 requires Integer<ValueTypeOf<V>>
@@ -729,11 +729,11 @@ constexpr VectorOf<V> operator>>(const V& lhs, const ValueTypeOf<V> rhs)
 }
 
 /**
- * @brief Shifts a scalar right by each component.
+ * @brief Shifts a scalar right by each component
  * @tparam V The type of @p rhs
  * @param[in] lhs The scalar, converted to the element type
  * @param[in] rhs The vector-like value
- * @return The vector of `lhs >> rhs[i]`.
+ * @return The vector of `lhs >> rhs[i]`
  */
 template <VectorLike V>
 requires Integer<ValueTypeOf<V>>
@@ -743,10 +743,10 @@ constexpr VectorOf<V> operator>>(const ValueTypeOf<V> lhs, const V& rhs)
 }
 
 /**
- * @brief Takes the bitwise complement of each component.
+ * @brief Takes the bitwise complement of each component
  * @tparam V The type of @p vector, with integer components
  * @param[in] vector The value
- * @return The vector of `~vector[i]`.
+ * @return The vector of `~vector[i]`
  */
 template <VectorLike V>
 requires Integer<ValueTypeOf<V>>
@@ -761,12 +761,12 @@ constexpr VectorOf<V> operator~(const V& vector)
 
 /**
  * @brief Takes the logical and of two boolean vector-like values
- *        component-wise; both sides are always evaluated.
+ *        component-wise; both sides are always evaluated
  * @tparam L The type of @p lhs
  * @tparam R The type of @p rhs, of the same shape
  * @param[in] lhs The left-hand value
  * @param[in] rhs The right-hand value
- * @return The vector of `lhs[i] && rhs[i]`.
+ * @return The vector of `lhs[i] && rhs[i]`
  */
 template <VectorLike L, VectorLike R>
 requires(SameShape<L, R> && std::same_as<ValueTypeOf<L>, bool>)
@@ -782,7 +782,7 @@ constexpr VectorOf<L> operator&&(const L& lhs, const R& rhs)
  * @tparam R The type of @p rhs, of the same shape
  * @param[in] lhs The left-hand value
  * @param[in] rhs The right-hand value
- * @return The vector of `lhs[i] || rhs[i]`.
+ * @return The vector of `lhs[i] || rhs[i]`
  */
 template <VectorLike L, VectorLike R>
 requires(SameShape<L, R> && std::same_as<ValueTypeOf<L>, bool>)
@@ -796,13 +796,13 @@ constexpr VectorOf<L> operator||(const L& lhs, const R& rhs)
 /// @{
 
 /**
- * @brief Adds @p rhs to @p lhs, component-wise.
+ * @brief Adds @p rhs to @p lhs, component-wise
  * @tparam T The element type
  * @tparam Size The number of components
  * @tparam R The type of @p rhs, of the same shape
  * @param[in,out] lhs The vector to update
  * @param[in] rhs The other operand
- * @return @p lhs.
+ * @return @p lhs
  */
 template <typename T, std::size_t Size, VectorLike R>
 requires(SameShape<Vector<T, Size>, R> && Arithmetic<T>)
@@ -812,12 +812,12 @@ constexpr Vector<T, Size>& operator+=(Vector<T, Size>& lhs, const R& rhs)
 }
 
 /**
- * @brief Adds @p rhs to @p lhs on each component; @p rhs is a scalar.
+ * @brief Adds @p rhs to @p lhs on each component; @p rhs is a scalar
  * @tparam T The element type
  * @tparam Size The number of components
  * @param[in,out] lhs The vector to update
  * @param[in] rhs The scalar
- * @return @p lhs.
+ * @return @p lhs
  */
 template <Arithmetic T, std::size_t Size>
 constexpr Vector<T, Size>& operator+=(Vector<T, Size>& lhs, const std::type_identity_t<T> rhs)
@@ -826,13 +826,13 @@ constexpr Vector<T, Size>& operator+=(Vector<T, Size>& lhs, const std::type_iden
 }
 
 /**
- * @brief Subtracts @p rhs from @p lhs, component-wise.
+ * @brief Subtracts @p rhs from @p lhs, component-wise
  * @tparam T The element type
  * @tparam Size The number of components
  * @tparam R The type of @p rhs, of the same shape
  * @param[in,out] lhs The vector to update
  * @param[in] rhs The other operand
- * @return @p lhs.
+ * @return @p lhs
  */
 template <typename T, std::size_t Size, VectorLike R>
 requires(SameShape<Vector<T, Size>, R> && Arithmetic<T>)
@@ -842,12 +842,12 @@ constexpr Vector<T, Size>& operator-=(Vector<T, Size>& lhs, const R& rhs)
 }
 
 /**
- * @brief Subtracts @p rhs from @p lhs on each component; @p rhs is a scalar.
+ * @brief Subtracts @p rhs from @p lhs on each component; @p rhs is a scalar
  * @tparam T The element type
  * @tparam Size The number of components
  * @param[in,out] lhs The vector to update
  * @param[in] rhs The scalar
- * @return @p lhs.
+ * @return @p lhs
  */
 template <Arithmetic T, std::size_t Size>
 constexpr Vector<T, Size>& operator-=(Vector<T, Size>& lhs, const std::type_identity_t<T> rhs)
@@ -856,13 +856,13 @@ constexpr Vector<T, Size>& operator-=(Vector<T, Size>& lhs, const std::type_iden
 }
 
 /**
- * @brief Multiplies @p lhs by @p rhs, component-wise.
+ * @brief Multiplies @p lhs by @p rhs, component-wise
  * @tparam T The element type
  * @tparam Size The number of components
  * @tparam R The type of @p rhs, of the same shape
  * @param[in,out] lhs The vector to update
  * @param[in] rhs The other operand
- * @return @p lhs.
+ * @return @p lhs
  */
 template <typename T, std::size_t Size, VectorLike R>
 requires(SameShape<Vector<T, Size>, R> && Arithmetic<T>)
@@ -872,12 +872,12 @@ constexpr Vector<T, Size>& operator*=(Vector<T, Size>& lhs, const R& rhs)
 }
 
 /**
- * @brief Multiplies @p lhs by @p rhs on each component; @p rhs is a scalar.
+ * @brief Multiplies @p lhs by @p rhs on each component; @p rhs is a scalar
  * @tparam T The element type
  * @tparam Size The number of components
  * @param[in,out] lhs The vector to update
  * @param[in] rhs The scalar
- * @return @p lhs.
+ * @return @p lhs
  */
 template <Arithmetic T, std::size_t Size>
 constexpr Vector<T, Size>& operator*=(Vector<T, Size>& lhs, const std::type_identity_t<T> rhs)
@@ -886,13 +886,13 @@ constexpr Vector<T, Size>& operator*=(Vector<T, Size>& lhs, const std::type_iden
 }
 
 /**
- * @brief Divides @p lhs by @p rhs, component-wise.
+ * @brief Divides @p lhs by @p rhs, component-wise
  * @tparam T The element type
  * @tparam Size The number of components
  * @tparam R The type of @p rhs, of the same shape
  * @param[in,out] lhs The vector to update
  * @param[in] rhs The other operand
- * @return @p lhs.
+ * @return @p lhs
  */
 template <typename T, std::size_t Size, VectorLike R>
 requires(SameShape<Vector<T, Size>, R> && Arithmetic<T>)
@@ -902,12 +902,12 @@ constexpr Vector<T, Size>& operator/=(Vector<T, Size>& lhs, const R& rhs)
 }
 
 /**
- * @brief Divides @p lhs by @p rhs on each component; @p rhs is a scalar.
+ * @brief Divides @p lhs by @p rhs on each component; @p rhs is a scalar
  * @tparam T The element type
  * @tparam Size The number of components
  * @param[in,out] lhs The vector to update
  * @param[in] rhs The scalar
- * @return @p lhs.
+ * @return @p lhs
  */
 template <Arithmetic T, std::size_t Size>
 constexpr Vector<T, Size>& operator/=(Vector<T, Size>& lhs, const std::type_identity_t<T> rhs)
@@ -916,13 +916,13 @@ constexpr Vector<T, Size>& operator/=(Vector<T, Size>& lhs, const std::type_iden
 }
 
 /**
- * @brief Replaces @p lhs by its remainder by @p rhs, component-wise.
+ * @brief Replaces @p lhs by its remainder by @p rhs, component-wise
  * @tparam T The element type
  * @tparam Size The number of components
  * @tparam R The type of @p rhs, of the same shape
  * @param[in,out] lhs The vector to update
  * @param[in] rhs The other operand
- * @return @p lhs.
+ * @return @p lhs
  */
 template <typename T, std::size_t Size, VectorLike R>
 requires(SameShape<Vector<T, Size>, R> && Integer<T>)
@@ -932,12 +932,12 @@ constexpr Vector<T, Size>& operator%=(Vector<T, Size>& lhs, const R& rhs)
 }
 
 /**
- * @brief Replaces @p lhs by its remainder by @p rhs on each component; @p rhs is a scalar.
+ * @brief Replaces @p lhs by its remainder by @p rhs on each component; @p rhs is a scalar
  * @tparam T The element type
  * @tparam Size The number of components
  * @param[in,out] lhs The vector to update
  * @param[in] rhs The scalar
- * @return @p lhs.
+ * @return @p lhs
  */
 template <Integer T, std::size_t Size>
 constexpr Vector<T, Size>& operator%=(Vector<T, Size>& lhs, const std::type_identity_t<T> rhs)
@@ -946,13 +946,13 @@ constexpr Vector<T, Size>& operator%=(Vector<T, Size>& lhs, const std::type_iden
 }
 
 /**
- * @brief Replaces @p lhs by its bitwise and with @p rhs, component-wise.
+ * @brief Replaces @p lhs by its bitwise and with @p rhs, component-wise
  * @tparam T The element type
  * @tparam Size The number of components
  * @tparam R The type of @p rhs, of the same shape
  * @param[in,out] lhs The vector to update
  * @param[in] rhs The other operand
- * @return @p lhs.
+ * @return @p lhs
  */
 template <typename T, std::size_t Size, VectorLike R>
 requires(SameShape<Vector<T, Size>, R> && Integer<T>)
@@ -962,12 +962,12 @@ constexpr Vector<T, Size>& operator&=(Vector<T, Size>& lhs, const R& rhs)
 }
 
 /**
- * @brief Replaces @p lhs by its bitwise and with @p rhs on each component; @p rhs is a scalar.
+ * @brief Replaces @p lhs by its bitwise and with @p rhs on each component; @p rhs is a scalar
  * @tparam T The element type
  * @tparam Size The number of components
  * @param[in,out] lhs The vector to update
  * @param[in] rhs The scalar
- * @return @p lhs.
+ * @return @p lhs
  */
 template <Integer T, std::size_t Size>
 constexpr Vector<T, Size>& operator&=(Vector<T, Size>& lhs, const std::type_identity_t<T> rhs)
@@ -976,13 +976,13 @@ constexpr Vector<T, Size>& operator&=(Vector<T, Size>& lhs, const std::type_iden
 }
 
 /**
- * @brief Replaces @p lhs by its bitwise or with @p rhs, component-wise.
+ * @brief Replaces @p lhs by its bitwise or with @p rhs, component-wise
  * @tparam T The element type
  * @tparam Size The number of components
  * @tparam R The type of @p rhs, of the same shape
  * @param[in,out] lhs The vector to update
  * @param[in] rhs The other operand
- * @return @p lhs.
+ * @return @p lhs
  */
 template <typename T, std::size_t Size, VectorLike R>
 requires(SameShape<Vector<T, Size>, R> && Integer<T>)
@@ -992,12 +992,12 @@ constexpr Vector<T, Size>& operator|=(Vector<T, Size>& lhs, const R& rhs)
 }
 
 /**
- * @brief Replaces @p lhs by its bitwise or with @p rhs on each component; @p rhs is a scalar.
+ * @brief Replaces @p lhs by its bitwise or with @p rhs on each component; @p rhs is a scalar
  * @tparam T The element type
  * @tparam Size The number of components
  * @param[in,out] lhs The vector to update
  * @param[in] rhs The scalar
- * @return @p lhs.
+ * @return @p lhs
  */
 template <Integer T, std::size_t Size>
 constexpr Vector<T, Size>& operator|=(Vector<T, Size>& lhs, const std::type_identity_t<T> rhs)
@@ -1006,13 +1006,13 @@ constexpr Vector<T, Size>& operator|=(Vector<T, Size>& lhs, const std::type_iden
 }
 
 /**
- * @brief Replaces @p lhs by its exclusive or with @p rhs, component-wise.
+ * @brief Replaces @p lhs by its exclusive or with @p rhs, component-wise
  * @tparam T The element type
  * @tparam Size The number of components
  * @tparam R The type of @p rhs, of the same shape
  * @param[in,out] lhs The vector to update
  * @param[in] rhs The other operand
- * @return @p lhs.
+ * @return @p lhs
  */
 template <typename T, std::size_t Size, VectorLike R>
 requires(SameShape<Vector<T, Size>, R> && Integer<T>)
@@ -1022,12 +1022,12 @@ constexpr Vector<T, Size>& operator^=(Vector<T, Size>& lhs, const R& rhs)
 }
 
 /**
- * @brief Replaces @p lhs by its exclusive or with @p rhs on each component; @p rhs is a scalar.
+ * @brief Replaces @p lhs by its exclusive or with @p rhs on each component; @p rhs is a scalar
  * @tparam T The element type
  * @tparam Size The number of components
  * @param[in,out] lhs The vector to update
  * @param[in] rhs The scalar
- * @return @p lhs.
+ * @return @p lhs
  */
 template <Integer T, std::size_t Size>
 constexpr Vector<T, Size>& operator^=(Vector<T, Size>& lhs, const std::type_identity_t<T> rhs)
@@ -1036,13 +1036,13 @@ constexpr Vector<T, Size>& operator^=(Vector<T, Size>& lhs, const std::type_iden
 }
 
 /**
- * @brief Shifts @p lhs left by @p rhs, component-wise.
+ * @brief Shifts @p lhs left by @p rhs, component-wise
  * @tparam T The element type
  * @tparam Size The number of components
  * @tparam R The type of @p rhs, of the same shape
  * @param[in,out] lhs The vector to update
  * @param[in] rhs The other operand
- * @return @p lhs.
+ * @return @p lhs
  */
 template <typename T, std::size_t Size, VectorLike R>
 requires(SameShape<Vector<T, Size>, R> && Integer<T>)
@@ -1052,12 +1052,12 @@ constexpr Vector<T, Size>& operator<<=(Vector<T, Size>& lhs, const R& rhs)
 }
 
 /**
- * @brief Shifts @p lhs left by @p rhs on each component; @p rhs is a scalar.
+ * @brief Shifts @p lhs left by @p rhs on each component; @p rhs is a scalar
  * @tparam T The element type
  * @tparam Size The number of components
  * @param[in,out] lhs The vector to update
  * @param[in] rhs The scalar
- * @return @p lhs.
+ * @return @p lhs
  */
 template <Integer T, std::size_t Size>
 constexpr Vector<T, Size>& operator<<=(Vector<T, Size>& lhs, const std::type_identity_t<T> rhs)
@@ -1066,13 +1066,13 @@ constexpr Vector<T, Size>& operator<<=(Vector<T, Size>& lhs, const std::type_ide
 }
 
 /**
- * @brief Shifts @p lhs right by @p rhs, component-wise.
+ * @brief Shifts @p lhs right by @p rhs, component-wise
  * @tparam T The element type
  * @tparam Size The number of components
  * @tparam R The type of @p rhs, of the same shape
  * @param[in,out] lhs The vector to update
  * @param[in] rhs The other operand
- * @return @p lhs.
+ * @return @p lhs
  */
 template <typename T, std::size_t Size, VectorLike R>
 requires(SameShape<Vector<T, Size>, R> && Integer<T>)
@@ -1082,12 +1082,12 @@ constexpr Vector<T, Size>& operator>>=(Vector<T, Size>& lhs, const R& rhs)
 }
 
 /**
- * @brief Shifts @p lhs right by @p rhs on each component; @p rhs is a scalar.
+ * @brief Shifts @p lhs right by @p rhs on each component; @p rhs is a scalar
  * @tparam T The element type
  * @tparam Size The number of components
  * @param[in,out] lhs The vector to update
  * @param[in] rhs The scalar
- * @return @p lhs.
+ * @return @p lhs
  */
 template <Integer T, std::size_t Size>
 constexpr Vector<T, Size>& operator>>=(Vector<T, Size>& lhs, const std::type_identity_t<T> rhs)
@@ -1100,11 +1100,11 @@ constexpr Vector<T, Size>& operator>>=(Vector<T, Size>& lhs, const std::type_ide
 /// @{
 
 /**
- * @brief Adds 1 to each component.
+ * @brief Adds 1 to each component
  * @tparam T The element type
  * @tparam Size The number of components
  * @param[in,out] vector The vector to update
- * @return @p vector, after the increment.
+ * @return @p vector, after the increment
  */
 template <Arithmetic T, std::size_t Size>
 constexpr Vector<T, Size>& operator++(Vector<T, Size>& vector)
@@ -1113,11 +1113,11 @@ constexpr Vector<T, Size>& operator++(Vector<T, Size>& vector)
 }
 
 /**
- * @brief Subtracts 1 from each component.
+ * @brief Subtracts 1 from each component
  * @tparam T The element type
  * @tparam Size The number of components
  * @param[in,out] vector The vector to update
- * @return @p vector, after the decrement.
+ * @return @p vector, after the decrement
  */
 template <Arithmetic T, std::size_t Size>
 constexpr Vector<T, Size>& operator--(Vector<T, Size>& vector)
@@ -1126,11 +1126,11 @@ constexpr Vector<T, Size>& operator--(Vector<T, Size>& vector)
 }
 
 /**
- * @brief Adds 1 to each component.
+ * @brief Adds 1 to each component
  * @tparam T The element type
  * @tparam Size The number of components
  * @param[in,out] vector The vector to update
- * @return A copy of @p vector from before the increment.
+ * @return A copy of @p vector from before the increment
  */
 template <Arithmetic T, std::size_t Size>
 constexpr Vector<T, Size> operator++(Vector<T, Size>& vector, int)
@@ -1141,11 +1141,11 @@ constexpr Vector<T, Size> operator++(Vector<T, Size>& vector, int)
 }
 
 /**
- * @brief Subtracts 1 from each component.
+ * @brief Subtracts 1 from each component
  * @tparam T The element type
  * @tparam Size The number of components
  * @param[in,out] vector The vector to update
- * @return A copy of @p vector from before the decrement.
+ * @return A copy of @p vector from before the decrement
  */
 template <Arithmetic T, std::size_t Size>
 constexpr Vector<T, Size> operator--(Vector<T, Size>& vector, int)
@@ -1158,7 +1158,7 @@ constexpr Vector<T, Size> operator--(Vector<T, Size>& vector, int)
 /// @}
 
 /**
- * @brief Applies a function to each component of a vector-like value.
+ * @brief Applies a function to each component of a vector-like value
  *
  * The element type of the result is what @p function returns, so a
  * predicate gives a `bool` vector: `map(v, [](float c) { return c > 0; })`.
@@ -1167,7 +1167,7 @@ constexpr Vector<T, Size> operator--(Vector<T, Size>& vector, int)
  * @tparam F The function type
  * @param[in] vector The value
  * @param[in] function The function, called with each component in order
- * @return The vector of `function(vector[i])`.
+ * @return The vector of `function(vector[i])`
  */
 template <VectorLike V, typename F>
 requires std::invocable<F&, const ValueTypeOf<V>&>
@@ -1182,28 +1182,28 @@ map(const V& vector, F function)
 /// @{
 
 /**
- * @brief A vector of 1 component, GLM `vec1`.
+ * @brief A vector of 1 component
  * @tparam T The element type
  */
 template <typename T>
 using Vec1 = Vector<T, 1>;
 
 /**
- * @brief A vector of 2 components, GLM `vec2`.
+ * @brief A vector of 2 components
  * @tparam T The element type
  */
 template <typename T>
 using Vec2 = Vector<T, 2>;
 
 /**
- * @brief A vector of 3 components, GLM `vec3`.
+ * @brief A vector of 3 components
  * @tparam T The element type
  */
 template <typename T>
 using Vec3 = Vector<T, 3>;
 
 /**
- * @brief A vector of 4 components, GLM `vec4`.
+ * @brief A vector of 4 components
  * @tparam T The element type
  */
 template <typename T>
@@ -1213,7 +1213,7 @@ using Vec4 = Vector<T, 4>;
 } // namespace aest::math
 
 /**
- * @brief The number of components of aest::math::Vector, for structured bindings.
+ * @brief The number of components of aest::math::Vector, for structured bindings
  * @tparam T The element type
  * @tparam Size The number of components
  */
@@ -1222,7 +1222,7 @@ struct std::tuple_size<aest::math::Vector<T, Size>> : std::integral_constant<std
 {};
 
 /**
- * @brief The type of a component of aest::math::Vector, for structured bindings.
+ * @brief The type of a component of aest::math::Vector, for structured bindings
  * @tparam I The index of the component
  * @tparam T The element type
  * @tparam Size The number of components

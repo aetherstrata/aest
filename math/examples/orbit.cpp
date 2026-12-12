@@ -34,7 +34,7 @@ int main()
         // line of sight, from its origin down -z, moves as a ray: the origin
         // as a point, the direction as a direction, which no translation moves
         const auto camera = math::translate(0, 0, radius) | orientation | math::translate(target);
-        const math::Ray<float> sight = math::Ray{Vec3{0.F}, Vec3{0.F, 0.F, -1.F}} | camera;
+        const math::Ray sight = math::Ray{Vec3{0.F}, Vec3{0.F, 0.F, -1.F}} | camera;
 
         const Vec3 eye   = sight.origin;
         const Vec3 ahead = sight.direction;

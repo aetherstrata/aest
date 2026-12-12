@@ -15,7 +15,7 @@ namespace aest::math::detail
 {
 /**
  * @brief The first of some types with rank @p Rank: the argument that sets
- *        the shape of the result.
+ *        the shape of the result
  * @tparam Rank The rank to find
  * @tparam First The first type
  * @tparam Rest The other types

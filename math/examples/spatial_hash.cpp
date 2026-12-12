@@ -14,14 +14,14 @@ namespace
 namespace math = aest::math;
 using math::Vec3;
 
-/** @brief The cell of a grid. */
+/// The cell of a grid
 using Cell = Vec3<std::int32_t>;
 
-/** @brief The size of a cell, the radius of a neighbor search. */
+/// The size of a cell, the radius of a neighbor search
 constexpr float CELL_SIZE = 1.5F;
 
 /**
- * @brief The cell holding a position.
+ * @brief The cell holding a position
  * @param[in] position The position
  * @return The integer coordinates of its cell.
  */
@@ -42,7 +42,10 @@ int main()
     // std::hash of a vector makes it a key, as for any std type
     std::unordered_map<Cell, std::vector<Vec3<float>>> grid;
     for (const Vec3<float>& particle : particles)
+    {
         grid[cell_of(particle)].push_back(particle);
+    }
+
     std::println("{} particles in {} cells", particles.size(), grid.size());
 
     // The neighbors of a probe within one cell size: they can only be in

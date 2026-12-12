@@ -11,14 +11,13 @@ export module aest.math:swizzle_members;
 
 import std;
 
-/// @cond Doxygen_Suppress
-namespace aest::math::detail
-{
-// Each member forwards to the free aest::math::swizzle(), found through the argument,
-// aest::math::Vector or aest::math::Swizzle: it picks a view or a copy by the value
-// category of the object, and folds a swizzle of a view into one view of the viewed vector.
-// Each size adds the members that read its last component and inherits the others, so a
-// swizzle is defined once; the explicit object parameter still sees the derived type.
+/**
+ * Each member forwards to the free aest::math::swizzle() found through the argument
+ * (aest::math::Vector or aest::math::Swizzle): it picks a view or a copy by the value
+ * category of the object, and folds a swizzle of a view into one view of the viewed vector.
+ * Each size adds the members that read its last component and inherits the others, so a
+ * swizzle is defined once; the explicit object parameter still sees the derived type.
+ */
 #define AEST_SWIZZLE(name, ...)                                  \
     template <typename Self>                                     \
     [[nodiscard]] constexpr auto name(this Self&& self) noexcept \
@@ -26,6 +25,9 @@ namespace aest::math::detail
         return swizzle<__VA_ARGS__>(std::forward<Self>(self));   \
     }
 
+/// @cond Doxygen_Suppress
+namespace aest::math::detail
+{
 template <std::size_t Size>
 struct SwizzleMembers
 {};
@@ -385,7 +387,6 @@ struct SwizzleMembers<4> : SwizzleMembers<3>
     AEST_SWIZZLE(wwwz, 3, 3, 3, 2)
     AEST_SWIZZLE(wwww, 3, 3, 3, 3)
 };
-
-#undef AEST_SWIZZLE
 } // namespace aest::math::detail
+#undef AEST_SWIZZLE
 /// @endcond

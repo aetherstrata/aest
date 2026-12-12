@@ -33,7 +33,7 @@ constexpr const Vector<T, N>& as_vector(const Vector<T, N>& value) noexcept
 
 export namespace aest::math
 {
-/// @name What a vector stands for in a transform
+/// @name Vector types
 /// @{
 
 /**
@@ -82,7 +82,7 @@ template <Arithmetic T, std::same_as<T>... U>
 Point(T, U...) -> Point<T, 1 + sizeof...(U)>;
 
 /**
- * @brief Deduces a point from a vector, or from another kind.
+ * @brief Deduces a point from a vector, or from another kind
  * @tparam T The element type
  * @tparam N The dimension
  */
@@ -90,7 +90,7 @@ template <typename T, std::size_t N>
 Point(const Vector<T, N>&) -> Point<T, N>;
 
 /**
- * @brief Deduces a point from a swizzle.
+ * @brief Deduces a point from a swizzle
  * @tparam V The type of the swizzle
  */
 template <VectorLike V>
@@ -106,14 +106,14 @@ Point(const V&) -> Point<ValueTypeOf<V>, SIZE_OF<V>>;
 template <typename T, std::size_t N>
 struct Direction : Vector<T, N>
 {
-    /** @brief The constructors of aest::math::Vector: `Direction<float, 3>{1, 2, 3}`. */
+    /** @brief The constructors of aest::math::Vector: `Direction<float, 3>{1, 2, 3}` */
     using Vector<T, N>::Vector;
 
-    /** @brief The zero direction. */
+    /** @brief The zero direction */
     constexpr Direction() noexcept = default;
 
     /**
-     * @brief Marks a vector as a direction, as direction() does.
+     * @brief Marks a vector as a direction, as direction() does
      * @param[in] vector The components
      */
     explicit constexpr Direction(const Vector<T, N>& vector) noexcept
@@ -123,7 +123,7 @@ struct Direction : Vector<T, N>
 
 /**
  * @brief Deduces a direction from its components, as `Vec3` does:
- *        `Direction{0.F, 1.F}` is a `Direction<float, 2>`.
+ *        `Direction{0.F, 1.F}` is a `Direction<float, 2>`
  * @tparam T The type of the first component
  * @tparam U The types of the others, the same
  */
@@ -131,7 +131,7 @@ template <Arithmetic T, std::same_as<T>... U>
 Direction(T, U...) -> Direction<T, 1 + sizeof...(U)>;
 
 /**
- * @brief Deduces a direction from a vector, or from another kind.
+ * @brief Deduces a direction from a vector, or from another kind
  * @tparam T The element type
  * @tparam N The dimension
  */
@@ -139,7 +139,7 @@ template <typename T, std::size_t N>
 Direction(const Vector<T, N>&) -> Direction<T, N>;
 
 /**
- * @brief Deduces a direction from a swizzle.
+ * @brief Deduces a direction from a swizzle
  * @tparam V The type of the swizzle
  */
 template <VectorLike V>
@@ -148,7 +148,7 @@ Direction(const V&) -> Direction<ValueTypeOf<V>, SIZE_OF<V>>;
 
 /**
  * @brief A surface normal, which transforms by the inverse transpose so
- *        that it stays perpendicular to the surface: what normal() returns.
+ *        that it stays perpendicular to the surface: what normal() returns
  *
  * Transforms do not renormalize it; call normalize() on the result when a
  * scale or shear took part.
@@ -159,14 +159,14 @@ Direction(const V&) -> Direction<ValueTypeOf<V>, SIZE_OF<V>>;
 template <typename T, std::size_t N>
 struct Normal : Vector<T, N>
 {
-    /** @brief The constructors of aest::math::Vector: `Normal<float, 3>{1, 2, 3}`. */
+    /** @brief The constructors of aest::math::Vector: `Normal<float, 3>{1, 2, 3}` */
     using Vector<T, N>::Vector;
 
-    /** @brief The zero normal. */
+    /** @brief The zero normal */
     constexpr Normal() noexcept = default;
 
     /**
-     * @brief Marks a vector as a normal, as normal() does.
+     * @brief Marks a vector as a normal, as normal() does
      * @param[in] vector The components
      */
     explicit constexpr Normal(const Vector<T, N>& vector) noexcept
@@ -176,7 +176,7 @@ struct Normal : Vector<T, N>
 
 /**
  * @brief Deduces a normal from its components, as `Vec3` does:
- *        `Normal{0.F, 1.F, 0.F}` is a `Normal<float, 3>`.
+ *        `Normal{0.F, 1.F, 0.F}` is a `Normal<float, 3>`
  * @tparam T The type of the first component
  * @tparam U The types of the others, the same
  */
@@ -184,7 +184,7 @@ template <Arithmetic T, std::same_as<T>... U>
 Normal(T, U...) -> Normal<T, 1 + sizeof...(U)>;
 
 /**
- * @brief Deduces a normal from a vector, or from another kind.
+ * @brief Deduces a normal from a vector, or from another kind
  * @tparam T The element type
  * @tparam N The dimension
  */
@@ -192,7 +192,7 @@ template <typename T, std::size_t N>
 Normal(const Vector<T, N>&) -> Normal<T, N>;
 
 /**
- * @brief Deduces a normal from a swizzle.
+ * @brief Deduces a normal from a swizzle
  * @tparam V The type of the swizzle
  */
 template <VectorLike V>
@@ -200,10 +200,10 @@ requires(!std::derived_from<V, VectorOf<V>>)
 Normal(const V&) -> Normal<ValueTypeOf<V>, SIZE_OF<V>>;
 
 /**
- * @brief Marks a vector-like value as a point, for the pipeline.
+ * @brief Marks a vector-like value as a point, for the pipeline
  * @tparam V The vector-like type, of 2 or 3 components
  * @param[in] value The coordinates
- * @return The point.
+ * @return The point
  */
 template <VectorOfSize<2, 3> V>
 constexpr Point<ValueTypeOf<V>, SIZE_OF<V>> point(const V& value)
@@ -212,10 +212,10 @@ constexpr Point<ValueTypeOf<V>, SIZE_OF<V>> point(const V& value)
 }
 
 /**
- * @brief Marks a vector-like value as a direction, for the pipeline.
+ * @brief Marks a vector-like value as a direction, for the pipeline
  * @tparam V The vector-like type, of 2 or 3 components
  * @param[in] value The components
- * @return The direction.
+ * @return The direction
  */
 template <VectorOfSize<2, 3> V>
 constexpr Direction<ValueTypeOf<V>, SIZE_OF<V>> direction(const V& value)
@@ -224,10 +224,10 @@ constexpr Direction<ValueTypeOf<V>, SIZE_OF<V>> direction(const V& value)
 }
 
 /**
- * @brief Marks a vector-like value as a surface normal, for the pipeline.
+ * @brief Marks a vector-like value as a surface normal, for the pipeline
  * @tparam V The vector-like type, of 2 or 3 components
  * @param[in] value The components
- * @return The normal.
+ * @return The normal
  */
 template <VectorOfSize<2, 3> V>
 constexpr Normal<ValueTypeOf<V>, SIZE_OF<V>> normal(const V& value)
@@ -235,7 +235,7 @@ constexpr Normal<ValueTypeOf<V>, SIZE_OF<V>> normal(const V& value)
     return Normal<ValueTypeOf<V>, SIZE_OF<V>>{value};
 }
 /// @}
-/// @name Arithmetic that keeps the kind
+/// @name Typed arithmetic operators
 /// Where the result of an operation is always of one kind, it is of that
 /// kind, and pipes as such: `(b - a) | model` moves the difference of two
 /// points as a direction. Any other arithmetic on kinds, such as the sum of
@@ -243,12 +243,12 @@ constexpr Normal<ValueTypeOf<V>, SIZE_OF<V>> normal(const V& value)
 /// @{
 
 /**
- * @brief The displacement from one point to another.
+ * @brief The displacement from one point to another
  * @tparam T The element type
  * @tparam N The dimension
  * @param[in] lhs The point to reach
  * @param[in] rhs The point to start from
- * @return The direction from @p rhs to @p lhs.
+ * @return The direction from @p rhs to @p lhs
  */
 template <Arithmetic T, std::size_t N>
 constexpr Direction<T, N> operator-(const Point<T, N>& lhs, const Point<T, N>& rhs) noexcept
@@ -257,12 +257,12 @@ constexpr Direction<T, N> operator-(const Point<T, N>& lhs, const Point<T, N>& r
 }
 
 /**
- * @brief A point moved by a displacement.
+ * @brief A point moved by a displacement
  * @tparam T The element type
  * @tparam N The dimension
  * @param[in] lhs The point
  * @param[in] rhs The displacement
- * @return The moved point.
+ * @return The moved point
  */
 template <Arithmetic T, std::size_t N>
 constexpr Point<T, N> operator+(const Point<T, N>& lhs, const Direction<T, N>& rhs) noexcept
@@ -271,12 +271,12 @@ constexpr Point<T, N> operator+(const Point<T, N>& lhs, const Direction<T, N>& r
 }
 
 /**
- * @brief A point moved by a displacement, the displacement first.
+ * @brief A point moved by a displacement, the displacement first
  * @tparam T The element type
  * @tparam N The dimension
  * @param[in] lhs The displacement
  * @param[in] rhs The point
- * @return The moved point.
+ * @return The moved point
  */
 template <Arithmetic T, std::size_t N>
 constexpr Point<T, N> operator+(const Direction<T, N>& lhs, const Point<T, N>& rhs) noexcept
@@ -285,12 +285,12 @@ constexpr Point<T, N> operator+(const Direction<T, N>& lhs, const Point<T, N>& r
 }
 
 /**
- * @brief A point moved back by a displacement.
+ * @brief A point moved back by a displacement
  * @tparam T The element type
  * @tparam N The dimension
  * @param[in] lhs The point
  * @param[in] rhs The displacement
- * @return The moved point.
+ * @return The moved point
  */
 template <Arithmetic T, std::size_t N>
 constexpr Point<T, N> operator-(const Point<T, N>& lhs, const Direction<T, N>& rhs) noexcept
@@ -299,12 +299,12 @@ constexpr Point<T, N> operator-(const Point<T, N>& lhs, const Direction<T, N>& r
 }
 
 /**
- * @brief Moves a point by a displacement, in place.
+ * @brief Moves a point by a displacement, in place
  * @tparam T The element type
  * @tparam N The dimension
  * @param[in,out] lhs The point to move
  * @param[in] rhs The displacement
- * @return @p lhs.
+ * @return @p lhs
  */
 template <Arithmetic T, std::size_t N>
 constexpr Point<T, N>& operator+=(Point<T, N>& lhs, const Direction<T, N>& rhs) noexcept
@@ -313,12 +313,12 @@ constexpr Point<T, N>& operator+=(Point<T, N>& lhs, const Direction<T, N>& rhs) 
 }
 
 /**
- * @brief Moves a point back by a displacement, in place.
+ * @brief Moves a point back by a displacement, in place
  * @tparam T The element type
  * @tparam N The dimension
  * @param[in,out] lhs The point to move
  * @param[in] rhs The displacement
- * @return @p lhs.
+ * @return @p lhs
  */
 template <Arithmetic T, std::size_t N>
 constexpr Point<T, N>& operator-=(Point<T, N>& lhs, const Direction<T, N>& rhs) noexcept
@@ -327,12 +327,12 @@ constexpr Point<T, N>& operator-=(Point<T, N>& lhs, const Direction<T, N>& rhs) 
 }
 
 /**
- * @brief The sum of two displacements.
+ * @brief The sum of two displacements
  * @tparam T The element type
  * @tparam N The dimension
  * @param[in] lhs The first displacement
  * @param[in] rhs The second displacement
- * @return Both displacements, one after the other.
+ * @return Both displacements, one after the other
  */
 template <Arithmetic T, std::size_t N>
 constexpr Direction<T, N> operator+(const Direction<T, N>& lhs, const Direction<T, N>& rhs) noexcept
@@ -341,12 +341,12 @@ constexpr Direction<T, N> operator+(const Direction<T, N>& lhs, const Direction<
 }
 
 /**
- * @brief The difference of two displacements.
+ * @brief The difference of two displacements
  * @tparam T The element type
  * @tparam N The dimension
  * @param[in] lhs The displacement to subtract from
  * @param[in] rhs The displacement to subtract
- * @return The displacement from @p rhs to @p lhs.
+ * @return The displacement from @p rhs to @p lhs
  */
 template <Arithmetic T, std::size_t N>
 constexpr Direction<T, N> operator-(const Direction<T, N>& lhs, const Direction<T, N>& rhs) noexcept
@@ -355,12 +355,12 @@ constexpr Direction<T, N> operator-(const Direction<T, N>& lhs, const Direction<
 }
 
 /**
- * @brief Adds a displacement to another, in place.
+ * @brief Adds a displacement to another, in place
  * @tparam T The element type
  * @tparam N The dimension
  * @param[in,out] lhs The displacement to update
  * @param[in] rhs The displacement to add
- * @return @p lhs.
+ * @return @p lhs
  */
 template <Arithmetic T, std::size_t N>
 constexpr Direction<T, N>& operator+=(Direction<T, N>& lhs, const Direction<T, N>& rhs) noexcept
@@ -369,12 +369,12 @@ constexpr Direction<T, N>& operator+=(Direction<T, N>& lhs, const Direction<T, N
 }
 
 /**
- * @brief Subtracts a displacement from another, in place.
+ * @brief Subtracts a displacement from another, in place
  * @tparam T The element type
  * @tparam N The dimension
  * @param[in,out] lhs The displacement to update
  * @param[in] rhs The displacement to subtract
- * @return @p lhs.
+ * @return @p lhs
  */
 template <Arithmetic T, std::size_t N>
 constexpr Direction<T, N>& operator-=(Direction<T, N>& lhs, const Direction<T, N>& rhs) noexcept
@@ -383,11 +383,11 @@ constexpr Direction<T, N>& operator-=(Direction<T, N>& lhs, const Direction<T, N
 }
 
 /**
- * @brief The opposite direction.
+ * @brief The opposite direction
  * @tparam T The element type
  * @tparam N The dimension
  * @param[in] value The direction
- * @return The direction of every component negated.
+ * @return The direction of every component negated
  */
 template <Arithmetic T, std::size_t N>
 constexpr Direction<T, N> operator-(const Direction<T, N>& value) noexcept
@@ -396,12 +396,12 @@ constexpr Direction<T, N> operator-(const Direction<T, N>& value) noexcept
 }
 
 /**
- * @brief Scales a direction.
+ * @brief Scales a direction
  * @tparam T The element type
  * @tparam N The dimension
  * @param[in] lhs The direction
  * @param[in] rhs The factor
- * @return The scaled direction.
+ * @return The scaled direction
  */
 template <Arithmetic T, std::size_t N>
 constexpr Direction<T, N> operator*(const Direction<T, N>& lhs,
@@ -411,12 +411,12 @@ constexpr Direction<T, N> operator*(const Direction<T, N>& lhs,
 }
 
 /**
- * @brief Scales a direction, the factor first.
+ * @brief Scales a direction, the factor first
  * @tparam T The element type
  * @tparam N The dimension
  * @param[in] lhs The factor
  * @param[in] rhs The direction
- * @return The scaled direction.
+ * @return The scaled direction
  */
 template <Arithmetic T, std::size_t N>
 constexpr Direction<T, N> operator*(const std::type_identity_t<T> lhs,
@@ -426,12 +426,12 @@ constexpr Direction<T, N> operator*(const std::type_identity_t<T> lhs,
 }
 
 /**
- * @brief Divides a direction by a factor.
+ * @brief Divides a direction by a factor
  * @tparam T The element type
  * @tparam N The dimension
  * @param[in] lhs The direction
  * @param[in] rhs The factor, not zero
- * @return The scaled direction.
+ * @return The scaled direction
  */
 template <Arithmetic T, std::size_t N>
 constexpr Direction<T, N> operator/(const Direction<T, N>& lhs,
@@ -441,12 +441,12 @@ constexpr Direction<T, N> operator/(const Direction<T, N>& lhs,
 }
 
 /**
- * @brief Scales a direction in place.
+ * @brief Scales a direction in place
  * @tparam T The element type
  * @tparam N The dimension
  * @param[in,out] lhs The direction to scale
  * @param[in] rhs The factor
- * @return @p lhs.
+ * @return @p lhs
  */
 template <Arithmetic T, std::size_t N>
 constexpr Direction<T, N>& operator*=(Direction<T, N>& lhs,
@@ -456,12 +456,12 @@ constexpr Direction<T, N>& operator*=(Direction<T, N>& lhs,
 }
 
 /**
- * @brief Divides a direction by a factor in place.
+ * @brief Divides a direction by a factor in place
  * @tparam T The element type
  * @tparam N The dimension
  * @param[in,out] lhs The direction to scale
  * @param[in] rhs The factor, not zero
- * @return @p lhs.
+ * @return @p lhs
  */
 template <Arithmetic T, std::size_t N>
 constexpr Direction<T, N>& operator/=(Direction<T, N>& lhs,
@@ -471,11 +471,11 @@ constexpr Direction<T, N>& operator/=(Direction<T, N>& lhs,
 }
 
 /**
- * @brief The unit direction of the same orientation.
+ * @brief The unit direction of the same orientation
  * @tparam T The element type, a floating-point type
  * @tparam N The dimension
  * @param[in] value The direction, not zero
- * @return @p value divided by its length.
+ * @return @p value divided by its length
  */
 template <std::floating_point T, std::size_t N>
 inline Direction<T, N> normalize(const Direction<T, N>& value)
@@ -484,11 +484,11 @@ inline Direction<T, N> normalize(const Direction<T, N>& value)
 }
 
 /**
- * @brief The opposite normal.
+ * @brief The opposite normal
  * @tparam T The element type
  * @tparam N The dimension
  * @param[in] value The normal
- * @return The normal of every component negated.
+ * @return The normal of every component negated
  */
 template <Arithmetic T, std::size_t N>
 constexpr Normal<T, N> operator-(const Normal<T, N>& value) noexcept
@@ -497,12 +497,12 @@ constexpr Normal<T, N> operator-(const Normal<T, N>& value) noexcept
 }
 
 /**
- * @brief Scales a normal.
+ * @brief Scales a normal
  * @tparam T The element type
  * @tparam N The dimension
  * @param[in] lhs The normal
  * @param[in] rhs The factor
- * @return The scaled normal.
+ * @return The scaled normal
  */
 template <Arithmetic T, std::size_t N>
 constexpr Normal<T, N> operator*(const Normal<T, N>& lhs,
@@ -512,12 +512,12 @@ constexpr Normal<T, N> operator*(const Normal<T, N>& lhs,
 }
 
 /**
- * @brief Scales a normal, the factor first.
+ * @brief Scales a normal, the factor first
  * @tparam T The element type
  * @tparam N The dimension
  * @param[in] lhs The factor
  * @param[in] rhs The normal
- * @return The scaled normal.
+ * @return The scaled normal
  */
 template <Arithmetic T, std::size_t N>
 constexpr Normal<T, N> operator*(const std::type_identity_t<T> lhs,
@@ -527,12 +527,12 @@ constexpr Normal<T, N> operator*(const std::type_identity_t<T> lhs,
 }
 
 /**
- * @brief Divides a normal by a factor.
+ * @brief Divides a normal by a factor
  * @tparam T The element type
  * @tparam N The dimension
  * @param[in] lhs The normal
  * @param[in] rhs The factor, not zero
- * @return The scaled normal.
+ * @return The scaled normal
  */
 template <Arithmetic T, std::size_t N>
 constexpr Normal<T, N> operator/(const Normal<T, N>& lhs,
@@ -542,12 +542,12 @@ constexpr Normal<T, N> operator/(const Normal<T, N>& lhs,
 }
 
 /**
- * @brief Scales a normal in place.
+ * @brief Scales a normal in place
  * @tparam T The element type
  * @tparam N The dimension
  * @param[in,out] lhs The normal to scale
  * @param[in] rhs The factor
- * @return @p lhs.
+ * @return @p lhs
  */
 template <Arithmetic T, std::size_t N>
 constexpr Normal<T, N>& operator*=(Normal<T, N>& lhs, const std::type_identity_t<T> rhs) noexcept
@@ -556,12 +556,12 @@ constexpr Normal<T, N>& operator*=(Normal<T, N>& lhs, const std::type_identity_t
 }
 
 /**
- * @brief Divides a normal by a factor in place.
+ * @brief Divides a normal by a factor in place
  * @tparam T The element type
  * @tparam N The dimension
  * @param[in,out] lhs The normal to scale
  * @param[in] rhs The factor, not zero
- * @return @p lhs.
+ * @return @p lhs
  */
 template <Arithmetic T, std::size_t N>
 constexpr Normal<T, N>& operator/=(Normal<T, N>& lhs, const std::type_identity_t<T> rhs) noexcept
@@ -570,11 +570,11 @@ constexpr Normal<T, N>& operator/=(Normal<T, N>& lhs, const std::type_identity_t
 }
 
 /**
- * @brief The unit normal of the same orientation.
+ * @brief The unit normal of the same orientation
  * @tparam T The element type, a floating-point type
  * @tparam N The dimension
  * @param[in] value The normal, not zero
- * @return @p value divided by its length.
+ * @return @p value divided by its length
  */
 template <std::floating_point T, std::size_t N>
 inline Normal<T, N> normalize(const Normal<T, N>& value)
@@ -614,7 +614,7 @@ template <typename K>
 inline constexpr bool IS_KIND = false;
 
 /**
- * @brief A point is a kind.
+ * @brief A point is a kind
  * @tparam T The element type
  * @tparam N The dimension
  */
@@ -622,7 +622,7 @@ template <typename T, std::size_t N>
 inline constexpr bool IS_KIND<Point<T, N>> = true;
 
 /**
- * @brief A direction is a kind.
+ * @brief A direction is a kind
  * @tparam T The element type
  * @tparam N The dimension
  */
@@ -630,7 +630,7 @@ template <typename T, std::size_t N>
 inline constexpr bool IS_KIND<Direction<T, N>> = true;
 
 /**
- * @brief A normal is a kind.
+ * @brief A normal is a kind
  * @tparam T The element type
  * @tparam N The dimension
  */
@@ -647,13 +647,12 @@ template <typename K>
 requires IS_KIND<K>
 struct Shape<K>
 {
-    /** @brief The element type. */
-    using Element = K::ValueType;
+    using Element = K::ValueType; ///< The element type
 
-    /** @brief The rank: 1. */
+    /** @brief The rank: 1 */
     static constexpr std::size_t RANK = 1;
 
-    /** @brief The extents: the number of components. */
+    /** @brief The extents: the number of components */
     static constexpr std::array<std::size_t, 1> EXTENTS{K::size()};
 };
 } // namespace aest::math::detail
@@ -668,7 +667,7 @@ struct std::tuple_size<aest::math::Point<T, N>> : std::integral_constant<std::si
 {};
 
 /**
- * @brief The type of a component of aest::math::Point, for structured bindings.
+ * @brief The type of a component of aest::math::Point, for structured bindings
  * @tparam I The index of the component
  * @tparam T The element type
  * @tparam N The number of components
@@ -676,11 +675,11 @@ struct std::tuple_size<aest::math::Point<T, N>> : std::integral_constant<std::si
 template <std::size_t I, typename T, std::size_t N>
 struct std::tuple_element<I, aest::math::Point<T, N>>
 {
-    using type = T; ///< The element type.
+    using type = T; ///< The element type
 };
 
 /**
- * @brief The number of components of aest::math::Direction, for structured bindings.
+ * @brief The number of components of aest::math::Direction, for structured bindings
  * @tparam T The element type
  * @tparam N The number of components
  */
@@ -689,7 +688,7 @@ struct std::tuple_size<aest::math::Direction<T, N>> : std::integral_constant<std
 {};
 
 /**
- * @brief The type of a component of aest::math::Direction, for structured bindings.
+ * @brief The type of a component of aest::math::Direction, for structured bindings
  * @tparam I The index of the component
  * @tparam T The element type
  * @tparam N The number of components
@@ -697,11 +696,11 @@ struct std::tuple_size<aest::math::Direction<T, N>> : std::integral_constant<std
 template <std::size_t I, typename T, std::size_t N>
 struct std::tuple_element<I, aest::math::Direction<T, N>>
 {
-    using type = T; ///< The element type.
+    using type = T; ///< The element type
 };
 
 /**
- * @brief The number of components of aest::math::Normal, for structured bindings.
+ * @brief The number of components of aest::math::Normal, for structured bindings
  * @tparam T The element type
  * @tparam N The number of components
  */
@@ -710,7 +709,7 @@ struct std::tuple_size<aest::math::Normal<T, N>> : std::integral_constant<std::s
 {};
 
 /**
- * @brief The type of a component of aest::math::Normal, for structured bindings.
+ * @brief The type of a component of aest::math::Normal, for structured bindings
  * @tparam I The index of the component
  * @tparam T The element type
  * @tparam N The number of components
@@ -718,5 +717,5 @@ struct std::tuple_size<aest::math::Normal<T, N>> : std::integral_constant<std::s
 template <std::size_t I, typename T, std::size_t N>
 struct std::tuple_element<I, aest::math::Normal<T, N>>
 {
-    using type = T; ///< The element type.
+    using type = T; ///< The element type
 };

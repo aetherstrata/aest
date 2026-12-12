@@ -36,14 +36,14 @@ export namespace aest::math
 template <std::floating_point T, std::size_t N = 3>
 struct Ray
 {
-    Point<T, N> origin;        ///< Where it starts.
-    Direction<T, N> direction; ///< Where it heads, of any non-zero length.
+    Point<T, N> origin;        ///< Where it starts
+    Direction<T, N> direction; ///< Where it heads, of any non-zero length
 
     /** @brief The ray from the origin along no direction. */
     constexpr Ray() noexcept = default;
 
     /**
-     * @brief The ray from a point along a direction.
+     * @brief The ray from a point along a direction
      * @param[in] from Where it starts
      * @param[in] heading Where it heads, of any non-zero length
      */
@@ -53,8 +53,9 @@ struct Ray
     {}
 
     /**
-     * @brief A point along the ray. @param[in] t The parameter
-     * @return `origin + t * direction`.
+     * @brief A point along the ray
+     * @param[in] t The parameter
+     * @return `origin + t * direction`
      */
     [[nodiscard]] constexpr Point<T, N> at(const T t) const noexcept
     {
@@ -63,7 +64,7 @@ struct Ray
 };
 
 /**
- * @brief A line: the points `origin + t * direction` for every `t`.
+ * @brief A line: the points `origin + t * direction` for every `t`
  *
  * Its origin is an aest::math::Point and its direction an
  * aest::math::Direction, so each moves by its kind; plain vectors build it.
@@ -74,14 +75,14 @@ struct Ray
 template <std::floating_point T, std::size_t N = 3>
 struct Line
 {
-    Point<T, N> origin;        ///< A point on it.
-    Direction<T, N> direction; ///< Its direction, of any non-zero length.
+    Point<T, N> origin;        ///< A point on it
+    Direction<T, N> direction; ///< Its direction, of any non-zero length
 
-    /** @brief The line through the origin along no direction. */
+    /** @brief The line through the origin along no direction */
     constexpr Line() noexcept = default;
 
     /**
-     * @brief The line through a point along a direction.
+     * @brief The line through a point along a direction
      * @param[in] through A point on it
      * @param[in] heading Its direction, of any non-zero length
      */
@@ -91,8 +92,9 @@ struct Line
     {}
 
     /**
-     * @brief A point on the line. @param[in] t The parameter
-     * @return `origin + t * direction`.
+     * @brief A point on the line
+     * @param[in] t The parameter
+     * @return `origin + t * direction`
      */
     [[nodiscard]] constexpr Point<T, N> at(const T t) const noexcept
     {
@@ -101,7 +103,7 @@ struct Line
 };
 
 /**
- * @brief A segment: the points between two ends.
+ * @brief A segment: the points between two ends
  *
  * Its ends are aest::math::Point; plain vectors build it.
  *
@@ -111,14 +113,14 @@ struct Line
 template <std::floating_point T, std::size_t N = 3>
 struct Segment
 {
-    Point<T, N> start; ///< One end.
-    Point<T, N> end;   ///< The other end.
+    Point<T, N> start; ///< One end
+    Point<T, N> end;   ///< The other end
 
-    /** @brief The segment of both ends at the origin. */
+    /** @brief The segment of both ends at the origin */
     constexpr Segment() noexcept = default;
 
     /**
-     * @brief The segment between two points.
+     * @brief The segment between two points
      * @param[in] from One end
      * @param[in] to The other end
      */
@@ -129,9 +131,9 @@ struct Segment
 };
 
 /**
- * @brief A plane, a line in 2D: the points `p` with `dot(normal, p) == distance`.
+ * @brief A plane, a line in 2D: the points `p` with `dot(normal, p) == distance`
  *
- * Its normal is an aest::math::Normal; plain vectors build it.
+ * Its normal is an aest::math::Normal; plain vectors build it
  *
  * @tparam T The element type, a floating-point type
  * @tparam N The dimension, 3 by default
@@ -139,14 +141,14 @@ struct Segment
 template <std::floating_point T, std::size_t N = 3>
 struct Plane
 {
-    Normal<T, N> normal; ///< Its normal, of any non-zero length.
-    T distance{};        ///< Its distance from the origin along the normal, in units of its length.
+    Normal<T, N> normal; ///< Its normal, of any non-zero length
+    T distance{};        ///< Its distance from the origin along the normal, in units of its length
 
-    /** @brief The plane of no normal. */
+    /** @brief The plane of no normal */
     constexpr Plane() noexcept = default;
 
     /**
-     * @brief The plane of a normal at a distance from the origin.
+     * @brief The plane of a normal at a distance from the origin
      * @param[in] facing Its normal, of any non-zero length
      * @param[in] offset Its distance from the origin along @p facing, in
      *            units of its length
@@ -157,9 +159,10 @@ struct Plane
     {}
 
     /**
-     * @brief The plane through a point. @param[in] point A point on it
+     * @brief The plane through a point
+     * @param[in] point A point on it
      * @param[in] normal Its normal, of any non-zero length
-     * @return The plane.
+     * @return The plane
      */
     [[nodiscard]] static constexpr Plane through(const Vector<T, N>& point,
                                                  const Vector<T, N>& normal) noexcept
@@ -169,7 +172,7 @@ struct Plane
 };
 
 /**
- * @brief A sphere, a circle in 2D.
+ * @brief A sphere, a circle in 2D
  *
  * Its center is an aest::math::Point; a plain vector builds it.
  *
@@ -179,14 +182,14 @@ struct Plane
 template <std::floating_point T, std::size_t N = 3>
 struct Sphere
 {
-    Point<T, N> center; ///< Its center.
-    T radius{};         ///< Its radius.
+    Point<T, N> center; ///< Its center
+    T radius{};         ///< Its radius
 
-    /** @brief The sphere of no radius at the origin. */
+    /** @brief The sphere of no radius at the origin */
     constexpr Sphere() noexcept = default;
 
     /**
-     * @brief The sphere about a point.
+     * @brief The sphere about a point
      * @param[in] middle Its center
      * @param[in] size Its radius
      */
@@ -197,7 +200,7 @@ struct Sphere
 };
 
 /**
- * @brief A triangle in 3D, counterclockwise from the side its normal faces.
+ * @brief A triangle in 3D, counterclockwise from the side its normal faces
  *
  * Its corners are aest::math::Point, so their differences are directions;
  * plain vectors build it.
@@ -207,15 +210,15 @@ struct Sphere
 template <std::floating_point T>
 struct Triangle
 {
-    Point<T, 3> a; ///< The first corner.
-    Point<T, 3> b; ///< The second corner.
-    Point<T, 3> c; ///< The third corner.
+    Point<T, 3> a; ///< The first corner
+    Point<T, 3> b; ///< The second corner
+    Point<T, 3> c; ///< The third corner
 
-    /** @brief The triangle of all its corners at the origin. */
+    /** @brief The triangle of all its corners at the origin */
     constexpr Triangle() noexcept = default;
 
     /**
-     * @brief The triangle of three corners.
+     * @brief The triangle of three corners
      * @param[in] first The first corner
      * @param[in] second The second corner
      * @param[in] third The third corner

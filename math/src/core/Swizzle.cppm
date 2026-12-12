@@ -18,19 +18,19 @@ import :shape;
 /**
  * @brief The indices of the components by their GLSL letters, `X` to `W`:
  *        `swizzle<Z, Y, X>(v)`, and the axes of Euler angles,
- *        `rotate<Y, X, Z>(a, b, c)`.
+ *        `rotate<Y, X, Z>(a, b, c)`
  *
- * Opt in with `using namespace aest::math::letters;`.
+ * Opt in with `using namespace aest::math::letters;`
  */
 export namespace aest::math::letters
 {
-/** @brief The index of the first component, `x`. */
+/// The index of the first component, `x`
 inline constexpr std::size_t X = 0;
-/** @brief The index of the second component, `y`. */
+/// The index of the second component, `y`
 inline constexpr std::size_t Y = 1;
-/** @brief The index of the third component, `z`. */
+/// The index of the third component, `z`
 inline constexpr std::size_t Z = 2;
-/** @brief The index of the fourth component, `w`. */
+/// The index of the fourth component, `w`
 inline constexpr std::size_t W = 3;
 } // namespace aest::math::letters
 
@@ -38,10 +38,10 @@ namespace aest::math::detail
 {
 /**
  * @brief Whether a list of component indices is a swizzle of a vector of
- *        @p Size components: 2 to 4 indices, each less than @p Size.
+ *        @p Size components: 2 to 4 indices, each less than @p Size
  * @tparam Size The number of components of the vector
  * @tparam Indices The indices
- * @return True when the indices are valid.
+ * @return True when the indices are valid
  */
 template <std::size_t Size, std::size_t... Indices>
 consteval bool valid_swizzle()
@@ -50,9 +50,9 @@ consteval bool valid_swizzle()
 }
 
 /**
- * @brief Whether a list of component indices names each component once.
+ * @brief Whether a list of component indices names each component once
  * @tparam Indices The indices
- * @return True when no index repeats.
+ * @return True when no index repeats
  */
 template <std::size_t... Indices>
 consteval bool distinct_indices()
@@ -88,30 +88,30 @@ requires(VectorLike<V> && std::same_as<V, VectorOf<V>>
 class Swizzle : public detail::SwizzleMembers<sizeof...(Indices)>
 {
 public:
-    /** @brief The element type. */
+    /** @brief The element type */
     using ValueType = ValueTypeOf<V>;
 
-    /** @brief The number of viewed components. */
+    /** @brief The number of viewed components */
     static constexpr std::size_t SIZE = sizeof...(Indices);
 
-    /** @brief The vector type the view reads as. */
+    /** @brief The vector type the view reads as */
     using ViewVector = Vector<ValueType, SIZE>;
 
     /**
-     * @brief Views components of @p vector.
+     * @brief Views components of @p vector
      * @param[in,out] vector The vector to view, which must outlive the view
      */
     explicit constexpr Swizzle(V& vector) noexcept
         : _vector(vector)
     {}
 
-    /** @brief Copies a view: both view the same vector. */
+    /** @brief Copies a view: both view the same vector */
     constexpr Swizzle(const Swizzle&) noexcept = default;
 
     /**
-     * @brief Writes the components of @p other into the viewed ones.
+     * @brief Writes the components of @p other into the viewed ones
      * @param[in] other The view to read
-     * @return This view.
+     * @return This view
      */
     constexpr Swizzle& operator=(const Swizzle& other) noexcept
     {
@@ -119,9 +119,9 @@ public:
     }
 
     /**
-     * @brief Writes the components of @p values into the viewed ones.
+     * @brief Writes the components of @p values into the viewed ones
      * @param[in] values The new values, in the order of the view
-     * @return This view.
+     * @return This view
      */
     constexpr Swizzle& operator=(const ViewVector& values) noexcept
     {
@@ -132,10 +132,10 @@ public:
     /**
      * @brief Writes the components of any vector-like value into the viewed
      *        ones, reading all of them first so that views of the same
-     *        vector can be swapped: `v.xy() = v.yx()`.
+     *        vector can be swapped: `v.xy() = v.yx()`
      * @tparam R The type of @p values
      * @param[in] values The new values, in the order of the view
-     * @return This view.
+     * @return This view
      */
     template <typename R>
     requires(SameShape<Swizzle, R> && !std::is_same_v<std::remove_cvref_t<R>, Swizzle>
@@ -148,8 +148,8 @@ public:
     }
 
     /**
-     * @brief Reads the viewed components into a vector.
-     * @return The vector of the viewed components, in the order of the view.
+     * @brief Reads the viewed components into a vector
+     * @return The vector of the viewed components, in the order of the view
      */
     constexpr operator ViewVector() const noexcept
     {
@@ -159,9 +159,9 @@ public:
     }
 
     /**
-     * @brief Accesses a viewed component.
+     * @brief Accesses a viewed component
      * @param[in] index The index in the view
-     * @return The component of the vector.
+     * @return The component of the vector
      */
     [[nodiscard]] constexpr ValueType& operator[](const std::size_t index) const noexcept
     {
@@ -170,7 +170,7 @@ public:
 
     /**
      * @brief The first viewed component, for ranged-for and the standard
-     *        algorithms: `for (float& c : v.zx()) c = 0;`.
+     *        algorithms: `for (float& c : v.zx()) c = 0;`
      * @return A writable iterator into the viewed vector, in the order of
      *         the view; it needs the vector alive, not the view.
      */
@@ -179,24 +179,27 @@ public:
         return {&_vector, 0};
     }
 
-    /** @brief One past the last viewed component. @return A writable iterator. */
+    /** @brief One past the last viewed component. @return A writable iterator */
     [[nodiscard]] constexpr ComponentIterator<V, Indices...> end() const noexcept
     {
         return {&_vector, std::ptrdiff_t{SIZE}};
     }
 
-    /** @brief The number of viewed components. @return #SIZE. */
+    /**
+     * @brief The number of viewed components
+     * @return #SIZE
+     */
     [[nodiscard]] static constexpr std::size_t size() noexcept { return SIZE; }
 
     /**
      * @brief A viewed component by a constant index, for structured
-     *        bindings: `const auto [x, y] = v.zx();`.
+     *        bindings: `const auto [x, y] = v.zx();`
      *
      * Unlike the subscript it returns a copy, so the names bound from a
      * view hold values, as they do from a vector, and outlive the vector.
      *
      * @tparam I The index in the view, less than #SIZE
-     * @return The component.
+     * @return The component
      */
     template <std::size_t I>
     requires(I < SIZE)
@@ -206,10 +209,10 @@ public:
     }
 
     /**
-     * @brief Adds @p rhs to the viewed components.
+     * @brief Adds @p rhs to the viewed components
      * @tparam R A vector-like type of the same shape, or the element type
      * @param[in] rhs The value to add
-     * @return This view.
+     * @return This view
      */
     template <typename R>
     requires requires(ViewVector& copy, const R& value) { copy += value; }
@@ -221,10 +224,10 @@ public:
     }
 
     /**
-     * @brief Subtracts @p rhs from the viewed components.
+     * @brief Subtracts @p rhs from the viewed components
      * @tparam R A vector-like type of the same shape, or the element type
      * @param[in] rhs The value to subtract
-     * @return This view.
+     * @return This view
      */
     template <typename R>
     requires requires(ViewVector& copy, const R& value) { copy -= value; }
@@ -236,10 +239,10 @@ public:
     }
 
     /**
-     * @brief Multiplies the viewed components by @p rhs.
+     * @brief Multiplies the viewed components by @p rhs
      * @tparam R A vector-like type of the same shape, or the element type
      * @param[in] rhs The value to multiply by
-     * @return This view.
+     * @return This view
      */
     template <typename R>
     requires requires(ViewVector& copy, const R& value) { copy *= value; }
@@ -251,10 +254,10 @@ public:
     }
 
     /**
-     * @brief Divides the viewed components by @p rhs.
+     * @brief Divides the viewed components by @p rhs
      * @tparam R A vector-like type of the same shape, or the element type
      * @param[in] rhs The value to divide by
-     * @return This view.
+     * @return This view
      */
     template <typename R>
     requires requires(ViewVector& copy, const R& value) { copy /= value; }
@@ -267,10 +270,10 @@ public:
 
     /**
      * @brief Replaces the viewed components with their remainder by @p rhs;
-     *        integer elements only.
+     *        integer elements only
      * @tparam R A vector-like type of the same shape, or the element type
      * @param[in] rhs The divisor
-     * @return This view.
+     * @return This view
      */
     template <typename R>
     requires requires(ViewVector& copy, const R& value) { copy %= value; }
@@ -283,10 +286,10 @@ public:
 
     /**
      * @brief Applies a bitwise and with @p rhs to the viewed components;
-     *        integer elements only.
+     *        integer elements only
      * @tparam R A vector-like type of the same shape, or the element type
      * @param[in] rhs The other operand
-     * @return This view.
+     * @return This view
      */
     template <typename R>
     requires requires(ViewVector& copy, const R& value) { copy &= value; }
@@ -299,10 +302,10 @@ public:
 
     /**
      * @brief Applies a bitwise or with @p rhs to the viewed components;
-     *        integer elements only.
+     *        integer elements only
      * @tparam R A vector-like type of the same shape, or the element type
      * @param[in] rhs The other operand
-     * @return This view.
+     * @return This view
      */
     template <typename R>
     requires requires(ViewVector& copy, const R& value) { copy |= value; }
@@ -315,10 +318,10 @@ public:
 
     /**
      * @brief Applies a bitwise exclusive or with @p rhs to the viewed
-     *        components; integer elements only.
+     *        components; integer elements only
      * @tparam R A vector-like type of the same shape, or the element type
      * @param[in] rhs The other operand
-     * @return This view.
+     * @return This view
      */
     template <typename R>
     requires requires(ViewVector& copy, const R& value) { copy ^= value; }
@@ -331,10 +334,10 @@ public:
 
     /**
      * @brief Shifts the viewed components left by @p rhs bits; integer
-     *        elements only.
+     *        elements only
      * @tparam R A vector-like type of the same shape, or the element type
      * @param[in] rhs The number of bits
-     * @return This view.
+     * @return This view
      */
     template <typename R>
     requires requires(ViewVector& copy, const R& value) { copy <<= value; }
@@ -347,10 +350,10 @@ public:
 
     /**
      * @brief Shifts the viewed components right by @p rhs bits; integer
-     *        elements only.
+     *        elements only
      * @tparam R A vector-like type of the same shape, or the element type
      * @param[in] rhs The number of bits
-     * @return This view.
+     * @return This view
      */
     template <typename R>
     requires requires(ViewVector& copy, const R& value) { copy >>= value; }
@@ -362,8 +365,8 @@ public:
     }
 
     /**
-     * @brief Adds 1 to each viewed component.
-     * @return This view, after the increment.
+     * @brief Adds 1 to each viewed component
+     * @return This view, after the increment
      */
     constexpr Swizzle& operator++() noexcept
     requires requires(ViewVector& copy) { ++copy; }
@@ -374,8 +377,8 @@ public:
     }
 
     /**
-     * @brief Subtracts 1 from each viewed component.
-     * @return This view, after the decrement.
+     * @brief Subtracts 1 from each viewed component
+     * @return This view, after the decrement
      */
     constexpr Swizzle& operator--() noexcept
     requires requires(ViewVector& copy) { --copy; }
@@ -386,8 +389,8 @@ public:
     }
 
     /**
-     * @brief Adds 1 to each viewed component.
-     * @return A copy of the viewed components from before the increment.
+     * @brief Adds 1 to each viewed component
+     * @return A copy of the viewed components from before the increment
      */
     constexpr ViewVector operator++(int) noexcept
     requires requires(ViewVector& copy) { ++copy; }
@@ -398,8 +401,8 @@ public:
     }
 
     /**
-     * @brief Subtracts 1 from each viewed component.
-     * @return A copy of the viewed components from before the decrement.
+     * @brief Subtracts 1 from each viewed component
+     * @return A copy of the viewed components from before the decrement
      */
     constexpr ViewVector operator--(int) noexcept
     requires requires(ViewVector& copy) { --copy; }
@@ -412,10 +415,10 @@ public:
 private:
     friend struct detail::SwizzleAccess;
 
-    /** @brief The indices of the viewed components in the vector. */
+    /** @brief The indices of the viewed components in the vector */
     static constexpr std::array<std::size_t, sizeof...(Indices)> INDICES{Indices...};
 
-    V& _vector; ///< The viewed vector.
+    V& _vector; ///< The viewed vector
 };
 
 } // namespace aest::math
@@ -431,28 +434,28 @@ namespace aest::math::detail
 template <typename V, std::size_t... Indices>
 struct Shape<Swizzle<V, Indices...>>
 {
-    /** @brief The element type. */
+    /** @brief The element type */
     using Element = ValueTypeOf<V>;
 
-    /** @brief The rank: 1. */
+    /** @brief The rank: 1 */
     static constexpr std::size_t RANK = 1;
 
-    /** @brief The extents: the number of viewed components. */
+    /** @brief The extents: the number of viewed components */
     static constexpr std::array<std::size_t, 1> EXTENTS{sizeof...(Indices)};
 };
 
 /**
  * @brief Reaches the vector a view views, for the swizzle() of a view,
- *        which folds both swizzles into one view of that vector.
+ *        which folds both swizzles into one view of that vector
  */
 struct SwizzleAccess
 {
     /**
-     * @brief The vector a view views.
+     * @brief The vector a view views
      * @tparam V The type of the viewed vector
      * @tparam Indices The viewed components
      * @param[in] view The view
-     * @return The viewed vector, which a const view writes through too.
+     * @return The viewed vector, which a const view writes through too
      */
     template <typename V, std::size_t... Indices>
     [[nodiscard]] static constexpr V& vector(const Swizzle<V, Indices...>& view) noexcept
@@ -475,7 +478,7 @@ export namespace aest::math
  * @tparam Indices The components to read: 2 to 4, each less than the size
  * @tparam V The vector-like type
  * @param[in] vector The value to read
- * @return A vector of the components, in the order of @p Indices.
+ * @return A vector of the components, in the order of @p Indices
  */
 template <std::size_t... Indices, VectorLike V>
 requires(detail::valid_swizzle<SIZE_OF<V>, Indices...>())
@@ -553,5 +556,5 @@ struct std::tuple_size<aest::math::Swizzle<V, Indices...>>
 template <std::size_t I, typename V, std::size_t... Indices>
 struct std::tuple_element<I, aest::math::Swizzle<V, Indices...>>
 {
-    using type = aest::math::ValueTypeOf<V>; ///< The element type.
+    using type = aest::math::ValueTypeOf<V>; ///< The element type
 };

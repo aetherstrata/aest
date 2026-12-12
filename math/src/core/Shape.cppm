@@ -40,43 +40,41 @@ struct Shape
 {};
 
 /**
- * @brief The shape of a scalar: rank 0, no extents.
+ * @brief The shape of a scalar: rank 0, no extents
  * @tparam T The scalar type, `bool` included
  */
 template <typename T>
 requires std::is_arithmetic_v<T>
 struct Shape<T>
 {
-    /** @brief The element type: the scalar itself. */
-    using Element = T;
+    using Element = T; ///< The element type: the scalar itself
 
-    /** @brief The rank: 0. */
+    /** @brief A scalar has no rank */
     static constexpr std::size_t RANK = 0;
 
-    /** @brief The extents: none. */
+    /** @brief A scalar has no extent */
     static constexpr std::array<std::size_t, 0> EXTENTS{};
 };
 
 /**
- * @brief The shape of aest::math::Vector: rank 1, its size.
+ * @brief The shape of aest::math::Vector: rank 1, its size
  * @tparam T The element type
  * @tparam Size The number of components
  */
 template <typename T, std::size_t Size>
 struct Shape<Vector<T, Size>>
 {
-    /** @brief The element type. */
-    using Element = T;
+    using Element = T; ///< The element type
 
-    /** @brief The rank: 1. */
+    /** @brief Vectors have rank 1 */
     static constexpr std::size_t RANK = 1;
 
-    /** @brief The extents: the number of components. */
+    /** @brief The extent is the number of components */
     static constexpr std::array<std::size_t, 1> EXTENTS{Size};
 };
 
 /**
- * @brief The shape of aest::math::Matrix: rank 2, its rows and columns.
+ * @brief The shape of aest::math::Matrix: rank 2, its rows and columns
  * @tparam T The element type
  * @tparam Rows The number of rows
  * @tparam Columns The number of columns
@@ -84,35 +82,34 @@ struct Shape<Vector<T, Size>>
 template <typename T, std::size_t Rows, std::size_t Columns>
 struct Shape<Matrix<T, Rows, Columns>>
 {
-    /** @brief The element type. */
-    using Element = T;
+    using Element = T; ///<  The element type
 
-    /** @brief The rank: 2. */
+    /** @brief Matrices have rank 2 */
     static constexpr std::size_t RANK = 2;
 
-    /** @brief The extents: the rows, then the columns. */
+    /** @brief The extents are the rows, then the columns */
     static constexpr std::array<std::size_t, 2> EXTENTS{Rows, Columns};
 };
 
 /**
- * @brief The shape of a type, ignoring references and cv-qualifiers.
+ * @brief The shape of a type, ignoring references and cv-qualifiers
  * @tparam T The type
  */
 template <typename T>
 using ShapeOf = Shape<std::remove_cvref_t<T>>;
 
 /**
- * @brief A type with a shape: a scalar, or a vector or matrix of `aest.math`.
+ * @brief A type with a shape: a scalar, or a vector or matrix of `aest.math`
  * @tparam T The type to check, ignoring references and cv-qualifiers
  */
 template <typename T>
 concept Shaped = requires { typename ShapeOf<T>::Element; };
 
 /**
- * @brief The rank of a type, 0 for a type without a shape, which applies
- *        like a scalar.
+ * @brief The rank of a type, 0 for a type without a shape,
+ *        which applies like a scalar
  * @tparam T The type
- * @return ShapeOf<T>::RANK for a shaped type, otherwise 0.
+ * @return ShapeOf<T>::RANK for a shaped type, otherwise 0
  */
 template <typename T>
 consteval std::size_t rank_or_zero()
@@ -124,11 +121,11 @@ consteval std::size_t rank_or_zero()
 }
 
 /**
- * @brief The type of the shape of @p T with element type @p U.
+ * @brief The type of the shape of @p T with element type @p U
  * @tparam T The shaped type
  * @tparam U The element type
  * @return `std::type_identity` of @p U for a scalar, of
- *         aest::math::Vector for a vector, of aest::math::Matrix for a matrix.
+ *         aest::math::Vector for a vector, of aest::math::Matrix for a matrix
  */
 template <Shaped T, typename U>
 consteval auto rebind_shape()
@@ -154,21 +151,21 @@ template <typename V>
 concept VectorLike = detail::Shaped<V> && detail::ShapeOf<V>::RANK == 1;
 
 /**
- * @brief An aest::math::Matrix.
+ * @brief An aest::math::Matrix
  * @tparam M The type to check, ignoring references and cv-qualifiers
  */
 template <typename M>
 concept MatrixLike = detail::Shaped<M> && detail::ShapeOf<M>::RANK == 2;
 
 /**
- * @brief The element type of a vector-like type.
+ * @brief The element type of a vector-like type
  * @tparam V The vector-like type
  */
 template <VectorLike V>
 using ValueTypeOf = detail::ShapeOf<V>::Element;
 
 /**
- * @brief The number of elements of a vector-like type.
+ * @brief The number of elements of a vector-like type
  * @tparam V The vector-like type
  */
 template <VectorLike V>
@@ -176,16 +173,15 @@ inline constexpr std::size_t SIZE_OF = detail::ShapeOf<V>::EXTENTS[0];
 
 /**
  * @brief The aest::math::Vector with the element type and size of a
- *        vector-like type: what operations on it return.
+ *        vector-like type: what operations on it return
  * @tparam V The vector-like type
  */
 template <VectorLike V>
 using VectorOf = Vector<ValueTypeOf<V>, SIZE_OF<V>>;
 
 /**
- * @brief Two types of the same rank and extents, whatever their element
- *        types: two scalars, two vectors of one size, or two matrices of one
- *        size.
+ * @brief Two types of the same rank and extents, whatever their element types:
+ *        two scalars, two vectors of one size, or two matrices of one size
  * @tparam A The first type
  * @tparam B The second type
  */
@@ -195,8 +191,8 @@ concept SameSize =
     && detail::ShapeOf<A>::EXTENTS == detail::ShapeOf<B>::EXTENTS;
 
 /**
- * @brief Two vector-like or two matrix types with the same element type and
- *        size, which the component-wise operations combine.
+ * @brief Two vector-like or two matrix types with the same element type and size,
+ *        which the component-wise operations combine
  * @tparam L The first type
  * @tparam R The second type
  */
@@ -206,7 +202,7 @@ concept SameShape =
     && std::same_as<typename detail::ShapeOf<L>::Element, typename detail::ShapeOf<R>::Element>;
 
 /**
- * @brief A vector-like type of one of the sizes @p Sizes.
+ * @brief A vector-like type of one of the sizes @p Sizes
  * @tparam V The type to check, ignoring references and cv-qualifiers
  * @tparam Sizes The accepted sizes
  */
@@ -215,7 +211,7 @@ concept VectorOfSize = VectorLike<V> && ((SIZE_OF<V> == Sizes) || ...);
 
 /**
  * @brief An element type with arithmetic: an integer or floating-point type
- *        other than `bool`.
+ *        other than `bool`
  * @tparam T The type to check
  */
 template <typename T>
@@ -223,19 +219,18 @@ concept Arithmetic = (std::integral<T> || std::floating_point<T>) && !std::same_
 
 /**
  * @brief An integer element type other than `bool`, which has the bitwise
- *        operators and `%`.
+ *        operators and `%`
  * @tparam T The type to check
  */
 template <typename T>
 concept Integer = std::integral<T> && !std::same_as<T, bool>;
 
-// The element and result types of the functions that take scalars and
-// vectors alike, after GLSL's genType, and the vector-only arguments of the
-// others.
+// The element and result types of the functions that take scalars and vectors alike,
+// after GLSL's genType, and the vector-only arguments of the others.
 
 /**
- * @brief The element type of a scalar, vector-like or matrix type: `float`
- *        for `float`, `Vec3<float>` and `Mat3<float>` alike.
+ * @brief The element type of a scalar, vector-like or matrix type:
+ *        `float` for `float`, `Vec3<float>` and `Mat3<float>` alike
  * @tparam G The type, ignoring references and cv-qualifiers
  */
 template <detail::Shaped G>
@@ -243,8 +238,8 @@ using ElementTypeOf = detail::ShapeOf<G>::Element;
 
 /**
  * @brief The plain type a function on @p G returns: the scalar for scalars,
- *        the aest::math::Vector of the same size for vector-like types, the
- *        aest::math::Matrix of the same size for matrices.
+ *        the aest::math::Vector of the same size for vector-like types,
+ *        the aest::math::Matrix of the same size for matrices.
  * @tparam G The scalar, vector-like or matrix type
  * @tparam U The element type of the result, by default the one of @p G
  */
@@ -253,21 +248,21 @@ using GenTypeOf = decltype(detail::rebind_shape<G, U>())::type;
 
 /**
  * @brief GLSL's genType: a scalar or a vector-like type, which the GLSL
- *        functions take alike and apply component by component.
+ *        functions take alike and apply component by component
  * @tparam G The type to check, ignoring references and cv-qualifiers
  */
 template <typename G>
 concept GenType = detail::Shaped<G> && detail::ShapeOf<G>::RANK <= 1;
 
 /**
- * @brief A GenType of floating-point elements, GLSL genFType.
+ * @brief A GenType of floating-point elements, GLSL genFType
  * @tparam G The type to check
  */
 template <typename G>
 concept GenFloat = GenType<G> && std::floating_point<ElementTypeOf<G>>;
 
 /**
- * @brief A GenType of integer or floating-point elements, not `bool`.
+ * @brief A GenType of integer or floating-point elements, except `bool`
  * @tparam G The type to check
  */
 template <typename G>
@@ -275,29 +270,29 @@ concept GenArithmetic = GenType<G> && Arithmetic<ElementTypeOf<G>>;
 
 /**
  * @brief A GenType of integer elements, not `bool`, GLSL genIType and
- *        genUType together.
+ *        genUType together
  * @tparam G The type to check
  */
 template <typename G>
 concept GenInteger = GenType<G> && Integer<ElementTypeOf<G>>;
 
 /**
- * @brief A GenType of unsigned integer elements, GLSL genUType.
+ * @brief A GenType of unsigned integer elements, GLSL genUType
  * @tparam G The type to check
  */
 template <typename G>
 concept GenUnsigned = GenInteger<G> && std::unsigned_integral<ElementTypeOf<G>>;
 
 /**
- * @brief A GenType of `bool` elements, GLSL genBType.
+ * @brief A GenType of `bool` elements, GLSL genBType
  * @tparam G The type to check
  */
 template <typename G>
 concept GenBool = GenType<G> && std::same_as<ElementTypeOf<G>, bool>;
 
 /**
- * @brief An operand of the same type as @p G: a scalar of the same type, or
- *        a vector-like value of the same element type and size.
+ * @brief An operand of the same type as @p G: a scalar of the same type,
+ *        or a vector-like value of the same element type and size.
  * @tparam A The operand type
  * @tparam G The type of the main argument
  */
@@ -320,38 +315,24 @@ concept OperandOf =
         && !std::same_as<std::remove_cvref_t<A>, bool> && std::convertible_to<A, ElementTypeOf<G>>);
 
 /**
- * @brief A vector-like type of floating-point elements: what the
- *        exponential, trigonometric and floating-point geometric functions
- *        take.
+ * @brief A vector-like type of floating-point elements
  * @tparam V The type to check, ignoring references and cv-qualifiers
  */
 template <typename V>
 concept FloatVectorLike = VectorLike<V> && std::floating_point<ValueTypeOf<V>>;
 
 /**
- * @brief A vector-like type of integer or floating-point elements, not
- *        `bool`: what dot() and the squared lengths take.
+ * @brief A vector-like type of integer or floating-point elements
  * @tparam V The type to check, ignoring references and cv-qualifiers
  */
 template <typename V>
 concept ArithmeticVectorLike = VectorLike<V> && Arithmetic<ValueTypeOf<V>>;
 
 /**
- * @brief A vector-like type of unsigned integer elements, not `bool`: what
- *        the vector forms of the `<bit>` functions take, as `<bit>` does.
+ * @brief A vector-like type of unsigned integer elements, except `bool`
  * @tparam V The type to check, ignoring references and cv-qualifiers
  */
 template <typename V>
 concept UnsignedVectorLike =
     VectorLike<V> && Integer<ValueTypeOf<V>> && std::unsigned_integral<ValueTypeOf<V>>;
-
-/**
- * @brief A vector-like type of @p N elements of type @p T: the input of a
- *        packed layout.
- * @tparam V The type to check, ignoring references and cv-qualifiers
- * @tparam T The element type
- * @tparam N The number of elements
- */
-template <typename V, typename T, std::size_t N>
-concept VectorOfShape = VectorLike<V> && std::same_as<ValueTypeOf<V>, T> && SIZE_OF<V> == N;
 } // namespace aest::math

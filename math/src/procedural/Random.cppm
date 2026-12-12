@@ -40,12 +40,11 @@ namespace aest::math::detail
 {
 /**
  * @brief Draws @p Bits random bits: the low bits of one output, or of
- *        several joined when one has fewer.
+ *        several joined when one has fewer
  * @tparam Bits The number of bits, 1 to 64
  * @tparam Generator The random bit generator
- * @param[in,out] generator The generator; it advances by as many outputs as
- *                          @p Bits needs
- * @return The bits, in the low @p Bits bits.
+ * @param[in,out] generator The generator; it advances by as many outputs as @p Bits needs
+ * @return The bits, in the low @p Bits bits
  */
 template <std::int32_t Bits, RandomBitGenerator Generator>
 constexpr std::uint64_t random_bits(Generator& generator)
@@ -63,11 +62,11 @@ constexpr std::uint64_t random_bits(Generator& generator)
 
 /**
  * @brief Draws a floating-point number uniformly from [0, 1), with as many
- *        random bits as its significand holds.
+ *        random bits as its significand holds
  * @tparam T The floating-point type
  * @tparam Generator The random bit generator
  * @param[in,out] generator The generator
- * @return A multiple of 2 to the minus the significand's digits.
+ * @return A multiple of 2 to the minus the significand's digits
  */
 template <std::floating_point T, RandomBitGenerator Generator>
 constexpr T unit_random(Generator& generator)
@@ -79,13 +78,13 @@ constexpr T unit_random(Generator& generator)
 
 /**
  * @brief Draws an integer uniformly from [@p low, @p high], without bias:
- *        draws of more bits than the span are rejected and drawn again.
+ *        draws of more bits than the span are rejected and drawn again
  * @tparam T The integer type
  * @tparam Generator The random bit generator
  * @param[in] low The smallest value
  * @param[in] high The largest value, not less than @p low
  * @param[in,out] generator The generator
- * @return The integer.
+ * @return The integer
  */
 template <Integer T, RandomBitGenerator Generator>
 constexpr T integer_random(const T low, const T high, Generator& generator)
@@ -112,7 +111,7 @@ export namespace aest::math
  * @brief A uniform random value
  *
  * Floating-point values are drawn from [@p min, @p max), integers from
- * [@p min, @p max]; each component on its own, `x` first.
+ * [@p min, @p max]; each component on its own, `x` first
  *
  * @tparam G A scalar or vector of integers or floating-point numbers
  * @tparam M The type of @p max, like @p G
@@ -120,7 +119,7 @@ export namespace aest::math
  * @param[in] min The lower bound
  * @param[in] max The upper bound, not less than @p min
  * @param[in,out] generator The generator to draw from
- * @return The random value.
+ * @return The random value
  */
 template <GenArithmetic G, SameGenType<G> M, RandomBitGenerator Generator>
 constexpr GenTypeOf<G> linear_rand(const G& min, const M& max, Generator& generator)
@@ -136,10 +135,10 @@ constexpr GenTypeOf<G> linear_rand(const G& min, const M& max, Generator& genera
 }
 
 /**
- * @brief A normally distributed random value by the polar method of Marsaglia.
+ * @brief A normally distributed random value by the polar method of Marsaglia
  *
  * @remarks Unlike GLM, whose spread is the square of @p deviation, the standard
- *          deviation is @p deviation.
+ *          deviation is @p deviation
  *
  * @tparam G A scalar or vector of floating-point numbers
  * @tparam D The type of @p deviation, like @p G
@@ -147,7 +146,7 @@ constexpr GenTypeOf<G> linear_rand(const G& min, const M& max, Generator& genera
  * @param[in] mean The mean
  * @param[in] deviation The standard deviation
  * @param[in,out] generator The generator to draw from
- * @return The random value, each component drawn on its own.
+ * @return The random value, each component drawn on its own
  */
 template <GenFloat G, SameGenType<G> D, RandomBitGenerator Generator>
 inline GenTypeOf<G> gauss_rand(const G& mean, const D& deviation, Generator& generator)
@@ -175,7 +174,7 @@ inline GenTypeOf<G> gauss_rand(const G& mean, const D& deviation, Generator& gen
  * @tparam Generator The random bit generator
  * @param[in] radius The radius of the circle, centered at the origin
  * @param[in,out] generator The generator to draw from
- * @return The point, uniform along the circle.
+ * @return The point, uniform along the circle
  */
 template <std::floating_point T, RandomBitGenerator Generator>
 inline Vec2<T> circular_rand(const T radius, Generator& generator)
@@ -194,7 +193,7 @@ inline Vec2<T> circular_rand(const T radius, Generator& generator)
  * @tparam Generator The random bit generator
  * @param[in] radius The radius of the sphere, centered at the origin
  * @param[in,out] generator The generator to draw from
- * @return The point, uniform over the sphere.
+ * @return The point, uniform over the sphere
  */
 template <std::floating_point T, RandomBitGenerator Generator>
 inline Vec3<T> spherical_rand(const T radius, Generator& generator)
@@ -207,13 +206,12 @@ inline Vec3<T> spherical_rand(const T radius, Generator& generator)
 
 /**
  * @brief A random point in a disk: points of the enclosing square are
- *       drawn until one falls inside.
+ *       drawn until one falls inside
  * @tparam T The floating-point type
  * @tparam Generator The random bit generator
  * @param[in] radius The radius of the disk, centered at the origin
- * @param[in,out] generator The generator to draw from; about 1.3 draws of
- *                          two values each
- * @return The point, uniform over the disk.
+ * @param[in,out] generator The generator to draw from; about 1.3 draws of two values each
+ * @return The point, uniform over the disk
  */
 template <std::floating_point T, RandomBitGenerator Generator>
 constexpr Vec2<T> disk_rand(const T radius, Generator& generator)
@@ -227,13 +225,12 @@ constexpr Vec2<T> disk_rand(const T radius, Generator& generator)
 }
 
 /**
- * @brief A random point in a ball: points of the enclosing cube are drawn until one falls inside.
+ * @brief A random point in a ball: points of the enclosing cube are drawn until one falls inside
  * @tparam T The floating-point type
  * @tparam Generator The random bit generator
  * @param[in] radius The radius of the ball, centered at the origin
- * @param[in,out] generator The generator to draw from; about 1.9 draws of
- *                          three values each
- * @return The point, uniform over the ball.
+ * @param[in,out] generator The generator to draw from; about 1.9 draws of three values each
+ * @return The point, uniform over the ball
  */
 template <std::floating_point T, RandomBitGenerator Generator>
 constexpr Vec3<T> ball_rand(const T radius, Generator& generator)

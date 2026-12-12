@@ -58,7 +58,7 @@ public:
         constexpr Iterator() noexcept = default;
 
         /**
-         * @brief Points at a vector of a box.
+         * @brief Points at a vector of a box
          * @param[in] current The vector it points at
          * @param[in] first The corner of the box with the smallest components
          * @param[in] last The corner of the box with the largest components
@@ -97,7 +97,10 @@ public:
             return *this;
         }
 
-        /** @brief Moves to the next vector. @return The iterator before the move. */
+        /**
+         * @brief Moves to the next vector
+         * @return The iterator before the move
+         */
         constexpr Iterator operator++(std::int32_t) noexcept
         {
             Iterator before = *this;
@@ -106,10 +109,10 @@ public:
         }
 
         /**
-         * @brief The distance between two iterators over the same box.
+         * @brief The distance between two iterators over the same box
          * @param[in] lhs The later iterator
          * @param[in] rhs The earlier iterator
-         * @return How many vectors @p rhs is behind @p lhs.
+         * @return How many vectors @p rhs is behind @p lhs
          */
         [[nodiscard]] friend constexpr difference_type operator-(const Iterator& lhs,
                                                                  const Iterator& rhs) noexcept
@@ -118,11 +121,10 @@ public:
         }
 
         /**
-         * @brief Whether two iterators over the same box point at the same
-         *        vector.
+         * @brief Whether two iterators over the same box point at the same vector
          * @param[in] lhs The first iterator
          * @param[in] rhs The second iterator
-         * @return Whether their positions are equal.
+         * @return Whether their positions are equal
          */
         [[nodiscard]] friend constexpr bool operator==(const Iterator& lhs,
                                                        const Iterator& rhs) noexcept
@@ -152,10 +154,10 @@ public:
             }
         }
 
-        Vector<T, Size> _current{}; ///< The vector it points at.
-        Vector<T, Size> _first{};   ///< The smallest corner of the box.
-        Vector<T, Size> _last{};    ///< The largest corner of the box.
-        difference_type _index{};   ///< The position in the iteration.
+        Vector<T, Size> _current{}; ///< The vector it points at
+        Vector<T, Size> _first{};   ///< The smallest corner of the box
+        Vector<T, Size> _last{};    ///< The largest corner of the box
+        difference_type _index{};   ///< The position in the iteration
     };
 
     /**
@@ -169,18 +171,24 @@ public:
         , _last(last)
     {}
 
-    /** @brief The first vector. @return An iterator to @p first, or end() if empty. */
+    /**
+     * @brief The first vector
+     * @return An iterator to @p first, or end() if empty
+     */
     [[nodiscard]] constexpr Iterator begin() const noexcept { return {_first, _first, _last, 0}; }
 
-    /** @brief One past the last vector. @return The end iterator. */
+    /**
+     * @brief One past the last vector
+     * @return The end iterator
+     */
     [[nodiscard]] constexpr Iterator end() const noexcept
     {
         return {_first, _first, _last, static_cast<std::ptrdiff_t>(size())};
     }
 
     /**
-     * @brief The number of vectors in the box.
-     * @return The product of the extents of the box, 0 if it is empty.
+     * @brief The number of vectors in the box
+     * @return The product of the extents of the box, 0 if it is empty
      */
     [[nodiscard]] constexpr std::size_t size() const noexcept
     {
@@ -197,15 +205,21 @@ public:
         return count;
     }
 
-    /** @brief The corner with the smallest components. @return A read-only view over it. */
+    /**
+     * @brief The corner with the smallest components
+     * @return A read-only view over it
+     */
     [[nodiscard]] constexpr const Vector<T, Size>& first() const noexcept { return _first; }
 
-    /** @brief The corner with the largest components. @return A read-only view over it. */
+    /**
+     * @brief The corner with the largest components
+     * @return A read-only view over it
+     */
     [[nodiscard]] constexpr const Vector<T, Size>& last() const noexcept { return _last; }
 
 private:
-    Vector<T, Size> _first; ///< The corner with the smallest components.
-    Vector<T, Size> _last;  ///< The corner with the largest components.
+    Vector<T, Size> _first; ///< The corner with the smallest components
+    Vector<T, Size> _last;  ///< The corner with the largest components
 };
 
 /**

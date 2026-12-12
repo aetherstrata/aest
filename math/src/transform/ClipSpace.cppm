@@ -32,9 +32,8 @@ import :shape;
 namespace aest::math::detail
 {
 /**
- * @brief Writes the depth row and the `w` row of a perspective projection
- *        with a finite far plane, which frustum(), perspective() and
- *        perspective_fov() share.
+ * @brief Writes the depth row and the `w` row of a perspective projection with a finite
+ *        far plane, which frustum(), perspective() and perspective_fov() share
  * @tparam Handedness The handedness of view space
  * @tparam Depth The depth range of clip space
  * @tparam T The element type
@@ -75,7 +74,7 @@ constexpr void perspective_depth(Mat4<T>& result, const T nearPlane, const T far
 }
 
 /**
- * @brief Writes the depth row of an orthographic projection.
+ * @brief Writes the depth row of an orthographic projection
  * @tparam Handedness The handedness of view space
  * @tparam Depth The depth range of clip space
  * @tparam T The element type
@@ -131,7 +130,7 @@ export namespace aest::math
  * @param[in] top The y of the top plane
  * @param[in] nearPlane The distance to the near plane
  * @param[in] farPlane The distance to the far plane
- * @return The projection matrix.
+ * @return The projection matrix
  */
 template <HandednessTag Handedness = RightHanded, DepthTag Depth = ZeroToOne, std::floating_point T>
 constexpr Mat4<T> ortho(const T left,
@@ -158,7 +157,7 @@ constexpr Mat4<T> ortho(const T left,
  * @param[in] right The x of the right edge
  * @param[in] bottom The y of the bottom edge
  * @param[in] top The y of the top edge
- * @return The projection matrix.
+ * @return The projection matrix
  */
 template <std::floating_point T>
 constexpr Mat4<T> ortho(const T left,
@@ -190,7 +189,7 @@ constexpr Mat4<T> ortho(const T left,
  * @param[in] top The y of the top edge of the near plane
  * @param[in] nearPlane The distance to the near plane, positive
  * @param[in] farPlane The distance to the far plane, greater
- * @return The projection matrix.
+ * @return The projection matrix
  */
 template <HandednessTag Handedness = RightHanded, DepthTag Depth = ZeroToOne, std::floating_point T>
 constexpr Mat4<T> frustum(const T left,
@@ -225,7 +224,7 @@ constexpr Mat4<T> frustum(const T left,
  * @param[in] aspect The width over the height of the viewport, not 0
  * @param[in] nearPlane The distance to the near plane, positive
  * @param[in] farPlane The distance to the far plane, greater
- * @return The projection matrix.
+ * @return The projection matrix
  */
 template <HandednessTag Handedness = RightHanded, DepthTag Depth = ZeroToOne, std::floating_point T>
 inline Mat4<T> perspective(const T fovY,
@@ -254,7 +253,7 @@ inline Mat4<T> perspective(const T fovY,
  * @param[in] height The height of the viewport, positive
  * @param[in] nearPlane The distance to the near plane, positive
  * @param[in] farPlane The distance to the far plane, greater
- * @return The projection matrix.
+ * @return The projection matrix
  */
 template <HandednessTag Handedness = RightHanded, DepthTag Depth = ZeroToOne, std::floating_point T>
 inline Mat4<T> perspective_fov(const T fov,
@@ -285,7 +284,7 @@ inline Mat4<T> perspective_fov(const T fov,
  * @param[in] fovY The vertical field of view, in radians
  * @param[in] aspect The width over the height of the viewport, not 0
  * @param[in] nearPlane The distance to the near plane, positive
- * @return The projection matrix.
+ * @return The projection matrix
  */
 template <HandednessTag Handedness = RightHanded, DepthTag Depth = ZeroToOne, std::floating_point T>
 inline Mat4<T> infinite_perspective(const T fovY,
@@ -329,7 +328,7 @@ inline Mat4<T> infinite_perspective(const T fovY,
  * @param[in] nearPlane The distance to the near plane, positive
  * @param[in] epsilon How far to pull infinity in, aest::math::EPSILON by
  *                    default
- * @return The projection matrix.
+ * @return The projection matrix
  */
 template <std::floating_point T>
 inline Mat4<T> tweaked_infinite_perspective(const T fovY,
@@ -355,8 +354,7 @@ inline Mat4<T> tweaked_infinite_perspective(const T fovY,
  * @param[in] model The model-view matrix
  * @param[in] projection The projection matrix
  * @param[in] viewport The viewport: x, y, width and height
- * @return The window coordinates of @p object: x and y in pixels, and its
- *         depth.
+ * @return The window coordinates of @p object: x and y in pixels, and its depth
  */
 template <DepthTag Depth = ZeroToOne, VectorOfSize<3> O, std::floating_point T, VectorOfSize<4> V>
 requires(std::same_as<ValueTypeOf<O>, T> && Arithmetic<ValueTypeOf<V>>)
@@ -386,7 +384,7 @@ constexpr Vec3<T> project(const O& object,
  * @param[in] projection The projection matrix
  * @param[in] viewport The viewport: x, y, width and height
  * @return The point in object space, which pipes as a point.
- * @pre `projection * model` is invertible.
+ * @pre `projection * model` is invertible
  */
 template <DepthTag Depth = ZeroToOne, VectorOfSize<3> W, std::floating_point T, VectorOfSize<4> V>
 requires(std::same_as<ValueTypeOf<W>, T> && Arithmetic<ValueTypeOf<V>>)

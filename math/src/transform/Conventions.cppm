@@ -15,35 +15,34 @@ export namespace aest::math
 /// @{
 
 /**
- * @brief Right-handed view space, as OpenGL and GLM by default: the camera
- *        looks down -z, with +y up and +x to the right.
+ * @brief Right-handed view space, as OpenGL: the camera
+ *        looks down -z, with +y up and +x to the right
  */
 struct RightHanded
 {};
 
 /**
  * @brief Left-handed view space, as Direct3D: the camera looks down +z,
- *        with +y up and +x to the right.
+ *        with +y up and +x to the right
  */
 struct LeftHanded
 {};
 
 /**
  * @brief Depth from 0 at the near plane to 1 at the far one, as Vulkan,
- *        Direct3D, Metal and WebGPU: GLM's `ZO`.
+ *        Direct3D, Metal and WebGPU
  */
 struct ZeroToOne
 {};
 
 /**
  * @brief Depth from -1 at the near plane to 1 at the far one, as OpenGL
- *        by default: GLM's `NO`.
  */
 struct NegativeOneToOne
 {};
 
 /**
- * @brief Depth from 1 at the near plane to 0 at the far one: reversed Z.
+ * @brief Depth from 1 at the near plane to 0 at the far one: reversed Z
  *
  * With a floating-point depth buffer and a greater-than depth test, it
  * spreads the precision of the depth buffer evenly over the distance,
@@ -62,9 +61,8 @@ template <typename H>
 concept HandednessTag = std::same_as<H, RightHanded> || std::same_as<H, LeftHanded>;
 
 /**
- * @brief A tag choosing the depth range of clip space:
- *        aest::math::ZeroToOne, aest::math::NegativeOneToOne or
- *        aest::math::ReversedZ.
+ * @brief A tag choosing the depth range of clip space: aest::math::ZeroToOne,
+ *        aest::math::NegativeOneToOne or aest::math::ReversedZ.
  * @tparam D The type to check
  */
 template <typename D>

@@ -34,22 +34,22 @@ template <typename V, std::size_t... Indices>
 class ComponentIterator
 {
 public:
-    /** @brief The element type, without `const`. */
+    /// The element type, without `const`
     using value_type = std::remove_cvref_t<decltype(std::declval<V&>()[0])>;
-    /** @brief The type of the distance between two iterators. */
+    /// The type of the distance between two iterators
     using difference_type = std::ptrdiff_t;
-    /** @brief The type a dereference gives: a reference to the component. */
+    /// The type a dereference gives: a reference to the component
     using reference = decltype(std::declval<V&>()[0]);
-    /** @brief The iterator category, for the algorithms before C++20. */
+    /// The iterator category, for the algorithms before C++20
     using iterator_category = std::random_access_iterator_tag;
-    /** @brief The iterator concept: random access, not contiguous. */
+    /// The iterator concept: random access, not contiguous
     using iterator_concept = std::random_access_iterator_tag;
 
-    /** @brief A singular iterator, as the iterator concepts require. */
+    /// A singular iterator, as the iterator concepts require
     constexpr ComponentIterator() noexcept = default;
 
     /**
-     * @brief Points at a component.
+     * @brief Points at a component
      * @param[in] vector The vector, which must outlive the iterator
      * @param[in] index The position, from 0 to one past the last component
      */
@@ -59,7 +59,7 @@ public:
     {}
 
     /**
-     * @brief Converts a mutable iterator to a read-only one.
+     * @brief Converts a mutable iterator to a read-only one
      * @tparam U The non-`const` vector type
      * @param[in] other The mutable iterator
      */
@@ -70,30 +70,39 @@ public:
         , _index(other._index)
     {}
 
-    /** @brief The component it points at. @return A reference to it. */
+    /**
+     * @brief The component it points at
+     * @return A reference to it
+     */
     [[nodiscard]] constexpr reference operator*() const noexcept
     {
         return (*_vector)[component(_index)];
     }
 
     /**
-     * @brief A component at an offset.
+     * @brief A component at an offset
      * @param[in] offset How far from this one
-     * @return A reference to it.
+     * @return A reference to it
      */
     [[nodiscard]] constexpr reference operator[](const difference_type offset) const noexcept
     {
         return (*_vector)[component(_index + offset)];
     }
 
-    /** @brief Moves to the next component. @return This iterator. */
+    /**
+     * @brief Moves to the next component
+     * @return This iterator
+     */
     constexpr ComponentIterator& operator++() noexcept
     {
         ++_index;
         return *this;
     }
 
-    /** @brief Moves to the next component. @return The iterator before the move. */
+    /**
+     * @brief Moves to the next component
+     * @return The iterator before the move
+     */
     constexpr ComponentIterator operator++(std::int32_t) noexcept
     {
         ComponentIterator before = *this;
@@ -101,14 +110,20 @@ public:
         return before;
     }
 
-    /** @brief Moves to the previous component. @return This iterator. */
+    /**
+     * @brief Moves to the previous component
+     * @return This iterator
+     */
     constexpr ComponentIterator& operator--() noexcept
     {
         --_index;
         return *this;
     }
 
-    /** @brief Moves to the previous component. @return The iterator before the move. */
+    /**
+     * @brief Moves to the previous component
+     * @return The iterator before the move
+     */
     constexpr ComponentIterator operator--(std::int32_t) noexcept
     {
         ComponentIterator before = *this;
@@ -117,9 +132,9 @@ public:
     }
 
     /**
-     * @brief Moves by an offset.
+     * @brief Moves by an offset
      * @param[in] offset How many components to move, negative to go back
-     * @return This iterator.
+     * @return This iterator
      */
     constexpr ComponentIterator& operator+=(const difference_type offset) noexcept
     {
@@ -128,9 +143,9 @@ public:
     }
 
     /**
-     * @brief Moves back by an offset.
+     * @brief Moves back by an offset
      * @param[in] offset How many components to move back
-     * @return This iterator.
+     * @return This iterator
      */
     constexpr ComponentIterator& operator-=(const difference_type offset) noexcept
     {
@@ -139,10 +154,10 @@ public:
     }
 
     /**
-     * @brief An iterator moved by an offset.
+     * @brief An iterator moved by an offset
      * @param[in] iterator The iterator
      * @param[in] offset How many components to move
-     * @return The moved iterator.
+     * @return The moved iterator
      */
     [[nodiscard]] friend constexpr ComponentIterator operator+(
         ComponentIterator iterator,
@@ -152,10 +167,10 @@ public:
     }
 
     /**
-     * @brief An iterator moved by an offset.
+     * @brief An iterator moved by an offset
      * @param[in] offset How many components to move
      * @param[in] iterator The iterator
-     * @return The moved iterator.
+     * @return The moved iterator
      */
     [[nodiscard]] friend constexpr ComponentIterator operator+(const difference_type offset,
                                                                ComponentIterator iterator) noexcept
@@ -164,10 +179,10 @@ public:
     }
 
     /**
-     * @brief An iterator moved back by an offset.
+     * @brief An iterator moved back by an offset
      * @param[in] iterator The iterator
      * @param[in] offset How many components to move back
-     * @return The moved iterator.
+     * @return The moved iterator
      */
     [[nodiscard]] friend constexpr ComponentIterator operator-(
         ComponentIterator iterator,
@@ -177,10 +192,10 @@ public:
     }
 
     /**
-     * @brief The distance between two iterators over the same vector.
+     * @brief The distance between two iterators over the same vector
      * @param[in] lhs The later iterator
      * @param[in] rhs The earlier iterator
-     * @return How many components @p rhs is behind @p lhs.
+     * @return How many components @p rhs is behind @p lhs
      */
     [[nodiscard]] friend constexpr difference_type operator-(const ComponentIterator& lhs,
                                                              const ComponentIterator& rhs) noexcept
@@ -189,11 +204,10 @@ public:
     }
 
     /**
-     * @brief Whether two iterators over the same vector point at the same
-     *        component.
+     * @brief Whether two iterators over the same vector point at the same component
      * @param[in] lhs The first iterator
      * @param[in] rhs The second iterator
-     * @return Whether their positions are equal.
+     * @return Whether their positions are equal
      */
     [[nodiscard]] friend constexpr bool operator==(const ComponentIterator& lhs,
                                                    const ComponentIterator& rhs) noexcept
@@ -202,10 +216,10 @@ public:
     }
 
     /**
-     * @brief Orders two iterators over the same vector by position.
+     * @brief Orders two iterators over the same vector by position
      * @param[in] lhs The first iterator
      * @param[in] rhs The second iterator
-     * @return The order of their positions.
+     * @return The order of their positions
      */
     [[nodiscard]] friend constexpr std::strong_ordering operator<=>(
         const ComponentIterator& lhs,
@@ -220,10 +234,9 @@ private:
     friend class ComponentIterator;
 
     /**
-     * @brief The component of the vector at a position of the iteration.
+     * @brief The component of the vector at a position of the iteration
      * @param[in] position The position, 0 for the first component visited
-     * @return The index into the vector: @p position itself, or the view's
-     *         index at it.
+     * @return The index into the vector: @p position itself, or the view's index at it
      */
     [[nodiscard]] static constexpr std::size_t component(const difference_type position) noexcept
     {
@@ -238,7 +251,7 @@ private:
         }
     }
 
-    V* _vector = nullptr;     ///< The vector iterated over.
-    difference_type _index{}; ///< The position in the iteration.
+    V* _vector = nullptr;     ///< The vector iterated over
+    difference_type _index{}; ///< The position in the iteration
 };
 } // namespace aest::math

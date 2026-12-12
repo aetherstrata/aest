@@ -35,6 +35,7 @@ int main()
 
     // A point through it: the perspective division gives normalized device coordinates
     const math::Point ndc = point | model | view | projection;
+
     std::println("ndc   {:.3f}", ndc);
 
     const math::Vec4 clip = mvp * math::Vec4{1.F, 0.F, 0.F, 1.F};

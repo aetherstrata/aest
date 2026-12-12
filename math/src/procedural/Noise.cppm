@@ -232,10 +232,10 @@ inline T perlin3(const Vec3<T>& low, const Vec3<T>& high, const Vec3<T>& offset)
 
 /**
  * @brief The gradients of a 4D lattice slice from their hashes, as
- *        webgl-noise derives them.
+ *        webgl-noise derives them
  * @tparam T The floating-point type
  * @param[in] hashes The hashes of the 4 corners of the slice
- * @return The x, y, z and w components of the 4 gradients.
+ * @return The x, y, z and w components of the 4 gradients
  */
 template <std::floating_point T>
 inline std::array<Vec4<T>, 4> gradients4(const Vec4<T>& hashes)
@@ -256,12 +256,12 @@ inline std::array<Vec4<T>, 4> gradients4(const Vec4<T>& hashes)
 
 /**
  * @brief Classic Perlin noise in 4D, from the lattice corners: the shared
- *        body of the periodic and the plain forms.
+ *        body of the periodic and the plain forms
  * @tparam T The floating-point type
  * @param[in] low The lower lattice corner, already reduced
  * @param[in] high The upper lattice corner, already reduced
  * @param[in] offset The position relative to the lower corner
- * @return The noise, about [-1, 1].
+ * @return The noise, about [-1, 1]
  */
 template <std::floating_point T>
 inline T perlin4(const Vec4<T>& low, const Vec4<T>& high, const Vec4<T>& offset)
@@ -302,11 +302,11 @@ inline T perlin4(const Vec4<T>& low, const Vec4<T>& high, const Vec4<T>& offset)
 }
 
 /**
- * @brief A gradient on the 4D simplex lattice from its hash, as webgl-noise's `grad4`.
+ * @brief A gradient on the 4D simplex lattice from its hash, as webgl-noise's `grad4`
  * @tparam T The floating-point type
  * @param[in] hash The hash of the corner
  * @param[in] scale The scales `(1/294, 1/49, 1/7, 0)`
- * @return The gradient, not normalized.
+ * @return The gradient, not normalized
  */
 template <std::floating_point T>
 inline Vec4<T> gradient4(const T hash, const Vec4<T>& scale)
@@ -330,8 +330,7 @@ export namespace aest::math
  * @brief Classic Perlin noise
  * @tparam V A vector-like type of 2 to 4 floating-point elements
  * @param[in] position The position
- * @return The noise at @p position, smooth and about [-1, 1]; 0 at whole
- *         coordinates.
+ * @return The noise at @p position, smooth and about [-1, 1]; 0 at whole coordinates
  */
 template <FloatVectorLike V>
 requires VectorOfSize<V, 2, 3, 4>
@@ -363,12 +362,12 @@ inline ValueTypeOf<V> perlin(const V& position)
 
 /**
  * @brief Periodic classic Perlin noise: it repeats every @p period
- *        along each axis, so it tiles.
+ *        along each axis, so it tiles
  * @tparam V A vector-like type of 2 to 4 floating-point elements
  * @tparam P The type of @p period, like @p V
  * @param[in] position The position
  * @param[in] period The period along each axis, a positive whole number
- * @return The noise at @p position, smooth and about [-1, 1].
+ * @return The noise at @p position, smooth and about [-1, 1]
  */
 template <FloatVectorLike V, SameShape<V> P>
 requires VectorOfSize<V, 2, 3, 4>
@@ -402,10 +401,10 @@ inline ValueTypeOf<V> perlin(const V& position, const P& period)
 
 /**
  * @brief Simplex noise: cheaper than perlin() in 3 and 4 dimensions,
- *        with fewer directional artifacts.
+ *        with fewer directional artifacts
  * @tparam V A vector-like type of 2 to 4 floating-point elements
  * @param[in] position The position
- * @return The noise at @p position, smooth and about [-1, 1].
+ * @return The noise at @p position, smooth and about [-1, 1]
  */
 template <FloatVectorLike V>
 requires VectorOfSize<V, 2, 3, 4>

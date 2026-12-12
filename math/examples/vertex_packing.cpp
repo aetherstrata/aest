@@ -16,26 +16,26 @@ using math::Vec2;
 using math::Vec3;
 using math::Vec4;
 
-/** @brief A vertex as a mesh tool keeps it, all `float`. */
+/// A vertex as a mesh tool keeps it, all `float`
 struct Vertex
 {
-    Vec3<float> position; ///< The position, in the mesh's own space.
-    Vec3<float> normal;   ///< The unit normal.
-    Vec2<float> uv;       ///< The texture coordinates, 0 to 1.
-    Vec4<float> color;    ///< The color, each channel 0 to 1.
+    Vec3<float> position; ///< The position, in the mesh's own space
+    Vec3<float> normal;   ///< The unit normal
+    Vec2<float> uv;       ///< The texture coordinates, 0 to 1
+    Vec4<float> color;    ///< The color, each channel 0 to 1
 };
 
-/** @brief The same vertex as the GPU reads it. */
+/// The same vertex as the GPU reads it
 struct PackedVertex
 {
-    Vec3<std::uint16_t> position; ///< Half floats: about 3 decimal digits.
-    std::uint32_t normal{};       ///< Signed 10-bit x, y and z, 2 bits unused.
-    std::uint32_t uv{};           ///< Unsigned 16-bit u and v.
-    std::uint32_t color{};        ///< Unsigned 8-bit red, green, blue and alpha.
+    Vec3<std::uint16_t> position; ///< Half floats: about 3 decimal digits
+    std::uint32_t normal{};       ///< Signed 10-bit x, y and z, 2 bits unused
+    std::uint32_t uv{};           ///< Unsigned 16-bit u and v
+    std::uint32_t color{};        ///< Unsigned 8-bit red, green, blue and alpha
 };
 
 /**
- * @brief Packs a vertex: what a shader's vertex fetch unpacks for free.
+ * @brief Packs a vertex: what a shader's vertex fetch unpacks for free
  * @param[in] vertex The vertex
  * @return The packed vertex.
  */
@@ -46,7 +46,7 @@ constexpr PackedVertex pack(const Vertex& vertex)
 }
 
 /**
- * @brief Unpacks a vertex, as the GPU does.
+ * @brief Unpacks a vertex as the GPU does
  * @param[in] packed The packed vertex
  * @return The vertex, rounded to what the packed formats hold.
  */

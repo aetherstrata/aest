@@ -30,11 +30,11 @@ export namespace aest::math
 template <std::floating_point T>
 struct Decomposition
 {
-    Vec3<T> translation;                                ///< The translation.
-    Quaternion<T> rotation = Quaternion<T>::identity(); ///< The rotation, unit length.
-    Vec3<T> scale{T{1}}; ///< The scale along each axis, negative for a mirror image.
-    Vec3<T> skew;        ///< The shear factors: y into z, x into z, x into y.
-    Vec4<T> perspective{T{0}, T{0}, T{0}, T{1}}; ///< The last row of the perspective part.
+    Vec3<T> translation;                                ///< The translation
+    Quaternion<T> rotation = Quaternion<T>::identity(); ///< The rotation, unit length
+    Vec3<T> scale{T{1}}; ///< The scale along each axis, negative for a mirror image
+    Vec3<T> skew;        ///< The shear factors: y into z, x into z, x into y
+    Vec4<T> perspective{T{0}, T{0}, T{0}, T{1}}; ///< The last row of the perspective part
 
     /**
      * @brief The transform the parts make

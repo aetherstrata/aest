@@ -2,10 +2,9 @@
  * @copyright Copyright (c) 2026 Davide Pierotti, MIT License (see LICENSE.md)
  * @author Davide Pierotti
  * @file Stages.cppm
- * @brief Partition `aest.math:stages`: the typed stages of the transform
- *        pipeline, aest::math::Translation, aest::math::Rotation and the
- *        others, the concepts they satisfy and aest::math::Chain, which
- *        `|` builds.
+ * @brief Partition `aest.math:stages`: the typed stages of the transform pipeline,
+ *        aest::math::Translation, aest::math::Rotation and the others, the concepts
+ *        they satisfy and aest::math::Chain, which `|` builds.
  */
 export module aest.math:stages;
 
@@ -58,8 +57,8 @@ struct Affine
     }
 
     /**
-     * @brief Moves a normal, inverting the linear part on each call; for many
-     *        normals, take normal_matrix() once.
+     * @brief Moves a normal, inverting the linear part on each call
+     * @note For many normals, take normal_matrix() once and store it
      * @param[in] n The normal
      * @return `inverse_transpose(linear) * n`, not renormalized
      */

@@ -14,22 +14,22 @@ namespace aest::math::detail
 {
 /**
  * @brief The array of components and what every size shares: indexing,
- *        `data()` and contiguous iteration.
+ *        `data()` and contiguous iteration
  * @tparam T The element type
  * @tparam N The number of components
  */
 template <typename T, std::size_t N>
 struct ElementArray
 {
-    using ValueType = T; ///< The element type.
+    using ValueType = T; ///< The element type
 
-    /** @brief Zero components. */
+    /** @brief Zero components */
     constexpr ElementArray() noexcept
         : _elements{}
     {}
 
     /**
-     * @brief Sets every component.
+     * @brief Sets every component
      * @tparam U The types of @p values, each @p T
      * @param[in] values The components, in order
      */
@@ -40,9 +40,9 @@ struct ElementArray
     {}
 
     /**
-     * @brief Accesses a component by index.
+     * @brief Accesses a component by index
      * @param[in] index The index of the component, less than @p N
-     * @return The component.
+     * @return The component
      */
     [[nodiscard]] constexpr T& operator[](const std::size_t index) noexcept
     {
@@ -50,9 +50,9 @@ struct ElementArray
     }
 
     /**
-     * @brief Reads a component by index.
+     * @brief Reads a component by index
      * @param[in] index The index of the component, less than @p N
-     * @return The component.
+     * @return The component
      */
     [[nodiscard]] constexpr const T& operator[](const std::size_t index) const noexcept
     {

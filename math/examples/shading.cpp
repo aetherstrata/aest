@@ -16,14 +16,14 @@ using math::Vec2;
 using math::Vec3;
 using math::Vec4;
 
-/** @brief The size of the image, in characters. */
+/// The size of the image, in characters
 constexpr Vec2 SIZE{48, 24};
 
-/** @brief The brightness ramp, from dark to bright. */
+/// The brightness ramp, from dark to bright
 constexpr std::string_view RAMP = " .:-=+*#%@";
 
 /**
- * @brief The fragment shader: the color of the sphere at a point of the image.
+ * @brief The fragment shader: the color of the sphere at a point of the image
  * @param[in] uv The point, from -1 to 1 on both axes
  * @return The color and its coverage: alpha 0 off the sphere.
  */

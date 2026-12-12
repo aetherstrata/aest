@@ -847,10 +847,11 @@ constexpr G operator|(const G& shape, const Matrix<T, Size, Size>& transform)
 /// @{
 
 /**
- * @brief The view matrix of a camera: it moves the camera to
- *        the origin looking down -z (right-handed) or +z (left-handed).
- * @tparam Handedness aest::math::RightHanded, the default, or
- *                    aest::math::LeftHanded
+ * @brief The view matrix of a camera
+ *
+ * It moves the camera to the origin looking down -z (right-handed) or +z (left-handed).
+ *
+ * @tparam Handedness aest::math::RightHanded (default) or aest::math::LeftHanded
  * @tparam E The type of @p eye, vector-like of 3 floating-point elements
  * @tparam C The type of @p center, of the same shape
  * @tparam U The type of @p up, of the same shape
@@ -863,17 +864,19 @@ template <HandednessTag Handedness = RightHanded, VectorOfSize<3> E, SameShape<E
 requires std::floating_point<ValueTypeOf<E>>
 inline Mat4<ValueTypeOf<E>> look_at(const E& eye, const C& center, const U& up)
 {
-    using T               = ValueTypeOf<E>;
-    constexpr bool right  = std::same_as<Handedness, RightHanded>;
-    const Vec3<T> forward = normalize(center - eye);
-    const Vec3<T> side    = right ? normalize(cross(forward, up)) : normalize(cross(up, forward));
-    const Vec3<T> upward  = right ? cross(side, forward) : cross(forward, side);
-    const Vec3<T> back    = right ? -forward : forward;
+    using T = ValueTypeOf<E>;
 
-    return Mat4<T>::from_rows({side.x(), side.y(), side.z(), -dot(side, eye)},
-                              {upward.x(), upward.y(), upward.z(), -dot(upward, eye)},
-                              {back.x(), back.y(), back.z(), -dot(back, eye)},
-                              {T{0}, T{0}, T{0}, T{1}});
+    constexpr bool isRightHanded = std::same_as<Handedness, RightHanded>;
+
+    const Vec3<T> forward = normalize(center - eye);
+
+    const Vec3<T> side =
+        isRightHanded ? normalize(cross(forward, up)) : normalize(cross(up, forward));
+    const Vec3<T> upward = isRightHanded ? cross(side, forward) : cross(forward, side);
+    const Vec3<T> back   = isRightHanded ? -forward : forward;
+
+    return Mat4<T>::from_rows(Vec4<T>{side, -dot(side, eye)}, Vec4<T>{upward, -dot(upward, eye)},
+                              Vec4<T>{back, -dot(back, eye)}, Vec4<T>{T{0}, T{0}, T{0}, T{1}});
 }
 
 /// @}
