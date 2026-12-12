@@ -5,14 +5,7 @@
  * @brief Tests that intersections, closest points and splines match GLM.
  */
 
-// The GTX extensions are experimental in GLM
-#define GLM_ENABLE_EXPERIMENTAL
 #include "Glm.hpp"
-
-#include <glm/gtx/closest_point.hpp>
-#include <glm/gtx/intersect.hpp>
-#include <glm/gtx/normal.hpp>
-#include <glm/gtx/spline.hpp>
 
 namespace aest::math::tests
 {

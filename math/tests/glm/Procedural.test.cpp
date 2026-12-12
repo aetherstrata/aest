@@ -7,10 +7,38 @@
 
 #include "Glm.hpp"
 
-#include <glm/gtc/noise.hpp>
-
 namespace aest::math::tests
 {
+namespace
+{
+/**
+ * @brief How far aest's noise may stray from GLM's, per unit of the position.
+ * @details aest builds here with floating-point contraction, the reference
+ *          without, so the two round differently: by up to 0.71 ε·|p|∞ for
+ *          Perlin and 3.9 ε·|p|∞ for simplex on GCC and Clang with FMA. These
+ *          allow about twice that.
+ */
+constexpr float PERLIN_ULPS  = 2.F;
+constexpr float SIMPLEX_ULPS = 8.F; ///< See PERLIN_ULPS.
+
+/**
+ * @brief The tolerance for noise at a position: rounding grows with the
+ *        magnitude of the coordinates.
+ * @param[in] ulps The multiple of float's epsilon allowed per unit of position
+ * @param[in] position The position
+ * @return `ulps · ε · max(1, |position|∞)`.
+ */
+double noise_tolerance(const float ulps, const auto& position)
+{
+    float largest = 1.F;
+    for (const float component : position)
+    {
+        largest = std::max(largest, std::abs(component));
+    }
+    return ulps * std::numeric_limits<float>::epsilon() * largest;
+}
+} // namespace
+
 TEST_CASE("noise matches GLM", "[math][glm]")
 {
     std::mt19937 generator(289);
@@ -30,15 +58,22 @@ TEST_CASE("noise matches GLM", "[math][glm]")
         const math::Vec2 vperiod2{vperiod.x(), vperiod.y()};
         const math::Vec3 vperiod3{vperiod.x(), vperiod.y(), vperiod.z()};
 
-        CHECK(math::perlin(vp2) == glm::perlin(p2));
-        CHECK(math::perlin(vp3) == glm::perlin(p3));
-        CHECK(math::perlin(vp) == glm::perlin(p));
-        CHECK(math::perlin(vp2, vperiod2) == glm::perlin(p2, period2));
-        CHECK(math::perlin(vp3, vperiod3) == glm::perlin(p3, period3));
-        CHECK(math::perlin(vp, vperiod) == glm::perlin(p, period));
-        CHECK(math::simplex(vp2) == glm::simplex(p2));
-        CHECK(math::simplex(vp3) == glm::simplex(p3));
-        CHECK(math::simplex(vp) == glm::simplex(p));
+        const double perlin2  = noise_tolerance(PERLIN_ULPS, vp2);
+        const double perlin3  = noise_tolerance(PERLIN_ULPS, vp3);
+        const double perlin4  = noise_tolerance(PERLIN_ULPS, vp);
+        const double simplex2 = noise_tolerance(SIMPLEX_ULPS, vp2);
+        const double simplex3 = noise_tolerance(SIMPLEX_ULPS, vp3);
+        const double simplex4 = noise_tolerance(SIMPLEX_ULPS, vp);
+
+        CHECK_THAT(math::perlin(vp2), WithinAbs(glm::perlin(p2), perlin2));
+        CHECK_THAT(math::perlin(vp3), WithinAbs(glm::perlin(p3), perlin3));
+        CHECK_THAT(math::perlin(vp), WithinAbs(glm::perlin(p), perlin4));
+        CHECK_THAT(math::perlin(vp2, vperiod2), WithinAbs(glm::perlin(p2, period2), perlin2));
+        CHECK_THAT(math::perlin(vp3, vperiod3), WithinAbs(glm::perlin(p3, period3), perlin3));
+        CHECK_THAT(math::perlin(vp, vperiod), WithinAbs(glm::perlin(p, period), perlin4));
+        CHECK_THAT(math::simplex(vp2), WithinAbs(glm::simplex(p2), simplex2));
+        CHECK_THAT(math::simplex(vp3), WithinAbs(glm::simplex(p3), simplex3));
+        CHECK_THAT(math::simplex(vp), WithinAbs(glm::simplex(p), simplex4));
     }
 }
 } // namespace aest::math::tests

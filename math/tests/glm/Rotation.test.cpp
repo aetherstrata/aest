@@ -6,16 +6,7 @@
  *        rotation functions match GLM.
  */
 
-// The GTX extensions are experimental in GLM
-#define GLM_ENABLE_EXPERIMENTAL
 #include "Glm.hpp"
-
-#include <glm/ext/matrix_transform.hpp>
-#include <glm/gtx/dual_quaternion.hpp>
-#include <glm/gtx/euler_angles.hpp>
-#include <glm/gtx/matrix_interpolation.hpp>
-#include <glm/gtx/quaternion.hpp>
-#include <glm/gtx/vector_angle.hpp>
 
 namespace aest::math::tests
 {

@@ -6,35 +6,7 @@
  *        matrices match GLM.
  */
 
-// The GTX extensions are experimental in GLM
-#define GLM_ENABLE_EXPERIMENTAL
 #include "Glm.hpp"
-
-#include <glm/ext/matrix_relational.hpp>
-#include <glm/ext/scalar_integer.hpp>
-#include <glm/ext/scalar_relational.hpp>
-#include <glm/ext/scalar_ulp.hpp>
-#include <glm/ext/vector_integer.hpp>
-#include <glm/ext/vector_relational.hpp>
-#include <glm/gtc/bitfield.hpp>
-#include <glm/gtc/epsilon.hpp>
-#include <glm/gtc/matrix_access.hpp>
-#include <glm/gtc/matrix_inverse.hpp>
-#include <glm/gtc/packing.hpp>
-#include <glm/gtc/reciprocal.hpp>
-#include <glm/gtc/round.hpp>
-#include <glm/gtx/component_wise.hpp>
-#include <glm/gtx/extended_min_max.hpp>
-#include <glm/gtx/exterior_product.hpp>
-#include <glm/gtx/matrix_cross_product.hpp>
-#include <glm/gtx/matrix_operation.hpp>
-#include <glm/gtx/norm.hpp>
-#include <glm/gtx/orthonormalize.hpp>
-#include <glm/gtx/perpendicular.hpp>
-#include <glm/gtx/polar_coordinates.hpp>
-#include <glm/gtx/projection.hpp>
-#include <glm/gtx/rotate_vector.hpp>
-#include <glm/gtx/vector_angle.hpp>
 
 namespace aest::math::tests
 {
@@ -256,7 +228,7 @@ TEST_CASE("geometric functions match GLM", "[math][glm]")
         const math::Vec4 vx = draw(generator, -4, 4, x);
         const math::Vec4 vy = draw(generator, -4, 4, y);
 
-        CHECK_THAT(math::dot(vx, vy), WithinRel(glm::dot(x, y), 1e-6F) || WithinAbs(0, 1e-5F));
+        CHECK_THAT(math::dot(vx, vy), WithinAbs(glm::dot(x, y), products_tolerance(vx, vy)));
         CHECK_THAT(math::length(vx), WithinRel(glm::length(x), 1e-6F));
         CHECK_THAT(math::distance(vx, vy), WithinRel(glm::distance(x, y), 1e-6F));
         check_near(math::normalize(vx), glm::normalize(x), 1e-6F);
@@ -265,7 +237,17 @@ TEST_CASE("geometric functions match GLM", "[math][glm]")
         const math::Vec3<float> vy3{vy};
         const glm::vec3 x3{x};
         const glm::vec3 y3{y};
-        check_near(math::Vec4{math::cross(vx3, vy3), 0.F}, glm::vec4{glm::cross(x3, y3), 0}, 0);
+        const math::Vec3<float> crossed  = math::cross(vx3, vy3);
+        const glm::vec3 referenceCrossed = glm::cross(x3, y3);
+        for (std::size_t index = 0; index < 3; ++index)
+        {
+            const std::size_t next = (index + 1) % 3;
+            const std::size_t last = (index + 2) % 3;
+            const double tolerance = products_tolerance(std::array{vx3[next], vx3[last]},
+                                                        std::array{vy3[last], vy3[next]});
+            CHECK_THAT(crossed[index],
+                       WithinAbs(referenceCrossed[static_cast<glm::length_t>(index)], tolerance));
+        }
 
         const math::Vec4 normal   = math::normalize(vy);
         const glm::vec4 glmNormal = glm::normalize(y);

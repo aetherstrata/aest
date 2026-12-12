@@ -8,8 +8,6 @@
 
 #include "Glm.hpp"
 
-#include <glm/gtc/constants.hpp>
-
 namespace aest::math::tests
 {
 TEST_CASE("matrices have the memory layout of GLM", "[math][glm]")
@@ -48,18 +46,30 @@ TEST_CASE("matrix products match GLM", "[math][glm]")
         const glm::vec4 referenceTransformed    = referenceA * glm::vec4{0.5F, -1, 2, 1};
         const math::Vec4<float> rowTransformed  = vector * a;
         const glm::vec4 referenceRowTransformed = glm::vec4{0.5F, -1, 2, 1} * referenceA;
+        const auto rowOf = [](const math::Mat4<float>& matrix, const std::size_t row)
+        {
+            return std::array{matrix(row, 0), matrix(row, 1), matrix(row, 2), matrix(row, 3)};
+        };
+        const auto columnOf = [](const math::Mat4<float>& matrix, const std::size_t column)
+        {
+            return std::array{matrix(0, column), matrix(1, column), matrix(2, column),
+                              matrix(3, column)};
+        };
         for (std::size_t column = 0; column < 4; ++column)
         {
             const auto glmColumn = static_cast<glm::length_t>(column);
             for (std::size_t row = 0; row < 4; ++row)
             {
-                CHECK_THAT(
-                    product(row, column),
-                    WithinRel(referenceProduct[glmColumn][static_cast<glm::length_t>(row)], 1e-5F));
+                CHECK_THAT(product(row, column),
+                           WithinAbs(referenceProduct[glmColumn][static_cast<glm::length_t>(row)],
+                                     products_tolerance(rowOf(a, row), columnOf(b, column))));
             }
-            CHECK_THAT(transformed[column], WithinRel(referenceTransformed[glmColumn], 1e-5F));
+            CHECK_THAT(transformed[column],
+                       WithinAbs(referenceTransformed[glmColumn],
+                                 products_tolerance(rowOf(a, column), vector)));
             CHECK_THAT(rowTransformed[column],
-                       WithinRel(referenceRowTransformed[glmColumn], 1e-5F));
+                       WithinAbs(referenceRowTransformed[glmColumn],
+                                 products_tolerance(vector, columnOf(a, column))));
         }
     }
 }

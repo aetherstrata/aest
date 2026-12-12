@@ -6,18 +6,7 @@
  *        and the 2D transforms match GLM.
  */
 
-// The GTX extensions are experimental in GLM
-#define GLM_ENABLE_EXPERIMENTAL
 #include "Glm.hpp"
-
-#include <glm/ext/matrix_clip_space.hpp>
-#include <glm/ext/matrix_projection.hpp>
-#include <glm/ext/matrix_transform.hpp>
-#include <glm/gtc/matrix_access.hpp>
-#include <glm/gtc/matrix_inverse.hpp>
-#include <glm/gtx/matrix_decompose.hpp>
-#include <glm/gtx/matrix_transform_2d.hpp>
-#include <glm/gtx/transform2.hpp>
 
 namespace aest::math::tests
 {
