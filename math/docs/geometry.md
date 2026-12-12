@@ -71,3 +71,10 @@ const float h = hermite(0.F, 1.F, 1.F, 0.F, t);  // point, tangent, point, tange
 
 All are `constexpr`. The types take scalars or aest::math::Vector, as
 aest::math::CurveValue describes; the functions also take swizzles.
+
+`examples/path.cpp` flies a camera along Catmull-Rom segments through
+waypoints, turned by `Quat::look_toward()` to face where it heads.
+Its interactive version, `examples/visual/path.cpp`
+(`-DAEST_BUILD_VISUAL_EXAMPLES=ON`), lets you drag the waypoints and ride
+along, and compares stepping each segment's `t` uniformly with moving at a
+constant speed by arc length.

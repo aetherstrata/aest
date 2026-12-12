@@ -65,5 +65,6 @@ aest_add_visual_examples(math
     SOURCES examples/visual/gizmo.cpp
         examples/visual/mesh_normals.cpp
         examples/visual/morton.cpp
+        examples/visual/path.cpp
         examples/visual/terrain.cpp
 )
