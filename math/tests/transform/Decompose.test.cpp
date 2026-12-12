@@ -5,54 +5,13 @@
  * @brief Unit tests for `aest.math:decompose`.
  */
 
-#include <catch2/catch_test_macros.hpp>
-#include <catch2/matchers/catch_matchers_floating_point.hpp>
+#include "Checks.hpp"
 
 import std;
 import aest.math;
 
 namespace aest::math::tests
 {
-using Catch::Matchers::WithinAbs;
-
-namespace
-{
-/**
- * @brief Checks that two vectors are close, component by component.
- * @tparam N The number of components
- * @param[in] value The vector to check
- * @param[in] expected The expected vector
- */
-template <std::size_t N>
-void check_near(const Vector<float, N>& value, const Vector<float, N>& expected)
-{
-    for (const auto [component, expectedComponent] : std::views::zip(value, expected))
-        CHECK_THAT(component, WithinAbs(expectedComponent, 1e-5));
-}
-
-/**
- * @brief Checks that two 4x4 matrices are close, column by column.
- * @param[in] value The matrix to check
- * @param[in] expected The expected matrix
- */
-void check_near(const Mat4<float>& value, const Mat4<float>& expected)
-{
-    for (const auto [column, expectedColumn] : std::views::zip(value, expected))
-        check_near(column, expectedColumn);
-}
-
-/**
- * @brief Checks that two quaternions are the same rotation: equal, or
- *        opposite, since `q` and `-q` rotate alike.
- * @param[in] value The quaternion to check
- * @param[in] expected The expected quaternion
- */
-void check_same_rotation(const Quat<float>& value, const Quat<float>& expected)
-{
-    CHECK_THAT(std::abs(dot(value, expected)), WithinAbs(1, 1e-5));
-}
-} // namespace
-
 TEST_CASE("a value-initialized decomposition is the identity", "[math][decompose]")
 {
     STATIC_REQUIRE(Decomposition<float>{}.matrix() == Mat4<float>::identity());

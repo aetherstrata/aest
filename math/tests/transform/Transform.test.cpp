@@ -6,53 +6,15 @@
  *        look_at().
  */
 
-#include <catch2/catch_test_macros.hpp>
-#include <catch2/matchers/catch_matchers_floating_point.hpp>
+#include "Checks.hpp"
 
 import std;
 import aest.math;
 
 namespace aest::math::tests
 {
-using Catch::Matchers::WithinAbs;
-
 namespace
 {
-/**
- * @brief Checks that two vector-like values are close, component by component.
- * @tparam A The type of @p value
- * @tparam B The type of @p expected, of the same size
- * @param[in] value The value to check
- * @param[in] expected The expected value
- */
-template <VectorLike A, VectorLike B>
-void check_near(const A& value, const B& expected)
-{
-    for (const auto [component, expectedComponent] : std::views::zip(value, expected))
-        CHECK_THAT(component, WithinAbs(expectedComponent, 1e-5));
-}
-
-/**
- * @brief Checks that two matrices are close, element by element.
- * @tparam Size The size of the matrices
- * @param[in] value The matrix to check
- * @param[in] expected The expected matrix
- */
-template <std::size_t Size>
-void check_near(const Matrix<float, Size, Size>& value, const Matrix<float, Size, Size>& expected)
-{
-    for (const auto [column, expectedColumn] : std::views::zip(value, expected))
-        check_near(column, expectedColumn);
-}
-
-/**
- * @brief Whether a value of type @p V can be piped into a stage of type @p S.
- * @tparam V The value type
- * @tparam S The stage type
- */
-template <typename V, typename S>
-concept Pipes = requires(const V& value, const S& stage) { value | stage; };
-
 // `p | t == q` parses as `p | (t == q)`. Clang's -Wparentheses flags it too;
 // silenced here to check that the language rejects it.
 #pragma GCC diagnostic push
@@ -357,8 +319,9 @@ TEST_CASE("a rotation turns one direction onto another, the shortest way", "[mat
             check_near(turn.basis, Quat<float>::between(from, to).basis());
     }
 
-    // The axis of the turn stays: it is the shortest way
-    const Vec3 axis = cross(Vec3{1.F, 2.F, 3.F}, Vec3{-4.F, 0.5F, 2.F});
+    // The axis of the turn stays: it is the shortest way.
+    // A unit axis so the rounding grows with the length of what the basis turns
+    const Vec3 axis = normalize(cross(Vec3{1.F, 2.F, 3.F}, Vec3{-4.F, 0.5F, 2.F}));
     check_near(axis | rotate(Vec3{1.F, 2.F, 3.F}, Vec3{-4.F, 0.5F, 2.F}).basis, axis);
 
     // The same direction gives the identity

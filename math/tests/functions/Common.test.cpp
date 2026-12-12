@@ -5,7 +5,7 @@
  * @brief Unit tests for `aest.math:common`.
  */
 
-#include <catch2/catch_test_macros.hpp>
+#include "Checks.hpp"
 
 import std;
 import aest.math;
@@ -35,9 +35,6 @@ concept HasAbs = requires(const G& x) { abs(x); };
  */
 template <typename G, typename Y>
 concept HasMin = requires(const G& x, const Y& y) { min(x, y); };
-
-constexpr float NAN_F      = std::numeric_limits<float>::quiet_NaN(); ///< A NaN.
-constexpr float INFINITY_F = std::numeric_limits<float>::infinity();  ///< Positive infinity.
 } // namespace
 
 TEST_CASE("the functions std has take vectors only", "[math][common]")

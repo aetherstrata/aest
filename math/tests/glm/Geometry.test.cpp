@@ -30,15 +30,15 @@ TEST_CASE("intersections and closest points match GLM", "[math][glm]")
         const glm::vec3 ga{a};
         const glm::vec3 gb{b};
         const glm::vec3 gc{c};
-        const math::Ray<float> ray{origin, direction};
-        const math::Line<float> line{origin, direction};
+        const math::Ray ray{origin, direction};
+        const math::Line line{origin, direction};
 
         // Ray and triangle: GLM also reports hits behind the origin
         glm::vec2 barycentric{0};
         float distance = 0;
         const bool glmHit =
             glm::intersectRayTriangle(go, gd, ga, gb, gc, barycentric, distance) && distance >= 0;
-        const auto hit = math::intersect(ray, math::Triangle<float>{va, vb, vc});
+        const auto hit = math::intersect(ray, math::Triangle{va, vb, vc});
         CHECK(hit.has_value() == glmHit);
         if (hit && glmHit)
         {
@@ -50,7 +50,7 @@ TEST_CASE("intersections and closest points match GLM", "[math][glm]")
         // Line and triangle: GLM packs (t, u, v)
         glm::vec3 position{0};
         const bool glmLine = glm::intersectLineTriangle(go, gd, ga, gb, gc, position);
-        const auto lineHit = math::intersect(line, math::Triangle<float>{va, vb, vc});
+        const auto lineHit = math::intersect(line, math::Triangle{va, vb, vc});
         CHECK(lineHit.has_value() == glmLine);
         if (lineHit && glmLine)
             check_near(math::Vec4{lineHit->distance, lineHit->barycentric, 0.F},
@@ -71,7 +71,7 @@ TEST_CASE("intersections and closest points match GLM", "[math][glm]")
         const float radius   = std::abs(c.w) + 0.5F;
         float sphereDistance = 0;
         const bool glmSphere = glm::intersectRaySphere(go, gd, ga, radius * radius, sphereDistance);
-        const auto sphereHit = math::intersect(ray, math::Sphere<float>{va, radius});
+        const auto sphereHit = math::intersect(ray, math::Sphere{va, radius});
         CHECK(sphereHit.has_value() == glmSphere);
         if (sphereHit && glmSphere)
             CHECK_THAT(*sphereHit,
@@ -84,29 +84,29 @@ TEST_CASE("intersections and closest points match GLM", "[math][glm]")
         glm::vec3 leaveNormal{0};
         const bool glmCrossing = glm::intersectLineSphere(go, go + gd, ga, radius, enter,
                                                           enterNormal, leave, leaveNormal);
-        const auto crossing    = math::intersect(line, math::Sphere<float>{va, radius});
+        const auto crossing    = math::intersect(line, math::Sphere{va, radius});
         CHECK(crossing.has_value() == glmCrossing);
         if (crossing && glmCrossing)
         {
             // GLM orders them by the origin's side, aest by t
-            const math::Vec3<float> first  = line.at(crossing->entry);
-            const math::Vec3<float> second = line.at(crossing->exit);
-            const bool sameOrder = math::distance(first, math::Vec3{enter.x, enter.y, enter.z})
-                                 < math::distance(second, math::Vec3{enter.x, enter.y, enter.z});
+            const math::Vec3 first  = line.at(crossing->entry);
+            const math::Vec3 second = line.at(crossing->exit);
+            const bool sameOrder    = math::distance(first, math::Vec3{enter.x, enter.y, enter.z})
+                                    < math::distance(second, math::Vec3{enter.x, enter.y, enter.z});
             check_near(math::Vec4{sameOrder ? first : second, 0.F}, glm::vec4{enter, 0}, 1e-3F);
             check_near(math::Vec4{sameOrder ? second : first, 0.F}, glm::vec4{leave, 0}, 1e-3F);
         }
 
-        check_near(math::Vec4{math::closest_point(math::Segment<float>{va, vb}, origin), 0.F},
+        check_near(math::Vec4{math::closest_point(math::Segment{va, vb}, origin), 0.F},
                    glm::vec4{glm::closestPointOnLine(go, ga, gb), 0}, 1e-4F);
         check_near(
-            math::Vec4{math::closest_point(
-                           math::Segment<float, 2>{math::Vec2<float>{va}, math::Vec2<float>{vb}},
-                           math::Vec2<float>{origin}),
-                       0.F, 0.F},
+            math::Vec4{
+                math::closest_point(math::Segment{math::Vec2<float>{va}, math::Vec2<float>{vb}},
+                                    math::Vec2<float>{origin}),
+                0.F, 0.F},
             glm::vec4{glm::closestPointOnLine(glm::vec2{go}, glm::vec2{ga}, glm::vec2{gb}), 0, 0},
             1e-4F);
-        check_near(math::Vec4{math::Triangle<float>{va, vb, vc}.normal(), 0.F},
+        check_near(math::Vec4{math::Triangle{va, vb, vc}.normal(), 0.F},
                    glm::vec4{glm::triangleNormal(ga, gb, gc), 0}, 1e-4F);
     }
     CHECK(triangleHits > 5);

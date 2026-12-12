@@ -5,7 +5,7 @@
  * @brief Unit tests for `aest.math:relational`.
  */
 
-#include <catch2/catch_test_macros.hpp>
+#include "Checks.hpp"
 
 import std;
 import aest.math;
@@ -14,9 +14,6 @@ namespace aest::math::tests
 {
 namespace
 {
-constexpr float NAN_F    = std::numeric_limits<float>::quiet_NaN();  ///< A NaN.
-constexpr float DENORM_F = std::numeric_limits<float>::denorm_min(); ///< Smallest positive float.
-
 /**
  * @brief Whether less_than() accepts arguments of types @p L and @p R.
  * @tparam L The first argument type

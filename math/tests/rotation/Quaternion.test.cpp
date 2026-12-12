@@ -5,55 +5,18 @@
  * @brief Unit tests for `aest.math:quaternion`.
  */
 
-#include <catch2/catch_test_macros.hpp>
-#include <catch2/matchers/catch_matchers_floating_point.hpp>
+#include "Checks.hpp"
 
 import std;
 import aest.math;
 
 namespace aest::math::tests
 {
-using Catch::Matchers::WithinAbs;
-using Catch::Matchers::WithinRel;
-
 namespace
 {
-/**
- * @brief Checks that two vector-like values are close, component by component.
- * @tparam A The type of @p value
- * @tparam B The type of @p expected, of the same size
- * @param[in] value The value to check
- * @param[in] expected The expected value
- */
-template <VectorLike A, VectorLike B>
-void check_near(const A& value, const B& expected)
-{
-    for (const auto [component, expectedComponent] : std::views::zip(value, expected))
-        CHECK_THAT(component, WithinAbs(expectedComponent, 1e-6));
-}
-
-/**
- * @brief Checks that two quaternions are the same rotation: equal, or
- *        opposite, since `q` and `-q` rotate alike.
- * @param[in] value The quaternion to check
- * @param[in] expected The expected quaternion
- */
-void check_same_rotation(const Quat<float>& value, const Quat<float>& expected)
-{
-    CHECK_THAT(std::abs(dot(value, expected)), WithinAbs(1, 1e-5));
-}
-
 constexpr Quat<float> I{0, 1, 0, 0}; ///< The unit i.
 constexpr Quat<float> J{0, 0, 1, 0}; ///< The unit j.
 constexpr Quat<float> K{0, 0, 0, 1}; ///< The unit k.
-
-/**
- * @brief Whether a value of type @p V can be piped into a stage of type @p S.
- * @tparam V The value type
- * @tparam S The stage type
- */
-template <typename V, typename S>
-concept Pipes = requires(const V& value, const S& stage) { value | stage; };
 } // namespace
 
 TEST_CASE("quaternions are four tightly packed coefficients", "[math][quaternion]")

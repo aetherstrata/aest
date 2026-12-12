@@ -5,7 +5,7 @@
  * @brief Unit tests for `aest.math:packing`.
  */
 
-#include <catch2/catch_test_macros.hpp>
+#include "Checks.hpp"
 
 import std;
 import aest.math;
@@ -14,9 +14,6 @@ namespace aest::math::tests
 {
 namespace
 {
-constexpr float NAN_F      = std::numeric_limits<float>::quiet_NaN(); ///< A NaN.
-constexpr float INFINITY_F = std::numeric_limits<float>::infinity();  ///< Positive infinity.
-
 /**
  * @brief Whether pack_unorm() packs arguments of types @p G into @p U.
  * @tparam U The integer type

@@ -169,7 +169,8 @@ endfunction()
     aest_add_tests(<name> SOURCES <file>...)
 
   Builds the Catch2 test executable ``aest_<name>_tests`` linked against
-  ``aest::<name>`` and registers its test cases with CTest. Does nothing
+  ``aest::<name>`` and registers its test cases with CTest. The library's
+  ``tests/`` folder is on its include path, for helpers the tests share. Does nothing
   unless ``AEST_BUILD_TESTS`` is enabled.
 #]=======================================================================]
 function(aest_add_tests name)
@@ -180,6 +181,8 @@ function(aest_add_tests name)
 
     set(target "aest_${name}_tests")
     add_executable(${target} ${arg_SOURCES})
+    # Test files in subfolders include the shared helpers by name.
+    target_include_directories(${target} PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
     target_link_libraries(${target} PRIVATE aest::${name} Catch2::Catch2WithMain)
     _aest_set_warnings(${target})
     _aest_set_coverage(${target})

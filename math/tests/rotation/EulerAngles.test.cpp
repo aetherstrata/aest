@@ -5,43 +5,19 @@
  * @brief Unit tests for `aest.math:euler_angles`.
  */
 
-#include <catch2/catch_test_macros.hpp>
-#include <catch2/matchers/catch_matchers_floating_point.hpp>
+#include "Checks.hpp"
 
 import std;
 import aest.math;
 
 namespace aest::math::tests
 {
-using Catch::Matchers::WithinAbs;
 using letters::X;
 using letters::Y;
 using letters::Z;
 
 namespace
 {
-/**
- * @brief Checks that two vectors are close, component by component.
- * @param[in] value The vector to check
- * @param[in] expected The expected vector
- */
-void check_near(const Vec3<double>& value, const Vec3<double>& expected)
-{
-    for (const auto [component, expectedComponent] : std::views::zip(value, expected))
-        CHECK_THAT(component, WithinAbs(expectedComponent, 1e-12));
-}
-
-/**
- * @brief Checks that two matrices are close, element by element.
- * @param[in] value The matrix to check
- * @param[in] expected The expected matrix
- */
-void check_near(const Mat3<double>& value, const Mat3<double>& expected)
-{
-    for (const auto [column, expectedColumn] : std::views::zip(value, expected))
-        check_near(column, expectedColumn);
-}
-
 /**
  * @brief The unit vector of an axis.
  * @param[in] axis The axis: 0, 1 or 2
@@ -94,16 +70,16 @@ void check_order()
     const auto euler = rotate<A, B, C>(angles.x(), angles.y(), angles.z());
     const auto chain =
         rotate(angles.x(), unit(A)) | rotate(angles.y(), unit(B)) | rotate(angles.z(), unit(C));
-    check_near(Mat3<double>{euler.matrix()}, Mat3<double>{chain.matrix()});
-    check_near(euler_angles<A, B, C>(euler.basis), angles);
-    check_near(euler_angles<A, B, C>(euler.matrix()), angles);
-    check_near(euler_angles<A, B, C>(euler), angles);
+    check_near(Mat3<double>{euler.matrix()}, Mat3<double>{chain.matrix()}, 1e-12);
+    check_near(euler_angles<A, B, C>(euler.basis), angles, 1e-12);
+    check_near(euler_angles<A, B, C>(euler.matrix()), angles, 1e-12);
+    check_near(euler_angles<A, B, C>(euler), angles, 1e-12);
 
     // Any angles give some that make the same matrix
     const Vec3 wide{2.8, -2.9, 1.7};
     const Mat3<double> basis = rotate<A, B, C>(wide.x(), wide.y(), wide.z()).basis;
     const Vec3<double> found = euler_angles<A, B, C>(basis);
-    check_near(rotate<A, B, C>(found.x(), found.y(), found.z()).basis, basis);
+    check_near(rotate<A, B, C>(found.x(), found.y(), found.z()).basis, basis, 1e-12);
     if constexpr (PROPER)
         CHECK((found.y() >= 0 && found.y() <= PI<double>));
     else
@@ -113,13 +89,13 @@ void check_order()
     for (const Mat3<double>& aligned : axis_aligned_rotations())
     {
         const Vec3<double> exact = euler_angles<A, B, C>(aligned);
-        check_near(rotate<A, B, C>(exact.x(), exact.y(), exact.z()).basis, aligned);
+        check_near(rotate<A, B, C>(exact.x(), exact.y(), exact.z()).basis, aligned, 1e-12);
     }
 
     // The quaternion of the same order
     const Quat<double> q = Quat<double>::from_euler<A, B, C>(angles.x(), angles.y(), angles.z());
-    check_near(q.basis(), euler.basis);
-    check_near(euler_angles<A, B, C>(q), angles);
+    check_near(q.basis(), euler.basis, 1e-12);
+    check_near(euler_angles<A, B, C>(q), angles, 1e-12);
 }
 } // namespace
 
@@ -138,15 +114,16 @@ TEST_CASE("orders of Euler angles are lists of axes", "[math][euler_angles]")
 
 TEST_CASE("rotate turns about the world axes in the listed order", "[math][euler_angles]")
 {
-    check_near(rotate<X>(0.5).basis, rotate(0.5, 1.0, 0.0, 0.0).basis);
-    check_near(rotate<Z>(0.5).basis, rotate(0.5, 0.0, 0.0, 1.0).basis);
+    check_near(rotate<X>(0.5).basis, rotate(0.5, 1.0, 0.0, 0.0).basis, 1e-12);
+    check_near(rotate<Z>(0.5).basis, rotate(0.5, 0.0, 0.0, 1.0).basis, 1e-12);
     check_near(rotate<Y, X>(0.5, -1.0).basis,
-               Mat3<double>{(rotate(0.5, 0.0, 1.0, 0.0) | rotate(-1.0, 1.0, 0.0, 0.0)).matrix()});
+               Mat3<double>{(rotate(0.5, 0.0, 1.0, 0.0) | rotate(-1.0, 1.0, 0.0, 0.0)).matrix()},
+               1e-12);
 
     // A quarter turn about x, then about z: y goes to z, which stays
     const auto stage = rotate<X, Z>(HALF_PI<double>, HALF_PI<double>);
-    check_near(Point{0.0, 1.0, 0.0} | stage, Vec3{0.0, 0.0, 1.0});
-    check_near(Point{1.0, 0.0, 0.0} | stage, Vec3{0.0, 1.0, 0.0});
+    check_near(Point{0.0, 1.0, 0.0} | stage, Vec3{0.0, 0.0, 1.0}, 1e-12);
+    check_near(Point{1.0, 0.0, 0.0} | stage, Vec3{0.0, 1.0, 0.0}, 1e-12);
 }
 
 TEST_CASE("euler_angles turns every order back", "[math][euler_angles]")
@@ -172,11 +149,11 @@ TEST_CASE("euler_angles handles gimbal lock", "[math][euler_angles]")
     const Mat3<double> locked = rotate<X, Y, Z>(0.4, HALF_PI<double>, 0.3).basis;
     const Vec3<double> found  = euler_angles<X, Y, Z>(locked);
     CHECK_THAT(found.y(), WithinAbs(HALF_PI<double>, 1e-7));
-    check_near(rotate<X, Y, Z>(found.x(), found.y(), found.z()).basis, locked);
+    check_near(rotate<X, Y, Z>(found.x(), found.y(), found.z()).basis, locked, 1e-12);
 
     const Mat3<double> flat = rotate<Z, X, Z>(0.4, 0.0, 0.3).basis;
     const Vec3<double> none = euler_angles<Z, X, Z>(flat);
     CHECK_THAT(none.y(), WithinAbs(0, 1e-7));
-    check_near(rotate<Z, X, Z>(none.x(), none.y(), none.z()).basis, flat);
+    check_near(rotate<Z, X, Z>(none.x(), none.y(), none.z()).basis, flat, 1e-12);
 }
 } // namespace aest::math::tests

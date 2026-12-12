@@ -5,32 +5,13 @@
  * @brief Unit tests for `aest.math:coordinates`.
  */
 
-#include <catch2/catch_test_macros.hpp>
-#include <catch2/matchers/catch_matchers_floating_point.hpp>
+#include "Checks.hpp"
 
 import std;
 import aest.math;
 
 namespace aest::math::tests
 {
-using Catch::Matchers::WithinAbs;
-
-namespace
-{
-/**
- * @brief Checks that two vector-like values are close, component by component.
- * @tparam A The type of @p value
- * @tparam B The type of @p expected, of the same size
- * @param[in] value The value to check
- * @param[in] expected The expected value
- */
-template <VectorLike A, VectorLike B>
-void check_near(const A& value, const B& expected)
-{
-    for (const auto [component, expectedComponent] : std::views::zip(value, expected))
-        CHECK_THAT(component, WithinAbs(expectedComponent, 1e-5));
-}
-} // namespace
 TEST_CASE("polar coordinates round-trip", "[math][coordinates]")
 {
     const Vec3 p{1.F, 2.F, -3.F};

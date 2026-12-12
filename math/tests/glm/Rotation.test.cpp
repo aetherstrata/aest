@@ -91,7 +91,7 @@ TEST_CASE("quaternions match GLM", "[math][glm]")
                    1e-5F);
         check_near(math::inverse(a), glm::inverse(ga), 1e-5F);
         check_near(math::conjugate(a), glm::conjugate(ga), 0);
-        check_near(math::normalize(a * 3.F), glm::normalize(ga * 3.F), 1e-6F);
+        check_near(math::normalize(a * 3.F), glm::normalize(ga * 3.F));
         CHECK_THAT(math::dot(a, b), WithinRel(glm::dot(ga, gb), 1e-5F) || WithinAbs(0, 1e-6F));
         CHECK_THAT(math::length(a * 2.F), WithinRel(glm::length(ga * 2.F), 1e-6F));
         // GLM's angle runs to 2 pi; aest gives the turn under pi, about the opposite axis
@@ -135,17 +135,17 @@ TEST_CASE("Euler angles match GLM in every order", "[math][glm]")
     using math::letters::X;
     using math::letters::Y;
     using math::letters::Z;
-    check_near(math::rotate<X>(0.7F).matrix(), glm::eulerAngleX(0.7F), 1e-6F);
-    check_near(math::rotate<Y>(0.7F).matrix(), glm::eulerAngleY(0.7F), 1e-6F);
-    check_near(math::rotate<Z>(0.7F).matrix(), glm::eulerAngleZ(0.7F), 1e-6F);
-    check_near(math::rotate<Y, X>(0.7F, -1.2F).matrix(), glm::eulerAngleXY(-1.2F, 0.7F), 1e-6F);
-    check_near(math::rotate<X, Y>(0.7F, -1.2F).matrix(), glm::eulerAngleYX(-1.2F, 0.7F), 1e-6F);
-    check_near(math::rotate<Z, X>(0.7F, -1.2F).matrix(), glm::eulerAngleXZ(-1.2F, 0.7F), 1e-6F);
-    check_near(math::rotate<X, Z>(0.7F, -1.2F).matrix(), glm::eulerAngleZX(-1.2F, 0.7F), 1e-6F);
-    check_near(math::rotate<Z, Y>(0.7F, -1.2F).matrix(), glm::eulerAngleYZ(-1.2F, 0.7F), 1e-6F);
-    check_near(math::rotate<Y, Z>(0.7F, -1.2F).matrix(), glm::eulerAngleZY(-1.2F, 0.7F), 1e-6F);
+    check_near(math::rotate<X>(0.7F).matrix(), glm::eulerAngleX(0.7F));
+    check_near(math::rotate<Y>(0.7F).matrix(), glm::eulerAngleY(0.7F));
+    check_near(math::rotate<Z>(0.7F).matrix(), glm::eulerAngleZ(0.7F));
+    check_near(math::rotate<Y, X>(0.7F, -1.2F).matrix(), glm::eulerAngleXY(-1.2F, 0.7F));
+    check_near(math::rotate<X, Y>(0.7F, -1.2F).matrix(), glm::eulerAngleYX(-1.2F, 0.7F));
+    check_near(math::rotate<Z, X>(0.7F, -1.2F).matrix(), glm::eulerAngleXZ(-1.2F, 0.7F));
+    check_near(math::rotate<X, Z>(0.7F, -1.2F).matrix(), glm::eulerAngleZX(-1.2F, 0.7F));
+    check_near(math::rotate<Z, Y>(0.7F, -1.2F).matrix(), glm::eulerAngleYZ(-1.2F, 0.7F));
+    check_near(math::rotate<Y, Z>(0.7F, -1.2F).matrix(), glm::eulerAngleZY(-1.2F, 0.7F));
     check_near(math::rotate<Z, X, Y>(0.3F, 0.7F, -1.2F).matrix(),
-               glm::yawPitchRoll(-1.2F, 0.7F, 0.3F), 1e-6F);
+               glm::yawPitchRoll(-1.2F, 0.7F, 0.3F));
 
     check_euler<X, Y, Z>(glm::eulerAngleXYZ<float>, glm::extractEulerAngleXYZ<float>);
     check_euler<X, Z, Y>(glm::eulerAngleXZY<float>, glm::extractEulerAngleXZY<float>);

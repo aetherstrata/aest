@@ -7,9 +7,6 @@
  */
 #pragma once
 
-#include <catch2/catch_test_macros.hpp>
-#include <catch2/matchers/catch_matchers_floating_point.hpp>
-
 // GLM is the reference, so it builds without floating-point contraction:
 // fusing a * b + c into one FMA rounds differently, and at a lattice boundary
 // flips the gradient GLM's noise picks. aest, imported below, keeps the flags
@@ -76,14 +73,15 @@
 #pragma GCC pop_options
 #endif
 
+// After GLM: Checks.hpp imports std, and GCC rejects standard headers included
+// after the import.
+#include "Checks.hpp"
+
 import std;
 import aest.math;
 
 namespace aest::math::tests
 {
-using Catch::Matchers::WithinAbs;
-using Catch::Matchers::WithinRel;
-
 /**
  * @brief Fills an aest matrix and a GLM one with the same random elements.
  * @tparam Rows The number of rows
@@ -125,41 +123,15 @@ bool same_bytes(const Aest& value, const Glm& reference)
 }
 
 /**
- * @brief The most two float evaluations of a sum of products can differ by,
- *        each summing in any order, with or without fused multiply-add.
- * @details Each evaluation of the n products lies within
- *          `γn · Σ|leftᵢ · rightᵢ|` of the exact sum, `γn = n·u / (1 - n·u)`
- *          with u the unit roundoff of float, so two of them differ by at most
- *          twice that.
- * @tparam Left A range of floats
- * @tparam Right A range of floats, as long as @p left
- * @param[in] left The left factors
- * @param[in] right The right factors
- * @return `2 · γn · Σ|leftᵢ · rightᵢ|`.
- */
-template <std::ranges::input_range Left, std::ranges::input_range Right>
-double products_tolerance(const Left& left, const Right& right)
-{
-    double magnitude  = 0;
-    std::size_t terms = 0;
-    for (const auto [factor, other] : std::views::zip(left, right))
-    {
-        magnitude += std::abs(double{factor} * double{other});
-        ++terms;
-    }
-    const double roundoff = std::numeric_limits<float>::epsilon() / 2.0;
-    const double bound    = static_cast<double>(terms) * roundoff;
-    return 2.0 * bound / (1.0 - bound) * magnitude;
-}
-
-/**
  * @brief Checks an aest vector against a GLM one, component by component.
  * @param[in] value The aest vector
  * @param[in] reference The GLM vector
  * @param[in] tolerance The largest relative difference allowed, absolute
  *            near 0
  */
-inline void check_near(const Vec4<float>& value, const glm::vec4& reference, const float tolerance)
+inline void check_near(const Vec4<float>& value,
+                       const glm::vec4& reference,
+                       const float tolerance = 1e-6)
 {
     for (std::size_t index = 0; index < 4; ++index)
     {
@@ -203,7 +175,7 @@ inline Vec4<float> draw(std::mt19937& generator,
 template <std::size_t Rows, std::size_t Columns>
 void check_near(const Matrix<float, Rows, Columns>& matrix,
                 const glm::mat<glm::length_t{Columns}, glm::length_t{Rows}, float>& reference,
-                const float tolerance)
+                const float tolerance = 1e-6)
 {
     for (std::size_t column = 0; column < Columns; ++column)
     {
@@ -223,7 +195,9 @@ void check_near(const Matrix<float, Rows, Columns>& matrix,
  * @param[in] reference The GLM quaternion
  * @param[in] tolerance The largest relative difference allowed, absolute near 0
  */
-inline void check_near(const Quat<float>& value, const glm::quat& reference, const float tolerance)
+inline void check_near(const Quat<float>& value,
+                       const glm::quat& reference,
+                       const float tolerance = 1e-6)
 {
     check_near(Vec4{value.x(), value.y(), value.z(), value.w()},
                glm::vec4{reference.x, reference.y, reference.z, reference.w}, tolerance);

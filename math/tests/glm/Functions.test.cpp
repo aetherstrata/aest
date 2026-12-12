@@ -137,17 +137,17 @@ TEST_CASE("common functions match GLM", "[math][glm]")
         check_near(math::round(vx), glm::round(x), 0);
         check_near(math::round_even(vx * 2), glm::roundEven(x * 2.F), 0);
         check_near(math::ceil(vx), glm::ceil(x), 0);
-        check_near(math::fract(vx), glm::fract(x), 1e-6F);
+        check_near(math::fract(vx), glm::fract(x));
         check_near(math::mod(vx, vy), glm::mod(x, y), 1e-5F);
         check_near(math::mod(vx, 1.5F), glm::mod(x, 1.5F), 1e-5F);
         check_near(math::min(vx, vy), glm::min(x, y), 0);
         check_near(math::max(vx, 1.F), glm::max(x, 1.F), 0);
         check_near(math::clamp(vx, -1.F, 2.F), glm::clamp(x, -1.F, 2.F), 0);
-        check_near(math::lerp(vx, vy, va), glm::mix(x, y, a), 1e-6F);
-        check_near(math::lerp(vx, vy, 0.25F), glm::mix(x, y, 0.25F), 1e-6F);
+        check_near(math::lerp(vx, vy, va), glm::mix(x, y, a));
+        check_near(math::lerp(vx, vy, 0.25F), glm::mix(x, y, 0.25F));
         check_near(math::step(vy, vx), glm::step(y, x), 0);
-        check_near(math::smoothstep(-2.F, 2.F, vx), glm::smoothstep(-2.F, 2.F, x), 1e-6F);
-        check_near(math::fma(vx, vy, va), glm::fma(x, y, a), 1e-6F);
+        check_near(math::smoothstep(-2.F, 2.F, vx), glm::smoothstep(-2.F, 2.F, x));
+        check_near(math::fma(vx, vy, va), glm::fma(x, y, a));
 
         math::Vec4<float> whole;
         glm::vec4 referenceWhole;
@@ -178,13 +178,13 @@ TEST_CASE("exponential functions match GLM", "[math][glm]")
         const math::Vec4 vx = draw(generator, 0.01F, 10, x);
         const math::Vec4 vy = draw(generator, -3, 3, y);
 
-        check_near(math::pow(vx, vy), glm::pow(x, y), 1e-6F);
-        check_near(math::exp(vy), glm::exp(y), 1e-6F);
-        check_near(math::log(vx), glm::log(x), 1e-6F);
-        check_near(math::exp2(vy), glm::exp2(y), 1e-6F);
-        check_near(math::log2(vx), glm::log2(x), 1e-6F);
-        check_near(math::sqrt(vx), glm::sqrt(x), 1e-6F);
-        check_near(math::inverse_sqrt(vx), glm::inversesqrt(x), 1e-6F);
+        check_near(math::pow(vx, vy), glm::pow(x, y));
+        check_near(math::exp(vy), glm::exp(y));
+        check_near(math::log(vx), glm::log(x));
+        check_near(math::exp2(vy), glm::exp2(y));
+        check_near(math::log2(vx), glm::log2(x));
+        check_near(math::sqrt(vx), glm::sqrt(x));
+        check_near(math::inverse_sqrt(vx), glm::inversesqrt(x));
     }
 }
 
@@ -200,21 +200,21 @@ TEST_CASE("trigonometric functions match GLM", "[math][glm]")
         const math::Vec4 vunit  = draw(generator, -0.99F, 0.99F, unit);
         const math::Vec4 vlarge = draw(generator, 1, 8, large);
 
-        check_near(math::radians(vangle * 30), glm::radians(angle * 30.F), 1e-6F);
-        check_near(math::degrees(vangle), glm::degrees(angle), 1e-6F);
-        check_near(math::sin(vangle), glm::sin(angle), 1e-6F);
-        check_near(math::cos(vangle), glm::cos(angle), 1e-6F);
-        check_near(math::tan(vangle), glm::tan(angle), 1e-6F);
-        check_near(math::asin(vunit), glm::asin(unit), 1e-6F);
-        check_near(math::acos(vunit), glm::acos(unit), 1e-6F);
-        check_near(math::atan(vangle), glm::atan(angle), 1e-6F);
-        check_near(math::atan(vangle, vunit), glm::atan(angle, unit), 1e-6F);
-        check_near(math::sinh(vangle), glm::sinh(angle), 1e-6F);
-        check_near(math::cosh(vangle), glm::cosh(angle), 1e-6F);
-        check_near(math::tanh(vangle), glm::tanh(angle), 1e-6F);
-        check_near(math::asinh(vangle), glm::asinh(angle), 1e-6F);
-        check_near(math::acosh(vlarge), glm::acosh(large), 1e-6F);
-        check_near(math::atanh(vunit), glm::atanh(unit), 1e-6F);
+        check_near(math::radians(vangle * 30), glm::radians(angle * 30.F));
+        check_near(math::degrees(vangle), glm::degrees(angle));
+        check_near(math::sin(vangle), glm::sin(angle));
+        check_near(math::cos(vangle), glm::cos(angle));
+        check_near(math::tan(vangle), glm::tan(angle));
+        check_near(math::asin(vunit), glm::asin(unit));
+        check_near(math::acos(vunit), glm::acos(unit));
+        check_near(math::atan(vangle), glm::atan(angle));
+        check_near(math::atan(vangle, vunit), glm::atan(angle, unit));
+        check_near(math::sinh(vangle), glm::sinh(angle));
+        check_near(math::cosh(vangle), glm::cosh(angle));
+        check_near(math::tanh(vangle), glm::tanh(angle));
+        check_near(math::asinh(vangle), glm::asinh(angle));
+        check_near(math::acosh(vlarge), glm::acosh(large));
+        check_near(math::atanh(vunit), glm::atanh(unit));
     }
 }
 
@@ -231,7 +231,7 @@ TEST_CASE("geometric functions match GLM", "[math][glm]")
         CHECK_THAT(math::dot(vx, vy), WithinAbs(glm::dot(x, y), products_tolerance(vx, vy)));
         CHECK_THAT(math::length(vx), WithinRel(glm::length(x), 1e-6F));
         CHECK_THAT(math::distance(vx, vy), WithinRel(glm::distance(x, y), 1e-6F));
-        check_near(math::normalize(vx), glm::normalize(x), 1e-6F);
+        check_near(math::normalize(vx), glm::normalize(x));
 
         const math::Vec3<float> vx3{vx};
         const math::Vec3<float> vy3{vy};
@@ -601,10 +601,10 @@ TEST_CASE("packing matches GLM", "[math][glm]")
 
         const glm::u8vec4 bytes = glm::packUnorm<std::uint8_t>(u);
         const math::Vec4 vbytes{bytes.x, bytes.y, bytes.z, bytes.w};
-        check_near(math::unpack_unorm(vbytes), glm::unpackUnorm<float>(bytes), 1e-6F);
+        check_near(math::unpack_unorm(vbytes), glm::unpackUnorm<float>(bytes));
         const glm::i8vec4 signedBytes = glm::packSnorm<std::int8_t>(n);
         const math::Vec4 vsignedBytes{signedBytes.x, signedBytes.y, signedBytes.z, signedBytes.w};
-        check_near(math::unpack_snorm(vsignedBytes), glm::unpackSnorm<float>(signedBytes), 1e-6F);
+        check_near(math::unpack_snorm(vsignedBytes), glm::unpackSnorm<float>(signedBytes));
 
         CHECK(math::pack_unorm4x8(vu) == glm::packUnorm4x8(u));
         CHECK(math::pack_snorm4x8(vn) == glm::packSnorm4x8(n));
@@ -613,8 +613,8 @@ TEST_CASE("packing matches GLM", "[math][glm]")
         CHECK(math::unpack_half2x16(math::pack_half2x16(math::Vec2{vh.x(), vh.y()}))
               == math::unpack_half(math::pack_half(math::Vec2{vh.x(), vh.y()})));
         const std::uint32_t word = glm::packUnorm4x8(u);
-        check_near(math::unpack_unorm4x8(word), glm::unpackUnorm4x8(word), 1e-6F);
-        check_near(math::unpack_snorm4x8(word), glm::unpackSnorm4x8(word), 1e-6F);
+        check_near(math::unpack_unorm4x8(word), glm::unpackUnorm4x8(word));
+        check_near(math::unpack_snorm4x8(word), glm::unpackSnorm4x8(word));
         const math::Vec2 half2         = math::unpack_half2x16(word);
         const glm::vec2 referenceHalf2 = glm::unpackHalf2x16(word);
         check_same_or_nan(half2.x(), referenceHalf2.x);
@@ -627,8 +627,8 @@ TEST_CASE("packing matches GLM", "[math][glm]")
         CHECK(math::pack_unorm2x3_1x2(vu3) == glm::packUnorm2x3_1x2(u3));
         CHECK(math::pack_unorm3x10_1x2(vu) == glm::packUnorm3x10_1x2(u));
         CHECK(math::pack_snorm3x10_1x2(vn) == glm::packSnorm3x10_1x2(n));
-        check_near(math::unpack_unorm3x10_1x2(word), glm::unpackUnorm3x10_1x2(word), 1e-6F);
-        check_near(math::unpack_snorm3x10_1x2(word), glm::unpackSnorm3x10_1x2(word), 1e-6F);
+        check_near(math::unpack_unorm3x10_1x2(word), glm::unpackUnorm3x10_1x2(word));
+        check_near(math::unpack_snorm3x10_1x2(word), glm::unpackSnorm3x10_1x2(word));
         const math::Vec4 fields          = math::unpack_u3x10_1x2(word);
         const glm::uvec4 referenceFields = glm::unpackU3x10_1x2(word);
         check_same(fields, referenceFields);

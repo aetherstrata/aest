@@ -5,45 +5,13 @@
  * @brief Unit tests for `aest.math:rotation_functions`.
  */
 
-#include <catch2/catch_test_macros.hpp>
-#include <catch2/matchers/catch_matchers_floating_point.hpp>
+#include "Checks.hpp"
 
 import std;
 import aest.math;
 
 namespace aest::math::tests
 {
-using Catch::Matchers::WithinAbs;
-
-namespace
-{
-/**
- * @brief Checks that two vectors are close, component by component.
- * @tparam N The number of components
- * @param[in] value The vector to check
- * @param[in] expected The expected vector
- */
-template <std::size_t N>
-void check_near(const Vector<float, N>& value, const Vector<float, N>& expected)
-{
-    for (const auto [component, expectedComponent] : std::views::zip(value, expected))
-        CHECK_THAT(component, WithinAbs(expectedComponent, 1e-5));
-}
-
-/**
- * @brief Checks that two matrices are close, column by column.
- * @tparam N The size of the matrices
- * @param[in] value The matrix to check
- * @param[in] expected The expected matrix
- */
-template <std::size_t N>
-void check_near(const Matrix<float, N, N>& value, const Matrix<float, N, N>& expected)
-{
-    for (const auto [column, expectedColumn] : std::views::zip(value, expected))
-        check_near(column, expectedColumn);
-}
-} // namespace
-
 TEST_CASE("Quaternion::between turns one direction into another", "[math][rotation_functions]")
 {
     const Vec3 from{1.F, 2.F, 3.F};

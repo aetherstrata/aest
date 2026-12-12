@@ -5,7 +5,7 @@
  * @brief Unit tests for `aest.math:epsilon`.
  */
 
-#include <catch2/catch_test_macros.hpp>
+#include "Checks.hpp"
 
 import std;
 import aest.math;
@@ -14,11 +14,6 @@ namespace aest::math::tests
 {
 namespace
 {
-constexpr float INFINITY_F = std::numeric_limits<float>::infinity();   ///< Positive infinity.
-constexpr float MAX_F      = std::numeric_limits<float>::max();        ///< Largest finite float.
-constexpr float DENORM_F   = std::numeric_limits<float>::denorm_min(); ///< Smallest positive float.
-constexpr float NAN_F      = std::numeric_limits<float>::quiet_NaN();  ///< A NaN.
-
 /**
  * @brief Whether next_float() accepts a value and a number of ULPs.
  * @tparam G The value type

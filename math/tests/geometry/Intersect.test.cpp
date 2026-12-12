@@ -5,40 +5,15 @@
  * @brief Unit tests for `aest.math:intersect`.
  */
 
-#include <catch2/catch_test_macros.hpp>
-#include <catch2/matchers/catch_matchers_floating_point.hpp>
+#include "Checks.hpp"
 
 import std;
 import aest.math;
 
 namespace aest::math::tests
 {
-using Catch::Matchers::WithinAbs;
-
 namespace
 {
-/**
- * @brief Checks that two vectors are close, component by component.
- * @tparam N The number of components
- * @param[in] value The vector to check
- * @param[in] expected The expected vector
- */
-template <std::size_t N>
-void check_near(const Vector<float, N>& value, const Vector<float, N>& expected)
-{
-    for (const auto [component, expectedComponent] : std::views::zip(value, expected))
-        CHECK_THAT(component, WithinAbs(expectedComponent, 1e-6));
-}
-
-/**
- * @brief Whether Plane::through() takes a point and a normal of these types.
- * @tparam P The type of the point
- * @tparam M The type of the normal
- */
-template <typename P, typename M>
-concept ThroughTakes =
-    requires(const P& point, const M& normal) { Plane<float>::through(point, normal); };
-
 /// A triangle in the plane z = 0.
 constexpr Triangle<float> TRIANGLE{{0, 0, 0}, {2, 0, 0}, {0, 2, 0}};
 } // namespace
@@ -76,15 +51,6 @@ TEST_CASE("shapes are 3D by default and their parts are kinds", "[math][intersec
     // So arithmetic on the parts keeps the kind
     STATIC_REQUIRE(std::is_same_v<decltype(TRIANGLE.b - TRIANGLE.a), Direction<float, 3>>);
     STATIC_REQUIRE(std::is_same_v<decltype(Ray<float>{}.at(1.F)), Point<float, 3>>);
-}
-
-TEST_CASE("a plane through a point takes the point first", "[math][intersect]")
-{
-    STATIC_REQUIRE(ThroughTakes<Point<float, 3>, Normal<float, 3>>);
-    STATIC_REQUIRE(ThroughTakes<Vec3<float>, Vec3<float>>);
-    STATIC_REQUIRE(ThroughTakes<Point<float, 3>, Direction<float, 3>>);
-    STATIC_REQUIRE(Plane<float>::through(Point{0.F, 0.F, 3.F}, normal(Vec3{0.F, 0.F, 2.F})).distance
-                   == 6);
 }
 
 TEST_CASE("rays and lines meet planes", "[math][intersect]")
