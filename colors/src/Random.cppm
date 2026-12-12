@@ -47,8 +47,8 @@ export template <BoundedRGBSpace Space = SRGB, RandomBitGenerator Generator>
 constexpr Space random_color(Generator& generator)
 {
     // linear_rand() draws the components in order, red first
-    const math::Vec3 channels =
-        math::linear_rand(math::Vec3<float>{0.F}, math::Vec3<float>{1.F}, generator);
+    const math::Vec3<float> channels =
+        math::linear_rand(math::Vec3{0.F}, math::Vec3{1.F}, generator);
     return Space{channels.x(), channels.y(), channels.z()};
 }
 

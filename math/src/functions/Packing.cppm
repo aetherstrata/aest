@@ -614,8 +614,8 @@ template <Arithmetic X, Arithmetic Y, Arithmetic Z, Arithmetic W>
 requires detail::FloatComponents<X, Y, Z, W>
 constexpr std::uint32_t pack_unorm4x8(const X x, const Y y, const Z z, const W w)
 {
-    return pack_unorm4x8(Vec4{static_cast<float>(x), static_cast<float>(y), static_cast<float>(z),
-                              static_cast<float>(w)});
+    return pack_unorm4x8({static_cast<float>(x), static_cast<float>(y), static_cast<float>(z),
+                          static_cast<float>(w)});
 }
 
 /**
@@ -656,8 +656,8 @@ template <Arithmetic X, Arithmetic Y, Arithmetic Z, Arithmetic W>
 requires detail::FloatComponents<X, Y, Z, W>
 constexpr std::uint32_t pack_snorm4x8(const X x, const Y y, const Z z, const W w)
 {
-    return pack_snorm4x8(Vec4{static_cast<float>(x), static_cast<float>(y), static_cast<float>(z),
-                              static_cast<float>(w)});
+    return pack_snorm4x8({static_cast<float>(x), static_cast<float>(y), static_cast<float>(z),
+                          static_cast<float>(w)});
 }
 
 /**
@@ -694,7 +694,7 @@ template <Arithmetic X, Arithmetic Y>
 requires detail::FloatComponents<X, Y>
 constexpr std::uint32_t pack_unorm2x16(const X x, const Y y)
 {
-    return pack_unorm2x16(Vec2{static_cast<float>(x), static_cast<float>(y)});
+    return pack_unorm2x16({static_cast<float>(x), static_cast<float>(y)});
 }
 
 /**
@@ -732,7 +732,7 @@ template <Arithmetic X, Arithmetic Y>
 requires detail::FloatComponents<X, Y>
 constexpr std::uint32_t pack_snorm2x16(const X x, const Y y)
 {
-    return pack_snorm2x16(Vec2{static_cast<float>(x), static_cast<float>(y)});
+    return pack_snorm2x16({static_cast<float>(x), static_cast<float>(y)});
 }
 
 /**
@@ -770,7 +770,7 @@ template <Arithmetic X, Arithmetic Y>
 requires detail::FloatComponents<X, Y>
 constexpr std::uint32_t pack_half2x16(const X x, const Y y)
 {
-    return pack_half2x16(Vec2{static_cast<float>(x), static_cast<float>(y)});
+    return pack_half2x16({static_cast<float>(x), static_cast<float>(y)});
 }
 
 /**
@@ -811,7 +811,7 @@ template <Arithmetic X, Arithmetic Y>
 requires detail::FloatComponents<X, Y>
 constexpr std::uint8_t pack_unorm2x4(const X x, const Y y)
 {
-    return pack_unorm2x4(Vec2{static_cast<float>(x), static_cast<float>(y)});
+    return pack_unorm2x4({static_cast<float>(x), static_cast<float>(y)});
 }
 
 /**
@@ -851,8 +851,8 @@ template <Arithmetic X, Arithmetic Y, Arithmetic Z, Arithmetic W>
 requires detail::FloatComponents<X, Y, Z, W>
 constexpr std::uint16_t pack_unorm4x4(const X x, const Y y, const Z z, const W w)
 {
-    return pack_unorm4x4(Vec4{static_cast<float>(x), static_cast<float>(y), static_cast<float>(z),
-                              static_cast<float>(w)});
+    return pack_unorm4x4({static_cast<float>(x), static_cast<float>(y), static_cast<float>(z),
+                          static_cast<float>(w)});
 }
 
 /**
@@ -892,7 +892,7 @@ requires detail::FloatComponents<X, Y, Z>
 constexpr std::uint16_t pack_unorm1x5_1x6_1x5(const X x, const Y y, const Z z)
 {
     return pack_unorm1x5_1x6_1x5(
-        Vec3{static_cast<float>(x), static_cast<float>(y), static_cast<float>(z)});
+        {static_cast<float>(x), static_cast<float>(y), static_cast<float>(z)});
 }
 
 /**
@@ -933,8 +933,8 @@ template <Arithmetic X, Arithmetic Y, Arithmetic Z, Arithmetic W>
 requires detail::FloatComponents<X, Y, Z, W>
 constexpr std::uint16_t pack_unorm3x5_1x1(const X x, const Y y, const Z z, const W w)
 {
-    return pack_unorm3x5_1x1(Vec4{static_cast<float>(x), static_cast<float>(y),
-                                  static_cast<float>(z), static_cast<float>(w)});
+    return pack_unorm3x5_1x1({static_cast<float>(x), static_cast<float>(y), static_cast<float>(z),
+                              static_cast<float>(w)});
 }
 
 /**
@@ -973,8 +973,7 @@ template <Arithmetic X, Arithmetic Y, Arithmetic Z>
 requires detail::FloatComponents<X, Y, Z>
 constexpr std::uint8_t pack_unorm2x3_1x2(const X x, const Y y, const Z z)
 {
-    return pack_unorm2x3_1x2(
-        Vec3{static_cast<float>(x), static_cast<float>(y), static_cast<float>(z)});
+    return pack_unorm2x3_1x2({static_cast<float>(x), static_cast<float>(y), static_cast<float>(z)});
 }
 
 /**
@@ -1019,8 +1018,8 @@ template <Arithmetic X, Arithmetic Y, Arithmetic Z, Arithmetic W>
 requires detail::FloatComponents<X, Y, Z, W>
 constexpr std::uint32_t pack_unorm3x10_1x2(const X x, const Y y, const Z z, const W w)
 {
-    return pack_unorm3x10_1x2(Vec4{static_cast<float>(x), static_cast<float>(y),
-                                   static_cast<float>(z), static_cast<float>(w)});
+    return pack_unorm3x10_1x2({static_cast<float>(x), static_cast<float>(y), static_cast<float>(z),
+                               static_cast<float>(w)});
 }
 
 /**
@@ -1062,8 +1061,8 @@ template <Arithmetic X, Arithmetic Y, Arithmetic Z, Arithmetic W>
 requires detail::FloatComponents<X, Y, Z, W>
 constexpr std::uint32_t pack_snorm3x10_1x2(const X x, const Y y, const Z z, const W w)
 {
-    return pack_snorm3x10_1x2(Vec4{static_cast<float>(x), static_cast<float>(y),
-                                   static_cast<float>(z), static_cast<float>(w)});
+    return pack_snorm3x10_1x2({static_cast<float>(x), static_cast<float>(y), static_cast<float>(z),
+                               static_cast<float>(w)});
 }
 
 /**
@@ -1106,8 +1105,8 @@ constexpr std::uint32_t pack_u3x10_1x2(const Vec4<std::uint32_t>& value)
 template <Integer X, Integer Y, Integer Z, Integer W>
 constexpr std::uint32_t pack_u3x10_1x2(const X x, const Y y, const Z z, const W w)
 {
-    return pack_u3x10_1x2(Vec4{static_cast<std::uint32_t>(x), static_cast<std::uint32_t>(y),
-                               static_cast<std::uint32_t>(z), static_cast<std::uint32_t>(w)});
+    return pack_u3x10_1x2({static_cast<std::uint32_t>(x), static_cast<std::uint32_t>(y),
+                           static_cast<std::uint32_t>(z), static_cast<std::uint32_t>(w)});
 }
 
 /**
@@ -1137,8 +1136,7 @@ constexpr std::uint32_t pack_i3x10_1x2(const Vec4<std::int32_t>& value)
         return std::uint64_t{static_cast<std::uint32_t>(component)};
     };
     return detail::join_fields<std::uint32_t>(
-        std::array<std::uint64_t, 4>{bits(value[0]), bits(value[1]), bits(value[2]),
-                                     bits(value[3])},
+        std::array{bits(value[0]), bits(value[1]), bits(value[2]), bits(value[3])},
         std::array{10, 10, 10, 2});
 }
 
@@ -1158,8 +1156,8 @@ constexpr std::uint32_t pack_i3x10_1x2(const Vec4<std::int32_t>& value)
 template <Integer X, Integer Y, Integer Z, Integer W>
 constexpr std::uint32_t pack_i3x10_1x2(const X x, const Y y, const Z z, const W w)
 {
-    return pack_i3x10_1x2(Vec4{static_cast<std::int32_t>(x), static_cast<std::int32_t>(y),
-                               static_cast<std::int32_t>(z), static_cast<std::int32_t>(w)});
+    return pack_i3x10_1x2({static_cast<std::int32_t>(x), static_cast<std::int32_t>(y),
+                           static_cast<std::int32_t>(z), static_cast<std::int32_t>(w)});
 }
 
 /**
@@ -1216,8 +1214,7 @@ template <Arithmetic X, Arithmetic Y, Arithmetic Z>
 requires detail::FloatComponents<X, Y, Z>
 constexpr std::uint32_t pack_f2x11_1x10(const X x, const Y y, const Z z)
 {
-    return pack_f2x11_1x10(
-        Vec3{static_cast<float>(x), static_cast<float>(y), static_cast<float>(z)});
+    return pack_f2x11_1x10({static_cast<float>(x), static_cast<float>(y), static_cast<float>(z)});
 }
 
 /**
@@ -1295,8 +1292,7 @@ template <Arithmetic X, Arithmetic Y, Arithmetic Z>
 requires detail::FloatComponents<X, Y, Z>
 constexpr std::uint32_t pack_f3x9_e1x5(const X x, const Y y, const Z z)
 {
-    return pack_f3x9_e1x5(
-        Vec3{static_cast<float>(x), static_cast<float>(y), static_cast<float>(z)});
+    return pack_f3x9_e1x5({static_cast<float>(x), static_cast<float>(y), static_cast<float>(z)});
 }
 
 /**
