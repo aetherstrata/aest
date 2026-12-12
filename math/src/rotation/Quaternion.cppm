@@ -2,8 +2,7 @@
  * @copyright Copyright (c) 2026 Davide Pierotti, MIT License (see LICENSE.md)
  * @author Davide Pierotti
  * @file Quaternion.cppm
- * @brief Partition `aest.math:quaternion`: quaternions, after GLM's
- *        `gtc/quaternion` and `ext/quaternion_*`, as rotations that join the
+ * @brief Partition `aest.math:quaternion`: quaternions as rotations that join the
  *        transform pipeline: `point(p) | q`, `translate(t) | q | scale(s)`.
  *
  * Arithmetic, the product, conjugate(), inverse(), dot(), the conversion to a
@@ -33,7 +32,7 @@ struct Quaternion;
 
 /**
  * @brief The number of components of aest::math::Quaternion, 4, for
- *        structured bindings in memory order.
+ *        structured bindings in memory order
  * @tparam T The element type
  */
 template <typename T>
@@ -42,7 +41,7 @@ struct std::tuple_size<aest::math::Quaternion<T>> : std::integral_constant<std::
 
 /**
  * @brief The type of a component of aest::math::Quaternion, for
- *        structured bindings.
+ *        structured bindings
  * @tparam I The index of the component, in memory order: `x`, `y`, `z`, `w`
  * @tparam T The element type
  */
@@ -56,7 +55,7 @@ struct std::tuple_element<I, aest::math::Quaternion<T>>
 export namespace aest::math
 {
 /**
- * @brief A quaternion `w + xi + yj + zk`; a unit one is a rotation in 3D.
+ * @brief A quaternion `w + xi + yj + zk`; a unit one is a rotation in 3D
  *
  * It is a transform stage: `point(p) | q` and `direction(d) | q` rotate, and
  * `q * v` rotates a vector too. The product `a * b` applies `b` first, the
@@ -69,13 +68,13 @@ export namespace aest::math
 template <std::floating_point T>
 struct Quaternion : Storage<T, 4>
 {
-    static constexpr std::size_t DIMENSION = 3; ///< The dimension it rotates in.
+    static constexpr std::size_t DIMENSION = 3; ///< The dimension it rotates in
 
-    /** @brief Builds the zero quaternion; identity() is the rotation that does nothing. */
+    /** @brief Builds the zero quaternion; identity() is the rotation that does nothing */
     constexpr Quaternion() noexcept = default;
 
     /**
-     * @brief Builds a quaternion from its coefficients, real part first.
+     * @brief Builds a quaternion from its coefficients, real part first
      * @param[in] valueW The real part
      * @param[in] valueX The coefficient of i
      * @param[in] valueY The coefficient of j
@@ -86,7 +85,7 @@ struct Quaternion : Storage<T, 4>
     {}
 
     /**
-     * @brief Builds a quaternion from its real and vector parts.
+     * @brief Builds a quaternion from its real and vector parts
      * @param[in] valueW The real part
      * @param[in] xyz The coefficients of i, j and k
      */
@@ -99,7 +98,7 @@ struct Quaternion : Storage<T, 4>
      *        buffer, in the order a quaternion stores them: `x`, `y`, `z`,
      *        then `w`, as glTF lists rotations.
      *
-     * Unlike the constructor from components, which takes `w` first.
+     * Unlike the constructor from components, which takes `w` first
      *
      * @param[in] values The components `x`, `y`, `z`, `w`, as stored
      */
@@ -108,7 +107,7 @@ struct Quaternion : Storage<T, 4>
     {}
 
     /**
-     * @brief Converts a quaternion of another element type.
+     * @brief Converts a quaternion of another element type
      * @tparam U The element type of @p other
      * @param[in] other The quaternion to convert
      */
@@ -121,8 +120,8 @@ struct Quaternion : Storage<T, 4>
     {}
 
     /**
-     * @brief The identity rotation, GLM `quat_identity`.
-     * @return The quaternion (w = 1, 0, 0, 0).
+     * @brief The identity rotation
+     * @return The quaternion (w = 1, 0, 0, 0)
      */
     [[nodiscard]] static constexpr Quaternion identity() noexcept
     {
@@ -130,18 +129,17 @@ struct Quaternion : Storage<T, 4>
     }
 
     /**
-     * @brief The rotation of Euler angles, GLM's `quat(vec3)` constructor:
+     * @brief The rotation of Euler angles:
      *        the quaternion of aest::math::rotate() with the same axes.
      *
      * `from_euler<Y, X, Z>(a, b, c)` turns by @p angle about the world y
      * axis, then by `b` about x, then by `c` about z.
      *
-     * @tparam Axes The axes, in the order they apply; see
-     *              aest::math::EulerOrder
+     * @tparam Axes The axes in the order they apply; see aest::math::EulerOrder
      * @tparam U The types of @p angles, each @p T
      * @param[in] angle The angle about the first axis, in radians
      * @param[in] angles The angles about the other axes, in radians
-     * @return The rotation, unit length.
+     * @return The rotation, unit length
      */
     template <std::size_t... Axes, std::same_as<T>... U>
     requires(EulerOrder<Axes...> && sizeof...(Axes) == sizeof...(U) + 1)
@@ -162,9 +160,9 @@ struct Quaternion : Storage<T, 4>
     }
 
     /**
-     * @brief The rotation of a rotation matrix, GLM `quat_cast`.
+     * @brief The rotation of a rotation matrix
      * @param[in] m The rotation matrix, orthonormal
-     * @return The rotation, from the largest of its components for precision.
+     * @return The rotation, from the largest of its components for precision
      */
     [[nodiscard]] static inline Quaternion from_matrix(const Mat3<T>& m) noexcept
     {
@@ -199,9 +197,9 @@ struct Quaternion : Storage<T, 4>
     }
 
     /**
-     * @brief The rotation of the upper-left block of a transform matrix.
+     * @brief The rotation of the upper-left block of a transform matrix
      * @param[in] m The transform, whose upper-left 3x3 block is a rotation
-     * @return The rotation.
+     * @return The rotation
      */
     [[nodiscard]] static inline Quaternion from_matrix(const Mat4<T>& m) noexcept
     {
@@ -209,15 +207,14 @@ struct Quaternion : Storage<T, 4>
     }
 
     /**
-     * @brief The rotation about an axis; the rotate() of the pipeline as a
-     *        quaternion, GLM `angleAxis`.
+     * @brief The rotation about an axis; the rotate() of the pipeline as a quaternion
      *
      * Unlike GLM, the axis needs no normalizing, as for rotate().
      *
      * @param[in] angle The angle in radians, counterclockwise looking down
      *                  @p axis toward the origin
      * @param[in] axis The axis of rotation, of any non-zero length
-     * @return The rotation, unit length.
+     * @return The rotation, unit length
      */
     [[nodiscard]] static inline Quaternion from_axis_angle(const T angle,
                                                            const Vec3<T>& axis) noexcept
@@ -227,14 +224,13 @@ struct Quaternion : Storage<T, 4>
     }
 
     /**
-     * @brief The shortest rotation that turns one direction into another,
-     *        GLM `rotation`.
+     * @brief The shortest rotation that turns one direction into another
      * @tparam V The type of @p from, vector-like of 3 elements of type @p T
      * @tparam U The type of @p to, of the same shape
      * @param[in] from The direction to turn, of any non-zero length
      * @param[in] to The direction to turn it to, of any non-zero length
      * @return The rotation, unit length; for opposite directions, a half turn
-     *         about an axis perpendicular to them.
+     *         about an axis perpendicular to them
      */
     template <VectorOfSize<3> V, SameShape<V> U>
     requires std::same_as<ValueTypeOf<V>, T>
@@ -264,19 +260,17 @@ struct Quaternion : Storage<T, 4>
     }
 
     /**
-     * @brief The rotation that turns the forward axis toward a direction, GLM
-     *        `quatLookAt`: -z right-handed, +z left-handed.
+     * @brief The rotation that turns the forward axis toward a direction: -z right-handed,
+     *        +z left-handed
      *
-     * It orients an object; aest::math::look_at() builds the view matrix of
-     * a camera instead.
+     * It orients an object; aest::math::look_at() builds the view matrix of a camera instead.
      *
-     * @tparam Handedness aest::math::RightHanded, the default, or
-     *                    aest::math::LeftHanded
+     * @tparam Handedness aest::math::RightHanded (default) or aest::math::LeftHanded
      * @tparam D The type of @p direction, vector-like of 3 elements of type @p T
      * @tparam U The type of @p up, of the same shape
      * @param[in] direction The direction to look in, unit length
      * @param[in] up The up direction, not parallel to @p direction
-     * @return The rotation.
+     * @return The rotation
      */
     template <HandednessTag Handedness = RightHanded, VectorOfSize<3> D, SameShape<D> U>
     requires std::same_as<ValueTypeOf<D>, T>
@@ -293,19 +287,25 @@ struct Quaternion : Storage<T, 4>
     /// @name Chaining members, which call the free functions
     /// @{
 
-    /** @brief Squared length. @return `dot(*this, *this)`. */
+    /**
+     * @brief Squared length
+     * @return `dot(*this, *this)`
+     */
     [[nodiscard]] constexpr T length2() const noexcept
     {
         const auto [qx, qy, qz, qw] = *this;
         return (qw * qw + qx * qx) + (qy * qy + qz * qz);
     }
 
-    /** @brief Length. @return The square root of length2(). */
+    /**
+     * @brief Length
+     * @return The square root of length2()
+     */
     [[nodiscard]] inline T length() const noexcept { return std::sqrt(length2()); }
 
     /**
-     * @brief Unit quaternion in the same direction, as aest::math::normalize().
-     * @return This quaternion divided by its length; the identity for zero.
+     * @brief Unit quaternion in the same direction, as aest::math::normalize()
+     * @return This quaternion divided by its length; the identity for zero
      */
     [[nodiscard]] inline Quaternion normalize() const noexcept
     {
@@ -319,7 +319,7 @@ struct Quaternion : Storage<T, 4>
 
     /**
      * @brief Conjugate
-     * @return `(w, -x, -y, -z)`: the inverse rotation of a unit quaternion.
+     * @return `(w, -x, -y, -z)`: the inverse rotation of a unit quaternion
      */
     [[nodiscard]] constexpr Quaternion conjugate() const noexcept
     {
@@ -328,8 +328,8 @@ struct Quaternion : Storage<T, 4>
     }
 
     /**
-     * @brief Inverse: what aest::math::inverse() returns.
-     * @return `conjugate() / length2()`, which undoes this one in a product.
+     * @brief Inverse: what aest::math::inverse() returns
+     * @return `conjugate() / length2()`, which undoes this one in a product
      */
     [[nodiscard]] constexpr Quaternion inverse() const noexcept
     {
@@ -343,14 +343,14 @@ struct Quaternion : Storage<T, 4>
     /// @{
 
     /**
-     * @brief Rotates a point.
+     * @brief Rotates a point
      * @param[in] p The point
      * @return @p p turned.
      */
     [[nodiscard]] constexpr Vec3<T> point(const Vec3<T>& p) const noexcept { return direction(p); }
 
     /**
-     * @brief Rotates a direction.
+     * @brief Rotates a direction
      * @param[in] d The direction
      * @return @p d turned.
      */
@@ -363,16 +363,16 @@ struct Quaternion : Storage<T, 4>
         return d + ((uv * qw) + uuv) * T{2};
     }
 
-    /** @brief Rotates a normal.
+    /** @brief Rotates a normal
      * @param[in] n The normal
-     * @return @p n turned.
+     * @return @p n turned
      */
     [[nodiscard]] constexpr Vec3<T> normal(const Vec3<T>& n) const noexcept { return direction(n); }
 
     /**
-     * @brief Rotates homogeneous coordinates.
+     * @brief Rotates homogeneous coordinates
      * @param[in] v The coordinates
-     * @return @p v with its first 3 components turned.
+     * @return @p v with its first 3 components turned
      */
     [[nodiscard]] constexpr Vec4<T> homogeneous(const Vec4<T>& v) const noexcept
     {
@@ -381,7 +381,7 @@ struct Quaternion : Storage<T, 4>
 
     /**
      * @brief The rotation matrix
-     * @return The 3x3 matrix that rotates as this quaternion does.
+     * @return The 3x3 matrix that rotates as this quaternion does
      */
     [[nodiscard]] constexpr Mat3<T> basis() const noexcept
     {
@@ -404,26 +404,26 @@ struct Quaternion : Storage<T, 4>
 
     /**
      * @brief The homogeneous matrix
-     * @return The 4x4 rotation matrix.
+     * @return The 4x4 rotation matrix
      */
     [[nodiscard]] constexpr Mat4<T> matrix() const noexcept { return Mat4<T>{basis()}; }
 
     /**
      * @brief The matrix for normals
-     * @return basis(), its own inverse transpose.
+     * @return basis(), its own inverse transpose
      */
     [[nodiscard]] constexpr Mat3<T> normal_matrix() const noexcept { return basis(); }
 
     /**
      * @brief The stage as an affine transform
-     * @return basis() and no offset.
+     * @return basis() and no offset
      */
     [[nodiscard]] constexpr Affine<T, 3> affine() const noexcept { return {basis(), Vec3<T>{}}; }
 
     /**
-     * @brief This rotation applied after an affine transform.
+     * @brief This rotation applied after an affine transform
      * @param[in] before The transform applied first
-     * @return @p before, turned.
+     * @return @p before, turned
      */
     [[nodiscard]] constexpr Affine<T, 3> after(const Affine<T, 3>& before) const noexcept
     {
@@ -444,12 +444,12 @@ using Quat = Quaternion<T>;
 /// @{
 
 /**
- * @brief Compares two quaternions exactly.
+ * @brief Compares two quaternions exactly
  * @tparam T The element type
  * @param[in] lhs The first quaternion
  * @param[in] rhs The second quaternion
  * @return Whether every coefficient is equal. `q` and `-q` are the same
- *         rotation but compare different.
+ *         rotation but compare different
  */
 template <std::floating_point T>
 constexpr bool operator==(const Quaternion<T>& lhs, const Quaternion<T>& rhs)
@@ -458,10 +458,10 @@ constexpr bool operator==(const Quaternion<T>& lhs, const Quaternion<T>& rhs)
 }
 
 /**
- * @brief Unary plus.
+ * @brief Unary plus
  * @tparam T The element type
  * @param[in] q The quaternion
- * @return @p q.
+ * @return @p q
  */
 template <std::floating_point T>
 constexpr Quaternion<T> operator+(const Quaternion<T>& q)
@@ -470,10 +470,10 @@ constexpr Quaternion<T> operator+(const Quaternion<T>& q)
 }
 
 /**
- * @brief Negation; the same rotation.
+ * @brief Negation; the same rotation
  * @tparam T The element type
  * @param[in] q The quaternion
- * @return `-q`.
+ * @return `-q`
  */
 template <std::floating_point T>
 constexpr Quaternion<T> operator-(const Quaternion<T>& q)
@@ -482,11 +482,11 @@ constexpr Quaternion<T> operator-(const Quaternion<T>& q)
 }
 
 /**
- * @brief Coefficient-wise sum.
+ * @brief Coefficient-wise sum
  * @tparam T The element type
  * @param[in] lhs The first quaternion
  * @param[in] rhs The second quaternion
- * @return `lhs + rhs`.
+ * @return `lhs + rhs`
  */
 template <std::floating_point T>
 constexpr Quaternion<T> operator+(const Quaternion<T>& lhs, const Quaternion<T>& rhs)
@@ -495,11 +495,11 @@ constexpr Quaternion<T> operator+(const Quaternion<T>& lhs, const Quaternion<T>&
 }
 
 /**
- * @brief Coefficient-wise difference.
+ * @brief Coefficient-wise difference
  * @tparam T The element type
  * @param[in] lhs The first quaternion
  * @param[in] rhs The second quaternion
- * @return `lhs - rhs`.
+ * @return `lhs - rhs`
  */
 template <std::floating_point T>
 constexpr Quaternion<T> operator-(const Quaternion<T>& lhs, const Quaternion<T>& rhs)
@@ -508,11 +508,11 @@ constexpr Quaternion<T> operator-(const Quaternion<T>& lhs, const Quaternion<T>&
 }
 
 /**
- * @brief The Hamilton product: as rotations, @p rhs then @p lhs.
+ * @brief The Hamilton product: as rotations, @p rhs then @p lhs
  * @tparam T The element type
  * @param[in] lhs The rotation applied second
  * @param[in] rhs The rotation applied first
- * @return `lhs * rhs`, the same as `rhs | lhs`.
+ * @return `lhs * rhs`, the same as `rhs | lhs`
  */
 template <std::floating_point T>
 constexpr Quaternion<T> operator*(const Quaternion<T>& lhs, const Quaternion<T>& rhs)
@@ -524,12 +524,12 @@ constexpr Quaternion<T> operator*(const Quaternion<T>& lhs, const Quaternion<T>&
 }
 
 /**
- * @brief Rotates a vector by a unit quaternion; the pipeline spells it `direction(v) | q`.
+ * @brief Rotates a vector by a unit quaternion; the pipeline spells it `direction(v) | q`
  * @tparam T The element type
  * @tparam V The type of @p v, vector-like of 3 elements of type @p T
  * @param[in] q The rotation
  * @param[in] v The vector
- * @return @p v turned by @p q.
+ * @return @p v turned by @p q
  */
 template <std::floating_point T, VectorLike V>
 requires SameShape<V, Vec3<T>>
@@ -539,11 +539,11 @@ constexpr Vec3<T> operator*(const Quaternion<T>& q, const V& v)
 }
 
 /**
- * @brief Scales each coefficient.
+ * @brief Scales each coefficient
  * @tparam T The element type
  * @param[in] q The quaternion
  * @param[in] scalar The factor
- * @return `q * scalar`.
+ * @return `q * scalar`
  */
 template <std::floating_point T>
 constexpr Quaternion<T> operator*(const Quaternion<T>& q, const std::type_identity_t<T> scalar)
@@ -552,11 +552,11 @@ constexpr Quaternion<T> operator*(const Quaternion<T>& q, const std::type_identi
 }
 
 /**
- * @brief Scales each coefficient.
+ * @brief Scales each coefficient
  * @tparam T The element type
  * @param[in] scalar The factor
  * @param[in] q The quaternion
- * @return `scalar * q`.
+ * @return `scalar * q`
  */
 template <std::floating_point T>
 constexpr Quaternion<T> operator*(const std::type_identity_t<T> scalar, const Quaternion<T>& q)
@@ -565,11 +565,11 @@ constexpr Quaternion<T> operator*(const std::type_identity_t<T> scalar, const Qu
 }
 
 /**
- * @brief Divides each coefficient.
+ * @brief Divides each coefficient
  * @tparam T The element type
  * @param[in] q The quaternion
  * @param[in] scalar The divisor
- * @return `q / scalar`.
+ * @return `q / scalar`
  */
 template <std::floating_point T>
 constexpr Quaternion<T> operator/(const Quaternion<T>& q, const std::type_identity_t<T> scalar)
@@ -578,11 +578,11 @@ constexpr Quaternion<T> operator/(const Quaternion<T>& q, const std::type_identi
 }
 
 /**
- * @brief Adds in place.
+ * @brief Adds in place
  * @tparam T The element type
  * @param[in,out] lhs The quaternion to add to
  * @param[in] rhs The quaternion to add
- * @return @p lhs.
+ * @return @p lhs
  */
 template <std::floating_point T>
 constexpr Quaternion<T>& operator+=(Quaternion<T>& lhs, const Quaternion<T>& rhs)
@@ -591,11 +591,11 @@ constexpr Quaternion<T>& operator+=(Quaternion<T>& lhs, const Quaternion<T>& rhs
 }
 
 /**
- * @brief Subtracts in place.
+ * @brief Subtracts in place
  * @tparam T The element type
  * @param[in,out] lhs The quaternion to subtract from
  * @param[in] rhs The quaternion to subtract
- * @return @p lhs.
+ * @return @p lhs
  */
 template <std::floating_point T>
 constexpr Quaternion<T>& operator-=(Quaternion<T>& lhs, const Quaternion<T>& rhs)
@@ -604,11 +604,11 @@ constexpr Quaternion<T>& operator-=(Quaternion<T>& lhs, const Quaternion<T>& rhs
 }
 
 /**
- * @brief Multiplies in place: `lhs = lhs * rhs`, so @p rhs applies first.
+ * @brief Multiplies in place: `lhs = lhs * rhs`, so @p rhs applies first
  * @tparam T The element type
  * @param[in,out] lhs The quaternion to multiply
  * @param[in] rhs The quaternion to multiply by, on the right
- * @return @p lhs.
+ * @return @p lhs
  */
 template <std::floating_point T>
 constexpr Quaternion<T>& operator*=(Quaternion<T>& lhs, const Quaternion<T>& rhs)
@@ -617,11 +617,11 @@ constexpr Quaternion<T>& operator*=(Quaternion<T>& lhs, const Quaternion<T>& rhs
 }
 
 /**
- * @brief Scales in place.
+ * @brief Scales in place
  * @tparam T The element type
  * @param[in,out] lhs The quaternion to scale
  * @param[in] scalar The factor
- * @return @p lhs.
+ * @return @p lhs
  */
 template <std::floating_point T>
 constexpr Quaternion<T>& operator*=(Quaternion<T>& lhs, const std::type_identity_t<T> scalar)
@@ -630,11 +630,11 @@ constexpr Quaternion<T>& operator*=(Quaternion<T>& lhs, const std::type_identity
 }
 
 /**
- * @brief Divides in place.
+ * @brief Divides in place
  * @tparam T The element type
  * @param[in,out] lhs The quaternion to divide
  * @param[in] scalar The divisor
- * @return @p lhs.
+ * @return @p lhs
  */
 template <std::floating_point T>
 constexpr Quaternion<T>& operator/=(Quaternion<T>& lhs, const std::type_identity_t<T> scalar)
@@ -643,11 +643,11 @@ constexpr Quaternion<T>& operator/=(Quaternion<T>& lhs, const std::type_identity
 }
 
 /**
- * @brief Chains two rotations into one quaternion: @p first, then @p second.
+ * @brief Chains two rotations into one quaternion: @p first, then @p second
  * @tparam T The element type
  * @param[in] first The rotation applied first
  * @param[in] second The rotation applied second
- * @return `second * first`, still a quaternion rather than a chain.
+ * @return `second * first`, still a quaternion rather than a chain
  */
 template <std::floating_point T>
 constexpr Quaternion<T> operator|(const Quaternion<T>& first, const Quaternion<T>& second)
@@ -660,12 +660,12 @@ constexpr Quaternion<T> operator|(const Quaternion<T>& first, const Quaternion<T
 /// @{
 
 /**
- * @brief Dot product summed in pairs.
+ * @brief Dot product summed in pairs
  * @tparam T The element type
  * @param[in] lhs The first quaternion
  * @param[in] rhs The second quaternion
  * @return The sum of the products of the coefficients: the cosine of half the
- *         angle between two unit rotations.
+ *         angle between two unit rotations
  */
 template <std::floating_point T>
 constexpr T dot(const Quaternion<T>& lhs, const Quaternion<T>& rhs)
@@ -676,10 +676,10 @@ constexpr T dot(const Quaternion<T>& lhs, const Quaternion<T>& rhs)
 }
 
 /**
- * @brief Squared length.
+ * @brief Squared length
  * @tparam T The element type
  * @param[in] q The quaternion
- * @return `dot(q, q)`.
+ * @return `dot(q, q)`
  */
 template <std::floating_point T>
 constexpr T length2(const Quaternion<T>& q)
@@ -691,7 +691,7 @@ constexpr T length2(const Quaternion<T>& q)
  * @brief Length
  * @tparam T The element type
  * @param[in] q The quaternion
- * @return The square root of `dot(q, q)`.
+ * @return The square root of `dot(q, q)`
  */
 template <std::floating_point T>
 inline T length(const Quaternion<T>& q)
@@ -703,7 +703,7 @@ inline T length(const Quaternion<T>& q)
  * @brief Unit quaternion
  * @tparam T The element type
  * @param[in] q The quaternion
- * @return @p q divided by its length; the identity for zero, as in GLM.
+ * @return @p q divided by its length; the identity for zero
  */
 template <std::floating_point T>
 inline Quaternion<T> normalize(const Quaternion<T>& q)
@@ -715,7 +715,7 @@ inline Quaternion<T> normalize(const Quaternion<T>& q)
  * @brief Conjugate
  * @tparam T The element type
  * @param[in] q The quaternion
- * @return `(w, -x, -y, -z)`.
+ * @return `(w, -x, -y, -z)`
  */
 template <std::floating_point T>
 constexpr Quaternion<T> conjugate(const Quaternion<T>& q)
@@ -733,7 +733,7 @@ constexpr Quaternion<T> conjugate(const Quaternion<T>& q)
  * @param[in] from The rotation at 0, unit length
  * @param[in] to The rotation at 1, unit length
  * @param[in] t The blend, 0 to 1
- * @return The rotation a fraction @p t of the way, at constant angular speed.
+ * @return The rotation a fraction @p t of the way, at constant angular speed
  */
 template <std::floating_point T>
 inline Quaternion<T> slerp(const Quaternion<T>& from,
@@ -760,14 +760,14 @@ inline Quaternion<T> slerp(const Quaternion<T>& from,
 }
 
 /**
- * @brief Spherical linear interpolation with extra half turns, with a spin count.
+ * @brief Spherical linear interpolation with extra half turns, with a spin count
  * @tparam T The element type
  * @param[in] from The rotation at 0, unit length
  * @param[in] to The rotation at 1, unit length
  * @param[in] t The blend, 0 to 1
  * @param[in] spins How many extra half turns of the 4D sphere to make, so
  *                  each spin is a full extra turn in 3D
- * @return The rotation a fraction @p t of the way.
+ * @return The rotation a fraction @p t of the way
  */
 template <std::floating_point T>
 inline Quaternion<T> slerp(const Quaternion<T>& from,
@@ -801,7 +801,7 @@ inline Quaternion<T> slerp(const Quaternion<T>& from,
  * @param[in] from The rotation at 0, unit length
  * @param[in] to The rotation at 1, unit length
  * @param[in] t The blend, 0 to 1
- * @return The normalized linear blend of the two rotations.
+ * @return The normalized linear blend of the two rotations
  */
 template <std::floating_point T>
 inline Quaternion<T> nlerp(const Quaternion<T>& from,
@@ -813,14 +813,14 @@ inline Quaternion<T> nlerp(const Quaternion<T>& from,
 }
 
 /**
- * @brief The Euler angles of a rotation: what Quaternion::from_euler() turns back into it.
+ * @brief The Euler angles of a rotation: what Quaternion::from_euler() turns back into it
  * @tparam A The first axis to apply
  * @tparam B The second axis
  * @tparam C The third axis
  * @tparam T The element type
  * @param[in] q The rotation, unit length
  * @return The angles about @p A, @p B and @p C, in radians, in the ranges
- *         of euler_angles() for a matrix.
+ *         of euler_angles() for a matrix
  */
 template <std::size_t A, std::size_t B, std::size_t C, std::floating_point T>
 requires EulerOrder<A, B, C>
@@ -838,7 +838,7 @@ inline Vec3<T> euler_angles(const Quaternion<T>& q)
  * @tparam T The element type
  * @param[in] lhs The first quaternion
  * @param[in] rhs The second quaternion
- * @return The `bool` vector of the equality of x, y, z and w.
+ * @return The `bool` vector of the equality of x, y, z and w
  */
 template <std::floating_point T>
 constexpr Vec4<bool> equal(const Quaternion<T>& lhs, const Quaternion<T>& rhs)
@@ -852,7 +852,7 @@ constexpr Vec4<bool> equal(const Quaternion<T>& lhs, const Quaternion<T>& rhs)
  * @param[in] lhs The first quaternion
  * @param[in] rhs The second quaternion
  * @param[in] epsilon The tolerance
- * @return The `bool` vector of whether x, y, z and w differ by at most @p epsilon.
+ * @return The `bool` vector of whether x, y, z and w differ by at most @p epsilon
  */
 template <std::floating_point T>
 constexpr Vec4<bool> equal(const Quaternion<T>& lhs,
@@ -873,7 +873,7 @@ constexpr Vec4<bool> equal(const Quaternion<T>& lhs,
  * @tparam T The element type
  * @param[in] lhs The first quaternion
  * @param[in] rhs The second quaternion
- * @return The `bool` vector of the inequality of x, y, z and w.
+ * @return The `bool` vector of the inequality of x, y, z and w
  */
 template <std::floating_point T>
 constexpr Vec4<bool> not_equal(const Quaternion<T>& lhs, const Quaternion<T>& rhs)
@@ -887,7 +887,7 @@ constexpr Vec4<bool> not_equal(const Quaternion<T>& lhs, const Quaternion<T>& rh
  * @param[in] lhs The first quaternion
  * @param[in] rhs The second quaternion
  * @param[in] epsilon The tolerance
- * @return The `bool` vector of whether x, y, z and w differ by more than @p epsilon.
+ * @return The `bool` vector of whether x, y, z and w differ by more than @p epsilon
  */
 template <std::floating_point T>
 constexpr Vec4<bool> not_equal(const Quaternion<T>& lhs,

@@ -24,7 +24,7 @@ export namespace aest::math
 /// @{
 
 /**
- * @brief The axis and angle of a rotation, what axis_angle() returns.
+ * @brief The axis and angle of a rotation, what axis_angle() returns
  *
  * An aggregate, so it unpacks into a structured binding:
  * `const auto [axis, angle] = axis_angle(q);`.
@@ -34,22 +34,20 @@ export namespace aest::math
 template <std::floating_point T>
 struct AxisAngle
 {
-    Vec3<T> axis; ///< The unit axis.
-    T angle{};    ///< The angle in radians, counterclockwise looking down the axis.
+    Vec3<T> axis; ///< The unit axis
+    T angle{};    ///< The angle in radians, counterclockwise looking down the axis
 };
 
 /**
  * @brief The axis and angle of a rotation: what Quaternion::from_axis_angle()
- *        and rotate() turn back into it.
+ *        and rotate() turn back into it
  *
- * Of the two axis-angle pairs that give a rotation, it returns the one with
- * the angle from 0 to pi; a larger turn comes back as the smaller one about
- * the opposite axis.
+ * Of the two axis-angle pairs that give a rotation, it returns the one with the angle
+ * from 0 to pi; a larger turn comes back as the smaller one about the opposite axis.
  *
  * @tparam T The element type
  * @param[in] q The rotation, unit length
- * @return The axis and an angle from 0 to pi; +z and 0 for the identity,
- *         which has no axis.
+ * @return The axis and an angle from 0 to pi; +z and 0 for the identity, which has no axis
  */
 template <std::floating_point T>
 inline AxisAngle<T> axis_angle(const Quaternion<T>& q)
@@ -72,7 +70,7 @@ inline AxisAngle<T> axis_angle(const Quaternion<T>& q)
  * @brief The axis and angle of a rotation matrix
  * @tparam T The element type
  * @param[in] m The rotation matrix, orthonormal
- * @return The axis and an angle from 0 to pi, as for a quaternion.
+ * @return The axis and an angle from 0 to pi, as for a quaternion
  */
 template <std::floating_point T>
 inline AxisAngle<T> axis_angle(const Mat3<T>& m)
@@ -85,7 +83,7 @@ inline AxisAngle<T> axis_angle(const Mat3<T>& m)
  *        transform matrix
  * @tparam T The element type
  * @param[in] m The transform, whose upper-left 3x3 block is a rotation
- * @return The axis and an angle from 0 to pi, as for a quaternion.
+ * @return The axis and an angle from 0 to pi, as for a quaternion
  */
 template <std::floating_point T>
 inline AxisAngle<T> axis_angle(const Mat4<T>& m)
@@ -97,7 +95,7 @@ inline AxisAngle<T> axis_angle(const Mat4<T>& m)
  * @brief The axis and angle of a rotation stage
  * @tparam T The element type
  * @param[in] r The stage, as rotate() builds it
- * @return The axis and an angle from 0 to pi, as for a quaternion.
+ * @return The axis and an angle from 0 to pi, as for a quaternion
  */
 template <std::floating_point T>
 inline AxisAngle<T> axis_angle(const Rotation<T, 3>& r)
@@ -112,7 +110,7 @@ inline AxisAngle<T> axis_angle(const Rotation<T, 3>& r)
  * @param[in] from The transform at 0, a rotation and a translation
  * @param[in] to The transform at 1, likewise
  * @param[in] t The fraction from @p from to @p to
- * @return The transform between them.
+ * @return The transform between them
  */
 template <std::floating_point T>
 inline Mat4<T> interpolate(const Mat4<T>& from, const Mat4<T>& to, const std::type_identity_t<T> t)

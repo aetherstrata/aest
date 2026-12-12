@@ -24,7 +24,7 @@ namespace aest::math::detail
 {
 /**
  * @brief Whether a list of axes is an order of Euler angles: one to three
- *        axes, each 0, 1 or 2, with no axis next to itself.
+ *        axes, each 0, 1 or 2, with no axis next to itself
  * @tparam Axes The axes, in the order they apply
  * @return Whether they make an order.
  */
@@ -38,7 +38,7 @@ consteval bool is_euler_order()
 
 /**
  * @brief Turns a rotation matrix further about a world axis: the product
- *        `R(axis, angle) * basis`, which changes only two of its rows.
+ *        `R(axis, angle) * basis`, which changes only two of its rows
  * @tparam T The element type
  * @param[in,out] basis The rotation so far, turned in place
  * @param[in] axis The axis: 0, 1 or 2
@@ -65,10 +65,9 @@ inline void turn_about(Mat3<T>& basis, const std::size_t axis, const T angle)
 export namespace aest::math
 {
 /**
- * @brief Whether a list of axes is an order of Euler angles: one to three
- *        of aest::math::letters::X, aest::math::letters::Y and
- *        aest::math::letters::Z, or 0, 1 and 2, with no axis next to itself. `<Z, X, Z>` is one,
- * `<X, X, Y>` is not.
+ * @brief Whether a list of axes is an order of Euler angles: one to three of
+ *        aest::math::letters::X, aest::math::letters::Y and aest::math::letters::Z, or 0,
+ *        1 and 2, with no axis next to itself. `<Z, X, Z>` is one, `<X, X, Y>` is not.
  * @tparam Axes The axes, in the order they apply
  */
 template <std::size_t... Axes>
@@ -91,7 +90,7 @@ concept EulerOrder = detail::is_euler_order<Axes...>();
  * @tparam U The types of @p angles, each @p T
  * @param[in] angle The angle about the first axis, in radians
  * @param[in] angles The angles about the other axes, in radians
- * @return The stage, an aest::math::Rotation.
+ * @return The stage, an aest::math::Rotation
  */
 template <std::size_t... Axes, std::floating_point T, std::same_as<T>... U>
 requires(EulerOrder<Axes...> && sizeof...(Axes) == sizeof...(U) + 1)
@@ -106,7 +105,7 @@ inline Rotation<T, 3> rotate(const T angle, const U... angles)
 }
 
 /**
- * @brief The Euler angles of a rotation matrix: what rotate() turns back into it.
+ * @brief The Euler angles of a rotation matrix: what rotate() turns back into it
  *
  * Of the angles that give the matrix, the one it returns has the middle
  * angle in [-pi/2, pi/2] for a Tait-Bryan order such as `<X, Y, Z>`, and in
@@ -123,7 +122,7 @@ inline Rotation<T, 3> rotate(const T angle, const U... angles)
  * @tparam C The third axis
  * @tparam T The element type, a floating-point type
  * @param[in] m The rotation matrix, orthonormal
- * @return The angles about @p A, @p B and @p C, in radians.
+ * @return The angles about @p A, @p B and @p C, in radians
  */
 template <std::size_t A, std::size_t B, std::size_t C, std::floating_point T>
 requires EulerOrder<A, B, C>
@@ -174,15 +173,13 @@ inline Vec3<T> euler_angles(const Mat3<T>& m)
 }
 
 /**
- * @brief The Euler angles of the rotation in the upper-left block of a
- *        transform matrix.
+ * @brief The Euler angles of the rotation in the upper-left block of a transform matrix
  * @tparam A The first axis to apply
  * @tparam B The second axis
  * @tparam C The third axis
  * @tparam T The element type, a floating-point type
  * @param[in] m The transform, whose upper-left 3x3 block is a rotation
- * @return The angles about @p A, @p B and @p C, in radians, as for a 3x3
- *         matrix.
+ * @return The angles about @p A, @p B and @p C, in radians, as for a 3x3 matrix
  */
 template <std::size_t A, std::size_t B, std::size_t C, std::floating_point T>
 requires EulerOrder<A, B, C>
@@ -193,14 +190,13 @@ inline Vec3<T> euler_angles(const Mat4<T>& m)
 
 /**
  * @brief The Euler angles of a rotation stage: what rotate() with the same
- *        axes turns back into it.
+ *        axes turns back into it
  * @tparam A The first axis to apply
  * @tparam B The second axis
  * @tparam C The third axis
  * @tparam T The element type, a floating-point type
  * @param[in] r The stage
- * @return The angles about @p A, @p B and @p C, in radians, as for a 3x3
- *         matrix.
+ * @return The angles about @p A, @p B and @p C, in radians, as for a 3x3 matrix
  */
 template <std::size_t A, std::size_t B, std::size_t C, std::floating_point T>
 requires EulerOrder<A, B, C>
