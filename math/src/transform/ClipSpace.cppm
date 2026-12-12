@@ -51,18 +51,20 @@ constexpr void perspective_depth(Mat4<T>& result, const T nearPlane, const T far
     }
     else
     {
-        constexpr bool right = std::same_as<Handedness, RightHanded>;
-        result(3, 2)         = right ? T{-1} : T{1};
+        constexpr bool isRightHanded = std::same_as<Handedness, RightHanded>;
+
+        result(3, 2) = isRightHanded ? T{-1} : T{1};
+
         if constexpr (std::same_as<Depth, ZeroToOne>)
         {
-            result(2, 2) =
-                right ? farPlane / (nearPlane - farPlane) : farPlane / (farPlane - nearPlane);
+            result(2, 2) = isRightHanded ? farPlane / (nearPlane - farPlane)
+                                         : farPlane / (farPlane - nearPlane);
             result(2, 3) = -(farPlane * nearPlane) / (farPlane - nearPlane);
         }
         else if constexpr (std::same_as<Depth, NegativeOneToOne>)
         {
             const T depth = (farPlane + nearPlane) / (farPlane - nearPlane);
-            result(2, 2)  = right ? -depth : depth;
+            result(2, 2)  = isRightHanded ? -depth : depth;
             result(2, 3)  = -(T{2} * farPlane * nearPlane) / (farPlane - nearPlane);
         }
         else
@@ -90,15 +92,15 @@ constexpr void ortho_depth(Mat4<T>& result, const T nearPlane, const T farPlane)
     }
     else
     {
-        constexpr bool right = std::same_as<Handedness, RightHanded>;
+        constexpr bool isRightHanded = std::same_as<Handedness, RightHanded>;
         if constexpr (std::same_as<Depth, ZeroToOne>)
         {
-            result(2, 2) = (right ? T{-1} : T{1}) / (farPlane - nearPlane);
+            result(2, 2) = (isRightHanded ? T{-1} : T{1}) / (farPlane - nearPlane);
             result(2, 3) = -nearPlane / (farPlane - nearPlane);
         }
         else if constexpr (std::same_as<Depth, NegativeOneToOne>)
         {
-            result(2, 2) = (right ? T{-2} : T{2}) / (farPlane - nearPlane);
+            result(2, 2) = (isRightHanded ? T{-2} : T{2}) / (farPlane - nearPlane);
             result(2, 3) = -(farPlane + nearPlane) / (farPlane - nearPlane);
         }
         else
@@ -149,7 +151,7 @@ constexpr Mat4<T> ortho(const T left,
 }
 
 /**
- * @brief 2D orthographic projection: it keeps z between -1 and 1, flipped.
+ * @brief 2D orthographic projection: it keeps z between -1 and 1, flipped
  *
  * @tparam T The element type, a floating-point type
  * @param[in] left The x of the left edge
@@ -198,21 +200,22 @@ constexpr Mat4<T> frustum(const T left,
                           const std::type_identity_t<T> nearPlane,
                           const std::type_identity_t<T> farPlane)
 {
-    constexpr bool rightHanded = std::same_as<Handedness, RightHanded>;
-    const T centerX            = (right + left) / (right - left);
-    const T centerY            = (top + bottom) / (top - bottom);
+    constexpr bool isRightHanded = std::same_as<Handedness, RightHanded>;
+
+    const T centerX = (right + left) / (right - left);
+    const T centerY = (top + bottom) / (top - bottom);
 
     Mat4<T> result;
     result(0, 0) = (T{2} * nearPlane) / (right - left);
     result(1, 1) = (T{2} * nearPlane) / (top - bottom);
-    result(0, 2) = rightHanded ? centerX : -centerX;
-    result(1, 2) = rightHanded ? centerY : -centerY;
+    result(0, 2) = isRightHanded ? centerX : -centerX;
+    result(1, 2) = isRightHanded ? centerY : -centerY;
     detail::perspective_depth<Handedness, Depth>(result, nearPlane, farPlane);
     return result;
 }
 
 /**
- * @brief Symmetric perspective projection, GLM `perspective`.
+ * @brief Symmetric perspective projection
  * @tparam Handedness aest::math::RightHanded (default), or
  *                    aest::math::LeftHanded
  * @tparam Depth aest::math::ZeroToOne (default),
@@ -240,8 +243,7 @@ inline Mat4<T> perspective(const T fovY,
 }
 
 /**
- * @brief Symmetric perspective projection from the size of the viewport,
- *        GLM `perspectiveFov`.
+ * @brief Symmetric perspective projection from the size of the viewport
  * @tparam Handedness aest::math::RightHanded (default), or
  *                    aest::math::LeftHanded
  * @tparam Depth aest::math::ZeroToOne (default),
@@ -271,8 +273,7 @@ inline Mat4<T> perspective_fov(const T fov,
 }
 
 /**
- * @brief Symmetric perspective projection with the far plane at infinity,
- *        GLM `infinitePerspective`.
+ * @brief Symmetric perspective projection with the far plane at infinity
  *
  * With aest::math::ReversedZ, the near plane maps to 1 and infinity to 0.
  *
@@ -292,9 +293,10 @@ inline Mat4<T> infinite_perspective(const T fovY,
                                     const std::type_identity_t<T> nearPlane)
 {
     constexpr bool right = std::same_as<Handedness, RightHanded>;
-    const T range        = std::tan(fovY / T{2}) * nearPlane;
-    const T leftEdge     = -range * aspect;
-    const T rightEdge    = range * aspect;
+
+    const T range     = std::tan(fovY / T{2}) * nearPlane;
+    const T leftEdge  = -range * aspect;
+    const T rightEdge = range * aspect;
 
     Mat4<T> result;
     result(0, 0) = (T{2} * nearPlane) / (rightEdge - leftEdge);
@@ -314,8 +316,7 @@ inline Mat4<T> infinite_perspective(const T fovY,
 
 /**
  * @brief Right-handed infinite perspective projection with depth -1 to 1,
- *        nudged so that points at infinity fall inside the clip volume,
- *        GLM `tweakedInfinitePerspective`.
+ *        nudged so that points at infinity fall inside the clip volume
  *
  * It follows Lengyel's "Projection Matrix Tricks" (GDC 2007), which
  * counters the rounding of clip-space z that would otherwise clip far
