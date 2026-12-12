@@ -166,19 +166,6 @@ struct Plane
     {
         return {normal, dot(normal, point)};
     }
-
-    /**
-     * @brief A normal then a point, the wrong way round: does not compile.
-     *        Only marked kinds pick it, never plain vectors or braces.
-     * @tparam M The type of @p normal, aest::math::Normal
-     * @tparam P The type of @p point, aest::math::Point
-     * @param[in] normal The normal, given first
-     * @param[in] point The point, given second
-     * @return Nothing: deleted.
-     */
-    template <typename M, typename P>
-    requires(std::same_as<M, Normal<T, N>> && std::same_as<P, Point<T, N>>)
-    static Plane through(const M& normal, const P& point) = delete;
 };
 
 /**

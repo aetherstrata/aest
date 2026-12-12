@@ -83,9 +83,6 @@ TEST_CASE("a plane through a point takes the point first", "[math][intersect]")
     STATIC_REQUIRE(ThroughTakes<Point<float, 3>, Normal<float, 3>>);
     STATIC_REQUIRE(ThroughTakes<Vec3<float>, Vec3<float>>);
     STATIC_REQUIRE(ThroughTakes<Point<float, 3>, Direction<float, 3>>);
-
-    // Marked the wrong way round, it does not compile
-    STATIC_REQUIRE(!ThroughTakes<Normal<float, 3>, Point<float, 3>>);
     STATIC_REQUIRE(Plane<float>::through(Point{0.F, 0.F, 3.F}, normal(Vec3{0.F, 0.F, 2.F})).distance
                    == 6);
 }

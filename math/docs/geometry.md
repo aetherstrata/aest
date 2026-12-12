@@ -16,8 +16,7 @@ and lines aest::math::Direction, the normal of a plane aest::math::Normal.
 So `triangle.b - triangle.a` is a direction, and `ray.at(t)`,
 closest_point() and unproject() return points, `triangle.normal()` a normal,
 which pipe by their kind with no marking. `Plane<float>::through(point,
-normal)` takes the point first, and a normal and a point marked the other
-way round do not compile.
+normal)` takes the point first.
 
 A ray and a line are `origin + t * direction`, `t >= 0`
 for a ray; the direction needs no unit length, and the parameters `t` the
