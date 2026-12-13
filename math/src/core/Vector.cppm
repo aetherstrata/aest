@@ -48,7 +48,7 @@ struct Vector : Storage<T, Size>, detail::SwizzleMembers<Size>
      * @param[in] scalar The value of each component
      */
     explicit constexpr Vector(const T scalar) noexcept
-        : Vector(scalar, std::make_index_sequence<Size>{})
+        : Vector(Broadcast{}, scalar, std::make_index_sequence<Size>{})
     {}
 
     /**
@@ -214,13 +214,23 @@ private:
         : Storage<T, Size>(static_cast<T>(values[Index])...)
     {}
 
+    /// Selects the broadcast constructor below.
+    struct Broadcast
+    {};
+
     /**
      * @brief Repeats a scalar: the broadcast constructor
+     * @details @p Tag gives the constructor a type parameter: with only
+     *          `std::size_t... Index` runs out of heap deducing through any
+     *          alias of Vector, such as `Vec3{1.F, 2.F, 3.F}`.
+     * @tparam Tag Broadcast
      * @tparam Index `0` to `Size - 1`
      * @param[in] scalar The value of each component
      */
-    template <std::size_t... Index>
-    constexpr Vector(const T scalar, std::index_sequence<Index...> /*indices*/) noexcept
+    template <typename Tag, std::size_t... Index>
+    constexpr Vector(Tag /*tag*/,
+                     const T scalar,
+                     std::index_sequence<Index...> /*indices*/) noexcept
         : Storage<T, Size>(((void)Index, scalar)...)
     {}
 };
