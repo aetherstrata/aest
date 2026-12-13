@@ -103,7 +103,7 @@ inline VectorOf<V> slerp(const V& from, const Y& to, const std::type_identity_t<
     // The dot-product formulation is faster for most angles but becomes inaccurate
     // near pi. Switch to the half-angle formulation only for turns greater than
     // approximately 154 degrees.
-    constexpr T farthestByCosine{-0.9F};
+    constexpr T farthestByCosine{-0.9};
 
     // For unit vectors, the dot product gives cos(turn). It is clamped to account
     // for rounding errors that might otherwise take it outside [-1, 1].
