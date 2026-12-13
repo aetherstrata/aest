@@ -18,7 +18,7 @@ import :shape;
 export namespace aest::math
 {
 /**
- * @brief The unsigned integer type as wide as a floating-point type.
+ * @brief The unsigned integer type as wide as a floating-point type
  * @tparam T `float` or `double`
  */
 template <std::floating_point T>
@@ -52,7 +52,7 @@ namespace aest::math::detail
  *        consecutive numbers map to consecutive integers, and both zeros to 0.
  * @tparam T `float` or `double`
  * @param[in] value The number, not NaN
- * @return Its position among the floating-point numbers, negative below 0.
+ * @return Its position among the floating-point numbers, negative below 0
  */
 template <std::floating_point T>
 constexpr std::int64_t float_order(const T value)
@@ -65,10 +65,10 @@ constexpr std::int64_t float_order(const T value)
 }
 
 /**
- * @brief The floating-point number at a position of detail::float_order().
+ * @brief The floating-point number at a position of detail::float_order()
  * @tparam T `float` or `double`
  * @param[in] order The position, between those of the infinities
- * @return The number; +0 for position 0.
+ * @return The number; +0 for position 0
  */
 template <std::floating_point T>
 constexpr T from_float_order(const std::int64_t order)
@@ -80,12 +80,11 @@ constexpr T from_float_order(const std::int64_t order)
 }
 
 /**
- * @brief Moves a floating-point number by a number of ULPs, stopping at
- *        the infinities.
+ * @brief Moves a floating-point number by a number of ULPs, stopping at the infinities
  * @tparam T `float` or `double`
  * @param[in] value The number
  * @param[in] steps The number of ULPs, toward +infinity when positive
- * @return The number @p steps positions away; @p value itself if NaN.
+ * @return The number @p steps positions away; @p value itself if NaN
  */
 template <std::floating_point T>
 constexpr T step_float(const T value, const std::int64_t steps)
@@ -101,8 +100,7 @@ constexpr T step_float(const T value, const std::int64_t steps)
  * @tparam T `float` or `double`
  * @param[in] x The first number, not NaN
  * @param[in] y The second number, not NaN
- * @return How many representable steps lead from @p x to @p y; 0 between
- *         the two zeros.
+ * @return How many representable steps lead from @p x to @p y; 0 between the two zeros.
  */
 template <std::floating_point T>
 constexpr FloatBits<T> ulp_distance(const T x, const T y)
@@ -125,8 +123,7 @@ export namespace aest::math
  *
  * @tparam G A scalar or vector of floating-point numbers
  * @param[in] x The value
- * @return The smallest number greater than @p x, per component; NaN and
- *         +infinity stay.
+ * @return The smallest number greater than @p x, per component; NaN and +infinity stay.
  */
 template <GenFloat G>
 constexpr GenTypeOf<G> next_float(const G& x)
@@ -161,8 +158,7 @@ constexpr GenTypeOf<G> next_float(const G& x, const U& ulps)
  * @brief The previous floating-point number toward -infinity
  * @tparam G A scalar or vector of floating-point numbers
  * @param[in] x The value
- * @return The greatest number less than @p x, per component; NaN and
- *         -infinity stay.
+ * @return The greatest number less than @p x, per component; NaN and -infinity stay.
  */
 template <GenFloat G>
 constexpr GenTypeOf<G> prev_float(const G& x)
@@ -250,8 +246,7 @@ constexpr GenTypeOf<G, bool> epsilon_equal(const G& x, const Y& y, const E& epsi
  * @param[in] x The first value
  * @param[in] y The second value
  * @param[in] epsilon The tolerance, per component for a vector
- * @return Whether `|x - y| >= epsilon`, per component; false if either is
- *         NaN, as in GLM.
+ * @return Whether `|x - y| >= epsilon`, per component; false if either is NaN.
  */
 template <GenFloat G, SameGenType<G> Y, EpsilonOf<G> E>
 constexpr GenTypeOf<G, bool> epsilon_not_equal(const G& x, const Y& y, const E& epsilon)
