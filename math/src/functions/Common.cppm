@@ -56,7 +56,15 @@ constexpr GenTypeOf<G> sign(const G& x)
         if constexpr (std::is_unsigned_v<T>)
             return T{0} < value ? T{1} : T{0};
         else
+        {
+#if defined(_MSC_VER) && !defined(__clang__)
+            // At compile time MSVC takes NaN < 0 as true
+            if (value != value)
+                return T{0};
+#endif
+            // GCC and clang give 0 without having to check
             return T{0} < value ? T{1} : value < T{0} ? T{-1} : T{0};
+        }
     }, x);
 }
 
