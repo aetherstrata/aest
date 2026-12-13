@@ -131,7 +131,7 @@ bool same_bytes(const Aest& value, const Glm& reference)
  */
 inline void check_near(const Vec4<float>& value,
                        const glm::vec4& reference,
-                       const float tolerance = 1e-6)
+                       const float tolerance = 1e-6F)
 {
     for (std::size_t index = 0; index < 4; ++index)
     {
@@ -175,7 +175,7 @@ inline Vec4<float> draw(std::mt19937& generator,
 template <std::size_t Rows, std::size_t Columns>
 void check_near(const Matrix<float, Rows, Columns>& matrix,
                 const glm::mat<glm::length_t{Columns}, glm::length_t{Rows}, float>& reference,
-                const float tolerance = 1e-6)
+                const float tolerance = 1e-6F)
 {
     for (std::size_t column = 0; column < Columns; ++column)
     {
@@ -197,7 +197,7 @@ void check_near(const Matrix<float, Rows, Columns>& matrix,
  */
 inline void check_near(const Quat<float>& value,
                        const glm::quat& reference,
-                       const float tolerance = 1e-6)
+                       const float tolerance = 1e-6F)
 {
     check_near(Vec4{value.x(), value.y(), value.z(), value.w()},
                glm::vec4{reference.x, reference.y, reference.z, reference.w}, tolerance);
