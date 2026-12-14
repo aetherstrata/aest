@@ -69,8 +69,9 @@ const float h = hermite(0.F, 1.F, 1.F, 0.F, t);  // point, tangent, point, tange
 | bezier() | aest::math::Bezier | From the first point to the last, pulled toward the middle two |
 | cubic() | aest::math::Cubic | The polynomial `a t^3 + b t^2 + c t + d` |
 
-All are `constexpr`. The types take scalars or aest::math::Vector, as
-aest::math::CurveValue describes; the functions also take swizzles.
+All are `constexpr`. The types take floating-point scalars or
+aest::math::Vector, as aest::math::PlainFloat describes; the functions also
+take swizzles.
 
 `examples/path.cpp` flies a camera along Catmull-Rom segments through
 waypoints, turned by `Quat::look_toward()` to face where it heads.

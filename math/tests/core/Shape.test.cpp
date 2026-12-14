@@ -51,4 +51,24 @@ TEST_CASE("VectorOfSize accepts vector-like types of the listed sizes", "[math][
     STATIC_REQUIRE(!VectorOfSize<Mat3<float>, 3>);
     STATIC_REQUIRE(!VectorOfSize<float, 1>);
 }
+
+TEST_CASE("PlainValue accepts scalars and vectors, not views", "[math][shape]")
+{
+    Vec4 vector{1.F, 2.F, 3.F, 4.F};
+    STATIC_REQUIRE(PlainValue<float>);
+    STATIC_REQUIRE(PlainValue<std::int32_t>);
+    STATIC_REQUIRE(PlainValue<Vec3<double>>);
+    STATIC_REQUIRE(PlainValue<Vec2<std::uint8_t>>);
+    STATIC_REQUIRE(!PlainValue<decltype(vector.xz())>);
+    STATIC_REQUIRE(!PlainValue<bool>);
+    STATIC_REQUIRE(!PlainValue<Vec2<bool>>);
+    STATIC_REQUIRE(!PlainValue<Mat3<float>>);
+    STATIC_REQUIRE(!PlainValue<const float>);
+
+    STATIC_REQUIRE(PlainFloat<double>);
+    STATIC_REQUIRE(PlainFloat<Vec3<float>>);
+    STATIC_REQUIRE(!PlainFloat<std::int32_t>);
+    STATIC_REQUIRE(!PlainFloat<Vec3<std::int32_t>>);
+    STATIC_REQUIRE(!PlainFloat<decltype(vector.xz())>);
+}
 } // namespace aest::math::tests

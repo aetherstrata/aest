@@ -17,15 +17,6 @@ import :shape;
 
 export namespace aest::math
 {
-/**
- * @brief A value a curve passes through: a floating-point scalar or an
- *        aest::math::Vector of floating-point elements, which the curve
- *        types keep.
- * @tparam G The type to check
- */
-template <typename G>
-concept CurveValue = GenFloat<G> && std::same_as<G, GenTypeOf<G>>;
-
 /// @name Functions
 /// @{
 
@@ -173,9 +164,9 @@ constexpr GenTypeOf<G> bezier(const G& p0,
 /**
  * @brief A Catmull-Rom segment with its control points:
  *        `CatmullRom{p0, p1, p2, p3}(t)` is `catmull_rom(p0, p1, p2, p3, t)`
- * @tparam G The type of the points, a aest::math::CurveValue
+ * @tparam G The type of the points, a aest::math::PlainFloat
  */
-template <CurveValue G>
+template <PlainFloat G>
 struct CatmullRom
 {
     G p0; ///< The point before the segment
@@ -197,9 +188,9 @@ struct CatmullRom
 /**
  * @brief A cubic Hermite curve with its points and tangents:
  *        `Hermite{p0, m0, p1, m1}(t)` is `hermite(p0, m0, p1, m1, t)`
- * @tparam G The type of the points, a aest::math::CurveValue
+ * @tparam G The type of the points, a aest::math::PlainFloat
  */
-template <CurveValue G>
+template <PlainFloat G>
 struct Hermite
 {
     G p0; ///< The start, at 0
@@ -221,9 +212,9 @@ struct Hermite
 /**
  * @brief A cubic polynomial with its coefficients:
  *        `Cubic{a, b, c, d}(t)` is `cubic(a, b, c, d, t)`
- * @tparam G The type of the coefficients, a aest::math::CurveValue
+ * @tparam G The type of the coefficients, a aest::math::PlainFloat
  */
-template <CurveValue G>
+template <PlainFloat G>
 struct Cubic
 {
     G a; ///< The coefficient of t^3
@@ -245,9 +236,9 @@ struct Cubic
 /**
  * @brief A cubic Bézier curve with its control points:
  *        `Bezier{p0, p1, p2, p3}(t)` is `bezier(p0, p1, p2, p3, t)`
- * @tparam G The type of the points, a aest::math::CurveValue
+ * @tparam G The type of the points, a aest::math::PlainFloat
  */
-template <CurveValue G>
+template <PlainFloat G>
 struct Bezier
 {
     G p0; ///< The start, at 0

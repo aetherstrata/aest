@@ -15,6 +15,16 @@ namespace aest::math::tests
 {
 using Catch::Matchers::WithinAbs;
 
+namespace
+{
+/**
+ * @brief Whether aest::math::CatmullRom takes a type
+ * @tparam G The type to check
+ */
+template <typename G>
+concept CurveOf = requires { typename CatmullRom<G>; };
+} // namespace
+
 TEST_CASE("curves pass through their ends", "[math][spline]")
 {
     constexpr Vec3 p0{0.F, 0.F, 0.F};
@@ -63,10 +73,9 @@ TEST_CASE("curve types keep their control points", "[math][spline]")
     STATIC_REQUIRE(Bezier{p0, p1, p2, p3}(0.5F) == bezier(p0, p1, p2, p3, 0.5F));
     STATIC_REQUIRE(Cubic{1.F, 2.F, 3.F, 4.F}(2.F) == 26.F);
 
-    // Only plain values make curves: no views, no integers
-    STATIC_REQUIRE(CurveValue<float>);
-    STATIC_REQUIRE(CurveValue<Vec3<float>>);
-    STATIC_REQUIRE_FALSE(CurveValue<std::int32_t>);
-    STATIC_REQUIRE_FALSE(CurveValue<Vec3<std::int32_t>>);
+    // Curves keep floating-point elements only
+    STATIC_REQUIRE(CurveOf<Vec3<float>>);
+    STATIC_REQUIRE_FALSE(CurveOf<std::int32_t>);
+    STATIC_REQUIRE_FALSE(CurveOf<Vec3<std::int32_t>>);
 }
 } // namespace aest::math::tests

@@ -254,6 +254,16 @@ using GenTypeOf = decltype(detail::rebind_shape<G, U>())::type;
 template <typename G>
 concept GenType = detail::Shaped<G> && detail::ShapeOf<G>::RANK <= 1;
 
+/*
+@TODO: Switch to concept template parameters (P2841R7) when supported by all major compilers
+
+template <typename G, template <typename> concept Element = Arithmetic>
+concept Gen = GenType<G> && Element<ElementTypeOf<G>>;
+
+template <typename G, template <typename> concept Element = Arithmetic>
+concept Plain = Gen<G, Element> && std::same_as<G, GenTypeOf<G>>;
+ */
+
 /**
  * @brief A GenType of floating-point elements, GLSL genFType
  * @tparam G The type to check
@@ -267,6 +277,26 @@ concept GenFloat = GenType<G> && std::floating_point<ElementTypeOf<G>>;
  */
 template <typename G>
 concept GenArithmetic = GenType<G> && Arithmetic<ElementTypeOf<G>>;
+
+/**
+ * @brief A GenArithmetic that accepts only an arithmetic scalar
+ *        or an aest::math::Vector, which a type may keep as a member.
+ *
+ * It rules out views such as aest::math::Swizzle, which the functions take
+ * but which would tie a stored value to the vector they view.
+ *
+ * @tparam G The type to check
+ */
+template <typename G>
+concept PlainValue = GenArithmetic<G> && std::same_as<G, GenTypeOf<G>>;
+
+/**
+ * @brief A PlainValue of floating-point elements: a floating-point scalar or
+ *        an aest::math::Vector of floating-point elements
+ * @tparam G The type to check
+ */
+template <typename G>
+concept PlainFloat = PlainValue<G> && GenFloat<G>;
 
 /**
  * @brief A GenType of integer elements, not `bool`, GLSL genIType and
