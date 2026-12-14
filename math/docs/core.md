@@ -12,12 +12,13 @@ aliases name the size and take the element type:
 
 | Alias     | Type           |
 |-----------|----------------|
+| `Vec1<T>` | `Vector<T, 1>` |
 | `Vec2<T>` | `Vector<T, 2>` |
 | `Vec3<T>` | `Vector<T, 3>` |
 | `Vec4<T>` | `Vector<T, 4>` |
 
-A vector of 1 component has no alias: write `Vector<T, 1>`. Any element
-type works: `Vec3<double>`, `Vec3<std::int32_t>`, `Vec2<bool>`.
+Any element type works: `Vec3<double>`, `Vec3<std::int32_t>`,
+`Vec2<bool>`.
 
 ```cpp
 constexpr Vec3 position{1.F, 2.F, 3.F};
