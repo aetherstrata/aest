@@ -16,9 +16,12 @@ namespace aest::math::tests
 namespace
 {
 // `p | t == q` parses as `p | (t == q)`. Clang's -Wparentheses flags it too;
-// silenced here to check that the language rejects it.
+// silenced here to check that the language rejects it. MSVC does not know
+// the pragma (C4068), so only GCC and Clang see it.
+#if defined(__GNUC__)
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wparentheses"
+#endif
 /**
  * @brief Whether the precedence slip `p | t == q` compiles.
  * @tparam P The value type
@@ -27,7 +30,9 @@ namespace
  */
 template <typename P, typename S, typename Q>
 concept PrecedenceSlipCompiles = requires(const P& p, const S& s, const Q& q) { p | s == q; };
+#if defined(__GNUC__)
 #pragma GCC diagnostic pop
+#endif
 
 /**
  * @brief Whether a point deduces its type from components of these types.

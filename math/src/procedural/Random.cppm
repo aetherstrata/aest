@@ -46,18 +46,34 @@ namespace aest::math::detail
  * @param[in,out] generator The generator; it advances by as many outputs as @p Bits needs
  * @return The bits, in the low @p Bits bits
  */
-template <std::int32_t Bits, RandomBitGenerator Generator>
+template <std::uint32_t Bits, RandomBitGenerator Generator>
 constexpr std::uint64_t random_bits(Generator& generator)
 {
-    constexpr std::int32_t bitsPerDraw = std::bit_width(Generator::max() - Generator::min());
-    std::uint64_t bits                 = 0;
-    for (std::int32_t drawn = 0; drawn < Bits; drawn += bitsPerDraw)
+    static_assert(Bits >= 1 && Bits <= 64, "random_bits draws 1 to 64 bits");
+
+    constexpr std::uint32_t bitsPerDraw = std::bit_width(Generator::max() - Generator::min());
+
+    const auto draw = [&generator]()
     {
-        const auto draw = static_cast<std::uint64_t>(generator() - Generator::min());
-        // A draw of 64 bits is always the only one
-        bits = bitsPerDraw >= 64 ? draw : (bits << bitsPerDraw) | draw;
+        return static_cast<std::uint64_t>(generator() - Generator::min());
+    };
+
+    std::uint64_t bits = draw();
+
+    // A 64-bit value cannot be shifted by 64. Both shifts sit behind
+    // `if constexpr` because MSVC warns about such a shift (C4293).
+    if constexpr (bitsPerDraw < 64)
+    {
+        for (std::uint32_t drawn = bitsPerDraw; drawn < Bits; drawn += bitsPerDraw)
+            bits = (bits << bitsPerDraw) | draw();
     }
-    return Bits >= 64 ? bits : bits & ((std::uint64_t{1} << Bits) - 1);
+
+    if constexpr (Bits < 64)
+    {
+        bits &= (std::uint64_t{1} << Bits) - 1;
+    }
+
+    return bits;
 }
 
 /**
