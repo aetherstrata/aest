@@ -52,6 +52,13 @@ constexpr Vec2<float> constexpr_disk()
     SplitMix generator{1};
     return disk_rand(2.F, generator);
 }
+
+/**
+ * @brief Whether aest::math::GaussRandom takes a type
+ * @tparam G The type to check
+ */
+template <typename G>
+concept GaussRandomOf = requires { typename GaussRandom<G>; };
 } // namespace
 
 TEST_CASE("the generators must give every bit at random", "[math][random]")
@@ -160,5 +167,37 @@ TEST_CASE("the geometric draws land where they belong", "[math][random]")
     // Centered on the origin: no direction is favored
     CHECK(length(sphereSum / 20000.F) < 0.1F);
     CHECK(length(ballSum / 20000.F) < 0.1F);
+}
+
+TEST_CASE("the distribution types draw what their functions draw", "[math][random]")
+{
+    // Equal seeds: each type must consume the generator like its function
+    std::mt19937 left(7);
+    std::mt19937 right(7);
+
+    const LinearRandom die{1, 6};
+    STATIC_REQUIRE(std::same_as<decltype(die), const LinearRandom<std::int32_t>>);
+    CHECK(die(left) == linear_rand(1, 6, right));
+
+    const LinearRandom box{Vec3{0.F}, Vec3{1.F, 2.F, 3.F}};
+    STATIC_REQUIRE(std::same_as<decltype(box), const LinearRandom<Vec3<float>>>);
+    CHECK(box(left) == linear_rand(Vec3{0.F}, Vec3{1.F, 2.F, 3.F}, right));
+
+    CHECK(GaussRandom{10.0, 3.0}(left) == gauss_rand(10.0, 3.0, right));
+    CHECK(CircularRandom{2.F}(left) == circular_rand(2.F, right));
+    CHECK(SphericalRandom{2.F}(left) == spherical_rand(2.F, right));
+    CHECK(DiskRandom{2.F}(left) == disk_rand(2.F, right));
+    CHECK(BallRandom{2.F}(left) == ball_rand(2.F, right));
+
+    // As constexpr as the functions they call
+    STATIC_REQUIRE([]
+    {
+        SplitMix generator{1};
+        return DiskRandom{2.F}(generator);
+    }() == constexpr_disk());
+
+    // GaussRandom takes no integers
+    STATIC_REQUIRE(GaussRandomOf<Vec2<double>>);
+    STATIC_REQUIRE_FALSE(GaussRandomOf<std::int32_t>);
 }
 } // namespace aest::math::tests

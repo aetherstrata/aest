@@ -8,6 +8,9 @@
  * These functions take a generator such as std::mt19937 by reference, and turn its bits
  * into values with their own arithmetic rather than the `std` distributions because their
  * algorithms do not have a standard implementation.
+ *
+ * Each draw is a free function, `linear_rand(min, max, generator)`, and a small
+ * type that keeps the parameters, `LinearRandom{min, max}(generator)`.
  */
 export module aest.math:random;
 
@@ -123,6 +126,9 @@ constexpr T integer_random(const T low, const T high, Generator& generator)
 
 export namespace aest::math
 {
+/// @name Functions
+/// @{
+
 /**
  * @brief A uniform random value
  *
@@ -258,4 +264,147 @@ constexpr Vec3<T> ball_rand(const T radius, Generator& generator)
             return point;
     }
 }
+
+/// @}
+/// @name Distributions
+/// @{
+
+/**
+ * @brief A uniform distribution with its bounds:
+ *        `LinearRandom{min, max}(generator)` is `linear_rand(min, max, generator)`
+ * @tparam G The type of the bounds, a aest::math::PlainValue
+ */
+template <PlainValue G>
+struct LinearRandom
+{
+    G min; ///< The lower bound
+    G max; ///< The upper bound, not less than #min; included for integers
+
+    /**
+     * @brief Draws a value
+     * @tparam Generator The random bit generator
+     * @param[in,out] generator The generator to draw from
+     * @return linear_rand() of the bounds
+     */
+    template <RandomBitGenerator Generator>
+    [[nodiscard]] constexpr G operator()(Generator& generator) const
+    {
+        return linear_rand(min, max, generator);
+    }
+};
+
+/**
+ * @brief A normal distribution with its mean and standard deviation:
+ *        `GaussRandom{mean, deviation}(generator)` is `gauss_rand(mean, deviation, generator)`
+ * @tparam G The type of the parameters, a aest::math::PlainFloat
+ */
+template <PlainFloat G>
+struct GaussRandom
+{
+    G mean;      ///< The mean
+    G deviation; ///< The standard deviation
+
+    /**
+     * @brief Draws a value
+     * @tparam Generator The random bit generator
+     * @param[in,out] generator The generator to draw from
+     * @return gauss_rand() of the parameters
+     */
+    template <RandomBitGenerator Generator>
+    [[nodiscard]] inline G operator()(Generator& generator) const
+    {
+        return gauss_rand(mean, deviation, generator);
+    }
+};
+
+/**
+ * @brief Points on a circle: `CircularRandom{radius}(generator)` is
+ *        `circular_rand(radius, generator)`
+ * @tparam T The floating-point type
+ */
+template <std::floating_point T>
+struct CircularRandom
+{
+    T radius; ///< The radius of the circle, centered at the origin
+
+    /**
+     * @brief Draws a point
+     * @tparam Generator The random bit generator
+     * @param[in,out] generator The generator to draw from
+     * @return circular_rand() of the radius
+     */
+    template <RandomBitGenerator Generator>
+    [[nodiscard]] inline Vec2<T> operator()(Generator& generator) const
+    {
+        return circular_rand(radius, generator);
+    }
+};
+
+/**
+ * @brief Points on a sphere: `SphericalRandom{radius}(generator)` is
+ *        `spherical_rand(radius, generator)`
+ * @tparam T The floating-point type
+ */
+template <std::floating_point T>
+struct SphericalRandom
+{
+    T radius; ///< The radius of the sphere, centered at the origin
+
+    /**
+     * @brief Draws a point
+     * @tparam Generator The random bit generator
+     * @param[in,out] generator The generator to draw from
+     * @return spherical_rand() of the radius
+     */
+    template <RandomBitGenerator Generator>
+    [[nodiscard]] inline Vec3<T> operator()(Generator& generator) const
+    {
+        return spherical_rand(radius, generator);
+    }
+};
+
+/**
+ * @brief Points in a disk: `DiskRandom{radius}(generator)` is `disk_rand(radius, generator)`
+ * @tparam T The floating-point type
+ */
+template <std::floating_point T>
+struct DiskRandom
+{
+    T radius; ///< The radius of the disk, centered at the origin
+
+    /**
+     * @brief Draws a point
+     * @tparam Generator The random bit generator
+     * @param[in,out] generator The generator to draw from
+     * @return disk_rand() of the radius
+     */
+    template <RandomBitGenerator Generator>
+    [[nodiscard]] constexpr Vec2<T> operator()(Generator& generator) const
+    {
+        return disk_rand(radius, generator);
+    }
+};
+
+/**
+ * @brief Points in a ball: `BallRandom{radius}(generator)` is `ball_rand(radius, generator)`
+ * @tparam T The floating-point type
+ */
+template <std::floating_point T>
+struct BallRandom
+{
+    T radius; ///< The radius of the ball, centered at the origin
+
+    /**
+     * @brief Draws a point
+     * @tparam Generator The random bit generator
+     * @param[in,out] generator The generator to draw from
+     * @return ball_rand() of the radius
+     */
+    template <RandomBitGenerator Generator>
+    [[nodiscard]] constexpr Vec3<T> operator()(Generator& generator) const
+    {
+        return ball_rand(radius, generator);
+    }
+};
+/// @}
 } // namespace aest::math

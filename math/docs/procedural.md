@@ -32,18 +32,30 @@ output bit is random. They convert its bits with their own arithmetic, not
 the `std` distributions, whose algorithms differ between standard
 libraries: one seed gives the same values with every compiler.
 
-| Function | Draws |
-|----------|-------|
-| linear_rand(min, max, g) | uniform in [min, max) for floating-point numbers, [min, max] for integers; scalars or vectors |
-| gauss_rand(mean, deviation, g) | normal, by Marsaglia's polar method; scalars or vectors |
-| circular_rand(radius, g), spherical_rand(radius, g) | uniform on a circle, on a sphere |
-| disk_rand(radius, g), ball_rand(radius, g) | uniform in a disk, in a ball |
+Each draw is a free function, and a small aggregate that keeps its
+parameters and draws when called with the generator, as the splines keep
+their control points (see @ref math_geometry):
+
+| Function | Type | Draws |
+|----------|------|-------|
+| linear_rand(min, max, g) | aest::math::LinearRandom | uniform in [min, max) for floating-point numbers, [min, max] for integers; scalars or vectors |
+| gauss_rand(mean, deviation, g) | aest::math::GaussRandom | normal, by Marsaglia's polar method; scalars or vectors |
+| circular_rand(radius, g) | aest::math::CircularRandom | uniform on a circle |
+| spherical_rand(radius, g) | aest::math::SphericalRandom | uniform on a sphere |
+| disk_rand(radius, g) | aest::math::DiskRandom | uniform in a disk |
+| ball_rand(radius, g) | aest::math::BallRandom | uniform in a ball |
 
 ```cpp
 std::mt19937 generator(seed);
 const Vec3 velocity = ball_rand(2.F, generator);
 const Vec4 color    = linear_rand(Vec4{0.F}, Vec4{1.F}, generator);
+
+const LinearRandom die{1, 6};                  // LinearRandom<std::int32_t>
+const std::int32_t roll = die(generator);      // linear_rand(1, 6, generator)
 ```
 
-linear_rand(), disk_rand() and ball_rand() are `constexpr` with a
+The types take scalars or aest::math::Vector, as aest::math::PlainValue
+describes, and aest::math::GaussRandom only floating-point ones, as
+aest::math::PlainFloat describes; the functions also take swizzles. linear_rand(), disk_rand() and
+ball_rand(), and the calls of their types, are `constexpr` with a
 `constexpr` generator.
