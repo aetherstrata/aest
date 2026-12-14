@@ -1,6 +1,6 @@
 # Consumer project used by CI to check that the installed packages (from
 # `cmake --install` or from the vcpkg ports) are usable.
-cmake_minimum_required(VERSION 3.30)
+cmake_minimum_required(VERSION 4.5)
 
 include(../../cmake/VcpkgToolchain.cmake)
 

@@ -5,11 +5,9 @@
  * @brief Partition `aest.colors:cylindrical`: HSL and HSV, cylindrical views
  *        of an encoded RGB space.
  */
-module;
-#include <concepts>
-#include <string_view>
 export module aest.colors:cylindrical;
 
+import std;
 import :color;
 import :gamut;
 
@@ -46,7 +44,7 @@ public:
 
     /** @brief Default constructor initializes the color to opaque black (0, 0, 0, 1). */
     constexpr BasicHSL()
-        : ColorBase<BasicHSL>(1.0f, 0.0f, 0.0f, 0.0f)
+        : ColorBase<BasicHSL>(1.0F, 0.0F, 0.0F, 0.0F)
     {}
 
     /**
@@ -57,8 +55,19 @@ public:
      * @param[in] a Alpha channel value (default 1.0)
      * @pre Every channel is finite: NaN and infinities are undefined behavior.
      */
-    constexpr BasicHSL(const float h, const float s, const float l, const float a = 1.0f)
+    constexpr BasicHSL(const float h, const float s, const float l, const float a = 1.0F)
         : ColorBase<BasicHSL>(a, wrap_hue(h), clamp(s), clamp(l))
+    {}
+
+    /**
+     * @brief Construct a color from its channels in order, then alpha, as
+     *        channels() and alpha() read them back.
+     * @param[in] channels The hue, saturation and lightness, as the channel constructor takes them
+     * @param[in] a Alpha channel value (default 1.0)
+     * @pre Every channel is finite: NaN and infinities are undefined behavior.
+     */
+    explicit constexpr BasicHSL(const std::array<float, 3> channels, const float a = 1.0F)
+        : BasicHSL(std::get<0>(channels), std::get<1>(channels), std::get<2>(channels), a)
     {}
 
     ///@name Color Channels
@@ -67,19 +76,19 @@ public:
      * @brief Get the hue value in the 0-360 range.
      * @return The color hue
      */
-    [[nodiscard]] constexpr float hue() const noexcept { return this->_ch1; }
+    [[nodiscard]] constexpr float hue() const noexcept { return this->ch1(); }
 
     /**
      * @brief Get the saturation value in the 0-1 range.
      * @return The color saturation
      */
-    [[nodiscard]] constexpr float saturation() const noexcept { return this->_ch2; }
+    [[nodiscard]] constexpr float saturation() const noexcept { return this->ch2(); }
 
     /**
      * @brief Get the lightness value in the 0-1 range.
      * @return The color lightness
      */
-    [[nodiscard]] constexpr float lightness() const noexcept { return this->_ch3; }
+    [[nodiscard]] constexpr float lightness() const noexcept { return this->ch3(); }
     ///@}
 };
 
@@ -113,7 +122,7 @@ public:
 
     /** @brief Default constructor initializes the color to opaque black (0, 0, 0, 1). */
     constexpr BasicHSV()
-        : ColorBase<BasicHSV>(1.0f, 0.0f, 0.0f, 0.0f)
+        : ColorBase<BasicHSV>(1.0F, 0.0F, 0.0F, 0.0F)
     {}
 
     /**
@@ -124,8 +133,19 @@ public:
      * @param[in] a Alpha channel value (default 1.0)
      * @pre Every channel is finite: NaN and infinities are undefined behavior.
      */
-    constexpr BasicHSV(const float h, const float s, const float v, const float a = 1.0f)
+    constexpr BasicHSV(const float h, const float s, const float v, const float a = 1.0F)
         : ColorBase<BasicHSV>(a, wrap_hue(h), clamp(s), clamp(v))
+    {}
+
+    /**
+     * @brief Construct a color from its channels in order, then alpha, as
+     *        channels() and alpha() read them back.
+     * @param[in] channels The hue, saturation and value, as the channel constructor takes them
+     * @param[in] a Alpha channel value (default 1.0)
+     * @pre Every channel is finite: NaN and infinities are undefined behavior.
+     */
+    explicit constexpr BasicHSV(const std::array<float, 3> channels, const float a = 1.0F)
+        : BasicHSV(std::get<0>(channels), std::get<1>(channels), std::get<2>(channels), a)
     {}
 
     ///@name Color Channels
@@ -134,19 +154,19 @@ public:
      * @brief Get the hue value in the 0-360 range.
      * @return The color hue
      */
-    [[nodiscard]] constexpr float hue() const noexcept { return this->_ch1; }
+    [[nodiscard]] constexpr float hue() const noexcept { return this->ch1(); }
 
     /**
      * @brief Get the saturation value in the 0-1 range.
      * @return The color saturation
      */
-    [[nodiscard]] constexpr float saturation() const noexcept { return this->_ch2; }
+    [[nodiscard]] constexpr float saturation() const noexcept { return this->ch2(); }
 
     /**
      * @brief Get the brightness value in the 0-1 range.
      * @return The color brightness
      */
-    [[nodiscard]] constexpr float brightness() const noexcept { return this->_ch3; }
+    [[nodiscard]] constexpr float brightness() const noexcept { return this->ch3(); }
     ///@}
 };
 

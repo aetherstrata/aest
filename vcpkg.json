@@ -9,7 +9,28 @@
     "tests": {
       "description": "Build the unit tests",
       "dependencies": [
-        "catch2"
+        "catch2",
+        "glm"
+      ]
+    },
+    "benchmarks": {
+      "description": "Build the performance benchmarks",
+      "dependencies": [
+        "benchmark",
+        "glm"
+      ]
+    },
+    "visual-examples": {
+      "description": "Build the interactive examples, drawn with Dear ImGui in a GLFW window",
+      "dependencies": [
+        "glfw3",
+        {
+          "name": "imgui",
+          "features": [
+            "glfw-binding",
+            "opengl3-binding"
+          ]
+        }
       ]
     }
   }

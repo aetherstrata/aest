@@ -6,10 +6,9 @@
  *        an operation works in, and the linear space a color follows by
  *        default.
  */
-module;
-#include <type_traits>
 export module aest.colors:space;
 
+import std;
 import :color;
 import :cylindrical;
 import :gamut;
@@ -31,7 +30,7 @@ struct In
 
 /**
  * @brief Selects the color space an operation works in, e.g.
- * `lighten(color, 0.2f, in<HSL>)`.
+ * `lighten(color, 0.2F, in<HSL>)`.
  * @tparam Space The color space.
  */
 export template <ColorType Space>
@@ -75,7 +74,7 @@ template <BoundedRGBSpace RGB>
 struct LinearSpaceOf<BasicHSL<RGB>>
 {
     /** @brief The linear space. */
-    using type = typename LinearSpaceOf<RGB>::type;
+    using type = LinearSpaceOf<RGB>::type;
 };
 
 /**
@@ -86,7 +85,7 @@ template <BoundedRGBSpace RGB>
 struct LinearSpaceOf<BasicHSV<RGB>>
 {
     /** @brief The linear space. */
-    using type = typename LinearSpaceOf<RGB>::type;
+    using type = LinearSpaceOf<RGB>::type;
 };
 
 /** @brief XYZ is linear already. */

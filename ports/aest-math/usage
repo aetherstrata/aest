@@ -1,0 +1,7 @@
+aest-math provides the module `aest.math`:
+
+  find_package(aest-math CONFIG REQUIRED)
+  target_link_libraries(main PRIVATE aest::math)
+
+  // C++
+  import aest.math;

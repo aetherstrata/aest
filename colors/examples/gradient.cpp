@@ -6,10 +6,7 @@
  *        spaces, the hue arcs of OKLCH, and gray stops.
  */
 
-#include <cstdint>
-#include <cstdio>
-#include <string>
-
+import std;
 import aest.colors;
 
 namespace
@@ -24,15 +21,15 @@ constexpr std::int32_t STOPS = 7;
  * @param[in] mix The gradient to sample
  */
 template <typename Mix>
-void print_gradient(const char* name, const Mix& mix)
+void print_gradient(const std::string_view name, const Mix& mix)
 {
-    std::printf("%-15s", name);
+    std::string line = std::format("{:<15}", name);
     for (std::int32_t stop = 0; stop < STOPS; ++stop)
     {
         const float amount = static_cast<float>(stop) / (STOPS - 1);
-        std::printf(" %s", aest::colors::hex_string(mix(amount)).c_str());
+        line += std::format(" {}", aest::colors::hex_string(mix(amount)));
     }
-    std::printf("\n");
+    std::println("{}", line);
 }
 } // namespace
 
@@ -45,28 +42,33 @@ int main()
 
     // The default is linear light, which blends like light does but runs
     // bright: the midpoint sits well above the perceived middle
-    print_gradient("linear light", [&](const float t) {
+    print_gradient("linear light", [&](const float t)
+    {
         return mix(blue, yellow, t);
     });
 
     // Blending the encoded values, as CSS did before Color 4, passes through
     // a muddy gray
-    print_gradient("sRGB", [&](const float t) {
+    print_gradient("sRGB", [&](const float t)
+    {
         return mix<SRGB>(blue, yellow, t);
     });
 
     // OKLab spaces the lightness evenly, from dark blue to light yellow
     // through a muted teal, with neither the gray dip nor the bright bias
-    print_gradient("OKLab", [&](const float t) {
+    print_gradient("OKLab", [&](const float t)
+    {
         return mix<OKLab>(blue, yellow, t);
     });
 
     // OKLCH keeps the chroma and turns the hue instead: the shorter arc
     // goes through cyan and green, the longer one through magenta and red
-    print_gradient("OKLCH shorter", [&](const float t) {
+    print_gradient("OKLCH shorter", [&](const float t)
+    {
         return mix<OKLCH>(blue, yellow, t);
     });
-    print_gradient("OKLCH longer", [&](const float t) {
+    print_gradient("OKLCH longer", [&](const float t)
+    {
         return mix<OKLCH>(blue, yellow, t, HueMode::longer);
     });
 
@@ -74,7 +76,8 @@ int main()
     // instead of turning around the hue circle from the gray's hue of 0
     const SRGB gray = from_hex(0x80'80'80);
     const SRGB red  = from_hex(0xE0'20'20);
-    print_gradient("gray to red", [&](const float t) {
+    print_gradient("gray to red", [&](const float t)
+    {
         return mix<OKLCH>(gray, red, t);
     });
 }

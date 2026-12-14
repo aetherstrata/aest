@@ -5,12 +5,9 @@
  * @brief Partition `aest.colors:compositing`: premultiplied alpha and
  *        Porter-Duff compositing.
  */
-module;
-#include <array>
-#include <concepts>
-#include <string_view>
 export module aest.colors:compositing;
 
+import std;
 import :color;
 import :converter;
 import :gamut;
@@ -58,7 +55,7 @@ public:
 
     /** @brief Default constructor initializes the color to opaque black (0, 0, 0, 1). */
     constexpr Premultiplied()
-        : Premultiplied(Space{0.0f, 0.0f, 0.0f, 1.0f})
+        : Premultiplied(Space{0.0F, 0.0F, 0.0F, 1.0F})
     {}
 
     /**
@@ -69,8 +66,19 @@ public:
      * @param[in] a Alpha channel value (default 1.0)
      * @pre Every channel is finite: NaN and infinities are undefined behavior.
      */
-    constexpr Premultiplied(const float ch1, const float ch2, const float ch3, const float a = 1.0f)
+    constexpr Premultiplied(const float ch1, const float ch2, const float ch3, const float a = 1.0F)
         : Premultiplied(Space{ch1, ch2, ch3, a})
+    {}
+
+    /**
+     * @brief Construct a color from its channels in order, then alpha, as
+     *        channels() and alpha() read them back.
+     * @param[in] channels The channels, already multiplied by @p a
+     * @param[in] a Alpha channel value (default 1.0)
+     * @pre Every channel is finite: NaN and infinities are undefined behavior.
+     */
+    explicit constexpr Premultiplied(const std::array<float, 3> channels, const float a = 1.0F)
+        : Premultiplied(std::get<0>(channels), std::get<1>(channels), std::get<2>(channels), a)
     {}
 
     ///@name Arithmetic operators
@@ -196,7 +204,7 @@ struct Converter<Space, Premultiplied<Space>>
     {
         const float alpha = color.alpha();
         if (alpha == 0)
-            return Space{0.0f, 0.0f, 0.0f, 0.0f};
+            return Space{0.0F, 0.0F, 0.0F, 0.0F};
 
         return Space{color.ch1() / alpha, color.ch2() / alpha, color.ch3() / alpha, alpha};
     }
@@ -235,10 +243,10 @@ struct LinearSpaceOf<Premultiplied<Space>>
  * @see @ref colors_ref_operations "Porter-Duff"
  */
 export template <typename Space = void, ColorType Foreground, ColorType Background>
-    requires LinearSpace<WorkingSpace<Space, Background>>
-          && ConvertibleTo<Premultiplied<WorkingSpace<Space, Background>>, Foreground>
-          && ConvertibleTo<Premultiplied<WorkingSpace<Space, Background>>, Background>
-          && ConvertibleTo<Background, Premultiplied<WorkingSpace<Space, Background>>>
+requires LinearSpace<WorkingSpace<Space, Background>>
+      && ConvertibleTo<Premultiplied<WorkingSpace<Space, Background>>, Foreground>
+      && ConvertibleTo<Premultiplied<WorkingSpace<Space, Background>>, Background>
+      && ConvertibleTo<Background, Premultiplied<WorkingSpace<Space, Background>>>
 constexpr Background over(const Foreground& foreground,
                           const Background& background,
                           [[maybe_unused]] In<Space> space = {})

@@ -9,5 +9,5 @@
 
 export module aest;
 
-export import aest.blas;
+export import aest.math;
 export import aest.colors;

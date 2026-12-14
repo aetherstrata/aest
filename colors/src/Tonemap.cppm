@@ -5,11 +5,10 @@
  * @brief Partition `aest.colors:tonemap`: operators that compress HDR linear
  *        light into the 0-1 range of a display.
  */
-module;
-#include <array>
 export module aest.colors:tonemap;
 
-import aest.blas;
+import std;
+import aest.math;
 import :color;
 import :converter;
 import :gamut;
@@ -21,21 +20,17 @@ namespace aest::colors::tonemap
  * @brief Input matrix of the ACES fit by Stephen Hill: linear sRGB to the
  *        ACES AP1 primaries, with the saturation step of the RRT folded in.
  */
-constexpr Matrix3 ACES_INPUT = {{
-    {0.59719, 0.35458, 0.04823},
-    {0.07600, 0.90834, 0.01566},
-    {0.02840, 0.13383, 0.83777},
-}};
+constexpr Matrix3 ACES_INPUT = Matrix3::from_rows({0.59719, 0.35458, 0.04823},
+                                                  {0.07600, 0.90834, 0.01566},
+                                                  {0.02840, 0.13383, 0.83777});
 
 /**
  * @brief Output matrix of the ACES fit by Stephen Hill: back from the ODT to
  *        linear sRGB, with the saturation step of the ODT folded in.
  */
-constexpr Matrix3 ACES_OUTPUT = {{
-    {1.60475, -0.53108, -0.07367},
-    {-0.10208, 1.10813, -0.00605},
-    {-0.00327, -0.07276, 1.07602},
-}};
+constexpr Matrix3 ACES_OUTPUT = Matrix3::from_rows({1.60475, -0.53108, -0.07367},
+                                                   {-0.10208, 1.10813, -0.00605},
+                                                   {-0.00327, -0.07276, 1.07602});
 
 /**
  * @brief Rational fit of the ACES RRT and sRGB ODT curve, by Stephen Hill.
@@ -87,7 +82,8 @@ export template <LinearRGBSpace Color>
 constexpr Color reinhard_extended(const Color& color, const float white)
 {
     const float whiteSquared = white * white;
-    const auto map           = [whiteSquared](const float channel) -> float {
+    const auto map           = [whiteSquared](const float channel) -> float
+    {
         return channel * (1 + channel / whiteSquared) / (1 + channel);
     };
     return Color{map(color.red()), map(color.green()), map(color.blue()), color.alpha()};
@@ -111,10 +107,10 @@ export template <LinearRGBSpace Color>
 constexpr Color aces_fitted(const Color& color)
 {
     const LinSRGB linear = convert<LinSRGB>(color);
-    const Vector3 input = blas::multiply(ACES_INPUT, {linear.red(), linear.green(), linear.blue()});
-    const Vector3 fit   = {rrt_and_odt_fit(input[0]), rrt_and_odt_fit(input[1]),
-                           rrt_and_odt_fit(input[2])};
-    const Vector3 output = blas::multiply(ACES_OUTPUT, fit);
+    const Vector3 input  = ACES_INPUT * Vector3{linear.red(), linear.green(), linear.blue()};
+    const Vector3 fit    = {rrt_and_odt_fit(input[0]), rrt_and_odt_fit(input[1]),
+                            rrt_and_odt_fit(input[2])};
+    const Vector3 output = ACES_OUTPUT * fit;
 
     return convert<Color>(LinSRGB{clamp(static_cast<float>(output[0])),
                                   clamp(static_cast<float>(output[1])),

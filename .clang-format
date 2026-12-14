@@ -1,27 +1,31 @@
 ---
 # General modifiers
 BasedOnStyle: Microsoft
-Standard: c++20
+Standard: c++26
 IndentWidth: 4
 ColumnLimit: 100
 InsertNewlineAtEOF: true
 LineEnding: LF
 AccessModifierOffset: -4
 
-
+AlignEscapedNewlines: LeftWithLastLine
 AllowShortLambdasOnASingleLine: Empty
 AllowShortFunctionsOnASingleLine: Inline
+AllowAllParametersOfDeclarationOnNextLine: false
 PackParameters:
   BinPack: OnePerLine
 BraceWrapping:
   SplitEmptyFunction: false
   SplitEmptyRecord: false
+  BeforeLambdaBody: true            # lambda brace on its own line
+LambdaBodyIndentation: OuterScope   # indent the body from the statement, not the lambda
 BreakBeforeBinaryOperators: NonAssignment
 AlignOperands: AlignAfterOperator
 AlignConsecutiveAssignments: Consecutive
 BreakConstructorInitializers: BeforeComma
 PackConstructorInitializers: Never
 AlwaysBreakTemplateDeclarations: Yes
+IndentRequiresClause: false
 FixNamespaceComments: true
 NamespaceIndentation: None
 PointerAlignment: Left

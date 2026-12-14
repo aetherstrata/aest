@@ -22,6 +22,22 @@ include(CMakePackageConfigHelpers)
 
 set(_aest_config_template "${CMAKE_CURRENT_LIST_DIR}/aest-package-config.cmake.in")
 
+# Prefer C++26 when the compiler exposes the corresponding CMake compile
+# feature. CMake 4.5 does not provide cxx_std_26 for MSVC, whose C++26 features
+# are enabled through /std:c++latest. Since MSVC 19.52, CMake maps cxx_std_23
+# to /std:c++23, so override that mapping to enable the latest standard instead.
+# The import std module uses the same mapping, ensuring it is built with the
+# same standard mode as the rest of the project.
+if("cxx_std_26" IN_LIST CMAKE_CXX_COMPILE_FEATURES)
+    set(_aest_cxx_standard cxx_std_26)
+elseif(MSVC)
+    set(_aest_cxx_standard cxx_std_23)
+    set(CMAKE_CXX23_STANDARD_COMPILE_OPTION "-std:c++latest")
+    set(CMAKE_CXX23_EXTENSION_COMPILE_OPTION "-std:c++latest")
+else()
+    message(FATAL_ERROR "${CMAKE_CXX_COMPILER_ID} ${CMAKE_CXX_COMPILER_VERSION} has no C++26 mode")
+endif()
+
 # Returns the CMake package name for library <name>.
 function(_aest_package_name name out_var)
     if(name STREQUAL "aest")
@@ -67,7 +83,7 @@ function(aest_add_library name)
     set(target "aest_${name}")
     _aest_package_name(${name} package)
 
-    # Sources are flat in src/; the install tree separates libraries instead.
+    # Module paths under src/ carry into the install tree, one folder per library.
     if(name STREQUAL "aest")
         set(module_install_dir "${CMAKE_INSTALL_INCLUDEDIR}/aest")
     else()
@@ -80,7 +96,7 @@ function(aest_add_library name)
         EXPORT_NAME ${name}
         OUTPUT_NAME ${package}
         VERSION ${PROJECT_VERSION})
-    target_compile_features(${target} PUBLIC cxx_std_20)
+    target_compile_features(${target} PUBLIC ${_aest_cxx_standard})
 
     target_sources(${target}
         PUBLIC FILE_SET CXX_MODULES BASE_DIRS src FILES ${arg_MODULES}
@@ -104,6 +120,7 @@ function(aest_add_library name)
     endif()
 
     _aest_set_warnings(${target})
+    _aest_set_coverage(${target})
 
     # Installation and package config.
     install(TARGETS ${target}
@@ -152,7 +169,8 @@ endfunction()
     aest_add_tests(<name> SOURCES <file>...)
 
   Builds the Catch2 test executable ``aest_<name>_tests`` linked against
-  ``aest::<name>`` and registers its test cases with CTest. Does nothing
+  ``aest::<name>`` and registers its test cases with CTest. The library's
+  ``tests/`` folder is on its include path, for helpers the tests share. Does nothing
   unless ``AEST_BUILD_TESTS`` is enabled.
 #]=======================================================================]
 function(aest_add_tests name)
@@ -163,8 +181,11 @@ function(aest_add_tests name)
 
     set(target "aest_${name}_tests")
     add_executable(${target} ${arg_SOURCES})
+    # Test files in subfolders include the shared helpers by name.
+    target_include_directories(${target} PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
     target_link_libraries(${target} PRIVATE aest::${name} Catch2::Catch2WithMain)
     _aest_set_warnings(${target})
+    _aest_set_coverage(${target})
     catch_discover_tests(${target} TEST_PREFIX "${name}: ")
 endfunction()
 
@@ -191,13 +212,90 @@ function(aest_add_examples name)
         add_executable(${target} ${source})
         target_link_libraries(${target} PRIVATE aest::${name})
         _aest_set_warnings(${target})
+        _aest_set_coverage(${target})
     endforeach()
+endfunction()
+
+#[=======================================================================[.rst:
+.. command:: aest_add_visual_examples
+
+  ::
+
+    aest_add_visual_examples(<name> SOURCES <file>...)
+
+  Builds one interactive executable per source, named
+  ``aest_<name>_visual_<stem>`` and linked against ``aest::<name>``, Dear
+  ImGui, GLFW and OpenGL. The folder of each source is on its include path,
+  for the window helper the examples share. Does nothing unless
+  ``AEST_BUILD_VISUAL_EXAMPLES`` is enabled.
+#]=======================================================================]
+function(aest_add_visual_examples name)
+    if(NOT AEST_BUILD_VISUAL_EXAMPLES)
+        return()
+    endif()
+    cmake_parse_arguments(PARSE_ARGV 1 arg "" "" "SOURCES")
+
+    foreach(source IN LISTS arg_SOURCES)
+        get_filename_component(stem ${source} NAME_WE)
+        get_filename_component(folder ${source} DIRECTORY)
+        set(target "aest_${name}_visual_${stem}")
+        add_executable(${target} ${source})
+        target_include_directories(${target} PRIVATE ${folder})
+        target_link_libraries(${target} PRIVATE aest::${name} imgui::imgui glfw OpenGL::GL)
+        _aest_set_warnings(${target})
+        _aest_set_coverage(${target})
+    endforeach()
+endfunction()
+
+#[=======================================================================[.rst:
+.. command:: aest_add_benchmarks
+
+  ::
+
+    aest_add_benchmarks(<name> SOURCES <file>...)
+
+  Builds the Google Benchmark executable ``aest_<name>_benchmarks`` linked
+  against ``aest::<name>``. It is not registered with CTest: timings only
+  mean something in a Release build on a quiet machine, so run it by hand.
+  Does nothing unless ``AEST_BUILD_BENCHMARKS`` is enabled.
+#]=======================================================================]
+function(aest_add_benchmarks name)
+    if(NOT AEST_BUILD_BENCHMARKS)
+        return()
+    endif()
+    cmake_parse_arguments(PARSE_ARGV 1 arg "" "" "SOURCES")
+
+    set(target "aest_${name}_benchmarks")
+    add_executable(${target} ${arg_SOURCES})
+    target_link_libraries(${target} PRIVATE aest::${name} benchmark::benchmark_main)
+    _aest_set_warnings(${target})
+    _aest_set_coverage(${target})
 endfunction()
 
 function(_aest_set_warnings target)
     if(MSVC)
-        target_compile_options(${target} PRIVATE /W4 /permissive- $<$<BOOL:${AEST_WARNINGS_AS_ERRORS}>:/WX>)
+        target_compile_options(${target} PRIVATE /W4 /wd4244 /wd4305 /permissive- $<$<BOOL:${AEST_WARNINGS_AS_ERRORS}>:/WX>)
     else()
         target_compile_options(${target} PRIVATE -Wall -Wextra -Wpedantic $<$<BOOL:${AEST_WARNINGS_AS_ERRORS}>:-Werror>)
+    endif()
+endfunction()
+
+# Instruments <target> for code coverage when AEST_COVERAGE is on. Every target
+# gets the same flags, so module BMIs and their importers agree.
+function(_aest_set_coverage target)
+    if(NOT AEST_COVERAGE)
+        return()
+    endif()
+    if(MSVC)
+        # Coverage tools for MSVC instrument the binary; they need /PROFILE.
+        target_link_options(${target} PRIVATE /PROFILE)
+    elseif(CMAKE_CXX_COMPILER_ID MATCHES "Clang")
+        target_compile_options(${target} PRIVATE -fprofile-instr-generate -fcoverage-mapping)
+        target_link_options(${target} PRIVATE -fprofile-instr-generate)
+    elseif(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
+        target_compile_options(${target} PRIVATE --coverage)
+        target_link_options(${target} PRIVATE --coverage)
+    else()
+        message(FATAL_ERROR "AEST_COVERAGE: unsupported compiler ${CMAKE_CXX_COMPILER_ID}")
     endif()
 endfunction()

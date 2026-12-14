@@ -6,15 +6,10 @@
  *        built from a gamut and a transfer function, and their matrices to
  *        CIE XYZ, derived at compile time from chromaticities.
  */
-module;
-#include <array>
-#include <concepts>
-#include <cstdint>
-#include <string_view>
-#include <type_traits>
 export module aest.colors:gamut;
 
-import aest.blas;
+import std;
+import aest.math;
 import :color;
 import :transfer;
 
@@ -110,17 +105,15 @@ struct AP1
 } // namespace gamut
 
 /** @brief A column of three values, such as XYZ or linear RGB channels. */
-using Vector3 = blas::Vector<double, 3>;
+using Vector3 = math::Vec3<double>;
 
-/** @brief A 3x3 matrix, stored as three rows. */
-using Matrix3 = blas::Matrix<double, 3, 3>;
+/** @brief A 3x3 matrix, stored column-major. */
+using Matrix3 = math::Mat3<double>;
 
 /** @brief The Bradford cone response matrix, used to adapt a white point. */
-constexpr Matrix3 BRADFORD = {{
-    {0.8951, 0.2664, -0.1614},
-    {-0.7502, 1.7135, 0.0367},
-    {0.0389, -0.0685, 1.0296},
-}};
+constexpr Matrix3 BRADFORD = Matrix3::from_rows({0.8951, 0.2664, -0.1614},
+                                                {-0.7502, 1.7135, 0.0367},
+                                                {0.0389, -0.0685, 1.0296});
 
 /**
  * @brief The XYZ of a chromaticity at luminance Y = 1.
@@ -129,8 +122,7 @@ constexpr Matrix3 BRADFORD = {{
  */
 constexpr Vector3 xyz_of(const Chromaticity& chromaticity)
 {
-    const double x = chromaticity[0];
-    const double y = chromaticity[1];
+    const auto [x, y] = chromaticity;
     return {x / y, 1, (1 - x - y) / y};
 }
 
@@ -152,9 +144,9 @@ constexpr Matrix3 rgb_to_xyz(const Chromaticity& red,
                              const Chromaticity& white)
 {
     // The primaries as columns, each weighted so that together they add up to white
-    const Matrix3 primaries = blas::transpose(Matrix3{xyz_of(red), xyz_of(green), xyz_of(blue)});
-    const Vector3 weights   = blas::multiply(blas::inverse(primaries), xyz_of(white));
-    return blas::multiply(primaries, blas::diagonal(weights));
+    const Matrix3 primaries{xyz_of(red), xyz_of(green), xyz_of(blue)};
+    const Vector3 weights = math::inverse(primaries) * xyz_of(white);
+    return primaries * math::diagonal(weights);
 }
 
 /**
@@ -166,11 +158,9 @@ constexpr Matrix3 rgb_to_xyz(const Chromaticity& red,
 constexpr Matrix3 bradford_to_d65(const Chromaticity& white)
 {
     // Scale each cone response by the ratio of the two whites
-    const Vector3 source = blas::multiply(BRADFORD, xyz_of(white));
-    const Vector3 target = blas::multiply(BRADFORD, xyz_of(D65));
-    const Vector3 ratios = {target[0] / source[0], target[1] / source[1], target[2] / source[2]};
-    return blas::multiply(blas::inverse(BRADFORD),
-                          blas::multiply(blas::diagonal(ratios), BRADFORD));
+    const Vector3 source = BRADFORD * xyz_of(white);
+    const Vector3 target = BRADFORD * xyz_of(D65);
+    return math::inverse(BRADFORD) * (math::diagonal(target / source) * BRADFORD);
 }
 
 /**
@@ -183,7 +173,7 @@ constexpr Matrix3 gamut_to_xyz()
 {
     const Matrix3 native = rgb_to_xyz(Gamut::RED, Gamut::GREEN, Gamut::BLUE, Gamut::WHITE);
     const bool isD65     = Gamut::WHITE[0] == D65[0] && Gamut::WHITE[1] == D65[1];
-    return isD65 ? native : blas::multiply(bradford_to_d65(Gamut::WHITE), native);
+    return isD65 ? native : bradford_to_d65(Gamut::WHITE) * native;
 }
 
 /**
@@ -198,7 +188,7 @@ inline constexpr Matrix3 RGB_TO_XYZ = gamut_to_xyz<Gamut>();
  * @tparam Gamut The gamut tag
  */
 template <RGBGamut Gamut>
-inline constexpr Matrix3 XYZ_TO_RGB = blas::inverse(RGB_TO_XYZ<Gamut>);
+inline constexpr Matrix3 XYZ_TO_RGB = math::inverse(RGB_TO_XYZ<Gamut>);
 
 /**
  * @brief The characters of the default BasicRGB name: the transfer prefix,
@@ -300,7 +290,7 @@ public:
 
     /** @brief Default constructor initializes the color to opaque black (0, 0, 0, 1). */
     constexpr BasicRGB()
-        : ColorBase<BasicRGB>(1.0f, 0.0f, 0.0f, 0.0f)
+        : ColorBase<BasicRGB>(1.0F, 0.0F, 0.0F, 0.0F)
     {}
 
     /**
@@ -311,8 +301,19 @@ public:
      * @param[in] a Alpha channel value (default 1.0)
      * @pre Every channel is finite: NaN and infinities are undefined behavior.
      */
-    constexpr BasicRGB(const float r, const float g, const float b, const float a = 1.0f)
+    constexpr BasicRGB(const float r, const float g, const float b, const float a = 1.0F)
         : ColorBase<BasicRGB>(a, Transfer::clamp(r), Transfer::clamp(g), Transfer::clamp(b))
+    {}
+
+    /**
+     * @brief Construct a color from its channels in order, then alpha, as
+     *        channels() and alpha() read them back.
+     * @param[in] channels The red, green and blue, as the channel constructor takes them
+     * @param[in] a Alpha channel value (default 1.0)
+     * @pre Every channel is finite: NaN and infinities are undefined behavior.
+     */
+    explicit constexpr BasicRGB(const std::array<float, 3> channels, const float a = 1.0F)
+        : BasicRGB(std::get<0>(channels), std::get<1>(channels), std::get<2>(channels), a)
     {}
 
     ///@name Color Channels
@@ -321,19 +322,19 @@ public:
      * @brief Get the red channel value.
      * @return The red channel value, in the range of @p Transfer
      */
-    [[nodiscard]] constexpr float red() const noexcept { return this->_ch1; }
+    [[nodiscard]] constexpr float red() const noexcept { return this->ch1(); }
 
     /**
      * @brief Get the green channel value.
      * @return The green channel value, in the range of @p Transfer
      */
-    [[nodiscard]] constexpr float green() const noexcept { return this->_ch2; }
+    [[nodiscard]] constexpr float green() const noexcept { return this->ch2(); }
 
     /**
      * @brief Get the blue channel value.
      * @return The blue channel value, in the range of @p Transfer
      */
-    [[nodiscard]] constexpr float blue() const noexcept { return this->_ch3; }
+    [[nodiscard]] constexpr float blue() const noexcept { return this->ch3(); }
 
     ///@}
 };

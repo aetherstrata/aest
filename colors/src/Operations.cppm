@@ -4,13 +4,9 @@
  * @file Operations.cppm
  * @brief Partition `aest.colors:operations`: free functions that adjust colors.
  */
-module;
-#include <algorithm>
-#include <cmath>
-#include <concepts>
-#include <cstdint>
 export module aest.colors:operations;
 
+import std;
 import :color;
 import :converter;
 import :cylindrical;
@@ -22,12 +18,11 @@ import :space;
 namespace aest::colors
 {
 /** @brief Viewing flare WCAG adds to both luminances of a contrast ratio. */
-constexpr float CONTRAST_FLARE = 0.05f;
+constexpr float CONTRAST_FLARE = 0.05F;
 
 /**
  * @brief Interpolates every channel of two colors, alpha included.
- * @tparam Space A color space whose channels interpolate linearly, built from
- *         `(ch1, ch2, ch3, alpha)`
+ * @tparam Space A color space whose channels interpolate linearly
  * @param[in] from The color at @p amount 0
  * @param[in] to The color at @p amount 1
  * @param[in] amount Position between the two colors, in the 0-1 range
@@ -36,9 +31,11 @@ constexpr float CONTRAST_FLARE = 0.05f;
 template <ColorType Space>
 constexpr Space lerp_channels(const Space& from, const Space& to, const float amount)
 {
-    return Space{std::lerp(from.ch1(), to.ch1(), amount), std::lerp(from.ch2(), to.ch2(), amount),
-                 std::lerp(from.ch3(), to.ch3(), amount),
-                 std::lerp(from.alpha(), to.alpha(), amount)};
+    std::array<float, Space::CHANNELS> channels{};
+    for (auto&& [channel, start, end] : std::views::zip(channels, from.channels(), to.channels()))
+        channel = std::lerp(start, end, amount);
+
+    return Space{channels, std::lerp(from.alpha(), to.alpha(), amount)};
 }
 
 /**
@@ -51,7 +48,7 @@ constexpr Space lerp_channels(const Space& from, const Space& to, const float am
  */
 constexpr float chroma_scale(const float from, const float to, const float end)
 {
-    return from == end ? 1.f : (to - end) / (from - end);
+    return from == end ? 1.F : (to - end) / (from - end);
 }
 } // namespace aest::colors
 
@@ -101,7 +98,7 @@ concept LightnessSpace = ColorType<T> && requires(const T& color, const float va
  * @return The lightened color.
  */
 template <LightnessSpace Space = OKLCH, ColorType Color>
-    requires ConvertibleTo<Space, Color> && ConvertibleTo<Color, Space>
+requires ConvertibleTo<Space, Color> && ConvertibleTo<Color, Space>
 constexpr Color lighten(const Color& color,
                         const float amount,
                         [[maybe_unused]] In<Space> space = {})
@@ -109,7 +106,7 @@ constexpr Color lighten(const Color& color,
     const auto working    = convert<Space>(color);
     const float lightness = Lightness<Space>::get(working);
     return convert<Color>(
-        Lightness<Space>::set(working, lightness + (1 - lightness) * clamp(amount), 1.f));
+        Lightness<Space>::set(working, lightness + (1 - lightness) * clamp(amount), 1.F));
 }
 
 /**
@@ -129,14 +126,14 @@ constexpr Color lighten(const Color& color,
  * @return The darkened color.
  */
 template <LightnessSpace Space = OKLCH, ColorType Color>
-    requires ConvertibleTo<Space, Color> && ConvertibleTo<Color, Space>
+requires ConvertibleTo<Space, Color> && ConvertibleTo<Color, Space>
 constexpr Color darken(const Color& color,
                        const float amount,
                        [[maybe_unused]] In<Space> space = {})
 {
     const auto working = convert<Space>(color);
     return convert<Color>(
-        Lightness<Space>::set(working, Lightness<Space>::get(working) * (1 - clamp(amount)), 0.f));
+        Lightness<Space>::set(working, Lightness<Space>::get(working) * (1 - clamp(amount)), 0.F));
 }
 
 /**
@@ -184,7 +181,7 @@ concept InterpolationSpace = ColorType<T> && requires(const T& color, const floa
  * physically without clipping wide-gamut colors to sRGB, and linear
  * blending gives the same result in every linear gamut otherwise.
  * `mix<SRGB>(from, to, amount)` blends the encoded values instead, like CSS
- * `color-mix(in srgb, …)`, which gives darker midpoints.
+ * `color-mix(in srgb, ...)`, which gives darker midpoints.
  *
  * Both colors have the same type. To blend colors of two spaces, convert
  * one into the other's first, into the wider gamut so nothing clips:
@@ -202,9 +199,9 @@ concept InterpolationSpace = ColorType<T> && requires(const T& color, const floa
  * @return The blended color.
  */
 template <typename Space = void, ColorType Color>
-    requires InterpolationSpace<WorkingSpace<Space, Color>>
-          && ConvertibleTo<WorkingSpace<Space, Color>, Color>
-          && ConvertibleTo<Color, WorkingSpace<Space, Color>>
+requires InterpolationSpace<WorkingSpace<Space, Color>>
+      && ConvertibleTo<WorkingSpace<Space, Color>, Color>
+      && ConvertibleTo<Color, WorkingSpace<Space, Color>>
 constexpr Color mix(const Color& from,
                     const Color& to,
                     const float amount,
@@ -234,7 +231,7 @@ constexpr Color mix(const Color& from,
  * @return Nothing: the function is deleted.
  */
 template <typename Space = void, ColorType From, ColorType To>
-    requires(!std::same_as<From, To>)
+requires(!std::same_as<From, To>)
 From mix(const From& from, const To& to, float amount, In<Space> space = {}) = delete;
 
 /**
@@ -254,7 +251,7 @@ concept HueInterpolationSpace =
  * Like mix(), but the working space must have a hue, so it is named
  * explicitly: `mix<OKLCH>(from, to, amount, HueMode::longer)` blends
  * through the hues on the long way around, as CSS
- * `color-mix(in oklch longer hue, …)` does. Gray colors take the hue of the
+ * `color-mix(in oklch longer hue, ...)` does. Gray colors take the hue of the
  * other color. The default space, linear light, has no hue, so the call
  * fails its constraint without one.
  *
@@ -271,9 +268,9 @@ concept HueInterpolationSpace =
  * @see @ref colors_ref_operations "CSS Color 4"
  */
 template <typename Space = void, ColorType Color>
-    requires HueInterpolationSpace<WorkingSpace<Space, Color>>
-          && ConvertibleTo<WorkingSpace<Space, Color>, Color>
-          && ConvertibleTo<Color, WorkingSpace<Space, Color>>
+requires HueInterpolationSpace<WorkingSpace<Space, Color>>
+      && ConvertibleTo<WorkingSpace<Space, Color>, Color>
+      && ConvertibleTo<Color, WorkingSpace<Space, Color>>
 constexpr Color mix(const Color& from,
                     const Color& to,
                     const float amount,
@@ -302,7 +299,7 @@ constexpr Color mix(const Color& from,
  * @return Nothing: the function is deleted.
  */
 template <typename Space = void, ColorType From, ColorType To>
-    requires(!std::same_as<From, To>)
+requires(!std::same_as<From, To>)
 From mix(const From& from, const To& to, float amount, HueMode mode, In<Space> space = {}) = delete;
 
 /**
@@ -320,7 +317,7 @@ From mix(const From& from, const To& to, float amount, HueMode mode, In<Space> s
  * @see @ref colors_ref_operations "WCAG 2.2"
  */
 template <ColorType Color>
-    requires ConvertibleTo<XYZ, Color>
+requires ConvertibleTo<XYZ, Color>
 constexpr float luminance(const Color& color)
 {
     return convert<XYZ>(color).y();
@@ -344,7 +341,7 @@ constexpr float luminance(const Color& color)
  * @see @ref colors_ref_operations "WCAG 2.2"
  */
 template <ColorType Color1, ColorType Color2>
-    requires ConvertibleTo<SRGB, Color1> && ConvertibleTo<SRGB, Color2>
+requires ConvertibleTo<SRGB, Color1> && ConvertibleTo<SRGB, Color2>
 float contrast_ratio(const Color1& color1, const Color2& color2)
 {
     const float luminance1 = luminance(convert<SRGB>(color1));
@@ -412,7 +409,7 @@ concept BoundedSaturationSpace = SaturationSpace<T> && requires {
  * @return The saturated color.
  */
 template <SaturationSpace Space = OKLCH, ColorType Color>
-    requires ConvertibleTo<Space, Color> && ConvertibleTo<Color, Space>
+requires ConvertibleTo<Space, Color> && ConvertibleTo<Color, Space>
 constexpr Color saturate(const Color& color,
                          const float amount,
                          [[maybe_unused]] In<Space> space = {})
@@ -444,7 +441,7 @@ constexpr Color saturate(const Color& color,
  * @return The desaturated color.
  */
 template <SaturationSpace Space = OKLCH, ColorType Color>
-    requires ConvertibleTo<Space, Color> && ConvertibleTo<Color, Space>
+requires ConvertibleTo<Space, Color> && ConvertibleTo<Color, Space>
 constexpr Color desaturate(const Color& color,
                            const float amount,
                            [[maybe_unused]] In<Space> space = {})
@@ -468,10 +465,10 @@ constexpr Color desaturate(const Color& color,
  * @return The gray color.
  */
 template <SaturationSpace Space = OKLCH, ColorType Color>
-    requires ConvertibleTo<Space, Color> && ConvertibleTo<Color, Space>
+requires ConvertibleTo<Space, Color> && ConvertibleTo<Color, Space>
 constexpr Color grayscale(const Color& color, [[maybe_unused]] In<Space> space = {})
 {
-    return convert<Color>(Saturation<Space>::set(convert<Space>(color), 0.f));
+    return convert<Color>(Saturation<Space>::set(convert<Space>(color), 0.F));
 }
 
 /**
@@ -512,7 +509,7 @@ concept HueSpace = ColorType<T> && requires(const T& color, const float value) {
  * @return The rotated color.
  */
 template <HueSpace Space = OKLCH, ColorType Color>
-    requires ConvertibleTo<Space, Color> && ConvertibleTo<Color, Space>
+requires ConvertibleTo<Space, Color> && ConvertibleTo<Color, Space>
 constexpr Color rotate_hue(const Color& color,
                            const float degrees,
                            [[maybe_unused]] In<Space> space = {})
@@ -530,10 +527,10 @@ constexpr Color rotate_hue(const Color& color,
  * @return The complementary color, with the lightness and alpha of @p color.
  */
 template <HueSpace Space = OKLCH, ColorType Color>
-    requires ConvertibleTo<Space, Color> && ConvertibleTo<Color, Space>
+requires ConvertibleTo<Space, Color> && ConvertibleTo<Color, Space>
 constexpr Color complement(const Color& color, [[maybe_unused]] In<Space> space = {})
 {
-    return rotate_hue<Space>(color, 180.f);
+    return rotate_hue<Space>(color, 180.F);
 }
 
 /**
@@ -563,7 +560,7 @@ namespace aest::colors
  * Converting an sRGB gray leaves float noise of about 1e-7 in its chroma; a
  * just noticeable difference is about 0.02.
  */
-constexpr float ACHROMATIC_CHROMA = 1e-4f;
+constexpr float ACHROMATIC_CHROMA = 1e-4F;
 
 /**
  * @brief Interpolates between two hues along the arc @p mode picks, as in
@@ -627,7 +624,7 @@ constexpr float lerp_hues(const float from,
                           const HueMode mode)
 {
     if (fromGray && toGray)
-        return 0.f;
+        return 0.F;
     return lerp_hue(fromGray ? to : from, toGray ? from : to, amount, mode);
 }
 
@@ -761,7 +758,7 @@ struct Interpolation<XYZ>
 
 /**
  * @brief Interpolation of OKLab, channel by channel: gradients with even
- *        perceived steps, like CSS `color-mix(in oklab, …)`.
+ *        perceived steps, like CSS `color-mix(in oklab, ...)`.
  */
 template <>
 struct Interpolation<OKLab>
@@ -874,7 +871,7 @@ struct Interpolation<BasicHSV<RGB>>
 /**
  * @brief Interpolation of OKLCH: the hue along an arc of the hue circle,
  *        lightness, chroma and alpha linearly, like CSS
- *        `color-mix(in oklch, …)`.
+ *        `color-mix(in oklch, ...)`.
  */
 template <>
 struct Interpolation<OKLCH>
@@ -924,7 +921,7 @@ template <BoundedRGBSpace RGB>
 struct Saturation<BasicHSL<RGB>>
 {
     /** @brief The saturation of the most colorful colors. */
-    static constexpr float MAX = 1.f;
+    static constexpr float MAX = 1.F;
 
     /**
      * @brief Get the saturation of @p color.
@@ -953,7 +950,7 @@ template <BoundedRGBSpace RGB>
 struct Saturation<BasicHSV<RGB>>
 {
     /** @brief The saturation of the most colorful colors. */
-    static constexpr float MAX = 1.f;
+    static constexpr float MAX = 1.F;
 
     /**
      * @brief Get the saturation of @p color.

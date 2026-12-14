@@ -6,16 +6,13 @@
  *        states, a muted and an accent variant, and readable text on each.
  */
 
-#include <format>
-#include <iostream>
-#include <string>
-
+import std;
 import aest.colors;
 
 namespace
 {
 /** @brief The WCAG 2.x AA contrast minimum for body text. */
-constexpr float AA_CONTRAST = 4.5f;
+constexpr float AA_CONTRAST = 4.5F;
 
 /**
  * @brief Print a theme color with the text color that reads best on it.
@@ -35,9 +32,9 @@ void print_role(const char* name, const aest::colors::SRGB& color)
     const bool useWhite  = onWhite >= onBlack;
     const float contrast = useWhite ? onWhite : onBlack;
 
-    std::cout << std::format("{:<8} {}  text {}  {:5.2f}:1 {}\n", name, hex_string(color),
-                             useWhite ? "white" : "black", contrast,
-                             contrast >= AA_CONTRAST ? "AA" : "fails AA");
+    std::println("{:<8} {}  text {}  {:5.2f}:1 {}", name, hex_string(color),
+                 useWhite ? "white" : "black", contrast,
+                 contrast >= AA_CONTRAST ? "AA" : "fails AA");
 }
 } // namespace
 
@@ -50,13 +47,13 @@ int main()
     // The operations work in OKLCH: equal amounts look like equal steps on
     // any hue, and the hue stays put
     print_role("brand", brand);
-    print_role("hover", lighten(brand, 0.15f));
-    print_role("pressed", darken(brand, 0.25f));
-    print_role("disabled", desaturate(brand, 0.7f));
+    print_role("hover", lighten(brand, 0.15F));
+    print_role("pressed", darken(brand, 0.25F));
+    print_role("disabled", desaturate(brand, 0.7F));
     print_role("accent", complement(brand));
 
     // A tinted surface for cards and a dark one for the footer, both of the
     // brand's hue
-    print_role("surface", lighten(desaturate(brand, 0.8f), 0.9f));
-    print_role("footer", darken(desaturate(brand, 0.5f), 0.75f));
+    print_role("surface", lighten(desaturate(brand, 0.8F), 0.9F));
+    print_role("footer", darken(desaturate(brand, 0.5F), 0.75F));
 }

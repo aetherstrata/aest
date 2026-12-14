@@ -57,3 +57,4 @@ matrix, in B. Lindbloom's
 | Bit layouts of every `pack_*()` function                                         | [Vulkan specification](https://registry.khronos.org/vulkan/specs/latest/html/vkspec.html), formats                                                  |
 | 11-, 10-bit and shared-exponent floats                                           | [Khronos Data Format Specification 1.3](https://registry.khronos.org/DataFormat/specs/1.3/dataformat.1.3.html), unsigned and shared-exponent floats |
 | aest::colors::to_half(), aest::colors::from_half(), aest::colors::pack_rgba16f() | [IEEE 754-2019](https://doi.org/10.1109/IEEESTD.2019.8766229), binary16                                                                             |
+| aest::colors::pack_rgbm(), aest::colors::unpack_rgbm() | Brian Karis, [RGBM color encoding](http://graphicrants.blogspot.com/2009/04/rgbm-color-encoding.html), 2009 |

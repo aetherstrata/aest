@@ -5,20 +5,17 @@
  * @brief Checks that the umbrella module re-exports every library.
  */
 
-#include <array>
-#include <string>
-
+import std;
 import aest;
 
 int main()
 {
-    using aest::blas::Matrix;
-    using aest::blas::Vector;
     using aest::colors::SRGB;
+    using aest::math::Mat2;
+    using aest::math::Vec2;
 
-    constexpr Matrix<double, 2, 2> swap = {{{0, 1}, {1, 0}}};
-    const bool blasOk =
-        aest::blas::multiply(swap, Vector<double, 2>{1, 2}) == Vector<double, 2>{2, 1};
+    constexpr Mat2 swap = Mat2<float>::from_rows({0, 1}, {1, 0});
+    const bool mathOk   = swap * Vec2{1.F, 2.F} == Vec2{2.F, 1.F};
     const bool colorsOk = hex_string(aest::colors::from_hex(0x12'34'56)) == "#123456";
-    return blasOk && colorsOk ? 0 : 1;
+    return mathOk && colorsOk ? 0 : 1;
 }

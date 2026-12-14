@@ -1,0 +1,69 @@
+/**
+ * @copyright Copyright (c) 2026 Davide Pierotti, MIT License (see LICENSE.md)
+ * @author Davide Pierotti
+ * @file Hash.test.cpp
+ * @brief Unit tests for `aest.math:hash`.
+ */
+
+#include <catch2/catch_test_macros.hpp>
+
+import std;
+import aest.math;
+
+namespace aest::math::tests
+{
+namespace
+{
+/**
+ * @brief Hashes a value with its `std::hash`.
+ * @tparam T The type
+ * @param[in] value The value
+ * @return The hash.
+ */
+template <typename T>
+std::size_t hash_of(const T& value)
+{
+    return std::hash<T>{}(value);
+}
+} // namespace
+
+TEST_CASE("vectors, matrices and quaternions have a std::hash", "[math][hash]")
+{
+    STATIC_REQUIRE(std::is_default_constructible_v<std::hash<Vec3<std::int32_t>>>);
+    STATIC_REQUIRE(std::is_default_constructible_v<std::hash<Mat4<float>>>);
+    STATIC_REQUIRE(std::is_default_constructible_v<std::hash<Quat<double>>>);
+    STATIC_REQUIRE(std::is_default_constructible_v<std::hash<Vec2<bool>>>);
+}
+
+TEST_CASE("the hash agrees with ==", "[math][hash]")
+{
+    CHECK(hash_of(Vec3{1.F, 2.F, 3.F}) == hash_of(Vec3{1.F, 2.F, 3.F}));
+    CHECK(hash_of(Vec3{0.F, 1.F, 2.F}) == hash_of(Vec3{-0.F, 1.F, 2.F}));
+    CHECK(hash_of(Mat3{2.F}) == hash_of(Mat3{2.F}));
+    CHECK(hash_of(Quat<float>{1, 0, 0, 0}) == hash_of(Quat<float>::identity()));
+
+    // Order matters: permuted components and transposed matrices hash apart
+    CHECK(hash_of(Vec2{1, 2}) != hash_of(Vec2{2, 1}));
+    CHECK(hash_of(Mat2<float>{1, 2, 3, 4}) != hash_of(Mat2<float>{1, 3, 2, 4}));
+    CHECK(hash_of(Quat<float>{1, 0, 0, 0}) != hash_of(Quat<float>{0, 0, 0, 1}));
+}
+
+TEST_CASE("vectors key unordered containers", "[math][hash]")
+{
+    // Every cell of a 64x64x64 grid, with few collisions
+    std::unordered_set<Vec3<std::int32_t>> cells;
+    std::unordered_set<std::size_t> hashes;
+    for (const Vec3 cell : lattice({-32, -32, -32}, {31, 31, 31}))
+    {
+        cells.insert(cell);
+        hashes.insert(hash_of(cell));
+    }
+    CHECK(cells.size() == 64 * 64 * 64);
+    CHECK(hashes.size() > 64 * 64 * 64 - 8);
+    CHECK(cells.contains(Vec3{3, -7, 31}));
+    CHECK(!cells.contains(Vec3{32, 0, 0}));
+
+    std::unordered_map<Vec2<std::int32_t>, std::string> tiles{{{0, 0}, "origin"}, {{1, 0}, "east"}};
+    CHECK(tiles.at(Vec2<std::int32_t>{1, 0}) == "east");
+}
+} // namespace aest::math::tests

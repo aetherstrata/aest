@@ -5,12 +5,9 @@
  * @brief Partition `aest.colors:distance`: distance metrics between colors,
  *        Euclidean and the CIE color difference formulas.
  */
-module;
-#include <cmath>
-#include <concepts>
-#include <cstdint>
 export module aest.colors:distance;
 
+import std;
 import :cie_lab;
 import :color;
 import :converter;
@@ -22,8 +19,8 @@ import :space;
 namespace aest::colors
 {
 /**
- * @brief Euclidean distance between the three channels of two colors,
- *        ignoring alpha.
+ * @brief Euclidean distance between the channels of two colors, ignoring
+ *        alpha.
  * @tparam Space A color space whose channels form Cartesian coordinates
  * @param[in] color1 First color
  * @param[in] color2 Second color
@@ -32,11 +29,13 @@ namespace aest::colors
 template <ColorType Space>
 float channel_distance(const Space& color1, const Space& color2)
 {
-    const float diff1 = color1.ch1() - color2.ch1();
-    const float diff2 = color1.ch2() - color2.ch2();
-    const float diff3 = color1.ch3() - color2.ch3();
-
-    return std::sqrt(diff1 * diff1 + diff2 * diff2 + diff3 * diff3);
+    float sum = 0;
+    for (const auto [channel1, channel2] : std::views::zip(color1.channels(), color2.channels()))
+    {
+        const float diff = channel1 - channel2;
+        sum += diff * diff;
+    }
+    return std::sqrt(sum);
 }
 
 /**
@@ -143,7 +142,7 @@ concept EuclideanSpace = ColorType<T> && requires(const T& color) {
  *         0-sqrt(3) range for SRGB and for LinSRGB colors without HDR values.
  */
 export template <EuclideanSpace Space = OKLab, ColorType Color1, ColorType Color2>
-    requires ConvertibleTo<Space, Color1> && ConvertibleTo<Space, Color2>
+requires ConvertibleTo<Space, Color1> && ConvertibleTo<Space, Color2>
 float euclidean(const Color1& color1, const Color2& color2, [[maybe_unused]] In<Space> space = {})
 {
     return Euclidean<Space>::distance(convert<Space>(color1), convert<Space>(color2));
@@ -165,7 +164,7 @@ float euclidean(const Color1& color1, const Color2& color2, [[maybe_unused]] In<
  *         white, about 2.3 just noticeable.
  */
 export template <ColorType Color1, ColorType Color2>
-    requires ConvertibleTo<CIELab, Color1> && ConvertibleTo<CIELab, Color2>
+requires ConvertibleTo<CIELab, Color1> && ConvertibleTo<CIELab, Color2>
 float de_76(const Color1& color1, const Color2& color2)
 {
     return euclidean<CIELab>(color1, color2);
@@ -198,7 +197,7 @@ export enum class CIE94Application : std::uint8_t
  * @return The difference, ignoring alpha: 0 or greater, about 1 just noticeable.
  */
 export template <ColorType Color1, ColorType Color2>
-    requires ConvertibleTo<CIELab, Color1> && ConvertibleTo<CIELab, Color2>
+requires ConvertibleTo<CIELab, Color1> && ConvertibleTo<CIELab, Color2>
 float de_94(const Color1& reference,
             const Color2& sample,
             const CIE94Application application = CIE94Application::graphic_arts)
@@ -275,13 +274,17 @@ double ciede2000_chroma_weight(const double chroma)
  *         white, about 1 just noticeable.
  */
 export template <ColorType Color1, ColorType Color2>
-    requires ConvertibleTo<CIELab, Color1> && ConvertibleTo<CIELab, Color2>
+requires ConvertibleTo<CIELab, Color1> && ConvertibleTo<CIELab, Color2>
 float de_2000(const Color1& color1, const Color2& color2)
 {
     const CIELab lab1 = convert<CIELab>(color1);
     const CIELab lab2 = convert<CIELab>(color2);
-    const double l1 = lab1.lightness(), a1 = lab1.a(), b1 = lab1.b();
-    const double l2 = lab2.lightness(), a2 = lab2.a(), b2 = lab2.b();
+    const double l1   = lab1.lightness();
+    const double a1   = lab1.a();
+    const double b1   = lab1.b();
+    const double l2   = lab2.lightness();
+    const double a2   = lab2.a();
+    const double b2   = lab2.b();
 
     // Rescale a* so that the differences between near-grays are not understated
     const double meanChroma = (std::hypot(a1, b1) + std::hypot(a2, b2)) / 2;
@@ -319,7 +322,8 @@ float de_2000(const Color1& color1, const Color2& color2)
             meanHue = hueSum < 360 ? (hueSum + 360) / 2 : (hueSum - 360) / 2;
     }
 
-    const auto cosine = [](const double degrees) {
+    const auto cosine = [](const double degrees)
+    {
         return std::cos(degrees / DEGREES_PER_RADIAN);
     };
 

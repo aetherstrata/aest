@@ -6,13 +6,7 @@
  *        kept apart by color difference, and evenly turned golden-angle hues.
  */
 
-#include <cstddef>
-#include <cstdint>
-#include <cstdio>
-#include <random>
-#include <string>
-#include <vector>
-
+import std;
 import aest.colors;
 
 namespace
@@ -24,25 +18,25 @@ constexpr std::size_t PALETTE_SIZE = 6;
  * @brief Smallest ΔE_OK between two colors of the random palette; about 0.02
  *        is just noticeable, so this keeps series easy to tell apart.
  */
-constexpr float MIN_DIFFERENCE = 0.1f;
+constexpr float MIN_DIFFERENCE = 0.1F;
 
 /** @brief Draws before giving up on a palette that cannot fit. */
 constexpr std::int32_t MAX_DRAWS = 1000;
 
 /** @brief The golden angle in degrees, 360 / φ². */
-constexpr float GOLDEN_ANGLE = 137.507764f;
+constexpr float GOLDEN_ANGLE = 137.507764F;
 
 /**
  * @brief Print a palette as hex codes.
  * @param[in] name The label of the palette
  * @param[in] palette The colors to print
  */
-void print_palette(const char* name, const std::vector<aest::colors::SRGB>& palette)
+void print_palette(const std::string_view name, const std::vector<aest::colors::SRGB>& palette)
 {
-    std::printf("%-8s", name);
+    std::string line = std::format("{:<8}", name);
     for (const aest::colors::SRGB& color : palette)
-        std::printf(" %s", aest::colors::hex_string(color).c_str());
-    std::printf("\n");
+        line += std::format(" {}", aest::colors::hex_string(color));
+    std::println("{}", line);
 }
 } // namespace
 
@@ -55,7 +49,7 @@ int main()
     const SRGB base = from_hex(0x3B'82'F6);
 
     // A fixed seed to give the same palette on every run and every platform
-    std::mt19937 generator{2026u};
+    std::mt19937 generator{2026U};
     std::vector<SRGB> random{base};
 
     for (std::int32_t draw = 0; draw < MAX_DRAWS && random.size() < PALETTE_SIZE; ++draw)

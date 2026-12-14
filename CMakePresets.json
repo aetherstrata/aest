@@ -1,6 +1,6 @@
 {
   "version": 6,
-  "cmakeMinimumRequired": { "major": 3, "minor": 30, "patch": 0 },
+  "cmakeMinimumRequired": { "major": 4, "minor": 5, "patch": 0 },
   "configurePresets": [
     {
       "name": "base",
@@ -39,6 +39,26 @@
       "condition": { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Windows" },
       "architecture": { "value": "x64", "strategy": "external" },
       "cacheVariables": { "CMAKE_CXX_COMPILER": "cl" }
+    },
+    {
+      "name": "coverage",
+      "hidden": true,
+      "cacheVariables": { "CMAKE_CONFIGURATION_TYPES": "Debug", "AEST_COVERAGE": "ON" }
+    },
+    {
+      "name": "linux-gcc-coverage",
+      "displayName": "Linux GCC (coverage)",
+      "inherits": [ "coverage", "linux-gcc" ]
+    },
+    {
+      "name": "linux-clang-coverage",
+      "displayName": "Linux Clang (coverage)",
+      "inherits": [ "coverage", "linux-clang" ]
+    },
+    {
+      "name": "windows-msvc-coverage",
+      "displayName": "Windows MSVC (coverage)",
+      "inherits": [ "coverage", "windows-msvc" ]
     }
   ],
   "buildPresets": [
@@ -47,7 +67,10 @@
     { "name": "linux-clang-debug", "configurePreset": "linux-clang", "configuration": "Debug" },
     { "name": "linux-clang-release", "configurePreset": "linux-clang", "configuration": "Release" },
     { "name": "windows-msvc-debug", "configurePreset": "windows-msvc", "configuration": "Debug" },
-    { "name": "windows-msvc-release", "configurePreset": "windows-msvc", "configuration": "Release" }
+    { "name": "windows-msvc-release", "configurePreset": "windows-msvc", "configuration": "Release" },
+    { "name": "linux-gcc-coverage", "configurePreset": "linux-gcc-coverage", "configuration": "Debug" },
+    { "name": "linux-clang-coverage", "configurePreset": "linux-clang-coverage", "configuration": "Debug" },
+    { "name": "windows-msvc-coverage", "configurePreset": "windows-msvc-coverage", "configuration": "Debug" }
   ],
   "testPresets": [
     { "name": "base", "hidden": true, "output": { "outputOnFailure": true } },
@@ -56,6 +79,15 @@
     { "name": "linux-clang-debug", "inherits": "base", "configurePreset": "linux-clang", "configuration": "Debug" },
     { "name": "linux-clang-release", "inherits": "base", "configurePreset": "linux-clang", "configuration": "Release" },
     { "name": "windows-msvc-debug", "inherits": "base", "configurePreset": "windows-msvc", "configuration": "Debug" },
-    { "name": "windows-msvc-release", "inherits": "base", "configurePreset": "windows-msvc", "configuration": "Release" }
+    { "name": "windows-msvc-release", "inherits": "base", "configurePreset": "windows-msvc", "configuration": "Release" },
+    { "name": "linux-gcc-coverage", "inherits": "base", "configurePreset": "linux-gcc-coverage", "configuration": "Debug" },
+    {
+      "name": "linux-clang-coverage",
+      "inherits": "base",
+      "configurePreset": "linux-clang-coverage",
+      "configuration": "Debug",
+      "environment": { "LLVM_PROFILE_FILE": "${sourceDir}/build/linux-clang-coverage/profiles/%p-%m.profraw" }
+    },
+    { "name": "windows-msvc-coverage", "inherits": "base", "configurePreset": "windows-msvc-coverage", "configuration": "Debug" }
   ]
 }

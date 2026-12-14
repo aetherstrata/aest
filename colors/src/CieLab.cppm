@@ -5,12 +5,10 @@
  * @brief Partition `aest.colors:cie_lab`: the CIE 1976 L*a*b* space and its
  *        polar form, relative to D50 as in CSS Color 4.
  */
-module;
-#include <cmath>
-#include <string_view>
 export module aest.colors:cie_lab;
 
-import aest.blas;
+import std;
+import aest.math;
 import :color;
 import :converter;
 import :gamut;
@@ -21,7 +19,7 @@ namespace aest::colors
 constexpr Matrix3 D50_TO_D65 = bradford_to_d65(D50);
 
 /** @brief Matrix adapting XYZ, D65, to XYZ, D50, with the Bradford transform. */
-constexpr Matrix3 D65_TO_D50 = blas::inverse(D50_TO_D65);
+constexpr Matrix3 D65_TO_D50 = math::inverse(D50_TO_D65);
 
 /** @brief XYZ of the D50 white at luminance Y = 1, the reference white of CIELab. */
 constexpr Vector3 D50_WHITE = xyz_of(D50);
@@ -37,7 +35,7 @@ constexpr double LAB_KAPPA = 24389.0 / 27.0;
  *        a line near black.
  * @param[in] ratio A tristimulus value divided by the one of the white
  * @return `cbrt(ratio)` above LAB_EPSILON, `(κ * ratio + 16) / 116` below.
- * @note Not constexpr: std::cbrt is constexpr only since C++26.
+ * @note Not constexpr: std::cbrt is constexpr in C++26, but not yet on every supported compiler.
  */
 double lab_compress(const double ratio)
 {
@@ -76,7 +74,7 @@ public:
 
     /** @brief Default constructor initializes the color to opaque black (0, 0, 0, 1). */
     constexpr CIELab()
-        : ColorBase(1.0f, 0.0f, 0.0f, 0.0f)
+        : ColorBase(1.0F, 0.0F, 0.0F, 0.0F)
     {}
 
     /**
@@ -87,8 +85,19 @@ public:
      * @param[in] alpha Alpha channel value (default 1.0)
      * @pre Every channel is finite: NaN and infinities are undefined behavior.
      */
-    constexpr CIELab(const float l, const float a, const float b, const float alpha = 1.0f)
+    constexpr CIELab(const float l, const float a, const float b, const float alpha = 1.0F)
         : ColorBase(alpha, l, a, b)
+    {}
+
+    /**
+     * @brief Construct a color from its channels in order, then alpha, as
+     *        channels() and alpha() read them back.
+     * @param[in] channels The lightness, a and b, as the channel constructor takes them
+     * @param[in] alpha Alpha channel value (default 1.0)
+     * @pre Every channel is finite: NaN and infinities are undefined behavior.
+     */
+    explicit constexpr CIELab(const std::array<float, 3> channels, const float alpha = 1.0F)
+        : CIELab(std::get<0>(channels), std::get<1>(channels), std::get<2>(channels), alpha)
     {}
 
     ///@name Color Channels
@@ -97,19 +106,19 @@ public:
      * @brief Get the lightness, 100 being D50 white.
      * @return The L* channel
      */
-    [[nodiscard]] constexpr float lightness() const noexcept { return _ch1; }
+    [[nodiscard]] constexpr float lightness() const noexcept { return ch1(); }
 
     /**
      * @brief Get the green-red axis, negative toward green.
      * @return The a* channel
      */
-    [[nodiscard]] constexpr float a() const noexcept { return _ch2; }
+    [[nodiscard]] constexpr float a() const noexcept { return ch2(); }
 
     /**
      * @brief Get the blue-yellow axis, negative toward blue.
      * @return The b* channel
      */
-    [[nodiscard]] constexpr float b() const noexcept { return _ch3; }
+    [[nodiscard]] constexpr float b() const noexcept { return ch3(); }
     ///@}
 };
 
@@ -129,7 +138,7 @@ public:
 
     /** @brief Default constructor initializes the color to opaque black (0, 0, 0, 1). */
     constexpr CIELCH()
-        : ColorBase(1.0f, 0.0f, 0.0f, 0.0f)
+        : ColorBase(1.0F, 0.0F, 0.0F, 0.0F)
     {}
 
     /**
@@ -140,8 +149,19 @@ public:
      * @param[in] alpha Alpha channel value (default 1.0)
      * @pre Every channel is finite: NaN and infinities are undefined behavior.
      */
-    constexpr CIELCH(const float l, const float c, const float h, const float alpha = 1.0f)
+    constexpr CIELCH(const float l, const float c, const float h, const float alpha = 1.0F)
         : ColorBase(alpha, l, non_negative(c), wrap_hue(h))
+    {}
+
+    /**
+     * @brief Construct a color from its channels in order, then alpha, as
+     *        channels() and alpha() read them back.
+     * @param[in] channels The lightness, chroma and hue, as the channel constructor takes them
+     * @param[in] alpha Alpha channel value (default 1.0)
+     * @pre Every channel is finite: NaN and infinities are undefined behavior.
+     */
+    explicit constexpr CIELCH(const std::array<float, 3> channels, const float alpha = 1.0F)
+        : CIELCH(std::get<0>(channels), std::get<1>(channels), std::get<2>(channels), alpha)
     {}
 
     ///@name Color Channels
@@ -150,19 +170,19 @@ public:
      * @brief Get the lightness, 100 being D50 white.
      * @return The L* channel
      */
-    [[nodiscard]] constexpr float lightness() const noexcept { return _ch1; }
+    [[nodiscard]] constexpr float lightness() const noexcept { return ch1(); }
 
     /**
      * @brief Get the chroma, the distance from gray.
      * @return The chroma, 0 or greater
      */
-    [[nodiscard]] constexpr float chroma() const noexcept { return _ch2; }
+    [[nodiscard]] constexpr float chroma() const noexcept { return ch2(); }
 
     /**
      * @brief Get the hue angle in the 0-360 range.
      * @return The hue in degrees
      */
-    [[nodiscard]] constexpr float hue() const noexcept { return _ch3; }
+    [[nodiscard]] constexpr float hue() const noexcept { return ch3(); }
     ///@}
 };
 
@@ -191,11 +211,12 @@ struct Converter<CIELab, XYZ>
      *        compression of each ratio to the white.
      * @param[in] color The color to convert
      * @return The same color in CIELab, with the same alpha
-     * @note Not constexpr: std::cbrt is constexpr only since C++26.
+     * @note Not constexpr: std::cbrt is constexpr in C++26, but not yet on every supported
+     * compiler.
      */
     static CIELab convert(const XYZ& color)
     {
-        const Vector3 xyz = blas::multiply(D65_TO_D50, {color.x(), color.y(), color.z()});
+        const Vector3 xyz = D65_TO_D50 * Vector3{color.x(), color.y(), color.z()};
         const double fx   = lab_compress(xyz[0] / D50_WHITE[0]);
         const double fy   = lab_compress(xyz[1] / D50_WHITE[1]);
         const double fz   = lab_compress(xyz[2] / D50_WHITE[2]);
@@ -223,9 +244,7 @@ struct Converter<XYZ, CIELab>
 
         // Y is expanded from the lightness, so the line and the cube meet at κε
         const double y = lightness > LAB_KAPPA * LAB_EPSILON ? fy * fy * fy : lightness / LAB_KAPPA;
-        const Vector3 xyz =
-            blas::multiply(D50_TO_D65, {lab_expand(fx) * D50_WHITE[0], y * D50_WHITE[1],
-                                        lab_expand(fz) * D50_WHITE[2]});
+        const Vector3 xyz = D50_TO_D65 * (Vector3{lab_expand(fx), y, lab_expand(fz)} * D50_WHITE);
         return XYZ{static_cast<float>(xyz[0]), static_cast<float>(xyz[1]),
                    static_cast<float>(xyz[2]), color.alpha()};
     }
@@ -239,7 +258,8 @@ struct Converter<CIELCH, CIELab>
      * @brief Converts @p color to CIELCH.
      * @param[in] color The color to convert
      * @return The same color in CIELCH, with the same alpha; hue 0 for grays
-     * @note Not constexpr: std::hypot and std::atan2 are constexpr only since C++26.
+     * @note Not constexpr: std::hypot and std::atan2 are constexpr in C++26, but not yet on every
+     * supported compiler.
      */
     static CIELCH convert(const CIELab& color)
     {
@@ -258,7 +278,8 @@ struct Converter<CIELab, CIELCH>
      * @brief Converts @p color to CIELab.
      * @param[in] color The color to convert
      * @return The same color in CIELab, with the same alpha
-     * @note Not constexpr: std::cos and std::sin are constexpr only since C++26.
+     * @note Not constexpr: std::cos and std::sin are constexpr in C++26, but not yet on every
+     * supported compiler.
      */
     static CIELab convert(const CIELCH& color)
     {

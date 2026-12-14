@@ -4,16 +4,10 @@
  * @file Converter.cppm
  * @brief Partition `aest.colors:converter`: conversions between color spaces.
  */
-module;
-#include <algorithm>
-#include <array>
-#include <concepts>
-#include <cstdint>
-#include <numeric>
-#include <type_traits>
 export module aest.colors:converter;
 
-import aest.blas;
+import std;
+import aest.math;
 import :color;
 import :cylindrical;
 import :gamut;
@@ -31,16 +25,19 @@ namespace aest::colors
  * @return The hue in degrees, in the [-60, 300) range; 0 when @p delta is 0.
  *         The color constructors wrap negative hues.
  */
-constexpr float hue_of(
-    const float r, const float g, const float b, const float max, const float delta)
+constexpr float hue_of(const float r,
+                       const float g,
+                       const float b,
+                       const float max,
+                       const float delta)
 {
     if (delta == 0)
         return 0;
     if (max == r)
-        return 60.0f * ((g - b) / delta);
+        return 60.0F * ((g - b) / delta);
     if (max == g)
-        return 60.0f * ((b - r) / delta + 2);
-    return 60.0f * ((r - g) / delta + 4);
+        return 60.0F * ((b - r) / delta + 2);
+    return 60.0F * ((r - g) / delta + 4);
 }
 
 /**
@@ -60,12 +57,14 @@ constexpr RGB rgb_from_hue(const float hue,
                            const float alpha)
 {
     // Distance from the middle of the current pair of 60 degree sectors;
-    // std::fmod and std::fabs are constexpr only since C++23
-    const float sector   = hue / 60.0f;
+    // std::fmod and std::fabs are not constexpr on every supported compiler yet
+    const float sector   = hue / 60.0F;
     const float distance = sector - 2 * static_cast<std::int32_t>(sector / 2) - 1;
     const float second   = chroma * (1 - (distance < 0 ? -distance : distance));
 
-    float r = 0, g = 0, b = 0;
+    float r = 0;
+    float g = 0;
+    float b = 0;
     if (hue < 60)
     {
         r = chroma;
@@ -155,7 +154,8 @@ concept DirectConverter = requires(const ColorIn& color) {
  * @tparam Space The color space whose ancestors are searched
  */
 template <typename Ancestor, typename Space>
-constexpr bool IsAncestorOrSelf = [] {
+constexpr bool IsAncestorOrSelf = []
+{
     if constexpr (std::is_same_v<Ancestor, Space>)
         return true;
     else if constexpr (HasParentSpace<Space>)
@@ -180,7 +180,7 @@ struct CommonAncestor
  * @tparam To The other space
  */
 template <typename From, typename To>
-    requires IsAncestorOrSelf<From, To>
+requires IsAncestorOrSelf<From, To>
 struct CommonAncestor<From, To>
 {
     /** @brief The common ancestor. */
@@ -193,7 +193,7 @@ struct CommonAncestor<From, To>
  * @tparam To The other space
  */
 template <typename From, typename To>
-    requires(!IsAncestorOrSelf<From, To> && HasParentSpace<From>)
+requires(!IsAncestorOrSelf<From, To> && HasParentSpace<From>)
 struct CommonAncestor<From, To> : CommonAncestor<typename ParentSpace<From>::type, To>
 {};
 
@@ -208,10 +208,12 @@ template <ColorType Ancestor, ColorType Space>
 constexpr Ancestor ascend(const Space& color)
 {
     if constexpr (std::is_same_v<Ancestor, Space>)
+    {
         return color;
+    }
     else
     {
-        using Parent = typename ParentSpace<Space>::type;
+        using Parent = ParentSpace<Space>::type;
         return ascend<Ancestor>(Converter<Parent, Space>::convert(color));
     }
 }
@@ -227,10 +229,12 @@ template <ColorType Descendant, ColorType Space>
 constexpr Descendant descend(const Space& color)
 {
     if constexpr (std::is_same_v<Descendant, Space>)
+    {
         return color;
+    }
     else
     {
-        using Parent = typename ParentSpace<Descendant>::type;
+        using Parent = ParentSpace<Descendant>::type;
         return Converter<Descendant, Parent>::convert(descend<Parent>(color));
     }
 }
@@ -261,14 +265,16 @@ concept ConvertibleTo =
  * @return A new color representing the input value in another color space
  */
 export template <ColorType ColorOut, ColorType ColorIn>
-    requires ConvertibleTo<ColorOut, ColorIn>
+requires ConvertibleTo<ColorOut, ColorIn>
 constexpr ColorOut convert(const ColorIn& color)
 {
     if constexpr (DirectConverter<ColorOut, ColorIn>)
+    {
         return Converter<ColorOut, ColorIn>::convert(color);
+    }
     else
     {
-        using Ancestor = typename CommonAncestor<ColorIn, ColorOut>::type;
+        using Ancestor = CommonAncestor<ColorIn, ColorOut>::type;
         return descend<ColorOut>(ascend<Ancestor>(color));
     }
 }
@@ -279,7 +285,7 @@ constexpr ColorOut convert(const ColorIn& color)
  * @tparam ColorIn The color space, same as @p ColorOut
  */
 template <ColorType ColorOut, ColorType ColorIn>
-    requires(std::is_same_v<ColorOut, ColorIn>)
+requires(std::is_same_v<ColorOut, ColorIn>)
 struct Converter<ColorOut, ColorIn>
 {
     /**
@@ -308,7 +314,7 @@ struct ParentSpace<BasicRGB<Gamut, tf::Linear>>
  * @tparam Transfer The transfer function tag, other than tf::Linear
  */
 template <RGBGamut Gamut, TransferFunction Transfer>
-    requires(!std::same_as<Transfer, tf::Linear>)
+requires(!std::same_as<Transfer, tf::Linear>)
 struct ParentSpace<BasicRGB<Gamut, Transfer>>
 {
     /** @brief The parent space. */
@@ -408,7 +414,7 @@ struct Converter<BasicHSV<RGB>, RGB>
         const float min   = std::min({r, g, b});
         const float delta = max - min;
 
-        const float s = max == 0.0f ? 0.0f : delta / max;
+        const float s = max == 0.0F ? 0.0F : delta / max;
 
         return BasicHSV<RGB>{hue_of(r, g, b, max, delta), s, max, color.alpha()};
     }
@@ -486,7 +492,7 @@ struct Converter<BasicHSL<RGB>, BasicHSV<RGB>>
  * @tparam Transfer The transfer function tag, other than tf::Linear
  */
 template <RGBGamut Gamut, TransferFunction Transfer>
-    requires(!std::same_as<Transfer, tf::Linear>)
+requires(!std::same_as<Transfer, tf::Linear>)
 struct Converter<BasicRGB<Gamut, tf::Linear>, BasicRGB<Gamut, Transfer>>
 {
     /**
@@ -507,7 +513,7 @@ struct Converter<BasicRGB<Gamut, tf::Linear>, BasicRGB<Gamut, Transfer>>
  * @tparam Transfer The transfer function tag, other than tf::Linear
  */
 template <RGBGamut Gamut, TransferFunction Transfer>
-    requires(!std::same_as<Transfer, tf::Linear>)
+requires(!std::same_as<Transfer, tf::Linear>)
 struct Converter<BasicRGB<Gamut, Transfer>, BasicRGB<Gamut, tf::Linear>>
 {
     /**
@@ -536,8 +542,7 @@ struct Converter<XYZ, BasicRGB<Gamut, tf::Linear>>
      */
     static constexpr XYZ convert(const BasicRGB<Gamut, tf::Linear>& color)
     {
-        const Vector3 xyz =
-            blas::multiply(RGB_TO_XYZ<Gamut>, {color.red(), color.green(), color.blue()});
+        const Vector3 xyz = RGB_TO_XYZ<Gamut> * Vector3{color.red(), color.green(), color.blue()};
         return XYZ{static_cast<float>(xyz[0]), static_cast<float>(xyz[1]),
                    static_cast<float>(xyz[2]), color.alpha()};
     }
@@ -558,7 +563,7 @@ struct Converter<BasicRGB<Gamut, tf::Linear>, XYZ>
      */
     static constexpr BasicRGB<Gamut, tf::Linear> convert(const XYZ& color)
     {
-        const Vector3 rgb = blas::multiply(XYZ_TO_RGB<Gamut>, {color.x(), color.y(), color.z()});
+        const Vector3 rgb = XYZ_TO_RGB<Gamut> * Vector3{color.x(), color.y(), color.z()};
         return {static_cast<float>(rgb[0]), static_cast<float>(rgb[1]), static_cast<float>(rgb[2]),
                 color.alpha()};
     }

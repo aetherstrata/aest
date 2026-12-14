@@ -1,0 +1,106 @@
+/**
+ * @copyright Copyright (c) 2026 Davide Pierotti, MIT License (see LICENSE.md)
+ * @author Davide Pierotti
+ * @file Epsilon.test.cpp
+ * @brief Unit tests for `aest.math:epsilon`.
+ */
+
+#include "Checks.hpp"
+
+import std;
+import aest.math;
+
+namespace aest::math::tests
+{
+namespace
+{
+/**
+ * @brief Whether next_float() accepts a value and a number of ULPs.
+ * @tparam G The value type
+ * @tparam U The type of the number of ULPs
+ */
+template <typename G, typename U>
+concept HasNextFloat = requires(const G& x, const U& ulps) { next_float(x, ulps); };
+} // namespace
+
+TEST_CASE("next_float and prev_float step one ULP", "[math][epsilon]")
+{
+    STATIC_REQUIRE(next_float(1.F) == 1.F + EPSILON<>);
+    STATIC_REQUIRE(prev_float(1.F) == 1.F - EPSILON<> / 2);
+    STATIC_REQUIRE(next_float(1.0) == 1.0 + EPSILON<double>);
+    STATIC_REQUIRE(next_float(-1.F) == -1.F + EPSILON<> / 2);
+
+    // Across zero, and on to the infinities
+    STATIC_REQUIRE(next_float(0.F) == DENORM_F);
+    STATIC_REQUIRE(next_float(-0.F) == DENORM_F);
+    STATIC_REQUIRE(prev_float(0.F) == -DENORM_F);
+    STATIC_REQUIRE(next_float(-DENORM_F) == 0);
+    STATIC_REQUIRE(next_float(MAX_F) == INFINITY_F);
+    STATIC_REQUIRE(next_float(INFINITY_F) == INFINITY_F);
+    STATIC_REQUIRE(prev_float(INFINITY_F) == MAX_F);
+    STATIC_REQUIRE(next_float(-INFINITY_F) == -MAX_F);
+    STATIC_REQUIRE(isnan(next_float(Vec2{NAN_F, 0.F})) == Vec2{true, false});
+
+    STATIC_REQUIRE(next_float(Vec2{1.F, 0.F}) == Vec2{1.F + EPSILON<>, DENORM_F});
+    CHECK(next_float(1.5F) == std::nextafter(1.5F, INFINITY_F));
+    CHECK(prev_float(-3.25) == std::nextafter(-3.25, -1e300));
+}
+
+TEST_CASE("next_float and prev_float step several ULPs", "[math][epsilon]")
+{
+    STATIC_REQUIRE(next_float(1.F, 2) == 1.F + 2 * EPSILON<>);
+    STATIC_REQUIRE(next_float(1.F, -1) == prev_float(1.F));
+    STATIC_REQUIRE(prev_float(1.F, 2) == 1.F - EPSILON<>);
+    STATIC_REQUIRE(next_float(0.F, 3) == 3 * DENORM_F);
+    STATIC_REQUIRE(prev_float(DENORM_F, 2) == -DENORM_F);
+    STATIC_REQUIRE(next_float(MAX_F, 1000) == INFINITY_F);
+    STATIC_REQUIRE(prev_float(0.F, std::numeric_limits<std::int32_t>::min()) > 0);
+
+    // A vector of steps, one per component
+    STATIC_REQUIRE(next_float(Vec2{1.F, 1.F}, Vec2{0, 2}) == Vec2{1.F, 1.F + 2 * EPSILON<>});
+
+    STATIC_REQUIRE(HasNextFloat<float, std::int32_t>);
+    STATIC_REQUIRE(HasNextFloat<Vec3<float>, std::int32_t>);
+    STATIC_REQUIRE(HasNextFloat<Vec3<float>, Vec3<std::int32_t>>);
+    STATIC_REQUIRE(!HasNextFloat<float, Vec3<std::int32_t>>);
+    STATIC_REQUIRE(!HasNextFloat<Vec3<float>, Vec2<std::int32_t>>);
+    STATIC_REQUIRE(!HasNextFloat<Vec3<float>, float>);
+}
+
+TEST_CASE("float_distance counts the ULPs between two numbers", "[math][epsilon]")
+{
+    STATIC_REQUIRE(float_distance(1.F, 1.F) == 0);
+    STATIC_REQUIRE(float_distance(1.F, next_float(1.F, 5)) == 5);
+    STATIC_REQUIRE(float_distance(next_float(1.F, 5), 1.F) == 5);
+    STATIC_REQUIRE(float_distance(-0.F, 0.F) == 0);
+    STATIC_REQUIRE(float_distance(-DENORM_F, DENORM_F) == 2);
+
+    // Unsigned and as wide as the numbers, so the widest distances fit
+    STATIC_REQUIRE(std::is_same_v<decltype(float_distance(1.F, 2.F)), std::uint32_t>);
+    STATIC_REQUIRE(std::is_same_v<decltype(float_distance(1.0, 2.0)), std::uint64_t>);
+    STATIC_REQUIRE(float_distance(-INFINITY_F, INFINITY_F) == 0xFF00'0000U);
+    STATIC_REQUIRE(float_distance(-std::numeric_limits<double>::infinity(),
+                                  std::numeric_limits<double>::infinity())
+                   == 0xFFE0'0000'0000'0000U);
+
+    STATIC_REQUIRE(float_distance(Vec2{1.0, 0.0}, Vec2{next_float(1.0), 0.0})
+                   == Vec2<std::uint64_t>{1, 0});
+}
+
+TEST_CASE("epsilon_equal compares within a strict tolerance", "[math][epsilon]")
+{
+    STATIC_REQUIRE(epsilon_equal(1.F, 1.05F, 0.1F));
+    STATIC_REQUIRE(!epsilon_equal(1.F, 1.5F, 0.5F));
+    STATIC_REQUIRE(epsilon_not_equal(1.F, 1.5F, 0.5F));
+    STATIC_REQUIRE(!epsilon_not_equal(1.F, 1.05F, 0.1F));
+
+    // Clang refuses to compute a NaN at compile time
+    CHECK(!epsilon_equal(NAN_F, NAN_F, 1.F));
+    CHECK(!epsilon_not_equal(NAN_F, 0.F, 1.F));
+
+    STATIC_REQUIRE(epsilon_equal(Vec2{1.F, 2.F}, Vec2{1.05F, 3.F}, 0.1F) == Vec2{true, false});
+    STATIC_REQUIRE(epsilon_equal(Vec2{1.F, 2.F}, Vec2{1.05F, 3.F}, Vec2{0.01F, 2.F})
+                   == Vec2{false, true});
+    STATIC_REQUIRE(std::is_same_v<decltype(epsilon_equal(1.0, 1.0, 0.0)), bool>);
+}
+} // namespace aest::math::tests

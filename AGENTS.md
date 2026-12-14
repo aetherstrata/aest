@@ -1,9 +1,9 @@
 # AGENTS.md
 
-Monorepo of C++20 utility libraries shipped as C++ modules. Each top-level
+Monorepo of C++26 utility libraries shipped as C++ modules. Each top-level
 folder other than `aest/`, `cmake/`, `ports/`, `versions/`, `scripts/`, `vcpkg/`,
 `tests/` is one library, laid out per pitchfork (`src/`, `tests/`,
-`examples/`, `docs/`). `aest/` is the umbrella library.
+`examples/`, `docs/`, optionally `benchmarks/`). `aest/` is the umbrella library.
 
 ## Library naming
 
@@ -17,7 +17,7 @@ For library `<lib>`, every layer uses the same name:
 | CMake package     | `aest-<lib>`                                |
 | vcpkg port        | `aest-<lib>`                                |
 | main interface    | `<lib>/src/lib.ixx`                         |
-| module partitions | `<lib>/src/<p>.cppm`                        |
+| module partitions | `<lib>/src/[<folder>/]<p>.cppm`             |
 
 The umbrella is named plain `aest` at every layer and only re-exports.
 
@@ -26,22 +26,42 @@ The umbrella is named plain `aest` at every layer and only re-exports.
 - Public API is modules only. A library gets an `include/` folder solely for
   macros that cannot be expressed in a module, nested as
   `include/aest/<lib>/*.hpp` so include paths stay unique; `aest_add_library`
-  picks it up automatically. `src/` stays flat: module names come from the
-  `export module` declaration, not the file path.
-- Standard headers go in the global module fragment (`module;` … `export
-  module aest.<lib>;`); `import std;` is not used (C++20 baseline).
-  Importers include the std headers they use themselves: GMF declarations are
-  not reliably visible through `import` (e.g. `std::string` `operator==`
-  breaks on GCC without `#include <string>`).
+  picks it up automatically. `src/` may group partitions into topic folders
+  (`math/src/core/`); module names come from the `export module`
+  declaration, not the file path, so moving a file renames nothing.
+- The standard library comes from `import std;`, never from `#include`:
+  module units put it after `export module aest.<lib>;`, with no global module
+  fragment unless a third-party header needs one. Other translation units
+  `#include` their third-party headers first, then `import std;`, then the
+  `aest` modules. CMake 4.5 builds the `std` module itself; it needs no
+  option.
 - Number types: fixed-width `std::` aliases from `<cstdint>` (`std::uint8_t`,
   `std::int64_t`), never plain `int`/`long long` or unqualified `uint8_t`.
-  `float`/`double` stay: `std::float32_t` is C++23 and Clang/MSVC lack it.
+  `float`/`double` stay: Clang and MSVC lack `std::float32_t`.
+- Numeric conversions are implicit wherever the value always survives:
+  integral promotions, widening signed to signed or unsigned to unsigned,
+  `float` to `double`. Where a conversion must be spelled out, prefer
+  list-initialization (`std::int64_t{count}`, `Vec2<std::size_t>{cell}`),
+  which rejects narrowing at compile time; `static_cast` is for the
+  conversions list-initialization refuses.
 - `constexpr` marks only functions that evaluate at compile time on GCC,
-  Clang and MSVC under C++20. `<cmath>` is constexpr only from C++23
-  (`std::fabs`, `std::fmod`) or C++26 (`std::pow`, `std::sqrt`): write the
-  math inline where compile time matters, and leave functions that call
-  these at run time. Each function has one code path, without
+  Clang and MSVC. `<cmath>` is constexpr in C++26 (`std::fabs`, `std::pow`,
+  `std::sqrt`), but not yet on every one of them: write the math inline
+  where compile time matters, and leave functions that call `<cmath>` at
+  run time. Each function has one code path, without
   `std::is_constant_evaluated()` branches.
+- Functions that are not `constexpr` are `inline`, member functions
+  defined in a class included: a module interface makes neither inline
+  implicitly, and GCC then calls them out of line, at up to twice the
+  time of the same code inlined.
+- Members are `[[nodiscard]]` when discarding their result is a bug
+  (accessors, queries, factories such as `identity()`), and `noexcept`
+  when they cannot throw, as `aest.colors` marks
+  `[[nodiscard]] constexpr float red() const noexcept`.
+- Tests live in `namespace aest::<lib>::tests`, so they name the library
+  unqualified, without `using` declarations; file-local helpers go in an
+  anonymous namespace inside it, so equal names in two test files do not
+  clash in the shared test executable.
 - Libraries are static: `export` does not imply `dllexport`, so a shared
   Windows build would need an export-macro header.
 - Doxygen with `/**` comments: every entity, private and static members
@@ -61,8 +81,9 @@ The umbrella is named plain `aest` at every layer and only re-exports.
   namespace or class scope (`SRGB_GAMMA`). Exception: the named colors in
   `colors/src/NamedColors.cppm` are camelCase, mirroring CSS (`midnightBlue`).
 - `camelCase`: variables, function-local `constexpr` ones included, and
-  function parameters (`redDiff`, `fullTurn`); non-static data members add
-  a leading underscore (`_ch1`, `_alpha`).
+  function parameters (`redDiff`, `fullTurn`); non-public non-static data
+  members add a leading underscore (`_ch1`, `_elements`), public ones do
+  not (`origin`, `direction` of `aest::math::Ray`).
 - `snake_case`: functions, namespaces, module and partition names, folders.
 
 ## Build and test
@@ -76,11 +97,17 @@ then build/test `<preset>-debug` or `<preset>-release`.
 Work is done when all of these hold, as CI checks them:
 
 - Each preset you can run configures with `-DAEST_WARNINGS_AS_ERRORS=ON
-  -DAEST_BUILD_EXAMPLES=ON`, builds, and passes its tests.
+  -DAEST_BUILD_EXAMPLES=ON -DAEST_BUILD_BENCHMARKS=ON`, builds, and passes
+  its tests. CI only builds the benchmarks; run them by hand in Release,
+  e.g. `build/linux-gcc/math/benchmarks/Release/aest_math_benchmarks`.
 - `scripts/format.sh --check` is clean (clang-format 23+; run
   `scripts/format.sh` to fix).
 - `scripts/build-docs.sh --strict` reports no Doxygen warnings, whenever doc
   comments or `docs/` pages changed.
+
+`scripts/coverage.sh <gcc|clang>` reports the test coverage of the
+libraries' `src/` folders through the `linux-<compiler>-coverage` presets;
+CI uploads the Clang report. Coverage is informational: no threshold gates CI.
 
 `tests/package/` is a consumer project that installs the ports through
 vcpkg overlays and builds `import aest;`. Run it after touching CMake
@@ -92,6 +119,10 @@ cmake -S tests/package -B build/package -G Ninja \
   -DVCPKG_INSTALL_OPTIONS=--no-binarycaching
 cmake --build build/package && ctest --test-dir build/package
 ```
+
+It is on hold, as is the CI `ports` job: vcpkg builds ports with its own
+CMake, still 4.4, and `import std;` needs 4.5. Publish no release until the
+vcpkg submodule bundles CMake 4.5; then re-enable the job.
 
 ## Adding a library
 

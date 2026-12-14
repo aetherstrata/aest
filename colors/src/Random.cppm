@@ -5,13 +5,10 @@
  * @brief Partition `aest.colors:random`: random colors drawn from a
  *        caller-supplied random bit generator.
  */
-module;
-#include <array>
-#include <concepts>
-#include <cstdint>
-#include <random>
 export module aest.colors:random;
 
+import std;
+import aest.math;
 import :color;
 import :converter;
 import :gamut;
@@ -19,44 +16,20 @@ import :oklab;
 import :operations;
 import :space;
 
-namespace aest::colors
+export namespace aest::colors
 {
 /**
  * @brief A uniform random bit generator whose every output bit is random:
- *        its range is a power of two, of at least 2^24.
+ *        aest::math::RandomBitGenerator, which draws the random colors.
  *
- * std::mt19937, std::mt19937_64, std::ranlux24 and std::ranlux48 qualify;
- * std::minstd_rand does not, as its range is `2^31 - 2`. Its low 24 bits
- * make each random channel, so the results depend only on the generator's
- * outputs and are the same on every standard library.
- *
- * @tparam T The type to check
+ * Its low bits make each random channel, so the results depend only on the
+ * generator's outputs and are the same on every standard library.
  */
-export template <typename T>
-concept RandomBitGenerator =
-    std::uniform_random_bit_generator<T> && (T::max() - T::min() >= 0xFF'FF'FFu)
-    && ((T::max() - T::min()) & (T::max() - T::min() + 1u)) == 0u;
+using math::RandomBitGenerator;
+} // namespace aest::colors
 
-/**
- * @brief Draw a float uniformly distributed in [0, 1).
- *
- * std::uniform_real_distribution is not used: its algorithm is left to the
- * standard library, so one seed would give different colors on each.
- *
- * @tparam Generator The random bit generator
- * @param[in,out] generator The generator to draw from; it advances by one output
- * @return The low 24 bits of the output, scaled to [0, 1).
- */
-template <RandomBitGenerator Generator>
-constexpr float unit_float(Generator& generator)
+namespace aest::colors
 {
-    // Bits a float mantissa holds, so every 24-bit value maps to a distinct float
-    constexpr std::uint32_t bitMask = 0xFF'FF'FFu;
-    return static_cast<float>(
-               static_cast<std::uint32_t>((generator() - Generator::min()) & bitMask))
-         * 0x1p-24f;
-}
-
 /**
  * @brief A random opaque color, uniform over the channels of an encoded RGB
  *        space.
@@ -73,11 +46,10 @@ constexpr float unit_float(Generator& generator)
 export template <BoundedRGBSpace Space = SRGB, RandomBitGenerator Generator>
 constexpr Space random_color(Generator& generator)
 {
-    // A braced initializer evaluates its elements in order, so the channels
-    // take the draws in order on every compiler
-    const std::array<float, 3> channels{unit_float(generator), unit_float(generator),
-                                        unit_float(generator)};
-    return Space{channels[0], channels[1], channels[2]};
+    // linear_rand() draws the components in order, red first
+    const math::Vec3<float> channels =
+        math::linear_rand(math::Vec3{0.F}, math::Vec3{1.F}, generator);
+    return Space{channels.x(), channels.y(), channels.z()};
 }
 
 /**
@@ -99,13 +71,14 @@ constexpr Space random_color(Generator& generator)
  * @return The color with a random hue, and the alpha of @p color.
  */
 export template <HueSpace Space = OKLCH, ColorType Color, RandomBitGenerator Generator>
-    requires ConvertibleTo<Space, Color> && ConvertibleTo<Color, Space>
+requires ConvertibleTo<Space, Color> && ConvertibleTo<Color, Space>
 constexpr Color random_hue(const Color& color,
                            Generator& generator,
                            [[maybe_unused]] In<Space> space = {})
 {
     // Degrees in a full turn of the hue circle
-    constexpr float fullTurn = 360.f;
-    return convert<Color>(Hue<Space>::set(convert<Space>(color), fullTurn * unit_float(generator)));
+    constexpr float fullTurn = 360.F;
+    return convert<Color>(
+        Hue<Space>::set(convert<Space>(color), math::linear_rand(0.F, fullTurn, generator)));
 }
 } // namespace aest::colors

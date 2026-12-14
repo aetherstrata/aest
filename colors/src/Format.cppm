@@ -3,22 +3,20 @@
  * @author Davide Pierotti
  * @file Format.cppm
  * @brief Partition `aest.colors:format`: the std::formatter specialization
- *        for every ColorType.
+ *        and the stream output operator for every ColorType.
  */
-module;
-#include <algorithm>
-#include <format>
-#include <initializer_list>
-#include <string_view>
 export module aest.colors:format;
 
+import std;
 import :color;
 
 /**
- * @brief Formats a color as `TYPE(ch1, ch2, ch3, alpha)`.
+ * @brief Formats a color as `TYPE(channels..., alpha)`, every channel in
+ *        order, then alpha: `SRGB(1, 0.5, 0, 1)`.
  *
  * The format spec is a floating-point spec applied to every channel, so
- * `{:.1f}` prints one decimal each; an empty spec prints three decimals.
+ * `{:.1f}` prints one decimal each; an empty spec prints each channel as
+ * `{}` prints a float, in the shortest form that reads back the same value.
  * @tparam Color The color type to format
  */
 template <aest::colors::ColorType Color>
@@ -29,11 +27,7 @@ struct std::formatter<Color>
      * @param[in,out] ctx The parse context, positioned at the spec
      * @return The iterator past the parsed spec.
      */
-    constexpr auto parse(std::format_parse_context& ctx)
-    {
-        _useDefault = ctx.begin() == ctx.end() || *ctx.begin() == '}';
-        return _useDefault ? ctx.begin() : _channel.parse(ctx);
-    }
+    constexpr auto parse(std::format_parse_context& ctx) { return _channel.parse(ctx); }
 
     /**
      * @brief Write the formatted color to the output of @p ctx.
@@ -43,27 +37,47 @@ struct std::formatter<Color>
      */
     auto format(const Color& color, std::format_context& ctx) const
     {
-        auto out = std::format_to(ctx.out(), "{}(", Color::TYPE);
-        std::string_view separator;
-        for (const float value : {color.ch1(), color.ch2(), color.ch3(), color.alpha()})
+        ctx.advance_to(std::format_to(ctx.out(), "{}(", Color::TYPE));
+        for (const float value : color.channels())
         {
-            out       = std::ranges::copy(separator, out).out;
-            separator = ", ";
-            if (_useDefault)
-            {
-                out = std::format_to(out, "{:.3f}", value);
-            }
-            else
-            {
-                ctx.advance_to(out);
-                out = _channel.format(value, ctx);
-            }
+            ctx.advance_to(_channel.format(value, ctx));
+            ctx.advance_to(std::ranges::copy(std::string_view{", "}, ctx.out()).out);
         }
-        *out++ = ')';
+        auto out = _channel.format(color.alpha(), ctx);
+        *out++   = ')';
         return out;
     }
 
 private:
-    std::formatter<float> _channel; ///< Formatter for each channel, set by a non-empty spec
-    bool _useDefault = true;        ///< Whether the spec was empty, printing three decimals
+    std::formatter<float> _channel; ///< Formatter for each channel, set by the spec
 };
+
+export namespace aest::colors
+{
+/**
+ * @brief Writes a color to a stream as `TYPE(channels..., alpha)`, each
+ *        channel as the stream writes a float: `SRGB(1, 0.5, 0, 1)`.
+ *
+ * The channels follow the number format of the stream: its precision,
+ * `std::fixed`, `std::scientific` and the other float flags,
+ * `std::showpos`, `std::uppercase` and its locale. `std::setw`, the fill and
+ * the alignment apply once, to the whole text.
+ *
+ * @tparam Color The color type to write
+ * @param[in,out] stream The stream to write to
+ * @param[in] color The color to write
+ * @return @p stream.
+ */
+template <ColorType Color>
+std::ostream& operator<<(std::ostream& stream, const Color& color)
+{
+    std::ostringstream text;
+    text.copyfmt(stream);
+    text.width(0);
+    text << Color::TYPE << '(';
+    for (const float value : color.channels())
+        text << value << ", ";
+    text << color.alpha() << ')';
+    return stream << std::move(text).str();
+}
+} // namespace aest::colors

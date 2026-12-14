@@ -7,7 +7,7 @@
   "license": "MIT",
   "dependencies": [
     {
-      "name": "aest-blas",
+      "name": "aest-math",
       "version>=": "0.1.0"
     },
     {

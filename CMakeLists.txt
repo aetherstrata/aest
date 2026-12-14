@@ -1,8 +1,8 @@
-cmake_minimum_required(VERSION 3.30)
+cmake_minimum_required(VERSION 4.5)
 
 # Every library in the collection, in dependency order.
 # Keep in sync with aest/src/aest.ixx and ports/aest/vcpkg.json.
-set(AEST_ALL_LIBS blas colors)
+set(AEST_ALL_LIBS math colors)
 
 set(AEST_LIBS "${AEST_ALL_LIBS}" CACHE STRING "Libraries to build (subset of: ${AEST_ALL_LIBS})")
 option(AEST_BUILD_META "Build the umbrella 'aest' module" ON)
@@ -17,8 +17,11 @@ endif()
 
 option(AEST_BUILD_TESTS "Build the unit tests" ${aest_is_top_level})
 option(AEST_BUILD_EXAMPLES "Build the examples" OFF)
+option(AEST_BUILD_BENCHMARKS "Build the performance benchmarks" OFF)
+option(AEST_BUILD_VISUAL_EXAMPLES "Build the interactive examples (Dear ImGui, GLFW, OpenGL)" OFF)
 option(AEST_BUILD_DOCS "Build the Doxygen documentation" OFF)
 option(AEST_WARNINGS_AS_ERRORS "Treat compiler warnings as errors" OFF)
+option(AEST_COVERAGE "Instrument libraries and tests for code coverage" OFF)
 option(AEST_USE_VCPKG "Use vcpkg (VCPKG_ROOT or the vcpkg submodule) for dependencies" ON)
 
 if(AEST_USE_VCPKG)
@@ -27,6 +30,12 @@ endif()
 
 if(AEST_BUILD_TESTS)
     list(APPEND VCPKG_MANIFEST_FEATURES "tests")
+endif()
+if(AEST_BUILD_BENCHMARKS)
+    list(APPEND VCPKG_MANIFEST_FEATURES "benchmarks")
+endif()
+if(AEST_BUILD_VISUAL_EXAMPLES)
+    list(APPEND VCPKG_MANIFEST_FEATURES "visual-examples")
 endif()
 
 project(aest
@@ -42,6 +51,16 @@ if(AEST_BUILD_TESTS)
     enable_testing()
     find_package(Catch2 3 CONFIG REQUIRED)
     include(Catch)
+endif()
+
+if(AEST_BUILD_BENCHMARKS)
+    find_package(benchmark CONFIG REQUIRED)
+endif()
+
+if(AEST_BUILD_VISUAL_EXAMPLES)
+    find_package(imgui CONFIG REQUIRED)
+    find_package(glfw3 CONFIG REQUIRED)
+    find_package(OpenGL REQUIRED)
 endif()
 
 foreach(lib IN LISTS AEST_LIBS)
