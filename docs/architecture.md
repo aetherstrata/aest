@@ -31,7 +31,7 @@ depends on it back.
 ```mermaid
 flowchart BT
     subgraph T0["Tier 0 · Foundation (ports, no OS, no GPU)"]
-        core; math; colors; memory; reflect; serialize; image; mesh; text
+        math; colors; memory; reflect; serialize; image; mesh; text
     end
     subgraph T1["Tier 1 · Platform & I/O"]
         platform; log; profile; window; asset
@@ -84,7 +84,10 @@ construction, not by review.
 ## Library catalog
 
 "When" names the first milestone (see the roadmap below) that needs the library;
-no library is created before that.
+no library is created before that. "Depends on" describes the finished
+library: one that arrives before some of its dependencies starts without them
+(`rhi` without `memory`, `asset` without `serialize`, `render` without
+`render_graph`, `neural` and `text`) and adopts each once it exists.
 
 ### Tier 0: Foundation
 
@@ -92,9 +95,8 @@ no library is created before that.
 |-------------|-----------------------------------------------------------------------|------------------------------------|---------------------|------------------------|------|
 | `math`      | Exists. Vectors, matrices, transforms, rotations, splines, intersections, noise, random | GPU code, spatial structures | -                  | -                      | -    |
 | `colors`    | Exists. Color spaces, transfer functions, tonemapping, compositing     | Images, pixel storage              | `math`              | -                      | -    |
-| `core`      | The vocabulary types every library shares: `Error` and `Result<T>` (`std::expected`), contract checks, `Handle<T>` and `HandlePool`, `Flags<Enum>`, strong ids | Allocators, logging, anything with I/O | -      | -                      | M1   |
-| `memory`    | Allocators with explicit lifetimes: arena, frame (linear, reset per frame), pool | GPU memory (that is `rhi`)        | `core`              | -                      | M2   |
-| `reflect`   | Compile-time descriptions of types: fields, names, attributes (see [Reflection](#reflection)) | Serialization formats, UI | `core`   | -                      | M3   |
+| `memory`    | Allocators with explicit lifetimes: arena, frame (linear, reset per frame), pool | GPU memory (that is `rhi`)        | -                   | -                      | M2   |
+| `reflect`   | Compile-time descriptions of types: fields, names, attributes (see [Reflection](#reflection)) | Serialization formats, UI | -        | -                      | M3   |
 | `serialize` | Binary and text (JSON) encoding of any reflected type                  | Files (callers pass bytes)         | `reflect`           | a JSON parser, if any  | M3   |
 | `image`     | CPU images: pixel formats, views, mip generation, decoding and encoding from bytes | Textures on the GPU     | `colors`, `math`    | stb_image or wuffs, libktx | M2 |
 | `mesh`      | CPU mesh processing: vertex layouts, tangents, meshlets, simplification | Loading files, GPU buffers        | `math`              | meshoptimizer          | M2   |
@@ -108,9 +110,9 @@ second user needs it.
 
 | Library    | Scope                                                                   | Depends on                   | Third party (proposed) | When |
 |------------|-------------------------------------------------------------------------|------------------------------|------------------------|------|
-| `platform` | Files and paths, memory-mapped reads, file watching, dynamic libraries, clocks, thread naming | `core`  | -                      | M1   |
+| `platform` | Files and paths, memory-mapped reads, file watching, dynamic libraries, clocks, thread naming | -       | -                      | M1   |
 | `log`      | Leveled, structured logging to sinks (console, file, editor panel)      | `platform`                   | -                      | M1   |
-| `profile`  | CPU and GPU zones and frame marks; compiles to nothing when disabled (macros in `include/`) | `core` | Tracy               | M2   |
+| `profile`  | CPU and GPU zones and frame marks; compiles to nothing when disabled (macros in `include/`) | -      | Tracy               | M2   |
 | `window`   | Windows, surfaces for the RHI, keyboard, mouse, gamepad, high-DPI events | `platform`, `math`          | SDL3                   | M1   |
 | `asset`    | The asset database: ids, import of source files into cooked assets, loading cooked assets, dependency tracking, hot reload notifications. Knows nothing about the GPU. | `platform`, `serialize`, `image`, `mesh` | fastgltf | M2 |
 
@@ -118,7 +120,7 @@ second user needs it.
 
 | Library  | Scope                                                                     | Depends on              | Third party (proposed)          | When |
 |----------|---------------------------------------------------------------------------|-------------------------|---------------------------------|------|
-| `rhi`    | The render hardware interface (see [GPU layer](#gpu-layer)): device, queues, command lists, buffers, textures, pipelines, bindless descriptor heap, timeline fences, swapchain. Backends: Vulkan now, D3D12 later. | `core`, `memory`, `window`, `log` | Vulkan-Hpp (`import vulkan;`), Vulkan Memory Allocator (D3D12 Memory Allocator later) | M1 |
+| `rhi`    | The render hardware interface (see [GPU layer](#gpu-layer)): device, queues, command lists, buffers, textures, pipelines, bindless descriptor heap, timeline fences, swapchain, and the generational `Handle<T>` that names its resources. Backends: Vulkan now, D3D12 later. | `memory`, `window`, `log` | Vulkan-Hpp (`import vulkan;`), Vulkan Memory Allocator (D3D12 Memory Allocator later) | M1 |
 | `shader` | Slang compilation, offline (CMake) and at run time (hot reload); reflection into RHI binding layouts; the shader cache | `rhi`, `platform` | Slang | M1 |
 
 ### Tier 3: GPU services
@@ -177,7 +179,7 @@ included), instead of the C API and volk.
 
 - **Configuration.** The module is built with `VULKAN_HPP_NO_EXCEPTIONS` and
   `VULKAN_HPP_USE_STD_EXPECTED`, so its results are `std::expected<T,
-  vk::Result>` and convert directly to `aest::core::Result<T>` (see
+  vk::Result>`, which the backend maps to the error types of `rhi` (see
   [Errors](#errors)). Its dynamic dispatch loader replaces volk.
 - **Build.** An internal CMake target compiles `vulkan.cppm` with these
   macros, without the project's warning flags. Every unit that imports it
@@ -265,15 +267,31 @@ sequenceDiagram
 
 ## Cross-cutting rules
 
-These extend the code conventions in `AGENTS.md`.
+These extend the code conventions in
+[`CONTRIBUTING.md`](../CONTRIBUTING.md).
 
 ### Errors
 
 Failures a caller can handle (a missing file, an unsupported format, a lost
-device, a shader compile error) return `aest::core::Result<T>`, an alias of
-`std::expected<T, aest::core::Error>`. Programming errors (an out-of-range
-handle, a wrong resource state) are contract checks that stop the program in
-checked builds and compile out in release.
+device, a shader compile error) return `std::expected<T, E>`, where `E` is an
+error type of the library that fails. There is no engine-wide error class:
+converting to one would drop the details a caller may need, such as the
+diagnostics of a shader compile error, without the signature saying so.
+
+- **One error type per library**, or per distinct operation, not per function.
+- **Every error type has a `message()`** returning text for people, so
+  generic code can report any error. The concept that checks it lives in
+  `log`, its user; libraries satisfy it without importing anything. A failure
+  that is part of the normal flow, such as an out-of-date swapchain, can be a
+  plain enum instead.
+- **A library that calls others wraps their errors** in its own type and adds
+  context, such as the path of the asset. It keeps the cause as a typed
+  member only if a caller acts on it, and as its message otherwise.
+
+Programming errors (an out-of-range handle, a wrong resource state) are
+`assert`s, which stop the program in checked builds and compile out in
+release. C++26 contracts replace them once all supported compilers implement
+them.
 
 Engine libraries throw no exceptions: errors stay visible in signatures, and
 nothing unwinds through the render thread or through GPU and OS callbacks.
@@ -339,7 +357,7 @@ existence with it, no earlier.
 
 | Milestone | Sample                                   | New libraries                                    |
 |-----------|------------------------------------------|--------------------------------------------------|
-| M1        | Triangle: window, device, swapchain, a Slang shader | `core`, `platform`, `log`, `window`, `rhi`, `shader` |
+| M1        | Triangle: window, device, swapchain, a Slang shader | `platform`, `log`, `window`, `rhi`, `shader` |
 | M2        | glTF viewer: PBR, IBL, orbit camera, hot reload of shaders and assets | `memory`, `image`, `mesh`, `asset`, `profile`, `render`, `app` |
 | M3        | Render graph rewrite of M2, cascaded shadows, post-processing, editor shell with property panels | `render_graph`, `reflect`, `serialize`; `apps/editor` |
 | M4        | SDF scenes: ray marching, SDF from meshes, soft shadows and AO from SDFs | (features in `render`)                  |
@@ -359,5 +377,3 @@ existence with it, no earlier.
   required?
 - **SDL3 or GLFW** for `window`: the visual examples use GLFW today; SDL3
   adds gamepads and broader platform support.
-- **Contracts**: whether C++26 contract assertions are usable on all three
-  compilers yet, or `core` needs a macro fallback first.

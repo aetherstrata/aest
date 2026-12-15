@@ -101,7 +101,8 @@ re-exports.
   moving a file renames nothing.
 - The standard library comes from `import std;`, never from `#include`:
   module units put it after `export module aest.<lib>;`, with no global module
-  fragment unless a third-party header needs one. Other translation units
+  fragment unless a third-party header or `<cassert>` needs one: `assert` is
+  a macro, which `import std;` cannot provide. Other translation units
   `#include` their third-party headers first, then `import std;`, then the
   `aest` modules.
 - Libraries are static: `export` does not imply `dllexport`, so a shared
