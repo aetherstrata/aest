@@ -1,11 +1,20 @@
 name: Set up vcpkg
 description: >-
   Restores the vcpkg binary cache for the vcpkg submodule. The submodule must
-  be checked out; the CMake toolchain bootstraps vcpkg itself.
+  be checked out; the CMake toolchain bootstraps vcpkg itself. The job saves
+  the cache with actions/cache/save once CMake has configured, when cache-hit
+  is not 'true': actions/cache would save it only if the whole job succeeds.
 inputs:
   cache-key:
     description: Extra key distinguishing the binary cache (e.g. the toolchain).
     required: true
+outputs:
+  cache-hit:
+    description: "'true' if the cache was restored from its exact key."
+    value: ${{ steps.restore.outputs.cache-hit }}
+  cache-key:
+    description: The key to save the binary cache under.
+    value: ${{ steps.restore.outputs.cache-primary-key }}
 runs:
   using: composite
   steps:
@@ -20,7 +29,8 @@ runs:
         echo "commit=$(git rev-parse HEAD:vcpkg)" >> "$GITHUB_OUTPUT"
 
     - name: Restore vcpkg binary cache
-      uses: actions/cache@v6
+      id: restore
+      uses: actions/cache/restore@v6
       with:
         path: ${{ runner.temp }}/vcpkg-cache
         key: vcpkg-${{ runner.os }}-${{ inputs.cache-key }}-${{ steps.vcpkg.outputs.commit }}-${{ hashFiles('vcpkg.json') }}

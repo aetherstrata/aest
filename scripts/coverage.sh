@@ -57,14 +57,14 @@ mkdir -p "$out"
 # The clang test preset points LLVM_PROFILE_FILE at $build/profiles/.
 ctest --preset "$preset"
 
-# Only the libraries' own sources: <lib>/src/ and <lib>/include/.
-mapfile -t sources < <(find . -mindepth 2 -maxdepth 2 -type d \( -name src -o -name include \) \
-    -not -path './build*' -not -path './vcpkg/*' | sort)
+# Only the libraries' own sources: their src/ and include/ folders.
+mapfile -t sources < <(find libs/* aest -mindepth 1 -maxdepth 1 -type d \
+    \( -name src -o -name include \) | sort)
 
 if [[ $compiler == gcc ]]; then
     filters=()
     for dir in "${sources[@]}"; do
-        filters+=(--filter "$root/${dir#./}/")
+        filters+=(--filter "$root/$dir/")
     done
     # Branches the compiler adds for exceptions are noise, not untested code.
     gcovr --root "$root" --gcov-executable "$gcov" "${filters[@]}" \

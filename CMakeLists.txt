@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 4.5)
 
-# Every library in the collection, in dependency order.
+# Every library in libs/, in dependency order.
 # Keep in sync with aest/src/aest.ixx and ports/aest/vcpkg.json.
 set(AEST_ALL_LIBS math colors)
 
@@ -67,7 +67,7 @@ foreach(lib IN LISTS AEST_LIBS)
     if(NOT lib IN_LIST AEST_ALL_LIBS)
         message(FATAL_ERROR "Unknown aest library '${lib}' (known: ${AEST_ALL_LIBS})")
     endif()
-    add_subdirectory(${lib})
+    add_subdirectory(libs/${lib})
 endforeach()
 
 if(AEST_BUILD_META)
@@ -83,10 +83,12 @@ if(AEST_BUILD_DOCS)
     FetchContent_MakeAvailable(doxygen_awesome_css)
     set(AEST_DOXYGEN_AWESOME_DIR "${doxygen_awesome_css_SOURCE_DIR}")
     set(AEST_DOXYGEN_INPUT "\"${CMAKE_CURRENT_SOURCE_DIR}/README.md\" \"${CMAKE_CURRENT_SOURCE_DIR}/LICENSE.md\"")
-    foreach(lib IN LISTS AEST_ALL_LIBS ITEMS aest)
+    set(aest_doc_folders ${AEST_ALL_LIBS})
+    list(TRANSFORM aest_doc_folders PREPEND "libs/")
+    foreach(folder IN LISTS aest_doc_folders ITEMS aest)
         foreach(dir README.md src docs include)
-            if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/${lib}/${dir}")
-                string(APPEND AEST_DOXYGEN_INPUT " \"${CMAKE_CURRENT_SOURCE_DIR}/${lib}/${dir}\"")
+            if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/${folder}/${dir}")
+                string(APPEND AEST_DOXYGEN_INPUT " \"${CMAKE_CURRENT_SOURCE_DIR}/${folder}/${dir}\"")
             endif()
         endforeach()
     endforeach()
