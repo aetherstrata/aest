@@ -7,8 +7,8 @@ module `aest.<lib>`. The umbrella module `aest` re-exports all of them.
 
 | Library                    | Module        | CMake target   | vcpkg port    |
 |----------------------------|---------------|----------------|---------------|
-| [math](math/README.md)     | `aest.math`   | `aest::math`   | `aest-math`   |
-| [colors](colors/README.md) | `aest.colors` | `aest::colors` | `aest-colors` |
+| [math](libs/math/README.md)     | `aest.math`   | `aest::math`   | `aest-math`   |
+| [colors](libs/colors/README.md) | `aest.colors` | `aest::colors` | `aest-colors` |
 | *(all of the above)*       | `aest`        | `aest::aest`   | `aest`        |
 
 ## Requirements

@@ -16,7 +16,7 @@ constexpr Vec4 point     = translate * Vec4{Vec3{1.F, 2.F, 3.F}, 1.F}; // {6, 8,
 
 ## Usage
 
-With vcpkg (see the [root README](../README.md) for registry setup):
+With vcpkg (see the [root README](../../README.md) for registry setup):
 
 ```json
 { "dependencies": ["aest-math"] }

@@ -45,7 +45,7 @@ A change is done when all of these hold, as CI checks them:
 - [ ] Each preset you can run configures with `-DAEST_WARNINGS_AS_ERRORS=ON
       -DAEST_BUILD_EXAMPLES=ON -DAEST_BUILD_BENCHMARKS=ON`, builds, and passes
       its tests. CI only builds the benchmarks; run them by hand in Release,
-      e.g. `build/linux-gcc/math/benchmarks/Release/aest_math_benchmarks`.
+      e.g. `build/linux-gcc/libs/math/benchmarks/Release/aest_math_benchmarks`.
 - [ ] `scripts/format.sh --check` is clean (clang-format 23+; run
       `scripts/format.sh` to fix).
 - [ ] `scripts/build-docs.sh --strict` reports no Doxygen warnings, whenever
@@ -54,12 +54,13 @@ A change is done when all of these hold, as CI checks them:
 
 ## Repository layout
 
-Each top-level folder other than `aest/`, `apps/`, `cmake/`, `docs/`,
-`ports/`, `versions/`, `scripts/`, `vcpkg/` and `tests/` is one library, laid
-out per [pitchfork](https://github.com/vector-of-bool/pitchfork): `src/`,
-`tests/`, `examples/`, `docs/`, optionally `benchmarks/` and `shaders/`.
-`aest/` is the umbrella library.
+Each folder in `libs/` is one library, laid out per
+[pitchfork](https://github.com/vector-of-bool/pitchfork): `src/`, `tests/`,
+`examples/`, `docs/`, optionally `benchmarks/` and `shaders/`. `libs/` is
+flat: a library's tier is not part of its path.
 
+- `aest/` is the umbrella library. It stays at the root, outside `libs/`,
+  since it may become the target of the finished engine.
 - `apps/` holds executables (sandbox, samples, editor, asset cooker). An app
   may use any library; no library depends on an app.
 - The root `docs/` holds Markdown for the whole repo, outside Doxygen, such as
@@ -81,10 +82,11 @@ For library `<lib>`, every layer uses the same name:
 | CMake target      | `aest_<lib>`, alias/export `aest::<lib>`    |
 | CMake package     | `aest-<lib>`                                |
 | vcpkg port        | `aest-<lib>`                                |
-| main interface    | `<lib>/src/lib.ixx`                         |
-| module partitions | `<lib>/src/[<folder>/]<p>.cppm`             |
+| main interface    | `libs/<lib>/src/lib.ixx`                    |
+| module partitions | `libs/<lib>/src/[<folder>/]<p>.cppm`        |
 
-The umbrella is named plain `aest` at every layer and only re-exports.
+The umbrella is named plain `aest` at every layer, lives in `aest/` and only
+re-exports.
 
 ## Code conventions
 
@@ -94,7 +96,7 @@ The umbrella is named plain `aest` at every layer and only re-exports.
   macros that cannot be expressed in a module, nested as
   `include/aest/<lib>/*.hpp` so include paths stay unique; `aest_add_library`
   picks it up automatically.
-- `src/` may group partitions into topic folders (`math/src/core/`); module
+- `src/` may group partitions into topic folders (`libs/math/src/core/`); module
   names come from the `export module` declaration, not the file path, so
   moving a file renames nothing.
 - The standard library comes from `import std;`, never from `#include`:
@@ -150,7 +152,7 @@ in the shared test executable.
   interface unit is always `lib.ixx`.
 - `SCREAMING_SNAKE_CASE`: constants, i.e. `constexpr` variables at
   namespace or class scope (`SRGB_GAMMA`). Exception: the named colors in
-  `colors/src/NamedColors.cppm` are camelCase, mirroring CSS (`midnightBlue`).
+  `libs/colors/src/NamedColors.cppm` are camelCase, mirroring CSS (`midnightBlue`).
 - `camelCase`: variables, function-local `constexpr` ones included, and
   function parameters (`redDiff`, `fullTurn`); non-public non-static data
   members add a leading underscore (`_ch1`, `_elements`), public ones do
@@ -195,9 +197,9 @@ vcpkg submodule bundles CMake 4.5; then re-enable the job.
 Done when every step below is applied and both the preset build and the
 `tests/package` consumer pass.
 
-1. Create `<lib>/` with `CMakeLists.txt` (`aest_add_library`,
+1. Create `libs/<lib>/` with `CMakeLists.txt` (`aest_add_library`,
    `add_subdirectory(tests)`, `aest_add_examples`), `README.md`,
-   `src/lib.ixx`, `tests/`, `examples/`, `docs/`, mirroring `colors/`.
+   `src/lib.ixx`, `tests/`, `examples/`, `docs/`, mirroring `libs/colors/`.
 2. Append `<lib>` to `AEST_ALL_LIBS` in the root `CMakeLists.txt`, after any
    library it depends on; declare those as `DEPENDS aest::<dep>`.
 3. Add `export import aest.<lib>;` to `aest/src/aest.ixx`.

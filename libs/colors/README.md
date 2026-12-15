@@ -18,7 +18,7 @@ SRGB faded = aest::colors::css::teal.opacity(0.5F);      // named CSS colors
 
 ## Usage
 
-With vcpkg (see the [root README](../README.md) for registry setup):
+With vcpkg (see the [root README](../../README.md) for registry setup):
 
 ```json
 { "dependencies": ["aest-colors"] }

@@ -135,7 +135,7 @@ second user needs it.
 | `render` | The render world (cameras, meshes, materials, lights, SDF volumes, splat clouds, neural fields, sprites, text) and the render features that turn it into passes: PBR forward/deferred, shadows, post-processing, SDF ray marching, splat rasterization and training, neural fields, 2D, debug UI (Dear ImGui). Uploads assets to the GPU. | `render_graph`, `neural`, `asset`, `colors`, `text` | M2 |
 
 `render` is one library with one folder per render feature
-(`render/src/features/splats/`). A feature becomes its own library only
+(`libs/render/src/features/splats/`). A feature becomes its own library only
 when something outside `render` needs it without the rest.
 
 ### Tier 5: Runtime
