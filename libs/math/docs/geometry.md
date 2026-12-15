@@ -4,18 +4,17 @@ Intersections, closest points and cubic curves.
 
 ## Intersections
 
-aest::math::Ray, aest::math::Line, aest::math::Segment, aest::math::Plane
-and aest::math::Sphere are 3D by default, or 2D as `Ray<float, 2>`;
-aest::math::Triangle is 3D. `Ray<float>`, `Plane<double>` and the like fix
-the element type, and plain vectors build them, deducing it:
-`Ray{origin, direction}`.
+@math{Ray}, @math{Line}, @math{Segment}, @math{Plane} and @math{Sphere} are
+3D by default, or 2D as `Ray<float, 2>`; @math{Triangle} is 3D.
+`Ray<float>`, `Plane<double>` and the like fix the element type, and plain
+vectors build them, deducing it: `Ray{origin, direction}`.
 
 Each part is of the kind its role always has, in any dimension: origins,
-ends, centers and corners are aest::math::Point, the directions of rays and
-lines aest::math::Direction, the normal of a plane aest::math::Normal. So
+ends, centers and corners are @math{Point}, the directions of rays and lines
+@math{Direction}, the normal of a plane @math{Normal}. So
 `triangle.b - triangle.a` is a direction, and `ray.at(t)`,
-@math{closest_point} and @math{unproject} return points, `triangle.normal()`
-a normal, which pipe by their kind with no marking.
+@math{closest_point}() and @math{unproject}() return points,
+`triangle.normal()` a normal, which pipe by their kind with no marking.
 `Plane<float>::through(point, normal)` takes the point first.
 
 A ray and a line are `origin + t * direction`, `t >= 0`
@@ -39,9 +38,9 @@ if (const auto t = intersect(ray, Sphere<float>{center, radius}))
 |----------|------|-------------|
 | `intersect(ray, plane)`, `intersect(line, plane)` | The parameter `t` of the hit, or nothing | Yes |
 | `intersect(ray, sphere)` | The first `t >= 0`, where it leaves when the ray starts inside | No |
-| `intersect(line, sphere)` | aest::math::SphereHits: the `entry` and `exit` parameters | No |
-| `intersect(ray, triangle)`, `intersect(line, triangle)` | aest::math::TriangleHit: the parameter and the barycentric coordinates, from either side | Yes |
-| @math{closest_point} | The point of a line, ray, segment or plane nearest another | Yes |
+| `intersect(line, sphere)` | @math{SphereHits}: the `entry` and `exit` parameters | No |
+| `intersect(ray, triangle)`, `intersect(line, triangle)` | @math{TriangleHit}: the parameter and the barycentric coordinates, from either side | Yes |
+| @math{closest_point}() | The point of a line, ray, segment or plane nearest another | Yes |
 | `triangle.normal()` | The unit normal, facing the side the corners turn counterclockwise from; `cross(b - a, c - a)` is the same normal, twice the area long, without the square root | No |
 
 `examples/picking.cpp` casts the mouse into the scene against these shapes.
@@ -66,14 +65,13 @@ const float h = hermite(0.F, 1.F, 1.F, 0.F, t);  // point, tangent, point, tange
 
 | Function | Type | Curve |
 |----------|------|-------|
-| @math{catmull_rom} | aest::math::CatmullRom | Through the middle two points, tangents from the neighbours |
-| @math{hermite} | aest::math::Hermite | Between two points with given tangents |
-| @math{bezier} | aest::math::Bezier | From the first point to the last, pulled toward the middle two |
-| @math{cubic} | aest::math::Cubic | The polynomial `a t^3 + b t^2 + c t + d` |
+| @math{catmull_rom}() | @math{CatmullRom} | Through the middle two points, tangents from the neighbours |
+| @math{hermite}() | @math{Hermite} | Between two points with given tangents |
+| @math{bezier}() | @math{Bezier} | From the first point to the last, pulled toward the middle two |
+| @math{cubic}() | @math{Cubic} | The polynomial `a t^3 + b t^2 + c t + d` |
 
-All are `constexpr`. The types take floating-point scalars or
-aest::math::Vector, as aest::math::PlainFloat describes; the functions also
-take swizzles.
+All are `constexpr`. The types take floating-point scalars or @math{Vector},
+as @math{PlainFloat} describes; the functions also take swizzles.
 
 `examples/path.cpp` flies a camera along Catmull-Rom segments through
 waypoints, turned by `Quat::look_toward()` to face where it heads.

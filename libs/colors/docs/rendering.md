@@ -35,16 +35,18 @@ const LinSRGB lit = light * LinSRGB{0.25F, 0.5F, 0.5F}; // surface albedo
 SRGB is *display-referred*: [0, 1] is all the display can show. Converting
 to it clips every channel above 1, so keep colors in LinSRGB for as long as
 they may be brighter than white, and convert at the end. Any operation whose
-path crosses SRGB clips too; lighten() and darken() work in OKLCH and mix()
-and the operators in linear light, so they keep HDR values.
+path crosses SRGB clips too; @colors{lighten}() and @colors{darken}() work
+in OKLCH and @colors{mix}() and the operators in linear light, so they keep
+HDR values.
 
 ## Compositing
 
-aest::colors::over() puts one color over another with
-@ref colors_ref_operations "Porter-Duff" source-over. It works in `Premultiplied<LinSRGB>`, where each channel is
-already multiplied by alpha: a premultiplied color is the light it adds plus
-the fraction of the background it covers, so compositing is one
-multiply-add, and the result is right for any pair of alphas.
+@colors{over}() puts one color over another with
+@ref colors_ref_operations "Porter-Duff" source-over. It works in
+`Premultiplied<LinSRGB>`, where each channel is already multiplied by alpha:
+a premultiplied color is the light it adds plus the fraction of the
+background it covers, so compositing is one multiply-add, and the result is
+right for any pair of alphas.
 
 ```cpp
 const SRGB background = css::navy;
@@ -69,10 +71,10 @@ light was multiplied away.
 
 ## Tonemapping
 
-A scene can be brighter than a display: LinSRGB values above 1 clip to
-white when converted to SRGB, flattening highlights. A tonemapping operator
-from aest::colors::tonemap compresses them into [0, 1] first, so the
-typical pipeline is:
+A scene can be brighter than a display: LinSRGB values above 1 clip to white
+when converted to SRGB, flattening highlights. A tonemapping operator from
+@colors{tonemap} compresses them into [0, 1] first, so the typical pipeline
+is:
 
 ```
 decode textures   SRGB -> LinSRGB (or a wider linear space)
@@ -88,10 +90,11 @@ LinSRGB frame = convert<LinSRGB>(accumulated) * exposure;
 const SRGB pixel = convert<SRGB>(tonemap::aces_fitted(frame));
 ```
 
-reinhard() never clips but never reaches white; reinhard_extended() reaches
-white at a chosen value, such as the brightest light of the scene;
-aces_fitted() adds the contrast and highlight desaturation of film. Since
-the fit is defined on sRGB, it returns colors inside the sRGB gamut.
+@colors{tonemap::reinhard}() never clips but never reaches white;
+@colors{tonemap::reinhard_extended}() reaches white at a chosen value, such
+as the brightest light of the scene; @colors{tonemap::aces_fitted}() adds
+the contrast and highlight desaturation of film. Since the fit is defined on
+sRGB, it returns colors inside the sRGB gamut.
 
 ## Choosing a packed format
 
@@ -101,11 +104,11 @@ The last step writes the pixel in the framebuffer's format; the
 | Data | Format | Why |
 |------|--------|-----|
 | Display-referred color, tonemapped | `pack_rgba8(SRGB)` into `R8G8B8A8_SRGB` | The encoding spends the 256 levels where the eye sees steps |
-| Display-referred, 10-bit or HDR10 output | `pack_rgb10a2()` of SRGB or Rec2100PQ | 1024 levels per channel; alpha only 2 bits |
-| HDR scene light, with alpha | `pack_rgba16f()` into `R16G16B16A16_SFLOAT` | Linear values up to 65504 at 11-bit precision, premultiplied alpha included |
-| HDR scene light, opaque | `pack_r11g11b10f()` | Half the size of RGBA16F; 6-bit and 5-bit mantissas, so slight banding and hue shifts |
-| HDR light probes, environment maps | `pack_rgb9e5()` | 9-bit mantissas under one exponent: precise for the brightest channel, coarse for much dimmer ones |
-| HDR data through 8-bit-only paths: PNG, legacy lightmaps | `pack_rgbm()` into `R8G8B8A8_UNORM` | Linear values up to a range, 6 by default, in plain bytes; alpha is taken, and filtering mixes the multipliers |
+| Display-referred, 10-bit or HDR10 output | @colors{pack_rgb10a2}() of SRGB or Rec2100PQ | 1024 levels per channel; alpha only 2 bits |
+| HDR scene light, with alpha | @colors{pack_rgba16f}() into `R16G16B16A16_SFLOAT` | Linear values up to 65504 at 11-bit precision, premultiplied alpha included |
+| HDR scene light, opaque | @colors{pack_r11g11b10f}() | Half the size of RGBA16F; 6-bit and 5-bit mantissas, so slight banding and hue shifts |
+| HDR light probes, environment maps | @colors{pack_rgb9e5}() | 9-bit mantissas under one exponent: precise for the brightest channel, coarse for much dimmer ones |
+| HDR data through 8-bit-only paths: PNG, legacy lightmaps | @colors{pack_rgbm}() into `R8G8B8A8_UNORM` | Linear values up to a range, 6 by default, in plain bytes; alpha is taken, and filtering mixes the multipliers |
 | Linear non-color data: masks, roughness | `pack_rgba8(LinSRGB)` into `R8G8B8A8_UNORM` | Stored as is, without the sRGB curve |
 
 Never store linear light in 8-bit unorm: 256 evenly spaced levels band
@@ -127,9 +130,9 @@ const Rec2100HLG hlg  = convert<Rec2100HLG>(scene);    // 1.0 -> 75%
 ```
 
 PQ is absolute: linear 49.26 is the 10000 cd/m² top of the signal. A
-pipeline that works in cd/m² divides by aest::colors::REFERENCE_WHITE_NITS to
-get linear values, as in `tf::PQ::encode(nits / REFERENCE_WHITE_NITS)`.
-HLG is relative: the library applies its OETF only, so the linear values are
-scene light and the display applies the OOTF for its own peak. Neither
-signal tonemaps: values beyond the signal's range clip, so tonemap first
-when the scene is brighter than the display.
+pipeline that works in cd/m² divides by @colors{REFERENCE_WHITE_NITS} to get
+linear values, as in `tf::PQ::encode(nits / REFERENCE_WHITE_NITS)`. HLG is
+relative: the library applies its OETF only, so the linear values are scene
+light and the display applies the OOTF for its own peak. Neither signal
+tonemaps: values beyond the signal's range clip, so tonemap first when the
+scene is brighter than the display.

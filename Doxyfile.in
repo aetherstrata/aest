@@ -13,9 +13,12 @@ BUILTIN_STL_SUPPORT    = YES
 EXCLUDE_SYMBOLS        = *::@*
 USE_MDFILE_AS_MAINPAGE = "@CMAKE_CURRENT_SOURCE_DIR@/README.md"
 MARKDOWN_SUPPORT       = YES
-# @math{floor} links to aest::math::floor() and shows floor(): Markdown pages
-# sit in the global scope, where Doxygen finds no unqualified name.
-ALIASES                = "math{1}=@ref aest::math::\1() \"\1()\""
+# @math{Vector} links to aest::math::Vector and shows Vector; for a function,
+# add the parentheses after it: @math{floor}(). @colors does the same for
+# aest.colors. Markdown pages sit in the global scope, where Doxygen finds no
+# unqualified name.
+ALIASES                = "math{1}=@ref aest::math::\1 \"\1\"" \
+                         "colors{1}=@ref aest::colors::\1 \"\1\""
 
 EXTRACT_ALL            = NO
 EXTRACT_PRIVATE        = YES

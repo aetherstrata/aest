@@ -5,10 +5,9 @@ they sit in memory, and the constants.
 
 ## Vectors
 
-aest::math::Vector `<T, Size>` has 1 to 4 components, read and written
-through `x()`, `y()`, `z()` and `w()` as its size allows, as `aest.colors`
-reads `red()`, or as `v[i]`: `v.x() += 1`. Every component starts at 0. The
-aliases name the size and take the element type:
+@math{Vector} `<T, Size>` has 1 to 4 components, read and written through
+`x()`, `y()`, `z()` and `w()` as its size allows or as `v[i]`: `v.x() += 1`. 
+Every component starts at 0. The aliases name the size and take the element type:
 
 | Alias     | Type           |
 |-----------|----------------|
@@ -46,9 +45,8 @@ The operators are component-wise and found by argument-dependent lookup:
 - On boolean vectors `&&` and `||`, evaluating both sides.
 - `==` and `!=` compare whole vectors.
 
-The arithmetic operators accept integer and floating-point elements, but
-not `bool`; the aest::math::Arithmetic and aest::math::Integer concepts
-check them.
+The arithmetic operators accept integer and floating-point elements, but not
+`bool`; the @math{Arithmetic} and @math{Integer} concepts check them.
 
 A vector is a contiguous range of its components, stored as an array, so
 ranged-for, the standard algorithms and `std::span` work on it, in
@@ -85,13 +83,13 @@ const auto [u, v] = color.ba();          // copies of b and a
 A swizzle reads 1 to 4 components into 2 to 4, in any order, repeated or
 not, as GLSL's `v.zyx`. Vectors have a member for each, named with GLSL's
 `xyzw`: `v.zyx()`, `v.zyxw()`, `v.xxyy()`; GLSL's `rgba` and `stpq` names
-are left out, so each swizzle has one name. A vector has only the members
-of its own components, so `Vec2` has `yx()` but no `xyz()`. In generic
-code, or for any vector-like type, the free function takes the indices,
-`swizzle<2, 1, 0>(v)`; the members call it. The namespace
-aest::math::letters names the indices `X` to `W`, so the same swizzle is
-`swizzle<Z, Y, X>(v)`; opt in with
-`using namespace aest::math::letters;`, which brings no other names.
+are left out, so each swizzle has one name. A vector has only the members of
+its own components, so `Vec2` has `yx()` but no `xyz()`. In generic code, or
+for any vector-like type, the free function takes the indices,
+`swizzle<2, 1, 0>(v)`; the members call it. The namespace @math{letters}
+names the indices `X` to `W`, so the same swizzle is `swizzle<Z, Y, X>(v)`;
+opt in with `using namespace aest::math::letters;`, which brings no other
+names.
 
 ```cpp
 constexpr Vec4 u{1.F, 2.F, 3.F, 4.F};
@@ -106,13 +104,13 @@ const Vec2 scaled = v.xy() * 2;      // views work in every operation
 v.xyz().zx() = Vec2{0.F, 1.F};       // a view of a view: (1, 9, 0, 8)
 ```
 
-On a non-const vector, a swizzle whose components are all different
-returns an aest::math::Swizzle. It is a view that writes through to the
-vector and reads as a vector, so it works in every operation and takes
-every assignment, compound or not, and `++`/`--`. Anything else returns a
-copy: a const vector, a temporary such as `make().xy()`, or repeated
-components such as `v.xx()`. To keep the values, copy a view into a
-vector: `auto` keeps the view, which must not outlive its vector.
+On a non-const vector, a swizzle whose components are all different returns
+an @math{Swizzle}. It is a view that writes through to the vector and reads
+as a vector, so it works in every operation and takes every assignment,
+compound or not, and `++`/`--`. Anything else returns a copy: a const
+vector, a temporary such as `make().xy()`, or repeated components such as
+`v.xx()`. To keep the values, copy a view into a vector: `auto` keeps the
+view, which must not outlive its vector.
 
 A view has the swizzle members of its own size, which pick from the view:
 `v.xyz().zx()` is `v.zx()`, a view of `v` itself when the picked
@@ -125,7 +123,7 @@ the vector, so they stay valid after the view is gone.
 
 ## Lattice points
 
-@math{lattice} visits the integer lattice points of a box, every integer
+@math{lattice}() visits the integer lattice points of a box, every integer
 vector in it, `x` fastest: a multidimensional `std::views::iota`, so one
 ranged-for replaces nested loops. Given sizes, one per axis or as a vector,
 the box runs from zero up to each size, excluded, as
@@ -146,38 +144,35 @@ for (const Vec3<std::int32_t> offset : lattice({-1, -1, -1}, {1, 1, 1}))
 ```
 
 A braced list has no type, so no template can deduce a vector from it;
-@math{lattice} takes braced corners through an array reference, which
+@math{lattice}() takes braced corners through an array reference, which
 deduces the element type and the size from the braces, `int` for plain
 literals.
 
-It returns an aest::math::LatticePoints, a sized forward view whose
-elements are vectors by value, so the standard algorithms and views work
-on it:
+It returns an @math{LatticePoints}, a sized forward view whose elements are
+vectors by value, so the standard algorithms and views work on it:
 `std::ranges::count_if(lattice({-2, -2}, {2, 2}), inside)`. A box whose
-second corner is below the first along any axis is empty. The iterators
-hold the box, so they stay valid after the view is gone.
+second corner is below the first along any axis is empty. The iterators hold
+the box, so they stay valid after the view is gone.
 
 ## Vector-like types
 
-Every vector operation, matrix products included, accepts an
-aest::math::Vector or a swizzle view of one, which the
-aest::math::VectorLike concept checks. Results are always an
-aest::math::Vector. Other vector types are not accepted: convert them
-into an aest::math::Vector first.
+Every vector operation, matrix products included, accepts an @math{Vector}
+or a swizzle view of one, which the @math{VectorLike} concept checks.
+Results are always an @math{Vector}. Other vector types are not accepted:
+convert them into an @math{Vector} first.
 
-The functions that take scalars and vectors alike accept an
-aest::math::GenType, after GLSL's genType, or one of its refinements by
-element type, such as aest::math::GenFloat; aest::math::GenTypeOf names
-what they return. The vector-only ones accept an
-aest::math::FloatVectorLike or another refinement of
-aest::math::VectorLike. Generic code can take the same concepts.
+The functions that take scalars and vectors alike accept an @math{GenType},
+after GLSL's genType, or one of its refinements by element type, such as
+@math{GenFloat}; @math{GenTypeOf} names what they return. The vector-only
+ones accept an @math{FloatVectorLike} or another refinement of
+@math{VectorLike}. Generic code can take the same concepts.
 
 ## Matrices
 
-aest::math::Matrix `<T, Rows, Columns>` has 2 to 4 rows and columns,
-stored column-major as in GLSL: `m[c]` is column `c` as a vector, and
-`m[c][r]` or `m(r, c)` is the element at row `r` of it. Its bytes are the
-columns one after the other, so a matrix copies to a GPU buffer as is.
+@math{Matrix} `<T, Rows, Columns>` has 2 to 4 rows and columns, stored
+column-major as in GLSL: `m[c]` is column `c` as a vector, and `m[c][r]` or
+`m(r, c)` is the element at row `r` of it. Its bytes are the columns one
+after the other, so a matrix copies to a GPU buffer as is.
 
 The aliases name the columns first, as GLM does: `Mat2x3<T>` has 2 columns
 and 3 rows, so it is `Matrix<T, 3, 2>`.
@@ -202,8 +197,8 @@ Vectors are columns: `m * v` transforms `v`, and `a * b` applies `b` first.
 `v * m` multiplies a row vector, as in GLSL. Matrices add, subtract and
 negate element-wise, and take a scalar on either side of `+ - * /`.
 `map(m, f)`, or `m.map(f)`, applies `f` to each element in column-major
-order, as @math{map} does to a vector's components; the element type of the
-result is what `f` returns.
+order, as @math{map}() does to a vector's components; the element type of
+the result is what `f` returns.
 
 A matrix is a contiguous range of its columns, as `m[c]` indexes them:
 `for (Vec4<float>& column : m)` visits each column as a vector, and
