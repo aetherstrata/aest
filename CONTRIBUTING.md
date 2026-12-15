@@ -128,10 +128,14 @@ re-exports.
   where compile time matters, and leave functions that call `<cmath>` at
   run time. Each function has one code path, without
   `std::is_constant_evaluated()` branches.
-- Functions that are not `constexpr` are `inline`, member functions
-  defined in a class included: a module interface makes neither inline
-  implicitly, and GCC then calls them out of line, at up to twice the
-  time of the same code inlined.
+- Small functions called in hot loops are `inline` when they are not
+  `constexpr`, as in `math` and `colors`. A module interface makes no
+  function inline implicitly, not even a member defined in its class, and
+  GCC then calls it out of line, at up to twice the time of the same code
+  inlined. Other functions need no `inline`: where the call costs little
+  next to the work (I/O, parsing, creating resources), prefer defining them
+  in an implementation unit, so that changing a body does not rebuild the
+  importers.
 - Members are `[[nodiscard]]` when discarding their result is a bug
   (accessors, queries, factories such as `identity()`), and `noexcept`
   when they cannot throw, as `aest.colors` marks
