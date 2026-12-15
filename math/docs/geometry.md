@@ -11,12 +11,12 @@ the element type, and plain vectors build them, deducing it:
 `Ray{origin, direction}`.
 
 Each part is of the kind its role always has, in any dimension: origins,
-ends, centers and corners are aest::math::Point, the directions of rays
-and lines aest::math::Direction, the normal of a plane aest::math::Normal.
-So `triangle.b - triangle.a` is a direction, and `ray.at(t)`,
-closest_point() and unproject() return points, `triangle.normal()` a normal,
-which pipe by their kind with no marking. `Plane<float>::through(point,
-normal)` takes the point first.
+ends, centers and corners are aest::math::Point, the directions of rays and
+lines aest::math::Direction, the normal of a plane aest::math::Normal. So
+`triangle.b - triangle.a` is a direction, and `ray.at(t)`,
+@math{closest_point} and @math{unproject} return points, `triangle.normal()`
+a normal, which pipe by their kind with no marking.
+`Plane<float>::through(point, normal)` takes the point first.
 
 A ray and a line are `origin + t * direction`, `t >= 0`
 for a ray; the direction needs no unit length, and the parameters `t` the
@@ -26,7 +26,9 @@ transform pipeline, each part by its kind: `ray | model`
 (see @ref math_transform).
 
 ```cpp
-const Ray<float> ray{eye, direction};
+using namespace aest::math;
+
+const Ray<float> ray{eye, ahead};
 if (const auto hit = intersect(ray, Triangle<float>{a, b, c}))
     shade(ray.at(hit->distance), hit->barycentric);   // u and v weigh b and c
 if (const auto t = intersect(ray, Sphere<float>{center, radius}))
@@ -39,7 +41,7 @@ if (const auto t = intersect(ray, Sphere<float>{center, radius}))
 | `intersect(ray, sphere)` | The first `t >= 0`, where it leaves when the ray starts inside | No |
 | `intersect(line, sphere)` | aest::math::SphereHits: the `entry` and `exit` parameters | No |
 | `intersect(ray, triangle)`, `intersect(line, triangle)` | aest::math::TriangleHit: the parameter and the barycentric coordinates, from either side | Yes |
-| closest_point() | The point of a line, ray, segment or plane nearest another | Yes |
+| @math{closest_point} | The point of a line, ray, segment or plane nearest another | Yes |
 | `triangle.normal()` | The unit normal, facing the side the corners turn counterclockwise from; `cross(b - a, c - a)` is the same normal, twice the area long, without the square root | No |
 
 `examples/picking.cpp` casts the mouse into the scene against these shapes.
@@ -64,10 +66,10 @@ const float h = hermite(0.F, 1.F, 1.F, 0.F, t);  // point, tangent, point, tange
 
 | Function | Type | Curve |
 |----------|------|-------|
-| catmull_rom() | aest::math::CatmullRom | Through the middle two points, tangents from the neighbours |
-| hermite() | aest::math::Hermite | Between two points with given tangents |
-| bezier() | aest::math::Bezier | From the first point to the last, pulled toward the middle two |
-| cubic() | aest::math::Cubic | The polynomial `a t^3 + b t^2 + c t + d` |
+| @math{catmull_rom} | aest::math::CatmullRom | Through the middle two points, tangents from the neighbours |
+| @math{hermite} | aest::math::Hermite | Between two points with given tangents |
+| @math{bezier} | aest::math::Bezier | From the first point to the last, pulled toward the middle two |
+| @math{cubic} | aest::math::Cubic | The polynomial `a t^3 + b t^2 + c t + d` |
 
 All are `constexpr`. The types take floating-point scalars or
 aest::math::Vector, as aest::math::PlainFloat describes; the functions also

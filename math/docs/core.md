@@ -21,11 +21,13 @@ Any element type works: `Vec3<double>`, `Vec3<std::int32_t>`,
 `Vec2<bool>`.
 
 ```cpp
+using namespace aest::math;
+
 constexpr Vec3 position{1.F, 2.F, 3.F};
-constexpr Vec4 point{position, 1.F};          // (1, 2, 3, 1)
+constexpr Vec4 vertex{position, 1.F};         // (1, 2, 3, 1)
 constexpr Vec3 gray{0.5F};                    // (0.5, 0.5, 0.5)
 constexpr Vec3<std::int32_t> cell{position};  // explicit conversion
-constexpr Vec2<float> xy{point};              // explicit truncation
+constexpr Vec2<float> xy{vertex};             // explicit truncation
 ```
 
 The constructors follow GLSL: one scalar for every component, all
@@ -123,14 +125,15 @@ the vector, so they stay valid after the view is gone.
 
 ## Lattice points
 
-aest::math::lattice() visits the integer lattice points of a box, every
-integer vector in it, `x` fastest: a multidimensional `std::views::iota`,
-so one ranged-for replaces nested loops. Given sizes, one per axis or as a vector, the box runs from
-zero up to each size, excluded, as `for (i = 0; i < size; ++i)` does; a
-size of 0 or less makes it empty. Given two corners, it runs from the
-first to the second, both included, as the neighborhood of a grid cell
-does. The corners are vectors, swizzle views of them as in every vector
-operation (`lattice(low.xz(), high.xz())`), or braced lists of integers.
+@math{lattice} visits the integer lattice points of a box, every integer
+vector in it, `x` fastest: a multidimensional `std::views::iota`, so one
+ranged-for replaces nested loops. Given sizes, one per axis or as a vector,
+the box runs from zero up to each size, excluded, as
+`for (i = 0; i < size; ++i)` does; a size of 0 or less makes it empty. Given
+two corners, it runs from the first to the second, both included, as the
+neighborhood of a grid cell does. The corners are vectors, swizzle views of
+them as in every vector operation (`lattice(low.xz(), high.xz())`), or
+braced lists of integers.
 
 ```cpp
 // Every texel of a 4x3 tile, row by row, instead of two loops
@@ -143,8 +146,9 @@ for (const Vec3<std::int32_t> offset : lattice({-1, -1, -1}, {1, 1, 1}))
 ```
 
 A braced list has no type, so no template can deduce a vector from it;
-lattice() takes braced corners through an array reference, which deduces
-the element type and the size from the braces, `int` for plain literals.
+@math{lattice} takes braced corners through an array reference, which
+deduces the element type and the size from the braces, `int` for plain
+literals.
 
 It returns an aest::math::LatticePoints, a sized forward view whose
 elements are vectors by value, so the standard algorithms and views work
@@ -198,8 +202,8 @@ Vectors are columns: `m * v` transforms `v`, and `a * b` applies `b` first.
 `v * m` multiplies a row vector, as in GLSL. Matrices add, subtract and
 negate element-wise, and take a scalar on either side of `+ - * /`.
 `map(m, f)`, or `m.map(f)`, applies `f` to each element in column-major
-order, as aest::math::map() does to a vector's components; the element
-type of the result is what `f` returns.
+order, as @math{map} does to a vector's components; the element type of the
+result is what `f` returns.
 
 A matrix is a contiguous range of its columns, as `m[c]` indexes them:
 `for (Vec4<float>& column : m)` visits each column as a vector, and

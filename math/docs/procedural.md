@@ -4,25 +4,27 @@ Perlin and simplex noise, and random vectors.
 
 ## Noise
 
-perlin() and simplex() give smooth noise, about [-1, 1], at a position of
-2 to 4 components; `perlin(position, period)` repeats every `period` along
-each axis, so it tiles a texture. They follow GLM, which ports Stefan
-Gustavson's and Ashima Arts' webgl-noise, operation for operation: a
-position gives the same value here, in GLM and in a GLSL shader built on
-webgl-noise, to the bit when the floating-point flags match (fused
+@math{perlin} and @math{simplex} give smooth noise, about [-1, 1], at a
+position of 2 to 4 components; `perlin(position, period)` repeats every
+`period` along each axis, so it tiles a texture. They follow GLM, which
+ports Stefan Gustavson's and Ashima Arts' webgl-noise, operation for
+operation: a position gives the same value here, in GLM and in a GLSL shader
+built on webgl-noise, to the bit when the floating-point flags match (fused
 multiply-adds, as `-march=x86-64-v3` allows, can change the last bits).
 
 ```cpp
+using namespace aest::math;
+
 const float height = perlin(Vec2<float>{x, y} * 0.05F);                   // terrain
 const float tile   = perlin(Vec2<float>{u, v} * 8.F, Vec2{8.F, 8.F});  // seamless 8x8 tile
 const float cloud  = simplex(Vec3<float>{x, y, time} * 0.1F);             // animated
 ```
 
-`examples/terrain.cpp` adds octaves of perlin() into an ASCII map and
+`examples/terrain.cpp` adds octaves of @math{perlin} into an ASCII map and
 scatters trees on it. Its interactive version, `examples/visual/terrain.cpp`
 (`-DAEST_BUILD_VISUAL_EXAMPLES=ON`), draws the map shaded by its slopes,
-shows what each octave adds under the mouse, and makes the map seamless
-with the periodic perlin().
+shows what each octave adds under the mouse, and makes the map seamless with
+the periodic @math{perlin}.
 
 ## Random
 
@@ -56,6 +58,6 @@ const std::int32_t roll = die(generator);      // linear_rand(1, 6, generator)
 
 The types take scalars or aest::math::Vector, as aest::math::PlainValue
 describes, and aest::math::GaussRandom only floating-point ones, as
-aest::math::PlainFloat describes; the functions also take swizzles. linear_rand(), disk_rand() and
-ball_rand(), and the calls of their types, are `constexpr` with a
-`constexpr` generator.
+aest::math::PlainFloat describes; the functions also take swizzles.
+@math{linear_rand}, @math{disk_rand} and @math{ball_rand}, and the calls of
+their types, are `constexpr` with a `constexpr` generator.

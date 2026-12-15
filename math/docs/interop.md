@@ -8,6 +8,8 @@ The `std::hash` and `std::formatter` specializations.
 `std::unordered_map` and `std::unordered_set`, as grid cells or tiles do:
 
 ```cpp
+using namespace aest::math;
+
 std::unordered_map<Vec2<std::int32_t>, Chunk> chunks;
 chunks[Vec2<std::int32_t>{3, -1}] = generate(3, -1);
 ```
