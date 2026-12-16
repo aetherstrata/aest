@@ -15,7 +15,7 @@ _Avoid_: level, layer
 
 **Foundation library**:
 A tier 0 library: no OS, no GPU, published as a vcpkg port.
-_Avoid_: core library (`core` is one specific library)
+_Avoid_: core library
 
 **Application**:
 An executable under `apps/` (sandbox, sample, editor, cook); never depended on.
