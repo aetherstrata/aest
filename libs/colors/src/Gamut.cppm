@@ -191,16 +191,6 @@ template <RGBGamut Gamut>
 inline constexpr Matrix3 XYZ_TO_RGB = math::inverse(RGB_TO_XYZ<Gamut>);
 
 /**
- * @brief The characters of the default BasicRGB name: the transfer prefix,
- *        then the gamut name.
- * @tparam Gamut The gamut tag
- * @tparam Transfer The transfer function tag
- */
-template <RGBGamut Gamut, TransferFunction Transfer>
-inline constexpr auto RGB_NAME_CHARS =
-    join_names<Transfer::PREFIX.size() + Gamut::NAME.size()>({Transfer::PREFIX, Gamut::NAME});
-
-/**
  * @brief Name of the BasicRGB space of a gamut and a transfer function,
  *        printed by `std::format`.
  *
@@ -213,9 +203,14 @@ inline constexpr auto RGB_NAME_CHARS =
 export template <RGBGamut Gamut, TransferFunction Transfer>
 struct RGBName
 {
+private:
+    /** @brief The characters of the name: the transfer prefix, then the gamut name. */
+    static constexpr auto CHARS =
+        join_names<Transfer::PREFIX.size() + Gamut::NAME.size()>({Transfer::PREFIX, Gamut::NAME});
+
+public:
     /** @brief The name. */
-    static constexpr std::string_view VALUE{RGB_NAME_CHARS<Gamut, Transfer>.data(),
-                                            RGB_NAME_CHARS<Gamut, Transfer>.size()};
+    static constexpr std::string_view VALUE{CHARS.data(), CHARS.size()};
 };
 
 /** @brief Linear AP1 goes by the name of its ACES working space. */

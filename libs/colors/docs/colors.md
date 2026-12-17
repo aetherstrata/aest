@@ -207,10 +207,10 @@ const SRGB rainbow = mix<OKLCH>(red, blue, 0.5F, HueMode::longer);
 ```
 
 The space is named explicitly, since the default, linear light, has no hue.
-A gray color, with saturation 0 in HSL and HSV or chroma below
-`ACHROMATIC_CHROMA` (1e-4) in OKLCH, has no hue either: it takes the hue of
-the other color, so a gradient from gray to red stays red. Without a mode,
-`mix<OKLCH>(from, to, amount)` takes the shorter arc.
+A gray color, with saturation 0 in HSL and HSV or chroma below 1e-4 in
+OKLCH, has no hue either: it takes the hue of the other color, so a gradient
+from gray to red stays red. Without a mode, `mix<OKLCH>(from, to, amount)`
+takes the shorter arc.
 
 ## Luminance and contrast
 

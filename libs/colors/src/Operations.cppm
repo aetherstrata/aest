@@ -17,9 +17,6 @@ import :space;
 
 namespace aest::colors
 {
-/** @brief Viewing flare WCAG adds to both luminances of a contrast ratio. */
-constexpr float CONTRAST_FLARE = 0.05F;
-
 /**
  * @brief Interpolates every channel of two colors, alpha included.
  * @tparam Space A color space whose channels interpolate linearly
@@ -346,8 +343,9 @@ float contrast_ratio(const Color1& color1, const Color2& color2)
 {
     const float luminance1 = luminance(convert<SRGB>(color1));
     const float luminance2 = luminance(convert<SRGB>(color2));
-    return (std::max(luminance1, luminance2) + CONTRAST_FLARE)
-         / (std::min(luminance1, luminance2) + CONTRAST_FLARE);
+    // Viewing flare WCAG adds to both luminances
+    constexpr float flare = 0.05F;
+    return (std::max(luminance1, luminance2) + flare) / (std::min(luminance1, luminance2) + flare);
 }
 
 /**
@@ -554,14 +552,6 @@ constexpr Color invert(const Color& color)
 
 namespace aest::colors
 {
-/**
- * @brief Chroma below which an OKLCH color counts as gray, with no hue.
- *
- * Converting an sRGB gray leaves float noise of about 1e-7 in its chroma; a
- * just noticeable difference is about 0.02.
- */
-constexpr float ACHROMATIC_CHROMA = 1e-4F;
-
 /**
  * @brief Interpolates between two hues along the arc @p mode picks, as in
  *        CSS Color 4.
@@ -879,7 +869,7 @@ struct Interpolation<OKLCH>
     /**
      * @brief Interpolates two colors, the hue along the arc @p mode picks.
      *
-     * A color with chroma below ACHROMATIC_CHROMA is gray, and takes the hue
+     * A color with chroma below 1e-4 is gray, and takes the hue
      * of the other.
      *
      * @param[in] from The color at @p amount 0
@@ -893,10 +883,13 @@ struct Interpolation<OKLCH>
                                 const float amount,
                                 const HueMode mode)
     {
+        // Converting an sRGB gray leaves float noise of about 1e-7 in its
+        // chroma; a just noticeable difference is about 0.02
+        constexpr float achromaticChroma = 1e-4F;
         return OKLCH{std::lerp(from.lightness(), to.lightness(), amount),
                      std::lerp(from.chroma(), to.chroma(), amount),
-                     lerp_hues(from.hue(), from.chroma() < ACHROMATIC_CHROMA, to.hue(),
-                               to.chroma() < ACHROMATIC_CHROMA, amount, mode),
+                     lerp_hues(from.hue(), from.chroma() < achromaticChroma, to.hue(),
+                               to.chroma() < achromaticChroma, amount, mode),
                      std::lerp(from.alpha(), to.alpha(), amount)};
     }
 

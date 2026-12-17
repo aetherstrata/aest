@@ -16,15 +16,6 @@ import :gamut;
 
 namespace aest::colors
 {
-/** @brief Largest finite half float. */
-constexpr float HALF_MAX = 65504.F;
-
-/** @brief Largest finite value of the 11-bit floats of B10G11R11. */
-constexpr float FLOAT11_MAX = 65024.F;
-
-/** @brief Largest finite value of the 10-bit float of B10G11R11. */
-constexpr float FLOAT10_MAX = 64512.F;
-
 /**
  * @brief Whether a type is the premultiplied form of a linear RGB space.
  * @tparam T The type to check
@@ -175,8 +166,10 @@ constexpr Color unpack_rgb10a2(const std::uint32_t bits)
 template <PackableLinearRGB Color>
 constexpr std::array<std::uint16_t, 4> pack_rgba16f(const Color& color)
 {
+    // Largest finite half float
+    constexpr float halfMax = 65504.F;
     const math::Vec4<std::uint16_t> halves =
-        math::pack_half(math::clamp(channels(color), 0.F, HALF_MAX));
+        math::pack_half(math::clamp(channels(color), 0.F, halfMax));
     return {halves.x(), halves.y(), halves.z(), halves.w()};
 }
 
@@ -213,9 +206,12 @@ constexpr Color unpack_rgba16f(const std::array<std::uint16_t, 4>& halves)
 template <PackableLinearRGB Color>
 constexpr std::uint32_t pack_r11g11b10f(const Color& color)
 {
+    // Largest finite values of the 11-bit floats (red, green) and the 10-bit one (blue)
+    constexpr float float11Max = 65024.F;
+    constexpr float float10Max = 64512.F;
     return math::pack_f2x11_1x10(
         math::clamp(math::Vec3<float>{color.ch1(), color.ch2(), color.ch3()}, 0.F,
-                    math::Vec3{FLOAT11_MAX, FLOAT11_MAX, FLOAT10_MAX}));
+                    math::Vec3{float11Max, float11Max, float10Max}));
 }
 
 /**
