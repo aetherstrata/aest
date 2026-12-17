@@ -11,14 +11,7 @@
       "dependencies": [
         "catch2",
         "glm",
-        "vulkan-headers"
-      ]
-    },
-    "benchmarks": {
-      "description": "Build the performance benchmarks",
-      "dependencies": [
-        "benchmark",
-        "glm",
+        "vulkan-headers",
         "shader-slang",
         {
           "name": "spirv-tools",
@@ -26,6 +19,13 @@
             "tools"
           ]
         }
+      ]
+    },
+    "benchmarks": {
+      "description": "Build the performance benchmarks",
+      "dependencies": [
+        "benchmark",
+        "glm"
       ]
     },
     "visual-examples": {
