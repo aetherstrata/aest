@@ -76,6 +76,7 @@ endif()
 
 if(AEST_BUILD_TESTS)
     add_subdirectory(tests/vulkan_module)
+    add_subdirectory(tests/slang)
 endif()
 
 if(AEST_BUILD_DOCS)
