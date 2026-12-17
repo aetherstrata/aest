@@ -74,6 +74,10 @@ if(AEST_BUILD_META)
     add_subdirectory(aest)
 endif()
 
+if(AEST_BUILD_TESTS)
+    add_subdirectory(tests/vulkan_module)
+endif()
+
 if(AEST_BUILD_DOCS)
     find_package(Doxygen REQUIRED)
     include(FetchContent)

@@ -10,7 +10,8 @@
       "description": "Build the unit tests",
       "dependencies": [
         "catch2",
-        "glm"
+        "glm",
+        "vulkan-headers"
       ]
     },
     "benchmarks": {
