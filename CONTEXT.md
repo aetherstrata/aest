@@ -21,6 +21,16 @@ _Avoid_: core library
 An executable under `apps/` (sandbox, sample, editor, cook); never depended on.
 _Avoid_: tool, binary
 
+## Windows
+
+**Window system**:
+The one per-process owner of a window backend: it creates windows, delivers their events and answers questions about displays.
+_Avoid_: context, display (that is a monitor), event loop
+
+**Window backend**:
+One implementation of the window system for one windowing API (SDL3, GLFW, Win32).
+_Avoid_: driver, platform
+
 ## GPU
 
 **RHI**:
@@ -28,6 +38,10 @@ The render hardware interface, `aest.rhi`: the only code that talks to a graphic
 _Avoid_: GAL, graphics layer, driver
 
 **Backend**:
+One implementation of a library's abstract interface for one third-party or OS API; always said as graphics backend or window backend.
+_Avoid_: driver, platform
+
+**Graphics backend**:
 One implementation of the RHI for one graphics API (Vulkan, D3D12).
 _Avoid_: driver, platform
 
