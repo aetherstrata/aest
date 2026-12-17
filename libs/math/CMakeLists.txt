@@ -1,4 +1,5 @@
 aest_add_library(math
+    TIER 0
     MODULES src/lib.ixx
         src/core/ComponentIterator.cppm
         src/core/Componentwise.cppm

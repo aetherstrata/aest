@@ -1,4 +1,5 @@
 aest_add_library(colors
+    TIER 0
     MODULES src/lib.ixx
         src/CieLab.cppm
         src/Color.cppm

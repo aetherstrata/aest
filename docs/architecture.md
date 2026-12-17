@@ -77,9 +77,10 @@ commit, not a release in each of two repositories.
 Applications (`apps/`) are not libraries: they may depend on any tier and
 nothing depends on them.
 
-`aest_add_library` gains a `TIER <n>` argument and fails the configure step
-when a `DEPENDS` entry has a higher tier. The rule then holds by
-construction, not by review.
+Every `aest_add_library` call declares its `TIER <n>`, and the configure
+step fails when a `DEPENDS` entry has a higher tier. The rule then holds by
+construction, not by review. The umbrella `aest` declares tier 0, so the same
+check keeps the engine tiers out of it.
 
 ## Library catalog
 

@@ -202,9 +202,10 @@ vcpkg submodule bundles CMake 4.5; then re-enable the job.
 Done when every step below is applied and both the preset build and the
 `tests/package` consumer pass.
 
-1. Create `libs/<lib>/` with `CMakeLists.txt` (`aest_add_library`,
-   `add_subdirectory(tests)`, `aest_add_examples`), `README.md`,
-   `src/lib.ixx`, `tests/`, `examples/`, `docs/`, mirroring `libs/colors/`.
+1. Create `libs/<lib>/` with `CMakeLists.txt` (`aest_add_library` with the
+   library's `TIER` from `docs/architecture.md`, `add_subdirectory(tests)`,
+   `aest_add_examples`), `README.md`, `src/lib.ixx`, `tests/`, `examples/`,
+   `docs/`, mirroring `libs/colors/`.
 2. Append `<lib>` to `AEST_ALL_LIBS` in the root `CMakeLists.txt`, after any
    library it depends on; declare those as `DEPENDS aest::<dep>`.
 3. Add `export import aest.<lib>;` to `aest/src/aest.ixx`.

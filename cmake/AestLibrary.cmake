@@ -53,6 +53,7 @@ endfunction()
   ::
 
     aest_add_library(<name>
+        TIER <n>
         MODULES <file>...
         [SOURCES <file>...]
         [DEPENDS <target>...]
@@ -62,6 +63,12 @@ endfunction()
   ``MODULES`` (paths relative to the library folder, e.g. ``src/<name>.cppm``) and the
   module implementation units in ``SOURCES``, then installs it as the CMake
   package ``aest-<name>``.
+
+  ``TIER`` is the library's tier, as ``docs/architecture.md`` assigns it. A
+  library depends only on its own tier or lower ones: configuration fails
+  when a ``DEPENDS`` entry has a higher tier. The tier is stored in the
+  target property ``AEST_TIER``, which installed packages export, so a
+  dependency found as a package is checked too.
 
   ``DEPENDS`` lists ``aest::<lib>`` targets; each becomes a public link
   dependency and a ``find_dependency(aest-<lib>)`` in the package config.
@@ -75,9 +82,15 @@ endfunction()
   them under ``include/aest/<name>/`` so include paths stay unique.
 #]=======================================================================]
 function(aest_add_library name)
-    cmake_parse_arguments(PARSE_ARGV 1 arg "" "" "MODULES;SOURCES;DEPENDS;FIND_PACKAGES")
+    cmake_parse_arguments(PARSE_ARGV 1 arg "" "TIER" "MODULES;SOURCES;DEPENDS;FIND_PACKAGES")
     if(NOT arg_MODULES)
         message(FATAL_ERROR "aest_add_library(${name}): MODULES is required")
+    endif()
+    if(NOT DEFINED arg_TIER)
+        message(FATAL_ERROR "aest_add_library(${name}): TIER is required (see docs/architecture.md)")
+    endif()
+    if(NOT arg_TIER MATCHES "^[0-9]+$")
+        message(FATAL_ERROR "aest_add_library(${name}): TIER must be a tier number, not '${arg_TIER}'")
     endif()
 
     set(target "aest_${name}")
@@ -95,7 +108,9 @@ function(aest_add_library name)
     set_target_properties(${target} PROPERTIES
         EXPORT_NAME ${name}
         OUTPUT_NAME ${package}
-        VERSION ${PROJECT_VERSION})
+        VERSION ${PROJECT_VERSION}
+        AEST_TIER ${arg_TIER}
+        EXPORT_PROPERTIES AEST_TIER)
     target_compile_features(${target} PUBLIC ${_aest_cxx_standard})
 
     target_sources(${target}
@@ -114,6 +129,9 @@ function(aest_add_library name)
             _aest_package_name(${CMAKE_MATCH_1} dep_package)
             find_package(${dep_package} ${PROJECT_VERSION} CONFIG REQUIRED)
         endif()
+    endforeach()
+    foreach(dep IN LISTS arg_DEPENDS)
+        _aest_check_tier(${name} ${arg_TIER} ${dep})
     endforeach()
     if(arg_DEPENDS)
         target_link_libraries(${target} PUBLIC ${arg_DEPENDS})
@@ -159,6 +177,26 @@ function(aest_add_library name)
         "${config_build_dir}/${package}-config.cmake"
         "${config_build_dir}/${package}-config-version.cmake"
         DESTINATION ${config_dir})
+endfunction()
+
+# Fails configuration unless the aest library <dep> exists and has a tier no
+# higher than <tier>, the tier of library <name>.
+function(_aest_check_tier name tier dep)
+    if(NOT dep MATCHES "^aest::(.+)$")
+        message(FATAL_ERROR "aest_add_library(${name}): DEPENDS takes aest::<lib> targets, not '${dep}'")
+    endif()
+    if(NOT TARGET ${dep})
+        message(FATAL_ERROR "aest_add_library(${name}): ${dep} is not defined yet; "
+            "list it before ${name} in AEST_ALL_LIBS")
+    endif()
+    get_target_property(dep_tier ${dep} AEST_TIER)
+    if(NOT dep_tier MATCHES "^[0-9]+$")
+        message(FATAL_ERROR "aest_add_library(${name}): ${dep} declares no tier")
+    endif()
+    if(dep_tier GREATER tier)
+        message(FATAL_ERROR "aest_add_library(${name}): ${name} (tier ${tier}) cannot depend on "
+            "${dep} (tier ${dep_tier}); a library depends only on its own tier or lower ones")
+    endif()
 endfunction()
 
 #[=======================================================================[.rst:
