@@ -161,11 +161,33 @@ The renderer talks to the GPU only through `aest.rhi`, our own render
 hardware interface, rather than SDL_GPU, WebGPU, bgfx or NVRHI: writing it
 is part of what this project is meant to teach.
 
-Its model is Vulkan 1.3 as it is used today: dynamic rendering,
+Its model is Vulkan 1.4 as it is used today: dynamic rendering,
 synchronization2, timeline semaphores, buffer device address and one bindless
 descriptor heap. That model maps onto D3D12 closely enough that the D3D12
 backend needs no API change. Paths for older hardware (render pass objects,
-descriptor sets bound per draw) are left out on purpose.
+descriptor sets allocated from pools and bound per draw) are left out on
+purpose.
+
+Vulkan 1.4 makes core, and so lets the RHI assume, four features beyond 1.3:
+
+- **Push descriptors.** A command list writes the few bindings of one draw or
+  dispatch straight into the command stream, with no descriptor set to
+  allocate. They carry what does not belong in the bindless heap, such as the
+  transient buffers of a compute pass. D3D12 offers the same through root
+  descriptors.
+- **Dynamic rendering local read.** A fragment shader reads, at its own
+  pixel, what earlier draws of the same rendering wrote to an attachment, as
+  deferred lighting does, without ending the rendering. D3D12 has no
+  equivalent: its backend ends the rendering, places a barrier and reads the
+  attachment as a texture, at the cost of a second rendering.
+- **Maintenance5.** Pipelines are created from SPIR-V directly, with no shader
+  module object, which keeps the shader cache and hot reload simple; index
+  buffers are bound with an explicit size.
+- **Maintenance6.** Binding commands (descriptor sets, push constants, push
+  descriptors) take one structure naming the shader stages they apply to, so
+  the RHI binds the bindless heap and push constants for graphics and compute
+  in a single call. On D3D12 the heap is bound once for both as well, while
+  root constants are set per pipeline type.
 
 Until the D3D12 backend exists, the backend is chosen per build: the RHI's
 types are concrete classes, without virtual calls. Choosing a backend at run
@@ -372,8 +394,9 @@ existence with it, no earlier.
   or chosen at run time (compare Vulkan and D3D12 in one Windows build).
   Per build until M8, as [The RHI](#the-rhi) says.
 - **Hardware baseline**: bindless descriptors, buffer device address,
-  dynamic rendering, synchronization2 and timeline semaphores are assumed
-  (Vulkan 1.3). Mesh shaders and ray tracing: optional features or
+  dynamic rendering, synchronization2, timeline semaphores, push descriptors
+  and dynamic rendering local read are assumed (Vulkan 1.4). Mesh shaders,
+  ray tracing and host image copy (optional in 1.4): optional features or
   required?
 - **SDL3 or GLFW** for `window`: the visual examples use GLFW today; SDL3
   adds gamepads and broader platform support.
