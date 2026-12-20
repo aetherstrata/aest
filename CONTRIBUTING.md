@@ -151,8 +151,9 @@ in the shared test executable.
 
 ### Identifier naming
 
-- `PascalCase`: types, concepts, template parameters and source files
-  (`ColorBase`, `ColorType`, `Converter.cppm`). Each partition lives in the
+- `PascalCase`: types, concepts, template parameters, enumerators and
+  source files (`ColorBase`, `ColorType`, `HueMode::Shorter`,
+  `Converter.cppm`). Each partition lives in the
   file named after it (`:converter` → `Converter.cppm`); the primary
   interface unit is always `lib.ixx`.
 - `SCREAMING_SNAKE_CASE`: constants, i.e. `constexpr` variables at

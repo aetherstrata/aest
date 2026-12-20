@@ -69,7 +69,7 @@ int main()
     });
     print_gradient("OKLCH longer", [&](const float t)
     {
-        return mix<OKLCH>(blue, yellow, t, HueMode::longer);
+        return mix<OKLCH>(blue, yellow, t, HueMode::Longer);
     });
 
     // A gray has no hue and takes the other color's, so the ramp stays red

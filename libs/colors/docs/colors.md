@@ -160,7 +160,7 @@ CIE formulas measure in CIELab, where 100 separates black from white:
 between saturated colors; @colors{de_94}() scales the chroma and hue
 differences down as the chroma of its first color, the reference, grows, so
 it is not symmetric, and takes the weights for graphic arts or, with
-@colors{CIE94Application::textiles}, textiles; @colors{de_2000}(), the
+@colors{CIE94Application::Textiles}, textiles; @colors{de_2000}(), the
 current CIE formula, is symmetric and corrects the blues and the near-grays
 too. A difference of about 2.3 in ΔE\*ab, or 1 in ΔE00, is just noticeable.
 These defaults need `std::cbrt`, so they run at run time; the HSL and RGB
@@ -196,14 +196,14 @@ circle. An @colors{HueMode} picks the arc, as in
 
 | Mode | Arc |
 |------|-----|
-| `HueMode::shorter` | The shorter one, at most 180°: the default |
-| `HueMode::longer` | The longer one; equal hues make a full turn |
-| `HueMode::increasing` | Clockwise, toward greater hues |
-| `HueMode::decreasing` | Counterclockwise, toward smaller hues |
+| `HueMode::Shorter` | The shorter one, at most 180°: the default |
+| `HueMode::Longer` | The longer one; equal hues make a full turn |
+| `HueMode::Increasing` | Clockwise, toward greater hues |
+| `HueMode::Decreasing` | Counterclockwise, toward smaller hues |
 
 ```cpp
 // Red to blue through green instead of through magenta
-const SRGB rainbow = mix<OKLCH>(red, blue, 0.5F, HueMode::longer);
+const SRGB rainbow = mix<OKLCH>(red, blue, 0.5F, HueMode::Longer);
 ```
 
 The space is named explicitly, since the default, linear light, has no hue.

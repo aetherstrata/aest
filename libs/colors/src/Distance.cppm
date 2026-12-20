@@ -176,8 +176,8 @@ float de_76(const Color1& color1, const Color2& color2)
  */
 export enum class CIE94Application : std::uint8_t
 {
-    graphic_arts, ///< kL = 1, K1 = 0.045, K2 = 0.015: images, prints and screens.
-    textiles,     ///< kL = 2, K1 = 0.048, K2 = 0.014: lightness counts half as much.
+    GraphicArts, ///< kL = 1, K1 = 0.045, K2 = 0.015: images, prints and screens.
+    Textiles,    ///< kL = 2, K1 = 0.048, K2 = 0.014: lightness counts half as much.
 };
 
 /**
@@ -200,9 +200,9 @@ export template <ColorType Color1, ColorType Color2>
 requires ConvertibleTo<CIELab, Color1> && ConvertibleTo<CIELab, Color2>
 float de_94(const Color1& reference,
             const Color2& sample,
-            const CIE94Application application = CIE94Application::graphic_arts)
+            const CIE94Application application = CIE94Application::GraphicArts)
 {
-    const bool textiles = application == CIE94Application::textiles;
+    const bool textiles = application == CIE94Application::Textiles;
     const double kL     = textiles ? 2.0 : 1.0;
     const double k1     = textiles ? 0.048 : 0.045;
     const double k2     = textiles ? 0.014 : 0.015;

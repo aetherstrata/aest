@@ -140,10 +140,10 @@ constexpr Color darken(const Color& color,
  */
 enum class HueMode : std::uint8_t
 {
-    shorter,    ///< The shorter arc, at most 180 degrees: the default.
-    longer,     ///< The longer arc, at least 180 degrees; equal hues make a full turn.
-    increasing, ///< Clockwise, toward greater hues, wrapping past 360.
-    decreasing, ///< Counterclockwise, toward smaller hues, wrapping past 0.
+    Shorter,    ///< The shorter arc, at most 180 degrees: the default.
+    Longer,     ///< The longer arc, at least 180 degrees; equal hues make a full turn.
+    Increasing, ///< Clockwise, toward greater hues, wrapping past 360.
+    Decreasing, ///< Counterclockwise, toward smaller hues, wrapping past 0.
 };
 
 /**
@@ -246,7 +246,7 @@ concept HueInterpolationSpace =
  *        circle the way @p mode picks.
  *
  * Like mix(), but the working space must have a hue, so it is named
- * explicitly: `mix<OKLCH>(from, to, amount, HueMode::longer)` blends
+ * explicitly: `mix<OKLCH>(from, to, amount, HueMode::Longer)` blends
  * through the hues on the long way around, as CSS
  * `color-mix(in oklch longer hue, ...)` does. Gray colors take the hue of the
  * other color. The default space, linear light, has no hue, so the call
@@ -567,23 +567,23 @@ constexpr float lerp_hue(float from, float to, const float amount, const HueMode
     const float difference = to - from;
     switch (mode)
     {
-    case HueMode::shorter:
+    case HueMode::Shorter:
         if (difference > 180)
             from += 360;
         else if (difference < -180)
             to += 360;
         break;
-    case HueMode::longer:
+    case HueMode::Longer:
         if (difference > 0 && difference < 180)
             from += 360;
         else if (difference > -180 && difference <= 0)
             to += 360;
         break;
-    case HueMode::increasing:
+    case HueMode::Increasing:
         if (to < from)
             to += 360;
         break;
-    case HueMode::decreasing:
+    case HueMode::Decreasing:
         if (from < to)
             from += 360;
         break;
@@ -808,7 +808,7 @@ struct Interpolation<BasicHSL<RGB>>
                                         const BasicHSL<RGB>& to,
                                         const float amount)
     {
-        return lerp(from, to, amount, HueMode::shorter);
+        return lerp(from, to, amount, HueMode::Shorter);
     }
 };
 
@@ -854,7 +854,7 @@ struct Interpolation<BasicHSV<RGB>>
                                         const BasicHSV<RGB>& to,
                                         const float amount)
     {
-        return lerp(from, to, amount, HueMode::shorter);
+        return lerp(from, to, amount, HueMode::Shorter);
     }
 };
 
@@ -902,7 +902,7 @@ struct Interpolation<OKLCH>
      */
     static constexpr OKLCH lerp(const OKLCH& from, const OKLCH& to, const float amount)
     {
-        return lerp(from, to, amount, HueMode::shorter);
+        return lerp(from, to, amount, HueMode::Shorter);
     }
 };
 

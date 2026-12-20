@@ -1737,14 +1737,14 @@ namespace
 {
 
 template <typename Space>
-concept CanMixHueIn = requires(SRGB color) { mix<Space>(color, color, 0.5F, HueMode::longer); };
+concept CanMixHueIn = requires(SRGB color) { mix<Space>(color, color, 0.5F, HueMode::Longer); };
 
 template <typename Color>
-concept CanMixHueByDefault = requires(Color color) { mix(color, color, 0.5F, HueMode::longer); };
+concept CanMixHueByDefault = requires(Color color) { mix(color, color, 0.5F, HueMode::Longer); };
 
 template <typename From, typename To>
 concept MixableHueTogether =
-    requires(From from, To to) { mix<HSL>(from, to, 0.5F, HueMode::shorter); };
+    requires(From from, To to) { mix<HSL>(from, to, 0.5F, HueMode::Shorter); };
 
 /**
  * @brief The hue halfway from @p from to @p to in HSL, along @p mode.
@@ -1762,26 +1762,26 @@ constexpr float midpoint_hue(const float from, const float to, const HueMode mod
 TEST_CASE("HueMode picks the arc of the hue circle", "[colors][hue]")
 {
     // From 350 to 10 degrees: 20 degrees through 0, or 340 through 180
-    STATIC_REQUIRE(midpoint_hue(350.F, 10.F, HueMode::shorter) == 0.F);
-    STATIC_REQUIRE(midpoint_hue(350.F, 10.F, HueMode::longer) == 180.F);
-    STATIC_REQUIRE(midpoint_hue(350.F, 10.F, HueMode::increasing) == 0.F);
-    STATIC_REQUIRE(midpoint_hue(350.F, 10.F, HueMode::decreasing) == 180.F);
+    STATIC_REQUIRE(midpoint_hue(350.F, 10.F, HueMode::Shorter) == 0.F);
+    STATIC_REQUIRE(midpoint_hue(350.F, 10.F, HueMode::Longer) == 180.F);
+    STATIC_REQUIRE(midpoint_hue(350.F, 10.F, HueMode::Increasing) == 0.F);
+    STATIC_REQUIRE(midpoint_hue(350.F, 10.F, HueMode::Decreasing) == 180.F);
 
     // The other way round
-    STATIC_REQUIRE(midpoint_hue(10.F, 350.F, HueMode::shorter) == 0.F);
-    STATIC_REQUIRE(midpoint_hue(10.F, 350.F, HueMode::longer) == 180.F);
-    STATIC_REQUIRE(midpoint_hue(10.F, 350.F, HueMode::increasing) == 180.F);
-    STATIC_REQUIRE(midpoint_hue(10.F, 350.F, HueMode::decreasing) == 0.F);
+    STATIC_REQUIRE(midpoint_hue(10.F, 350.F, HueMode::Shorter) == 0.F);
+    STATIC_REQUIRE(midpoint_hue(10.F, 350.F, HueMode::Longer) == 180.F);
+    STATIC_REQUIRE(midpoint_hue(10.F, 350.F, HueMode::Increasing) == 180.F);
+    STATIC_REQUIRE(midpoint_hue(10.F, 350.F, HueMode::Decreasing) == 0.F);
 
     // Without a wrap, increasing and decreasing differ from the arcs
-    STATIC_REQUIRE(midpoint_hue(60.F, 120.F, HueMode::shorter) == 90.F);
-    STATIC_REQUIRE(midpoint_hue(60.F, 120.F, HueMode::longer) == 270.F);
-    STATIC_REQUIRE(midpoint_hue(60.F, 120.F, HueMode::increasing) == 90.F);
-    STATIC_REQUIRE(midpoint_hue(60.F, 120.F, HueMode::decreasing) == 270.F);
+    STATIC_REQUIRE(midpoint_hue(60.F, 120.F, HueMode::Shorter) == 90.F);
+    STATIC_REQUIRE(midpoint_hue(60.F, 120.F, HueMode::Longer) == 270.F);
+    STATIC_REQUIRE(midpoint_hue(60.F, 120.F, HueMode::Increasing) == 90.F);
+    STATIC_REQUIRE(midpoint_hue(60.F, 120.F, HueMode::Decreasing) == 270.F);
 
     // Equal hues: the longer arc is a full turn
-    STATIC_REQUIRE(midpoint_hue(90.F, 90.F, HueMode::longer) == 270.F);
-    STATIC_REQUIRE(midpoint_hue(90.F, 90.F, HueMode::shorter) == 90.F);
+    STATIC_REQUIRE(midpoint_hue(90.F, 90.F, HueMode::Longer) == 270.F);
+    STATIC_REQUIRE(midpoint_hue(90.F, 90.F, HueMode::Shorter) == 90.F);
 
     // Without a mode, the shorter arc
     STATIC_REQUIRE(mix<HSL>(HSL{350.F, 1.F, 0.5F}, HSL{10.F, 1.F, 0.5F}, 0.5F).hue() == 0.F);
@@ -1795,7 +1795,7 @@ TEST_CASE("Gray colors take the hue of the other color", "[colors][hue]")
     STATIC_REQUIRE(mix<HSL>(gray, blue, 0.25F).hue() == 240.F);
     // As in CSS, the hue is filled in before the arc is picked: both ends at
     // 240 degrees, so the longer arc is a full turn, 240 + 0.75 * 360
-    STATIC_REQUIRE(mix<HSL>(blue, gray, 0.75F, HueMode::longer).hue() == 150.F);
+    STATIC_REQUIRE(mix<HSL>(blue, gray, 0.75F, HueMode::Longer).hue() == 150.F);
     STATIC_REQUIRE(mix<HSL>(gray, HSL{60.F, 0.F, 1.F}, 0.5F).hue() == 0.F);
     STATIC_REQUIRE(mix<HSV>(HSV{0.F, 0.F, 1.F}, HSV{200.F, 1.F, 1.F}, 0.5F).hue() == 200.F);
 
@@ -1824,12 +1824,12 @@ TEST_CASE("mix with a HueMode needs a space with a hue", "[colors][hue]")
     // Red to blue the long way passes through green, the short way through magenta
     const SRGB red       = from_hex(0xFF'00'00);
     const SRGB blue      = from_hex(0x00'00'FF);
-    const OKLCH longWay  = convert<OKLCH>(mix<OKLCH>(red, blue, 0.5F, HueMode::longer));
+    const OKLCH longWay  = convert<OKLCH>(mix<OKLCH>(red, blue, 0.5F, HueMode::Longer));
     const OKLCH shortWay = convert<OKLCH>(mix<OKLCH>(red, blue, 0.5F));
     CHECK(longWay.hue() > 90.F);
     CHECK(longWay.hue() < 180.F);
     CHECK(shortWay.hue() > 270.F);
-    CHECK(mix(red, blue, 0.5F, HueMode::shorter, in<OKLCH>) == mix<OKLCH>(red, blue, 0.5F));
+    CHECK(mix(red, blue, 0.5F, HueMode::Shorter, in<OKLCH>) == mix<OKLCH>(red, blue, 0.5F));
 }
 
 namespace
@@ -2007,7 +2007,7 @@ TEST_CASE("de_94 weights chroma and hue by the reference", "[colors][distance]")
     // Lightness counts half in textiles
     const CIELab gray{50.F, 0.F, 0.F};
     CHECK_THAT(de_94(gray, CIELab{60.F, 0.F, 0.F}), WithinAbs(10., 1e-5));
-    CHECK_THAT(de_94(gray, CIELab{60.F, 0.F, 0.F}, CIE94Application::textiles),
+    CHECK_THAT(de_94(gray, CIELab{60.F, 0.F, 0.F}, CIE94Application::Textiles),
                WithinAbs(5., 1e-5));
 
     // Only the reference's chroma scales the difference, so the order matters
@@ -2019,7 +2019,7 @@ TEST_CASE("de_94 weights chroma and hue by the reference", "[colors][distance]")
     const CIELab blue2{50.F, 0.F, -82.7485F};
     CHECK_THAT(de_94(blue1, blue2), WithinAbs(1.395039, 1e-5));
     CHECK_THAT(de_94(blue2, blue1), WithinAbs(1.365285, 1e-5));
-    CHECK_THAT(de_94(blue1, blue2, CIE94Application::textiles), WithinAbs(1.423046, 1e-5));
+    CHECK_THAT(de_94(blue1, blue2, CIE94Application::Textiles), WithinAbs(1.423046, 1e-5));
     CHECK_THAT(de_94(from_hex(0xFF'00'00), from_hex(0x00'00'FF)), WithinAbs(73.826776, 1e-5));
     CHECK_THAT(de_94(from_hex(0xFF'00'00), from_hex(0x00'00'FF)), WithinAbs(73.826776, 1e-5));
 }
