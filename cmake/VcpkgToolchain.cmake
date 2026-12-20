@@ -1,8 +1,20 @@
-# Selects the vcpkg toolchain; include before project().
+# Configure vcpkg before project() so CMake uses its toolchain during compiler
+# and platform initialization.
 #
-# An explicit CMAKE_TOOLCHAIN_FILE wins, then a vcpkg checkout named by the
-# VCPKG_ROOT environment variable, then the vcpkg submodule of this repo. The
-# vcpkg toolchain bootstraps the vcpkg executable on first use.
+# This selects the vcpkg checkout in this order:
+# 1. Keep CMAKE_TOOLCHAIN_FILE if the caller has already set it.
+# 2. Otherwise, use the checkout specified by the VCPKG_ROOT environment variable.
+# 3. Otherwise, use the vcpkg submodule located in the vcpkg folder of this repository.
+#
+# The vcpkg toolchain automatically bootstraps the vcpkg executable when needed.
+
+# On Windows, vcpkg runs `vcpkg z-applocal` after linking to copy runtime DLLs
+# next to each executable. Ninja can run these post-build steps concurrently;
+# if multiple targets share an output directory, their DLL copies may contend
+# for the same files and fail due to file locking. Serialize the steps to avoid
+# these race conditions.
+set(X_VCPKG_APPLOCAL_DEPS_SERIALIZED ON CACHE BOOL
+    "Serialize vcpkg's app-local DLL deployment (avoids races between links)")
 
 if(DEFINED CMAKE_TOOLCHAIN_FILE)
     return()
