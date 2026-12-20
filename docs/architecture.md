@@ -84,11 +84,11 @@ check keeps the engine tiers out of it.
 
 ## Library catalog
 
-"When" names the first milestone (see the roadmap below) that needs the library;
-no library is created before that. "Depends on" describes the finished
-library: one that arrives before some of its dependencies starts without them
-(`rhi` without `memory`, `asset` without `serialize`, `render` without
-`render_graph`, `neural` and `text`) and adopts each once it exists.
+"When" names the first milestone (see the roadmap below) that needs the
+library, which is when it is expected to arrive. "Depends on" describes the
+finished library: one that arrives before some of its dependencies starts
+without them (`rhi` without `memory`, `asset` without `serialize`, `render`
+without `render_graph`, `neural` and `text`) and adopts each once it exists.
 
 ### Tier 0: Foundation
 
@@ -359,24 +359,23 @@ software Vulkan) in CI.
 
 Before creating a library, check:
 
-1. **A milestone needs it now.** No speculative libraries.
-2. **It has one reason to change**, and its interface is much smaller than its
+1. **It has one reason to change**, and its interface is much smaller than its
    implementation (a deep module). Size alone is no reason to split: use
    partitions and `src/` folders.
-3. **Split** when another library needs part of it without the rest, when
+2. **Split** when another library needs part of it without the rest, when
    that part brings a third-party dependency the rest does not need, or when
    it belongs to a lower tier.
-4. **Merge** when two libraries always change together or one exists only
+3. **Merge** when two libraries always change together or one exists only
    to serve the other.
-5. **Its tier is the highest tier among its dependencies**, unless the design
+4. **Its tier is the highest tier among its dependencies**, unless the design
    says to lower its dependencies instead (as `asset` stays clear of the GPU).
-6. **It can be tested on its own**: if testing it needs the whole engine, the
+5. **It can be tested on its own**: if testing it needs the whole engine, the
    boundary is wrong.
 
 ## Roadmap
 
-Each milestone is a sample application. The libraries it needs come into
-existence with it, no earlier.
+Each milestone is a sample application. "New libraries" lists the libraries
+it is the first to need.
 
 | Milestone | Sample                                   | New libraries                                    |
 |-----------|------------------------------------------|--------------------------------------------------|
